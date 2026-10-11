@@ -115,6 +115,16 @@ describe("cities", () => {
 });
 
 describe("countries.geojson", () => {
+  test("keeps every ocean polygon within MapLibre's 500-ring fill limit", () => {
+    const ocean: FeatureCollection<Polygon | MultiPolygon> = JSON.parse(
+      readFileSync(join(import.meta.dir, "../public/geo/ocean.geojson"), "utf8"),
+    );
+    for (const feature of ocean.features) {
+      const polygons = feature.geometry.type === "Polygon" ? [feature.geometry.coordinates] : feature.geometry.coordinates;
+      for (const polygon of polygons) expect(polygon.length).toBeLessThanOrEqual(500);
+    }
+  });
+
   test("keeps the ocean outside Malé and removes coarse background land beyond Sri Lanka's coastline", () => {
     const ocean: FeatureCollection<Polygon | MultiPolygon> = JSON.parse(
       readFileSync(join(import.meta.dir, "../public/geo/ocean.geojson"), "utf8"),

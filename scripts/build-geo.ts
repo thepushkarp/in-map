@@ -49,7 +49,7 @@ const LAND_BBOX = [-8, -36, 180, 74];
  * The ocean spans the world, not LAND_BBOX, so relief remains hidden outside the land polygons.
  */
 const WORLD_BBOX = [-180, -85, 180, 85];
-const OCEAN_BAND_COUNT = 8;
+const OCEAN_BAND_COUNT = 32;
 const RIVER_BBOX = [58, -1, 102, 40];
 /**
  * State polygons are simplified in two independent parts. Rings smaller than SMALL_RING_AREA_KM2
