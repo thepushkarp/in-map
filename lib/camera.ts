@@ -26,6 +26,9 @@ const DESKTOP_MIN_WIDTH = 860;
 /** Share of the viewport height the bottom sheet covers on narrow screens; must match `--sheet-height` (52dvh) in app/globals.css. */
 const SHEET_HEIGHT_SHARE = 0.52;
 
+/** Whether the place panel is a side drawer (true) or a bottom sheet (false) at this width. */
+export const isDesktopWidth = (width: number): boolean => width >= DESKTOP_MIN_WIDTH;
+
 /**
  * Pixel offset for `flyTo` that centres the target in the part of the map the place panel
  * leaves visible: left of the drawer on wide screens, above the bottom sheet on narrow ones.
@@ -33,7 +36,7 @@ const SHEET_HEIGHT_SHARE = 0.52;
  * leave the map permanently off-centre.
  */
 export function panelOffset(): [number, number] {
-  if (window.innerWidth >= DESKTOP_MIN_WIDTH) return [-PANEL_WIDTH / 2, 0];
+  if (isDesktopWidth(window.innerWidth)) return [-PANEL_WIDTH / 2, 0];
   return [0, -Math.round((window.innerHeight * SHEET_HEIGHT_SHARE) / 2)];
 }
 

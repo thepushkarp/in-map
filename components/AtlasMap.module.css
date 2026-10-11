@@ -179,46 +179,132 @@
   box-shadow: inset 0 0 0 6px var(--kaolin);
 }
 
-/* Credits wrap rather than run underneath the zoom and scale column on the right. */
-.root :global(.maplibregl-ctrl-bottom-left) {
-  max-width: calc(100% - var(--controls-width) - 3 * var(--controls-inset));
+/* An atlas compass rose at the top right. It is flat artwork on a kaolin disc, so it reads over
+   land, relief and sea alike, and it does not take pointer events. */
+.compass {
+  position: absolute;
+  top: var(--controls-inset);
+  right: var(--controls-inset);
+  z-index: 4;
+  width: 76px;
+  height: 76px;
+  pointer-events: none;
+  transition: right 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Library chrome restyled to the palette. */
-.root :global(.maplibregl-ctrl-attrib) {
-  background: color-mix(in srgb, var(--kaolin) 88%, transparent);
-  font-family: var(--font-ui);
+.compassRose {
+  display: block;
+  transform: rotate(var(--bearing, 0deg));
+}
+
+.compassLetter,
+.compassNorth {
+  font-family: var(--font-display);
+  font-size: 9px;
+  fill: var(--lamp-black);
+}
+
+.compassNorth {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--geru);
+}
+
+/* The credits button: an "i" at the bottom left that opens a popover with the map credits. */
+.credits {
+  position: absolute;
+  bottom: var(--controls-inset);
+  left: var(--controls-inset);
+  z-index: 4;
+  transition: bottom 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.creditsButton,
+.creditsClose {
+  display: grid;
+  place-items: center;
+  padding: 0;
   color: var(--lamp-black);
+  cursor: pointer;
 }
 
-.root :global(.maplibregl-ctrl-attrib a) {
+.creditsButton {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--lamp-black);
+  background: var(--kaolin);
+}
+
+.creditsButton[aria-expanded="true"],
+.creditsButton:hover,
+.creditsClose:hover {
+  background: color-mix(in srgb, var(--hartal) 28%, var(--kaolin));
+}
+
+.creditsPopover {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  width: min(21rem, calc(100vw - 2 * var(--controls-inset)));
+  padding: 0.9rem 1.1rem 1.1rem;
+  border: 1px solid var(--lamp-black);
+  background: var(--kaolin);
+}
+
+.creditsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.creditsTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+.creditsClose {
+  width: 36px;
+  height: 36px;
+  margin-right: -0.5rem;
+  border: 0;
+  background: none;
+}
+
+.creditsList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.creditsList li + li {
+  margin-top: 0.4rem;
+}
+
+.creditsList a {
   color: var(--geru);
+  text-underline-offset: 2px;
 }
 
-/* On wide screens the drawer covers the right edge, so the buttons and the scale move left of it. */
+/* On wide screens the drawer covers the right edge, so the buttons, the scale and the compass move
+   left of it. */
 @media (min-width: 860px) {
-  .root[data-panel-open="true"] .column {
+  .root[data-panel-open="true"] .column,
+  .root[data-panel-open="true"] .compass {
     right: calc(var(--panel-width) + var(--controls-inset));
   }
 }
 
 /* On narrow screens the bottom sheet covers the bottom edge, so while it is open the buttons, the
-   scale and the credits ride above it. The credits must stay visible (CC BY attribution). */
+   scale and the credits button ride above it. */
 @media (max-width: 859px) {
-  .root[data-panel-open="true"] .column {
+  .root[data-panel-open="true"] .column,
+  .root[data-panel-open="true"] .credits {
     bottom: calc(var(--sheet-height) + var(--controls-inset));
-  }
-
-  .root :global(.maplibregl-ctrl-bottom-left) {
-    transition: bottom 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  .root[data-panel-open="true"] :global(.maplibregl-ctrl-bottom-left) {
-    bottom: var(--sheet-height);
-  }
-
-  .root :global(.maplibregl-ctrl-attrib-inner) {
-    font-size: 0.6875rem;
-    line-height: 1.3;
   }
 }

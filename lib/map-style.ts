@@ -32,17 +32,9 @@ export function buildMapStyle(): StyleSpecification {
   return {
     version: 8,
     sources: {
-      land: {
-        type: "geojson",
-        data: "/geo/land.geojson",
-        attribution: "Land and rivers: Natural Earth",
-      },
-      [STATES_SOURCE]: {
-        type: "geojson",
-        data: "/geo/states.geojson",
-        attribution:
-          'State boundaries: <a href="https://datameet.org/" target="_blank" rel="noopener">DataMeet</a> (CC BY 4.0), simplified',
-      },
+      // Credits for these sources are listed in lib/credits.ts, shown by the info popover.
+      land: { type: "geojson", data: "/geo/land.geojson" },
+      [STATES_SOURCE]: { type: "geojson", data: "/geo/states.geojson" },
       outline: { type: "geojson", data: "/geo/india-outline.geojson" },
       ocean: { type: "geojson", data: "/geo/ocean.geojson" },
       rivers: { type: "geojson", data: "/geo/rivers.geojson" },
@@ -54,8 +46,6 @@ export function buildMapStyle(): StyleSpecification {
         tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
         tileSize: 256,
         maxzoom: 12,
-        attribution:
-          'Terrain: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen and AWS Terrain Tiles</a>',
       },
     },
     layers: [

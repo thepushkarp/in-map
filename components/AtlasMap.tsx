@@ -2,9 +2,9 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import {
-  AttributionControl,
   Map,
   Marker,
+  type ErrorEvent,
   type MapLayerMouseEvent,
   type MapEvent,
   type MapSourceDataEvent,
@@ -20,6 +20,7 @@ import {
   CITY_TIER_ZOOM,
   INDIA_BOUNDS,
   INDIA_FIT_PADDING,
+  isDesktopWidth,
   MAX_BOUNDS,
   MAX_ZOOM,
   minZoomFor,
@@ -33,12 +34,19 @@ import {
 } from "@/lib/map-style";
 import { SCALE_WIDTH_PX, scaleLabel } from "@/lib/scale";
 import CityMarker from "./CityMarker";
+import { webglAvailable } from "@/lib/webgl";
+import Compass from "./Compass";
+import Credits from "./Credits";
 import MapControls from "./MapControls";
+import MapFailure, { type MapFailureReason } from "./MapFailure";
 import PlacePanel from "./PlacePanel";
 import styles from "./AtlasMap.module.css";
 
 type StateLabel = { name: string; label: string; coordinates: [number, number]; minZoom: number };
 const STATE_LABELS = stateLabelData as StateLabel[];
+
+/** How long the map may take to start before it is declared failed; slow connections need several seconds. */
+const LOAD_TIMEOUT_MS = 30_000;
 
 // Built once: a new style object would make the map re-diff its whole style.
 const MAP_STYLE = buildMapStyle();
@@ -78,15 +86,28 @@ export default function AtlasMap() {
     selectedRef.current = selected;
   }, [selected]);
 
-  // Window size is only read here, on the client, because this component is never server-rendered.
+  // Window size and WebGL support are only read here, on the client, because this component is
+  // never server-rendered.
   const [minZoom, setMinZoom] = useState(() => minZoomFor(window.innerWidth));
+  const [failure, setFailure] = useState<MapFailureReason | null>(() =>
+    webglAvailable() ? null : "webgl",
+  );
 
-  // The zoom floor depends on the window width, so follow resizes and rotation. Setting an
-  // unchanged number does not re-render, so dragging a window edge costs nothing until the floor moves.
+  // A stalled start (for example a worker script that never loads) raises no map error, so give up
+  // after a generous wait. The state polygons arriving is what marks the map as started.
   useEffect(() => {
-    const onResize = () => setMinZoom(minZoomFor(window.innerWidth));
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    const timer = window.setTimeout(() => {
+      if (!revealed.current) setFailure("load");
+    }, LOAD_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const onMapError = useCallback((event: ErrorEvent) => {
+    console.error("[atlas] map error:", event.error);
+    // A null target means the map could not be created. A failed states source leaves nothing to
+    // draw. Other sources (the terrain tiles above all) are optional: the map works without them.
+    const sourceId = "sourceId" in event ? event.sourceId : undefined;
+    if (event.target === null || sourceId === STATES_SOURCE) setFailure("load");
   }, []);
 
   const select = useCallback((id: string | null) => {
@@ -123,6 +144,26 @@ export default function AtlasMap() {
     if (selected) focusCity(selected);
   }, [selected, focusCity]);
 
+  // The zoom floor depends on the window width, so follow resizes and rotation. Setting an
+  // unchanged number does not re-render, so dragging a window edge costs nothing until the floor moves.
+  useEffect(() => {
+    const onResize = () => setMinZoom(minZoomFor(window.innerWidth));
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  // Crossing the breakpoint turns the panel from a side drawer into a bottom sheet (or back), so an
+  // open place is centred again for the new layout; resizing within one layout leaves it alone.
+  // This listens to the map's own resize event, not the window's: a fly-to started before the map
+  // has adopted its new size lands on the old centre point.
+  const wasDesktop = useRef(isDesktopWidth(window.innerWidth));
+  const onMapResize = useCallback(() => {
+    const isDesktop = isDesktopWidth(window.innerWidth);
+    if (isDesktop === wasDesktop.current) return;
+    wasDesktop.current = isDesktop;
+    if (selectedRef.current) focusCity(selectedRef.current);
+  }, [focusCity]);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") select(null);
@@ -151,6 +192,8 @@ export default function AtlasMap() {
     (event: ViewStateChangeEvent) => {
       syncZoom(event.viewState.zoom);
       syncScale(event.viewState.latitude, event.viewState.zoom);
+      // The compass turns against the map's rotation so that its N keeps pointing north.
+      rootRef.current?.style.setProperty("--bearing", `${-event.viewState.bearing}deg`);
     },
     [syncZoom, syncScale],
   );
@@ -232,6 +275,8 @@ export default function AtlasMap() {
     [],
   );
 
+  if (failure) return <MapFailure reason={failure} />;
+
   return (
     <div
       ref={rootRef}
@@ -255,8 +300,9 @@ export default function AtlasMap() {
         attributionControl={false}
         interactiveLayerIds={[STATES_FILL_LAYER]}
         onMove={onMove}
+        onResize={onMapResize}
         onSourceData={onSourceData}
-        onError={(event) => console.error("[atlas] map error:", event.error)}
+        onError={onMapError}
         onMouseMove={onMouseMove}
         onMouseLeave={onMouseLeave}
         onClick={onMapClick}
@@ -266,7 +312,6 @@ export default function AtlasMap() {
         {CITIES.map((city) => (
           <CityMarker key={city.id} city={city} selected={city.id === selected?.id} onSelect={select} />
         ))}
-        <AttributionControl position="bottom-left" compact={false} />
       </Map>
 
       <MapControls
@@ -275,6 +320,10 @@ export default function AtlasMap() {
         onReset={showAllOfIndia}
         scaleLabelRef={scaleLabelRef}
       />
+
+      <Compass />
+
+      <Credits />
 
       <PlacePanel city={selected} onClose={() => select(null)} />
     </div>
