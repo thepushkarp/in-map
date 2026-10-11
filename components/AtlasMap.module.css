@@ -109,7 +109,8 @@
   position: absolute;
   bottom: var(--controls-inset);
   right: var(--controls-inset);
-  z-index: 4;
+  /* The column can overlap the compass above a mobile sheet in a short viewport. */
+  z-index: 5;
   display: flex;
   flex-direction: column;
   gap: 10px;
