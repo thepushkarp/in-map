@@ -14,18 +14,20 @@ import {
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import stateLabelData from "@/public/geo/state-labels.json";
+import countryLabelData from "@/public/geo/country-labels.json";
 import { CITIES, CITIES_BY_ID, type City } from "@/data/cities";
 import {
   CITY_FOCUS_ZOOM,
   CITY_TIER_ZOOM,
-  INDIA_BOUNDS,
-  INDIA_FIT_PADDING,
+  REGION_BOUNDS,
+  REGION_FIT_PADDING,
   MAX_BOUNDS,
   MAX_ZOOM,
   panelOffset,
 } from "@/lib/camera";
 import {
   buildMapStyle,
+  COUNTRIES_SOURCE,
   STATES_FILL_LAYER,
   STATES_SOURCE,
 } from "@/lib/map-style";
@@ -41,16 +43,18 @@ import styles from "./AtlasMap.module.css";
 
 type StateLabel = { name: string; label: string; coordinates: [number, number]; minZoom: number };
 const STATE_LABELS = stateLabelData as StateLabel[];
+const COUNTRY_LABELS = countryLabelData as { name: string; coordinates: [number, number] }[];
 
 /** How long the map may take to start before it is declared failed; slow connections need several seconds. */
 const LOAD_TIMEOUT_MS = 30_000;
+const REQUIRED_SOURCES = [STATES_SOURCE, COUNTRIES_SOURCE, "ocean"];
 
 // Built once: a new style object would make the map re-diff its whole style.
 const MAP_STYLE = buildMapStyle();
 
 const INITIAL_VIEW_STATE = {
-  bounds: INDIA_BOUNDS,
-  fitBoundsOptions: { padding: INDIA_FIT_PADDING },
+  bounds: REGION_BOUNDS,
+  fitBoundsOptions: { padding: REGION_FIT_PADDING },
 };
 
 // MapLibre locates its worker relative to its own module URL, which the bundler relocates, so
@@ -77,6 +81,7 @@ export default function AtlasMap() {
   const scaleLabelRef = useRef<HTMLSpanElement>(null);
   const hoveredState = useRef<number | null>(null);
   const revealed = useRef(false);
+  const loadedSources = useRef(new Set<string>());
   // Callbacks handed to the map (onSourceData) outlive a render, so they read the current selection here.
   const selectedRef = useRef<City | null>(selected);
   useEffect(() => {
@@ -90,7 +95,7 @@ export default function AtlasMap() {
   );
 
   // A stalled start (for example a worker script that never loads) raises no map error, so give up
-  // after a generous wait. The state polygons arriving is what marks the map as started.
+  // after a generous wait. Boundaries and the ocean mask are required for a readable map.
   useEffect(() => {
     if (failure) return;
     const timer = window.setTimeout(() => {
@@ -101,10 +106,10 @@ export default function AtlasMap() {
 
   const onMapError = useCallback((event: ErrorEvent) => {
     console.error("[atlas] map error:", event.error);
-    // A null target means the map could not be created. A failed states source leaves nothing to
-    // draw. Other sources (the terrain tiles above all) are optional: the map works without them.
+    // A null target means the map could not be created. Boundary and ocean sources are required;
+    // other sources (the terrain tiles above all) are optional.
     const sourceId = "sourceId" in event ? event.sourceId : undefined;
-    if (event.target === null || sourceId === STATES_SOURCE) setFailure("load");
+    if (event.target === null || (typeof sourceId === "string" && REQUIRED_SOURCES.includes(sourceId))) setFailure("load");
   }, []);
 
   const select = useCallback((id: string | null) => {
@@ -115,9 +120,9 @@ export default function AtlasMap() {
     window.history.replaceState(null, "", url);
   }, []);
 
-  const showAllOfIndia = useCallback(() => {
+  const showWholeRegion = useCallback(() => {
     select(null);
-    mapRef.current?.fitBounds(INDIA_BOUNDS, { padding: INDIA_FIT_PADDING });
+    mapRef.current?.fitBounds(REGION_BOUNDS, { padding: REGION_FIT_PADDING });
   }, [select]);
 
   const focusCity = useCallback((city: City) => {
@@ -174,6 +179,35 @@ export default function AtlasMap() {
     if (scaleLabelRef.current) scaleLabelRef.current.textContent = scaleLabel(latitude, zoom);
   }, []);
 
+  const syncLabelContrast = useCallback(() => {
+    const map = mapRef.current;
+    const root = rootRef.current;
+    if (!map || !root || !map.getLayer("ocean")) return;
+    const viewport = root.getBoundingClientRect();
+    for (const label of root.querySelectorAll<HTMLElement>("[data-map-label]")) {
+      const rect = label.getBoundingClientRect();
+      if (!rect.width || rect.bottom < viewport.top || rect.top > viewport.bottom ||
+          rect.right < viewport.left || rect.left > viewport.right) continue;
+      // Labels can straddle a coast or cover an entire atoll. Use the majority of three samples,
+      // rather than the marker's anchor, so the text follows its own background.
+      let water = 0;
+      for (const fraction of [0.2, 0.5, 0.8]) {
+        const point: [number, number] = [
+          rect.left + rect.width * fraction - viewport.left,
+          rect.top + rect.height / 2 - viewport.top,
+        ];
+        if (map.queryRenderedFeatures(point, { layers: ["ocean"] }).length) water++;
+      }
+      label.dataset.surface = water >= 2 ? "dark" : "light";
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    document.fonts.ready.then(() => { if (active) syncLabelContrast(); });
+    return () => { active = false; };
+  }, [syncLabelContrast]);
+
   // `move` also fires for every frame of a zoom, so this one handler keeps the scale and the
   // zoom-driven marker visibility current.
   const onMove = useCallback(
@@ -190,7 +224,10 @@ export default function AtlasMap() {
   // MapLibre's `load` and `idle` events wait for every source.
   const onSourceData = useCallback(
     (event: MapSourceDataEvent) => {
-      if (revealed.current || event.sourceId !== STATES_SOURCE || !event.isSourceLoaded) return;
+      if (event.sourceId === "ocean" && event.isSourceLoaded) syncLabelContrast();
+      if (revealed.current || !event.isSourceLoaded || !REQUIRED_SOURCES.includes(event.sourceId)) return;
+      loadedSources.current.add(event.sourceId);
+      if (loadedSources.current.size < REQUIRED_SOURCES.length) return;
       revealed.current = true;
       const map = event.target;
 
@@ -200,7 +237,7 @@ export default function AtlasMap() {
       // instance does not exist yet when the page first mounts.
       if (selectedRef.current) focusCity(selectedRef.current);
     },
-    [syncZoom, syncScale, focusCity],
+    [syncZoom, syncScale, focusCity, syncLabelContrast],
   );
 
   const setHover = useCallback((event: MapEvent, id: number | null) => {
@@ -246,6 +283,7 @@ export default function AtlasMap() {
           {/* Decorative: the place panel names the state, and 36 bare labels would clutter reading order. */}
           <span
             className={styles.stateLabel}
+            data-map-label
             aria-hidden="true"
             style={{ "--min-zoom": state.minZoom } as React.CSSProperties}
           >
@@ -253,6 +291,16 @@ export default function AtlasMap() {
           </span>
         </Marker>
       )),
+    [],
+  );
+
+  const countryLabels = useMemo(
+    () => COUNTRY_LABELS.map((country) => (
+      <Marker key={country.name} longitude={country.coordinates[0]} latitude={country.coordinates[1]}
+        anchor="center" style={{ pointerEvents: "none" }}>
+        <span className={styles.countryLabel} data-map-label>{country.name}</span>
+      </Marker>
+    )),
     [],
   );
 
@@ -280,6 +328,8 @@ export default function AtlasMap() {
         attributionControl={false}
         interactiveLayerIds={[STATES_FILL_LAYER]}
         onMove={onMove}
+        onMoveEnd={syncLabelContrast}
+        onIdle={syncLabelContrast}
         onResize={onMapResize}
         onSourceData={onSourceData}
         onError={onMapError}
@@ -289,6 +339,7 @@ export default function AtlasMap() {
         style={{ width: "100%", height: "100%" }}
       >
         {stateLabels}
+        {countryLabels}
         {CITIES.map((city) => (
           <CityMarker key={city.id} city={city} selected={city.id === selected?.id} onSelect={select} />
         ))}
@@ -297,7 +348,7 @@ export default function AtlasMap() {
       <MapControls
         onZoomIn={() => mapRef.current?.zoomIn()}
         onZoomOut={() => mapRef.current?.zoomOut()}
-        onReset={showAllOfIndia}
+        onReset={showWholeRegion}
         scaleLabelRef={scaleLabelRef}
       />
 

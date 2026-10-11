@@ -20,7 +20,7 @@ export const CREDITS: readonly Credit[] = [
     note: "CC BY 4.0, simplified",
   },
   {
-    subject: "Land and rivers",
+    subject: "Country boundaries, land and rivers",
     source: "Natural Earth",
     href: "https://www.naturalearthdata.com/",
   },

@@ -7,19 +7,18 @@
  *
  * Boundary authority: state polygons come from DataMeet `States/Admin2`, which follows India's
  * official external boundary (full J&K and Ladakh including Gilgit-Baltistan and Aksai Chin, and
- * all of Arunachal Pradesh). Its dissolved outline was compared with the Survey of India outline
- * in DataMeet `Country/india-soi.geojson` (Survey of India data as digitised by DataMeet): the net
- * area differs by about 0.07% and the two outlines disagree on about 0.4% of the area in total.
- * That residual is coastal slivers (Rann of Kachchh, Lakshadweep, deltas), not the northern claim
- * lines. The map deliberately has one version of the boundary: no dashed "disputed" styling and
- * no neighbouring-country borders or labels. The neighbour layer is plain land fill drawn beneath
- * the states, which cover the whole official extent.
+ * all of Arunachal Pradesh). The territorial extent matches the Survey of India political map;
+ * displayed linework is generalized from DataMeet rather than an official Survey of India vector.
+ * Neighbouring countries use Natural Earth, erased against this Indian outline to avoid
+ * overlapping claims. National borders are drawn without dashed disputed-boundary styling.
  *
  * Output layers:
  *   states.geojson         36 states/UTs with numeric ids, `name` and `colorIndex`
  *   india-outline.geojson  states dissolved into the national outline
+ *   countries.geojson     eight countries with numeric ids, names, codes and colour indices
+ *   country-labels.json   country label anchors
  *   land.geojson           surrounding land (Natural Earth), context only
- *   ocean.geojson          world minus (states + land); hides relief outside the land data
+ *   ocean.geojson          world minus (countries + land); hides relief outside the land data
  *   rivers.geojson         major rivers (Natural Earth)
  *   state-labels.json      label anchor and first zoom level per state
  */
@@ -40,17 +39,17 @@ const OUT = join(ROOT, "public/geo");
 const MAPSHAPER = join(ROOT, "node_modules/.bin/mapshaper");
 
 const EXPECTED_STATE_COUNT = 36;
+const NEIGHBOUR_CODES = ["PAK", "AFG", "BTN", "NPL", "BGD", "LKA", "MDV"];
 /** Fewer shared borders than this means topology detection failed, not that India has few borders. */
 const MIN_STATE_BORDERS = 40;
 
 /** [west, south, east, north]. Wider than the camera's maxBounds so panning never reveals an edge. */
-const LAND_BBOX = [24, -12, 142, 52];
+const LAND_BBOX = [-8, -36, 180, 74];
 /**
- * The ocean polygon spans the world, not LAND_BBOX: the hillshade covers the whole planet, and
- * anything outside the land data must be painted over or raw relief of distant countries shows.
+ * The ocean spans the world, not LAND_BBOX, so relief remains hidden outside the land polygons.
  */
 const WORLD_BBOX = [-180, -85, 180, 85];
-const RIVER_BBOX = [58, 2, 102, 40];
+const RIVER_BBOX = [58, -1, 102, 40];
 /**
  * State polygons are simplified in two independent parts. Rings smaller than SMALL_RING_AREA_KM2
  * (the atolls of Lakshadweep, small islands of Andaman & Nicobar and the Sundarbans) vanish under
@@ -116,14 +115,14 @@ async function fetchSources() {
   }
 
   const naturalEarth = [
-    { name: "ne_50m_land", scale: "50m" },
-    { name: "ne_10m_rivers_lake_centerlines", scale: "10m" },
+    { name: "ne_10m_rivers_lake_centerlines", scale: "10m", category: "physical" },
+    { name: "ne_10m_admin_0_countries", scale: "10m", category: "cultural" },
   ];
-  for (const { name, scale } of naturalEarth) {
+  for (const { name, scale, category } of naturalEarth) {
     const shp = join(CACHE, name, `${name}.shp`);
     if (existsSync(shp)) continue;
     const zip = join(CACHE, `${name}.zip`);
-    await download(`${NATURAL_EARTH}/${scale}/physical/${name}.zip`, zip);
+    await download(`${NATURAL_EARTH}/${scale}/${category}/${name}.zip`, zip);
     await run(["unzip", "-oq", zip, "-d", join(CACHE, name)]);
   }
 }
@@ -168,8 +167,18 @@ async function buildMapshaperLayers() {
   );
 
   await mapshaper(
-    join(CACHE, "ne_50m_land/ne_50m_land.shp"),
+    join(CACHE, "ne_10m_admin_0_countries/ne_10m_admin_0_countries.shp"),
+    "-rename-fields", "name=ADMIN,code=ADM0_A3",
+    "-filter-fields", "name,code",
+    // Simplify one shared topology so country and context coastlines agree at every zoom.
+    "-simplify", "weighted", "interval=300", "keep-shapes",
+    ...geojson(join(WORK, "country-source.geojson")),
+  );
+  await mapshaper(
+    join(WORK, "country-source.geojson"),
+    "-filter", `!${JSON.stringify(["IND", ...NEIGHBOUR_CODES])}.includes(code)`,
     "-clip", `bbox=${LAND_BBOX.join(",")}`,
+    "-dissolve",
     "-filter-fields",
     ...geojson(join(WORK, "land.geojson")),
   );
@@ -179,6 +188,24 @@ async function buildMapshaperLayers() {
     "-dissolve",
     "-filter-fields",
     ...geojson(join(OUT, "india-outline.geojson")),
+  );
+
+  await mapshaper(
+    join(WORK, "states.geojson"),
+    "-dissolve",
+    "-each", "name = 'India'; code = 'IND'",
+    ...geojson(join(WORK, "india-country.geojson")),
+  );
+  await mapshaper(
+    join(WORK, "country-source.geojson"),
+    "-filter", `${JSON.stringify(NEIGHBOUR_CODES)}.includes(code)`,
+    "-erase", join(OUT, "india-outline.geojson"),
+    ...geojson(join(WORK, "neighbours.geojson")),
+  );
+  await mapshaper(
+    "-i", join(WORK, "india-country.geojson"), join(WORK, "neighbours.geojson"), "combine-files",
+    "-merge-layers", "name=countries",
+    ...geojson(join(WORK, "countries.geojson")),
   );
 
   await mapshaper(
@@ -205,10 +232,10 @@ async function buildMapshaperLayers() {
     }),
   );
   await mapshaper(
-    "-i", join(WORK, "bbox.geojson"), join(WORK, "states.geojson"), join(WORK, "land.geojson"),
+    "-i", join(WORK, "bbox.geojson"), join(WORK, "countries.geojson"), join(WORK, "land.geojson"),
     "combine-files",
-    "-filter-fields", "target=states,land",
-    "-merge-layers", "target=states,land", "name=cover",
+    "-filter-fields", "target=countries,land",
+    "-merge-layers", "target=countries,land", "name=cover",
     "-dissolve", "target=cover",
     "-erase", "target=bbox", "source=cover",
     ...geojson(join(OUT, "ocean.geojson")).concat("target=bbox"),
@@ -288,7 +315,7 @@ async function finishStates() {
 async function report() {
   const files = [
     "states.geojson", "india-outline.geojson", "land.geojson",
-    "ocean.geojson", "rivers.geojson", "state-labels.json",
+    "ocean.geojson", "rivers.geojson", "state-labels.json", "countries.geojson", "country-labels.json",
   ];
   for (const file of files) {
     const { size } = await stat(join(OUT, file));
@@ -296,7 +323,35 @@ async function report() {
   }
 }
 
+async function finishCountries() {
+  const countries: FeatureCollection<Polygon | MultiPolygon, { name: string; code: string }> = JSON.parse(
+    await readFile(join(WORK, "countries.geojson"), "utf8"),
+  );
+  const codes = countries.features.map((feature) => feature.properties.code);
+  const expected = ["IND", ...NEIGHBOUR_CODES];
+  if (codes.length !== expected.length || expected.some((code) => !codes.includes(code))) {
+    throw new Error(`Expected countries ${expected.join(", ")}; found ${codes.join(", ")}`);
+  }
+  const topo = topology({ countries });
+  const colors = colorGraph(findNeighbors((topo.objects.countries as GeometryCollection).geometries));
+  const labels = countries.features.map((feature) => {
+    const largest = polygonsOf(feature).reduce((a, b) => (ringArea(a[0]) >= ringArea(b[0]) ? a : b));
+    return {
+      name: feature.properties.name,
+      coordinates: polylabel(largest as [number, number][][], 0.001).slice(0, 2),
+    };
+  });
+  await writeFile(join(OUT, "countries.geojson"), JSON.stringify({
+    type: "FeatureCollection",
+    features: countries.features.map((feature, id) => ({
+      ...feature, id, properties: { ...feature.properties, colorIndex: colors[id] },
+    })),
+  }));
+  await writeFile(join(OUT, "country-labels.json"), JSON.stringify(labels));
+}
+
 await fetchSources();
 await buildMapshaperLayers();
 await finishStates();
+await finishCountries();
 await report();

@@ -1,17 +1,21 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { FeatureCollection, MultiPolygon, Polygon } from "geojson";
+import type { FeatureCollection, GeometryCollection as GeoGeometryCollection, MultiPolygon, Polygon } from "geojson";
 import { neighbors } from "topojson-client";
 import { topology } from "topojson-server";
 import type { GeometryCollection } from "topojson-specification";
 import { CITIES } from "../data/cities";
 import { STATE_WASHES } from "../lib/palette";
+import { REGION_BOUNDS } from "../lib/camera";
 
 type States = FeatureCollection<Polygon | MultiPolygon, { name: string; colorIndex: number }>;
 
 const states: States = JSON.parse(
   readFileSync(join(import.meta.dir, "../public/geo/states.geojson"), "utf8"),
+);
+const countries: FeatureCollection<Polygon | MultiPolygon, { name: string; colorIndex: number; code: string }> = JSON.parse(
+  readFileSync(join(import.meta.dir, "../public/geo/countries.geojson"), "utf8"),
 );
 
 function rings(geometry: Polygon | MultiPolygon): number[][][] {
@@ -30,6 +34,13 @@ function insideRing(point: number[], ring: number[][]): boolean {
     }
   }
   return inside;
+}
+
+function contains(point: number[], geometry: Polygon | MultiPolygon): boolean {
+  const polygons = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
+  return polygons.some(([outer, ...holes]) =>
+    insideRing(point, outer) && !holes.some((hole) => insideRing(point, hole)),
+  );
 }
 
 /** Distance in degrees from the point to the nearest vertex of the state's rings. */
@@ -87,7 +98,7 @@ describe("cities", () => {
     // The tolerance absorbs coastlines and borders that the build simplifies.
     for (const city of CITIES) {
       const geometry = byName.get(city.state)!.geometry;
-      const inside = rings(geometry).some((ring) => insideRing(city.coordinates, ring));
+      const inside = contains(city.coordinates, geometry);
       const distance = inside ? 0 : nearestVertex(city.coordinates, geometry);
       expect(distance, `${city.name} is ${distance.toFixed(2)} degrees outside ${city.state}`).toBeLessThan(0.15);
     }
@@ -100,5 +111,52 @@ describe("cities", () => {
         expect(city.ancientName.devanagari).toMatch(/\p{Script=Devanagari}/u);
       }
     }
+  });
+});
+
+describe("countries.geojson", () => {
+  test("keeps the ocean outside Malé and removes coarse background land beyond Sri Lanka's coastline", () => {
+    const ocean: FeatureCollection<Polygon | MultiPolygon> = JSON.parse(
+      readFileSync(join(import.meta.dir, "../public/geo/ocean.geojson"), "utf8"),
+    );
+    const land: GeoGeometryCollection = JSON.parse(
+      readFileSync(join(import.meta.dir, "../public/geo/land.geojson"), "utf8"),
+    );
+    const male = [73.5044, 4.1747];
+    const offJaffna = [80.14134, 9.48869];
+    expect(ocean.features.some((feature) => contains(male, feature.geometry))).toBe(false);
+    expect(ocean.features.some((feature) => contains(offJaffna, feature.geometry))).toBe(true);
+    expect(land.geometries.some((geometry) => contains(offJaffna, geometry as Polygon | MultiPolygon))).toBe(false);
+    expect(countries.features.some((feature) => contains(male, feature.geometry))).toBe(true);
+  });
+
+  test("covers all eight countries within the regional camera bounds, including Maldives' southern islands", () => {
+    expect(countries.features.map((feature) => feature.properties.name).sort()).toEqual([
+      "Afghanistan", "Bangladesh", "Bhutan", "India", "Maldives", "Nepal", "Pakistan", "Sri Lanka",
+    ]);
+    const [west, south, east, north] = REGION_BOUNDS;
+    for (const feature of countries.features) {
+      expect(feature.properties.colorIndex).toBeGreaterThanOrEqual(0);
+      expect(feature.properties.colorIndex).toBeLessThan(STATE_WASHES.length);
+      const coordinates = rings(feature.geometry).flat();
+      expect(Math.min(...coordinates.map(([x]) => x))).toBeGreaterThanOrEqual(west);
+      expect(Math.max(...coordinates.map(([x]) => x))).toBeLessThanOrEqual(east);
+      expect(Math.min(...coordinates.map(([, y]) => y))).toBeGreaterThanOrEqual(south);
+      expect(Math.max(...coordinates.map(([, y]) => y))).toBeLessThanOrEqual(north);
+    }
+    const maldives = countries.features.find((feature) => feature.properties.code === "MDV")!;
+    expect(rings(maldives.geometry).flat().some(([, latitude]) => latitude < -0.5)).toBe(true);
+  });
+
+  test("preserves the official Indian outline's boundary coordinates", () => {
+    const outline: import("geojson").GeometryCollection = JSON.parse(
+      readFileSync(join(import.meta.dir, "../public/geo/india-outline.geojson"), "utf8"),
+    );
+    const india = countries.features.find((feature) => feature.properties.code === "IND")!;
+    // Polygon rings may begin at a different vertex after the country topology is joined.
+    const boundary = (geometry: Polygon | MultiPolygon) => new Set(
+      rings(geometry).map((ring) => JSON.stringify(ring.slice(0, -1).map((point) => point.join(",")).sort())),
+    );
+    expect(boundary(india.geometry)).toEqual(boundary(outline.geometries[0] as Polygon | MultiPolygon));
   });
 });

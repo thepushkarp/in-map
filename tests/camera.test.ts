@@ -1,21 +1,22 @@
 import { describe, expect, test } from "bun:test";
 import {
   MAX_BOUNDS,
-  INDIA_BOUNDS,
-  INDIA_FIT_PADDING,
+  REGION_BOUNDS,
+  REGION_FIT_PADDING,
   panelOffset,
 } from "../lib/camera";
 
 describe("camera", () => {
   test.each([
-    [667, 375],
-    [844, 390],
-  ])("allows India to fit within the pan bounds at %i×%i", (width, height) => {
+    [320, 844],
+    [844, 320],
+    [1470, 937],
+  ])("allows the subcontinent to fit within the pan bounds at %i×%i", (width, height) => {
     // Normalized Web Mercator coordinates let us calculate the padded fit without a map or DOM.
     const mercatorY = (latitude: number) =>
       (1 - Math.asinh(Math.tan((latitude * Math.PI) / 180)) / Math.PI) / 2;
-    const [west, south, east, north] = INDIA_BOUNDS;
-    const { top, bottom, left, right } = INDIA_FIT_PADDING;
+    const [west, south, east, north] = REGION_BOUNDS;
+    const { top, bottom, left, right } = REGION_FIT_PADDING;
     const fitZoom = Math.log2(
       Math.min(
         (width - left - right) / (512 * ((east - west) / 360)),

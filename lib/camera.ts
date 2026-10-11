@@ -1,8 +1,8 @@
-/** [west, south, east, north] enclosing every state and union territory, with a margin for the islands. */
-export const INDIA_BOUNDS: [number, number, number, number] = [68, 6.5, 97.5, 37.5];
+/** [west, south, east, north] enclosing all eight countries, including the southern Maldives. */
+export const REGION_BOUNDS: [number, number, number, number] = [60, -1, 98, 39];
 
-/** Wider than India for landscape framing, but inside the surrounding land data so no clipped edge shows. */
-export const MAX_BOUNDS: [number, number, number, number] = [30, -8, 136, 48];
+/** Wider than the region for landscape framing, inside the surrounding land data. */
+export const MAX_BOUNDS: [number, number, number, number] = [0, -32, 172, 68];
 
 export const MAX_ZOOM = 10;
 
@@ -12,8 +12,8 @@ export const CITY_TIER_ZOOM = { 2: 4.8, 3: 5.6 } as const;
 /** Zoom a city is flown to; the camera never zooms out to reach it. */
 export const CITY_FOCUS_ZOOM = { 1: 6, 2: 6.5, 3: 7 } as const;
 
-/** Space kept around India when the whole country is framed; the extra top clears the title plate. */
-export const INDIA_FIT_PADDING = { top: 64, bottom: 24, left: 24, right: 24 };
+/** The extra top space clears the title plate, which wraps on narrow screens. */
+export const REGION_FIT_PADDING = { top: 80, bottom: 24, left: 24, right: 24 };
 
 /** Must match `--panel-width` in app/globals.css and the breakpoint in PlacePanel.module.css. */
 const PANEL_WIDTH = 380;

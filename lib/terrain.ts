@@ -1,9 +1,8 @@
-import { MAX_BOUNDS } from "./camera";
-
 // Bump the version when refreshing tile bytes; these URLs are cached as immutable assets.
 export const TERRAIN_PATH = "/terrain/mapzen-v1";
 export const TERRAIN_MAX_ZOOM = 6;
-export const TERRAIN_BOUNDS = MAX_BOUNDS;
+/** Relief covers the subcontinent and its surroundings; distant pan context stays flat. */
+export const TERRAIN_BOUNDS: [number, number, number, number] = [30, -8, 136, 48];
 
 export type TerrainTile = { z: number; x: number; y: number };
 

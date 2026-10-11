@@ -29,7 +29,7 @@ export default memo(function CityMarker({ city, selected, onSelect }: Props) {
         onClick={() => onSelect(selected ? null : city.id)}
       >
         <span className={styles.dot} aria-hidden="true" />
-        <span className={styles.cityName} aria-hidden="true">
+        <span className={styles.cityName} data-map-label aria-hidden="true">
           {city.name}
         </span>
       </button>

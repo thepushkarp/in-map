@@ -64,7 +64,31 @@ const byName = (name: string) => {
   return feature;
 };
 
+function contains(geometry: Geometry, [x, y]: number[]): boolean {
+  const inRing = (ring: number[][]) => {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, yi] = ring[i];
+      const [xj, yj] = ring[j];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  };
+  return polygonsOf(geometry).some(([outer, ...holes]) => inRing(outer) && !holes.some(inRing));
+}
+
 describe("official boundary extent", () => {
+  test("retains the claimed northern territories and both ends of Arunachal Pradesh", () => {
+    const regions = [
+      { name: "Jammu & Kashmir", points: [[73.47, 34.37], [73.75, 33.15]] }, // Muzaffarabad, Mirpur
+      { name: "Ladakh", points: [[74.29, 35.92], [75.63, 35.3], [79.5, 35.1]] }, // Gilgit, Skardu, Aksai Chin
+      { name: "Arunachal Pradesh", points: [[91.87, 27.58], [97.02, 28.13]] }, // Tawang, Walong
+    ];
+    for (const { name, points } of regions) {
+      for (const point of points) expect(contains(byName(name).geometry, point), `${name}: ${point}`).toBe(true);
+    }
+  });
+
   test("states total within 0.3% of India's official area of 3,287,263 km2", () => {
     const km2 =
       states.features.reduce(

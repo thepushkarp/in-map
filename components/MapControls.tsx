@@ -25,7 +25,7 @@ export default function MapControls({ onZoomIn, onZoomOut, onReset, scaleLabelRe
             <path d="M4 10h12" stroke="currentColor" strokeWidth="1.8" fill="none" />
           </svg>
         </button>
-        <button type="button" onClick={onReset} aria-label="Show all of India" title="Show all of India">
+        <button type="button" onClick={onReset} aria-label="Show the whole subcontinent" title="Show the whole subcontinent">
           <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
             <path
               d="M4 8V4h4M16 8V4h-4M4 12v4h4M16 12v4h-4"
@@ -39,7 +39,7 @@ export default function MapControls({ onZoomIn, onZoomOut, onReset, scaleLabelRe
 
       {/* Decorative for assistive tech: a distance with no map to relate it to carries no meaning. */}
       <div className={styles.scale} aria-hidden="true">
-        <span ref={scaleLabelRef} className={styles.scaleLabel} />
+        <span ref={scaleLabelRef} className={styles.scaleLabel} data-map-label />
         <span className={styles.scaleBar} />
       </div>
     </div>
