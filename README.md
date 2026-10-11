@@ -52,6 +52,8 @@ A selected city lives in the URL (`?place=prayagraj`), so any card can be shared
 
 Browsers and builds do not contact AWS for terrain. Vercel serves the committed tiles alongside the map layers; versioned terrain URLs have a one-year immutable cache. If terrain is unavailable, boundaries, rivers, cities and interactions still work without relief shading. Failed boundary or ocean layers instead show the map's retry message.
 
+Startup waits for the smaller country/state boundary layers. Large land, ocean and terrain assets continue downloading while the map remains usable, so a slow ocean transfer cannot trigger the 30-second startup timeout.
+
 To download a new terrain snapshot, change `TERRAIN_PATH` to a new version in `lib/terrain.ts`, then run `bun run fetch:terrain`. The downloader validates cached and downloaded PNGs, retries failed requests, and writes each tile atomically. Review and commit the new snapshot before deploying. Keep existing versioned tile bytes unchanged while browsers can still cache their URLs.
 
 Before a planned data refresh, run `bun run check:terrain`. It compares SHA-256 hashes against AWS, lists changed tile paths, and exits with status 1 if differences exist. An upstream failure is reported as a failed check, not as a match. This checks byte changes, not whether an upstream dataset is geographically more accurate.
@@ -64,7 +66,7 @@ The ocean mask uses these same coastlines without further simplification during 
 
 The initial view and reset button frame all eight countries. The camera has no regional pan clamp: restricting the whole viewport would force a closer zoom in short, wide windows and crop the region. Clicking the compass restores north-up without changing the map's centre or zoom.
 
-Map labels use dark ink over land and light ink over the sea. Their backgrounds are sampled from the rendered ocean layer after camera movement and source loading; coastlines use the majority of three samples across each label.
+Map labels use dark ink over light fills and light ink over the sea background. Their backgrounds are sampled from the topmost rendered fill after camera movement and surface loading; coastlines use the majority of three samples across each label. Contrast remains correct while context assets are downloading.
 
 ## Adding places
 

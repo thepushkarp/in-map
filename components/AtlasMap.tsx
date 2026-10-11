@@ -46,7 +46,9 @@ const COUNTRY_LABELS = countryLabelData as { name: string; coordinates: [number,
 
 /** How long the map may take to start before it is declared failed; slow connections need several seconds. */
 const LOAD_TIMEOUT_MS = 30_000;
-const REQUIRED_SOURCES = [STATES_SOURCE, COUNTRIES_SOURCE, "ocean"];
+const STARTUP_SOURCES = [STATES_SOURCE, COUNTRIES_SOURCE];
+const SURFACE_SOURCES = [...STARTUP_SOURCES, "land", "ocean"];
+const SURFACE_LAYERS = [STATES_FILL_LAYER, "countries-fill", "land", "ocean"];
 
 // Built once: a new style object would make the map re-diff its whole style.
 const MAP_STYLE = buildMapStyle();
@@ -94,7 +96,7 @@ export default function AtlasMap() {
   );
 
   // A stalled start (for example a worker script that never loads) raises no map error, so give up
-  // after a generous wait. Boundaries and the ocean mask are required for a readable map.
+  // after a generous wait. Large context layers must not delay usable country/state boundaries.
   useEffect(() => {
     if (failure) return;
     const timer = window.setTimeout(() => {
@@ -105,10 +107,11 @@ export default function AtlasMap() {
 
   const onMapError = useCallback((event: ErrorEvent) => {
     console.error("[atlas] map error:", event.error);
-    // A null target means the map could not be created. Boundary and ocean sources are required;
-    // other sources (the terrain tiles above all) are optional.
+    // A null target means the map could not be created. An explicit boundary or ocean error
+    // needs a retry; slow context downloads are allowed to continue after startup.
     const sourceId = "sourceId" in event ? event.sourceId : undefined;
-    if (event.target === null || (typeof sourceId === "string" && REQUIRED_SOURCES.includes(sourceId))) setFailure("load");
+    if (event.target === null || (typeof sourceId === "string" &&
+        (STARTUP_SOURCES.includes(sourceId) || sourceId === "ocean"))) setFailure("load");
   }, []);
 
   const select = useCallback((id: string | null) => {
@@ -195,7 +198,10 @@ export default function AtlasMap() {
           rect.left + rect.width * fraction - viewport.left,
           rect.top + rect.height / 2 - viewport.top,
         ];
-        if (map.queryRenderedFeatures(point, { layers: ["ocean"] }).length) water++;
+        // Features arrive topmost first. An empty result is the sea background, including
+        // while the larger land and ocean assets are still downloading.
+        const surface = map.queryRenderedFeatures(point, { layers: SURFACE_LAYERS })[0]?.layer.id;
+        if (!surface || surface === "ocean") water++;
       }
       label.dataset.surface = water >= 2 ? "dark" : "light";
     }
@@ -219,14 +225,14 @@ export default function AtlasMap() {
     [syncZoom, syncScale],
   );
 
-  // Mark the map ready and focus shared links without waiting for optional terrain tiles.
+  // Mark the map ready and focus shared links while context and terrain continue downloading.
   // MapLibre's `load` and `idle` events wait for every source.
   const onSourceData = useCallback(
     (event: MapSourceDataEvent) => {
-      if (event.sourceId === "ocean" && event.isSourceLoaded) syncLabelContrast();
-      if (revealed.current || !event.isSourceLoaded || !REQUIRED_SOURCES.includes(event.sourceId)) return;
+      if (event.isSourceLoaded && SURFACE_SOURCES.includes(event.sourceId)) syncLabelContrast();
+      if (revealed.current || !event.isSourceLoaded || !STARTUP_SOURCES.includes(event.sourceId)) return;
       loadedSources.current.add(event.sourceId);
-      if (loadedSources.current.size < REQUIRED_SOURCES.length) return;
+      if (loadedSources.current.size < STARTUP_SOURCES.length) return;
       revealed.current = true;
       const map = event.target;
 
