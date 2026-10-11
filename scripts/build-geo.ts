@@ -49,6 +49,7 @@ const LAND_BBOX = [-8, -36, 180, 74];
  * The ocean spans the world, not LAND_BBOX, so relief remains hidden outside the land polygons.
  */
 const WORLD_BBOX = [-180, -85, 180, 85];
+const OCEAN_BAND_COUNT = 8;
 const RIVER_BBOX = [58, -1, 102, 40];
 /**
  * State polygons are simplified in two independent parts. Rings smaller than SMALL_RING_AREA_KM2
@@ -217,18 +218,26 @@ async function buildMapshaperLayers() {
     ...geojson(join(OUT, "rivers.geojson")),
   );
 
-  // A property on the bbox makes mapshaper write a FeatureCollection instead of a bare
-  // GeometryCollection. The coverage layer holds no attributes so the merge cannot conflict.
+  // Separate longitude bands keep island holes in independent polygons. MapLibre retains at
+  // most 500 rings per polygon; one world polygon loses small Maldives islands at low zoom.
+  // The coverage layer holds no attributes so the merge cannot conflict.
   const [west, south, east, north] = WORLD_BBOX;
   await writeFile(
     join(WORK, "bbox.geojson"),
     JSON.stringify({
-      type: "Feature",
-      properties: { name: "ocean" },
-      geometry: {
-        type: "Polygon",
-        coordinates: [[[west, south], [east, south], [east, north], [west, north], [west, south]]],
-      },
+      type: "FeatureCollection",
+      features: Array.from({ length: OCEAN_BAND_COUNT }, (_, index) => {
+        const left = west + index * (east - west) / OCEAN_BAND_COUNT;
+        const right = west + (index + 1) * (east - west) / OCEAN_BAND_COUNT;
+        return {
+          type: "Feature",
+          properties: { name: "ocean" },
+          geometry: {
+            type: "Polygon",
+            coordinates: [[[left, south], [right, south], [right, north], [left, north], [left, south]]],
+          },
+        };
+      }),
     }),
   );
   await mapshaper(

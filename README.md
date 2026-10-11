@@ -60,7 +60,7 @@ For boundaries and rivers, `build:geo` reuses `.cache/geo/`. Move that cache asi
 
 Small Indian islands are simplified separately from large polygons. Country polygons use a 300-metre simplification tolerance to retain Maldives' islands, which are also included in the ocean mask so their fills remain visible.
 
-The ocean mask uses these same coastlines without further simplification during rendering. Extra tile simplification can corrupt island holes and draw ocean strips over land.
+The ocean mask uses these same coastlines without further simplification during rendering. Extra tile simplification can corrupt island holes and draw ocean strips over land. Separate longitude bands keep island holes below the renderer's per-polygon ring limit in the regional view.
 
 The initial view and reset button frame all eight countries. Clicking the compass restores north-up without changing the map's centre or zoom.
 
