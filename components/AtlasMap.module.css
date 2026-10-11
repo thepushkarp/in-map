@@ -249,6 +249,9 @@
   padding: 0.9rem 1.1rem 1.1rem;
   border: 1px solid var(--lamp-black);
   background: var(--kaolin);
+  max-height: calc(100dvh - 2 * var(--controls-inset) - 44px - 8px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .creditsHeader {
@@ -306,5 +309,11 @@
   .root[data-panel-open="true"] .column,
   .root[data-panel-open="true"] .credits {
     bottom: calc(var(--sheet-height) + var(--controls-inset));
+  }
+
+  /* The popover opens above the raised button; keep its close button and links within the
+     visible map even when a landscape viewport leaves only a small strip above the sheet. */
+  .root[data-panel-open="true"] .creditsPopover {
+    max-height: calc(100dvh - var(--sheet-height) - 2 * var(--controls-inset) - 44px - 8px);
   }
 }
