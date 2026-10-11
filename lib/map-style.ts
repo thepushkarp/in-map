@@ -41,7 +41,7 @@ export function buildMapStyle(): StyleSpecification {
         type: "geojson",
         data: "/geo/states.geojson",
         attribution:
-          "State boundaries: DataMeet (CC BY 4.0), matching the official external boundary of India",
+          'State boundaries: <a href="https://datameet.org/" target="_blank" rel="noopener">DataMeet</a> (CC BY 4.0), simplified',
       },
       outline: { type: "geojson", data: "/geo/india-outline.geojson" },
       ocean: { type: "geojson", data: "/geo/ocean.geojson" },
@@ -54,7 +54,8 @@ export function buildMapStyle(): StyleSpecification {
         tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
         tileSize: 256,
         maxzoom: 12,
-        attribution: "Terrain: Mapzen / AWS Terrain Tiles",
+        attribution:
+          'Terrain: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen and AWS Terrain Tiles</a>',
       },
     },
     layers: [

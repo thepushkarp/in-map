@@ -5,7 +5,11 @@ export const INDIA_BOUNDS: [number, number, number, number] = [68, 6.5, 97.5, 37
 export const MAX_BOUNDS: [number, number, number, number] = [46, -8, 114, 48];
 
 export const MAX_ZOOM = 10;
-export const ABSOLUTE_MIN_ZOOM = 3.5;
+/**
+ * Low enough for a phone-width screen to frame all of India (about zoom 3.0 at 390px); a higher
+ * floor would crop it. `minZoomFor` raises the floor for wider screens.
+ */
+export const ABSOLUTE_MIN_ZOOM = 2.8;
 
 /** Zoom level at which each tier of city marker appears. Tier 1 (metros) is always shown. */
 export const CITY_TIER_ZOOM = { 2: 4.8, 3: 5.6 } as const;

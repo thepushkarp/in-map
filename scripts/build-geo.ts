@@ -8,11 +8,12 @@
  * Boundary authority: state polygons come from DataMeet `States/Admin2`, which follows India's
  * official external boundary (full J&K and Ladakh including Gilgit-Baltistan and Aksai Chin, and
  * all of Arunachal Pradesh). Its dissolved outline was compared with the Survey of India outline
- * in DataMeet `Country/india-soi.geojson`: the areas agree within 0.2%, and the residual is
- * coastal slivers (Rann of Kachchh, Lakshadweep, deltas), not the northern claim lines. The map
- * deliberately has one version of the boundary: no dashed "disputed" styling and no
- * neighbouring-country borders or labels. The neighbour layer is plain land fill drawn beneath the
- * states, which cover the whole official extent.
+ * in DataMeet `Country/india-soi.geojson` (Survey of India data as digitised by DataMeet): the net
+ * area differs by about 0.07% and the two outlines disagree on about 0.4% of the area in total.
+ * That residual is coastal slivers (Rann of Kachchh, Lakshadweep, deltas), not the northern claim
+ * lines. The map deliberately has one version of the boundary: no dashed "disputed" styling and
+ * no neighbouring-country borders or labels. The neighbour layer is plain land fill drawn beneath
+ * the states, which cover the whole official extent.
  *
  * Output layers:
  *   states.geojson         36 states/UTs with numeric ids, `name` and `colorIndex`
@@ -57,6 +58,12 @@ const RIVER_BBOX = [58, 2, 102, 40];
  * Together the parts keep states.geojson near 250 KB at 0.001° precision.
  */
 const SMALL_RING_AREA_KM2 = 100;
+/**
+ * Simplifying the large and small parts separately leaves slivers where they meet (about 245 of
+ * them), which would show as holes in the washes and as stray rings in the national outline.
+ * Gaps below this area are filled; the legitimate enclaves are far larger.
+ */
+const GAP_FILL_AREA = "10km2";
 const LARGE_RING_SIMPLIFY = "1.1%";
 const SMALL_RING_TOLERANCE_M = 300;
 const MAX_RIVER_SCALERANK = 7;
@@ -156,6 +163,7 @@ async function buildMapshaperLayers() {
     "-i", join(WORK, "large.geojson"), join(WORK, "small.geojson"), "combine-files",
     "-merge-layers", "target=large,small", "name=states",
     "-dissolve", "fields=name",
+    "-clean", `gap-fill-area=${GAP_FILL_AREA}`,
     ...geojson(join(WORK, "states.geojson")),
   );
 

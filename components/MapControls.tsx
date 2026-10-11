@@ -1,7 +1,6 @@
 "use client";
 
 import type { RefObject } from "react";
-import { SCALE_WIDTH_PX } from "@/lib/scale";
 import styles from "./AtlasMap.module.css";
 
 type Props = {
@@ -41,7 +40,7 @@ export default function MapControls({ onZoomIn, onZoomOut, onReset, scaleLabelRe
       {/* Decorative for assistive tech: a distance with no map to relate it to carries no meaning. */}
       <div className={styles.scale} aria-hidden="true">
         <span ref={scaleLabelRef} className={styles.scaleLabel} />
-        <span className={styles.scaleBar} style={{ width: SCALE_WIDTH_PX }} />
+        <span className={styles.scaleBar} />
       </div>
     </div>
   );

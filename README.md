@@ -42,7 +42,7 @@ A selected city lives in the URL (`?place=prayagraj`), so any card can be shared
 
 `bun run build:geo` produces the layers in `public/geo/`:
 
-- **States and union territories:** DataMeet `States/Admin2` (CC BY 4.0). Its outline matches the Survey of India outline of India within 0.2% of area; the differences are coastal slivers. The map shows one version of the boundary: no dashed or "disputed" styling and no neighbouring-country borders or labels.
+- **States and union territories:** DataMeet `States/Admin2` (CC BY 4.0). Its outline was checked against DataMeet's digitisation of the Survey of India outline: the net area differs by about 0.07% and the outlines disagree on about 0.4% of the area in total, all of it coastal slivers rather than the northern borders. The map shows one version of the boundary: no dashed or "disputed" styling and no neighbouring-country borders or labels.
 - **Land and rivers:** Natural Earth (public domain).
 - **Relief:** hillshade drawn in the browser from AWS Terrain Tiles (Terrarium encoding). These tiles load slowly from some regions, so relief fills in after the rest of the map.
 

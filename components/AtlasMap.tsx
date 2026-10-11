@@ -31,7 +31,7 @@ import {
   STATES_SOURCE,
   STATES_WASH_OPACITY,
 } from "@/lib/map-style";
-import { scaleLabel } from "@/lib/scale";
+import { SCALE_WIDTH_PX, scaleLabel } from "@/lib/scale";
 import CityMarker from "./CityMarker";
 import MapControls from "./MapControls";
 import PlacePanel from "./PlacePanel";
@@ -97,11 +97,18 @@ export default function AtlasMap() {
   const focusCity = useCallback((city: City) => {
     const map = mapRef.current;
     if (!map) return;
-    map.flyTo({
-      center: city.coordinates,
-      zoom: Math.max(map.getZoom(), CITY_FOCUS_ZOOM[city.tier]),
-      offset: panelOffset(),
-    });
+    const zoom = Math.max(map.getZoom(), CITY_FOCUS_ZOOM[city.tier]);
+
+    // The city should end up in the middle of the part of the map the panel leaves visible. That
+    // is done by moving the camera centre by hand: `flyTo`'s own `offset` option is ignored under
+    // prefers-reduced-motion, which would leave the city beneath the panel. At the target zoom the
+    // city sits `offset` pixels from the centre, which is offset / 2^(zoom change) pixels in the
+    // current view.
+    const [offsetX, offsetY] = panelOffset();
+    const scale = 2 ** (zoom - map.getZoom());
+    const cityPoint = map.project(city.coordinates);
+    const center = map.unproject([cityPoint.x - offsetX / scale, cityPoint.y - offsetY / scale]);
+    map.flyTo({ center, zoom });
   }, []);
 
   useEffect(() => {
@@ -204,8 +211,10 @@ export default function AtlasMap() {
           anchor="center"
           style={{ pointerEvents: "none" }}
         >
+          {/* Decorative: the place panel names the state, and 36 bare labels would clutter reading order. */}
           <span
             className={styles.stateLabel}
+            aria-hidden="true"
             style={{ "--min-zoom": state.minZoom } as React.CSSProperties}
           >
             {state.label}
@@ -216,7 +225,14 @@ export default function AtlasMap() {
   );
 
   return (
-    <div ref={rootRef} className={styles.root} data-city-tier="1" data-panel-open={selected !== null}>
+    <div
+      ref={rootRef}
+      className={styles.root}
+      data-city-tier="1"
+      data-panel-open={selected !== null}
+      // Shared by the zoom buttons, the scale bar and the attribution's width limit.
+      style={{ "--controls-width": `${SCALE_WIDTH_PX}px` } as React.CSSProperties}
+    >
       <Map
         ref={mapRef}
         mapLib={MAP_LIB}
@@ -227,6 +243,7 @@ export default function AtlasMap() {
         maxBounds={MAX_BOUNDS}
         dragRotate={false}
         touchPitch={false}
+        maxPitch={0}
         attributionControl={false}
         interactiveLayerIds={[STATES_FILL_LAYER]}
         onMove={onMove}

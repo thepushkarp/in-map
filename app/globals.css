@@ -44,9 +44,12 @@ button {
   color: inherit;
 }
 
+/* Lapis clears 3:1 against kaolin and every state wash (hartal reaches only about 1.5 to 2.1).
+   The kaolin ring in the offset gap keeps the outline visible over the lapis sea as well. */
 :focus-visible {
-  outline: 2px solid var(--hartal);
+  outline: 2px solid var(--lapis);
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--kaolin);
 }
 
 .map-loading {

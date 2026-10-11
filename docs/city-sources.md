@@ -11,6 +11,20 @@ Wikipedia pages are listed only as pointers to the scholarship they cite, never 
 
 **Gupta-era conversion.** The Gupta era is generally reckoned from 319/320 CE. Britannica dates it from 320 and ties it to Chandra Gupta I's coronation or marriage. Other historians (Sircar, Majumdar) argue the epoch may instead mark Samudragupta's accession. A Gupta year N falls in roughly N + 319/320 CE, and the exact CE year depends on the month. The map text therefore says "about". Sources: [Britannica Scholars, Chandra Gupta I](https://kids.britannica.com/scholars/article/Chandra-Gupta-I/19968); Bhandarkar in [Epigraphia Indica XXI](https://jainqq.org/pagetext/Epigraphia_Indica_Vol_21/032575/16), which converts via Saka + 241; [pointer: Wikipedia, Chandragupta I](https://en.wikipedia.org/wiki/Chandragupta_I).
 
+## Wording softened after an independent review
+
+A second review compared each card with this file and found claims stronger than their sources. The cards were changed to match; the claims below were removed or weakened, so some source lines further down support more than the card now says.
+
+- **Ajanta:** the murals are dated "largely to the 5th and 6th centuries" (UNESCO), not the 5th century alone, and "famous" and "most of" are gone.
+- **Mathura:** the pillar's date is "read as about 380 CE", and the claim that it is one of the earliest dated records of the reign was dropped (no source line).
+- **Ujjain:** the annexation is "generally thought" rather than stated flatly; one hedge per claim.
+- **Nalanda:** "largest of its time" was dropped.
+- **Sanchi:** "one of the oldest Buddhist sites in India" was dropped (no source line).
+- **Chandigarh:** Le Corbusier "took over the plan in 1951"; the plan was begun by others.
+- **Madurai:** "built around the Meenakshi Temple" became "home to the Meenakshi Temple".
+- **Delhi:** Old Delhi was begun in 1639; "built in the 1640s" overstated it.
+- **Dispur:** the pillar text praises Samudragupta; it is not his own inscription. The "around 400 CE" date for Kamarupa's capital was dropped.
+
 ## Needs PC's review
 
 These claims are disputed, rest on a single source, or involve a judgement call:

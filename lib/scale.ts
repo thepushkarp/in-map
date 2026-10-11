@@ -1,5 +1,8 @@
-/** Width of the scale bar. It never changes; only the distance printed beside it does. */
-export const SCALE_WIDTH_PX = 96;
+/**
+ * Width of the scale bar, and of the zoom buttons above it, which share one column. It never
+ * changes; only the distance printed above the bar does. Wide enough for a label like "390 km".
+ */
+export const SCALE_WIDTH_PX = 56;
 
 const EARTH_CIRCUMFERENCE_M = 40_075_016.686;
 /** MapLibre's raster-style tile size: the world is this many pixels wide at zoom 0. */

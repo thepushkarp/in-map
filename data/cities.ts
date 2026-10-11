@@ -36,7 +36,7 @@ export const CITIES: readonly City[] = [
     tier: 1,
     ancientName: { latin: "Indraprastha", devanagari: "इन्द्रप्रस्थ" },
     summary:
-      "India's capital territory, on the Yamuna. It takes in Old Delhi, the walled city Shah Jahan built in the 1640s, and New Delhi, the planned capital inaugurated in 1931.",
+      "India's capital territory, on the Yamuna. It takes in Old Delhi, the walled city Shah Jahan began in 1639, and New Delhi, the planned capital inaugurated in 1931.",
     significance:
       "The Iron Pillar in the Qutb complex carries an undated Sanskrit inscription of a king named Chandra. Most scholars identify him with Chandragupta II; a minority prefer Samudragupta. The pillar was brought here from elsewhere. Tradition places the Pandavas' city of Indraprastha at the Purana Qila, where excavations have found layers older than the Mauryas but no proof of the epic link.",
   },
@@ -120,9 +120,9 @@ export const CITIES: readonly City[] = [
     tier: 2,
     ancientName: { latin: "Pragjyotishpura", devanagari: "प्राग्ज्योतिषपुर" },
     summary:
-      "Assam's seat of government since the early 1970s. Dispur lies within the city of Guwahati, on the Brahmaputra.",
+      "Assam's seat of government since the early 1970s. Dispur lies within the city of Guwahati, which stands on the Brahmaputra.",
     significance:
-      "Samudragupta's inscription on the Allahabad Pillar names Kamarupa among the frontier kingdoms whose rulers paid him taxes and homage. Around 400 CE the capital of Kamarupa was Pragjyotishpura, which is identified with Guwahati.",
+      "The Allahabad Pillar carries a Sanskrit text praising Samudragupta. It names Kamarupa among the frontier kingdoms whose rulers paid him taxes and homage. The capital of Kamarupa, Pragjyotishpura, is identified with Guwahati.",
   },
   {
     id: "patna",
@@ -179,7 +179,7 @@ export const CITIES: readonly City[] = [
     coordinates: [76.779, 30.733],
     tier: 2,
     summary:
-      "Le Corbusier designed this planned city from 1951. Since 1966 it has been a union territory and the shared capital of Punjab and Haryana. Its Capitol Complex is a UNESCO World Heritage site.",
+      "Le Corbusier took over the plan for this new city in 1951. Since 1966 it has been a union territory and the shared capital of Punjab and Haryana. Its Capitol Complex is a UNESCO World Heritage site.",
   },
   {
     id: "shimla",
@@ -217,7 +217,7 @@ export const CITIES: readonly City[] = [
     summary:
       "Bhopal, the state capital, is built around lakes, among them the Upper Lake, created in the 11th century. The Bhimbetka rock shelters, a UNESCO World Heritage site, lie about 45 km to the south-east.",
     significance:
-      "On the railing of the Great Stupa at Sanchi, about 40 km away, an inscription records a gift by an officer of Chandragupta II. It is dated year 93 of the Gupta era, about 412 CE. Nearby stands Temple 17, small and flat-roofed, among the earliest surviving Gupta-period temples. Sanchi itself is one of the oldest Buddhist sites in India.",
+      "On the railing of the Great Stupa at Sanchi, about 40 km away, an inscription records a gift by an officer of Chandragupta II. It is dated year 93 of the Gupta era, about 412 CE. Nearby stands Temple 17, small and flat-roofed, among the earliest surviving Gupta-period temples.",
   },
   {
     id: "imphal",
@@ -416,7 +416,7 @@ export const CITIES: readonly City[] = [
     summary:
       "Revered in Hinduism as the birthplace of Krishna, Mathura lies on the Yamuna about 40 km north-west of Agra.",
     significance:
-      "Mathura was a leading centre of sculpture, best known for its red sandstone images of the Kushan and Gupta periods. In 1928 a small pillar was found here with an inscription of Chandragupta II, dated year 61 of the Gupta era (about 380 CE). It is one of the earliest dated records of his reign, and notes a dedication by a Shaiva teacher, a follower of Shiva.",
+      "Mathura was a centre of sculpture, best known for its red sandstone images of the Kushan and Gupta periods. In 1928 a small pillar was found here with an inscription of Chandragupta II, dated year 61 of the Gupta era and read as about 380 CE. It records a dedication by a Shaiva teacher, a follower of Shiva.",
   },
   {
     id: "ujjain",
@@ -428,7 +428,7 @@ export const CITIES: readonly City[] = [
     summary:
       "Ujjain stands on the Shipra river and is one of the seven sacred cities of Hinduism. Ancient Indian astronomers used the meridian through the city as their prime meridian; the historian V. A. Smith called it “the Indian Greenwich”.",
     significance:
-      "Ujjayini was the capital of the ancient kingdom of Avanti. Around 400 CE Chandragupta II defeated the Western Kshatrapas, and the victory brought the city under Gupta rule. Some historians think it then served as a second capital. Later tradition places the legendary king Vikramaditya, often linked to Chandragupta II, and the poet Kalidasa in Ujjain; neither link is firmly established.",
+      "Ujjayini was the capital of the ancient kingdom of Avanti. Around 400 CE Chandragupta II defeated the Western Kshatrapas, rulers of western India, and Ujjain is generally thought to have passed to the Guptas. Some historians think it then served as a second capital. Later tradition places the king Vikramaditya, often linked to Chandragupta II, and the poet Kalidasa in Ujjain; neither link is firmly established.",
   },
   {
     id: "vidisha",
@@ -464,7 +464,7 @@ export const CITIES: readonly City[] = [
     summary:
       "Rajgir sits in a valley surrounded by hills. As Rajagriha it was the capital of Magadha before Pataliputra, and the Buddha often stayed here.",
     significance:
-      "Nalanda, a short distance to the north, grew into the largest Buddhist monastic centre of its time. Excavations date its monasteries to the 5th century. The pilgrim Xuanzang names their founder as a king Shakraditya, usually identified with the Gupta ruler Kumaragupta I.",
+      "Nalanda, a short distance to the north, became a Buddhist monastic centre. Excavations date its monasteries to the 5th century. The pilgrim Xuanzang names their founder as a king Shakraditya, usually identified with the Gupta ruler Kumaragupta I.",
   },
   {
     id: "kanchipuram",
@@ -485,7 +485,7 @@ export const CITIES: readonly City[] = [
     coordinates: [78.119, 9.925],
     tier: 3,
     summary:
-      "Madurai is built around the Meenakshi Temple, on the Vaigai river. It was the capital of the Pandya kings and is described in early Tamil (Sangam) poetry.",
+      "Madurai lies on the Vaigai river and is home to the Meenakshi Temple. It was the capital of the Pandya kings and is described in early Tamil (Sangam) poetry.",
   },
   {
     id: "chhatrapati-sambhajinagar",
@@ -496,7 +496,7 @@ export const CITIES: readonly City[] = [
     summary:
       "Until 2023 the city was called Aurangabad, after the Mughal emperor Aurangzeb. It is the usual base for visiting the Ajanta and Ellora caves.",
     significance:
-      "Most of the famous murals in the Ajanta caves, about 100 km to the north-east, were painted in the 5th century. That was the second phase of work at the site, under the Vatsagulma branch of the Vakataka dynasty; the first began around the 2nd century BCE. Another Vakataka branch was allied to the Guptas: Chandragupta II's daughter Prabhavatigupta married Rudrasena II of that branch.",
+      "The painted murals of the Ajanta caves, about 100 km to the north-east, date largely to the 5th and 6th centuries. This second phase of work at the site was under the Vatsagulma branch of the Vakataka dynasty; the first began around the 2nd century BCE. Another Vakataka branch was allied to the Guptas: Chandragupta II's daughter Prabhavatigupta married Rudrasena II of that branch.",
   },
 ];
 
