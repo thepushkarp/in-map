@@ -20,10 +20,8 @@ import {
   CITY_TIER_ZOOM,
   INDIA_BOUNDS,
   INDIA_FIT_PADDING,
-  isDesktopWidth,
   MAX_BOUNDS,
   MAX_ZOOM,
-  minZoomFor,
   panelOffset,
 } from "@/lib/camera";
 import {
@@ -86,9 +84,8 @@ export default function AtlasMap() {
     selectedRef.current = selected;
   }, [selected]);
 
-  // Window size and WebGL support are only read here, on the client, because this component is
+  // WebGL support is only read here, on the client, because this component is
   // never server-rendered.
-  const [minZoom, setMinZoom] = useState(() => minZoomFor(window.innerWidth));
   const [failure, setFailure] = useState<MapFailureReason | null>(() =>
     webglAvailable() ? null : "webgl",
   );
@@ -133,7 +130,7 @@ export default function AtlasMap() {
     // prefers-reduced-motion, which would leave the city beneath the panel. At the target zoom the
     // city sits `offset` pixels from the centre, which is offset / 2^(zoom change) pixels in the
     // current view.
-    const [offsetX, offsetY] = panelOffset();
+    const [offsetX, offsetY] = panelOffset(window.innerWidth, window.innerHeight);
     const scale = 2 ** (zoom - map.getZoom());
     const cityPoint = map.project(city.coordinates);
     const center = map.unproject([cityPoint.x - offsetX / scale, cityPoint.y - offsetY / scale]);
@@ -144,23 +141,14 @@ export default function AtlasMap() {
     if (selected) focusCity(selected);
   }, [selected, focusCity]);
 
-  // The zoom floor depends on the window width, so follow resizes and rotation. Setting an
-  // unchanged number does not re-render, so dragging a window edge costs nothing until the floor moves.
-  useEffect(() => {
-    const onResize = () => setMinZoom(minZoomFor(window.innerWidth));
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-
-  // Crossing the breakpoint turns the panel from a side drawer into a bottom sheet (or back), so an
-  // open place is centred again for the new layout; resizing within one layout leaves it alone.
+  // Re-centre an open place when the panel's offset changes, including bottom-sheet height changes.
   // This listens to the map's own resize event, not the window's: a fly-to started before the map
   // has adopted its new size lands on the old centre point.
-  const wasDesktop = useRef(isDesktopWidth(window.innerWidth));
+  const lastPanelOffset = useRef(panelOffset(window.innerWidth, window.innerHeight));
   const onMapResize = useCallback(() => {
-    const isDesktop = isDesktopWidth(window.innerWidth);
-    if (isDesktop === wasDesktop.current) return;
-    wasDesktop.current = isDesktop;
+    const offset = panelOffset(window.innerWidth, window.innerHeight);
+    if (offset[0] === lastPanelOffset.current[0] && offset[1] === lastPanelOffset.current[1]) return;
+    lastPanelOffset.current = offset;
     if (selectedRef.current) focusCity(selectedRef.current);
   }, [focusCity]);
 
@@ -198,9 +186,8 @@ export default function AtlasMap() {
     [syncZoom, syncScale],
   );
 
-  // Runs once, when the state polygons have loaded. MapLibre's own `load` and `idle` events are
-  // unsuitable: they wait for every elevation tile, which arrive slowly from the tile host, and
-  // would hold back the washes and the shared-link focus until the relief finishes.
+  // Reveal the states and focus shared links without waiting for optional terrain tiles.
+  // MapLibre's `load` and `idle` events wait for every source.
   const onSourceData = useCallback(
     (event: MapSourceDataEvent) => {
       if (revealed.current || event.sourceId !== STATES_SOURCE || !event.isSourceLoaded) return;
@@ -291,7 +278,6 @@ export default function AtlasMap() {
         mapLib={MAP_LIB}
         mapStyle={MAP_STYLE}
         initialViewState={INITIAL_VIEW_STATE}
-        minZoom={minZoom}
         maxZoom={MAX_ZOOM}
         maxBounds={MAX_BOUNDS}
         dragRotate={false}

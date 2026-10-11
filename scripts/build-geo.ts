@@ -44,7 +44,7 @@ const EXPECTED_STATE_COUNT = 36;
 const MIN_STATE_BORDERS = 40;
 
 /** [west, south, east, north]. Wider than the camera's maxBounds so panning never reveals an edge. */
-const LAND_BBOX = [40, -12, 120, 52];
+const LAND_BBOX = [24, -12, 142, 52];
 /**
  * The ocean polygon spans the world, not LAND_BBOX: the hillshade covers the whole planet, and
  * anything outside the land data must be painted over or raw relief of distant countries shows.

@@ -1,15 +1,10 @@
 /** [west, south, east, north] enclosing every state and union territory, with a margin for the islands. */
 export const INDIA_BOUNDS: [number, number, number, number] = [68, 6.5, 97.5, 37.5];
 
-/** The camera may not pan past this box; it is smaller than the data in public/geo so no edge shows. */
-export const MAX_BOUNDS: [number, number, number, number] = [46, -8, 114, 48];
+/** Wider than India for landscape framing, but inside the surrounding land data so no clipped edge shows. */
+export const MAX_BOUNDS: [number, number, number, number] = [30, -8, 136, 48];
 
 export const MAX_ZOOM = 10;
-/**
- * Low enough for a phone-width screen to frame all of India (about zoom 3.0 at 390px); a higher
- * floor would crop it. `minZoomFor` raises the floor for wider screens.
- */
-export const ABSOLUTE_MIN_ZOOM = 2.8;
 
 /** Zoom level at which each tier of city marker appears. Tier 1 (metros) is always shown. */
 export const CITY_TIER_ZOOM = { 2: 4.8, 3: 5.6 } as const;
@@ -35,17 +30,7 @@ export const isDesktopWidth = (width: number): boolean => width >= DESKTOP_MIN_W
  * An offset applies to one move only. Camera `padding` would persist after the panel closes and
  * leave the map permanently off-centre.
  */
-export function panelOffset(): [number, number] {
-  if (isDesktopWidth(window.innerWidth)) return [-PANEL_WIDTH / 2, 0];
-  return [0, -Math.round((window.innerHeight * SHEET_HEIGHT_SHARE) / 2)];
-}
-
-/**
- * Lowest zoom at which the viewport still fits inside the land data (about 76 degrees of
- * longitude). Zooming out further would expose the straight edge where the data ends.
- */
-export function minZoomFor(viewportWidth: number): number {
-  const DATA_SPAN_DEGREES = 76;
-  const TILE_SIZE = 512;
-  return Math.max(ABSOLUTE_MIN_ZOOM, Math.log2((viewportWidth * 360) / (TILE_SIZE * DATA_SPAN_DEGREES)));
+export function panelOffset(viewportWidth: number, viewportHeight: number): [number, number] {
+  if (isDesktopWidth(viewportWidth)) return [-PANEL_WIDTH / 2, 0];
+  return [0, -Math.round((viewportHeight * SHEET_HEIGHT_SHARE) / 2)];
 }
