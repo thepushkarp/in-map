@@ -79,7 +79,15 @@ export default function AtlasMap() {
   }, [selected]);
 
   // Window size is only read here, on the client, because this component is never server-rendered.
-  const [minZoom] = useState(() => minZoomFor(window.innerWidth));
+  const [minZoom, setMinZoom] = useState(() => minZoomFor(window.innerWidth));
+
+  // The zoom floor depends on the window width, so follow resizes and rotation. Setting an
+  // unchanged number does not re-render, so dragging a window edge costs nothing until the floor moves.
+  useEffect(() => {
+    const onResize = () => setMinZoom(minZoomFor(window.innerWidth));
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   const select = useCallback((id: string | null) => {
     const url = new URL(window.location.href);

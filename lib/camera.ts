@@ -23,8 +23,8 @@ export const INDIA_FIT_PADDING = { top: 64, bottom: 24, left: 24, right: 24 };
 /** Must match `--panel-width` in app/globals.css and the breakpoint in PlacePanel.module.css. */
 const PANEL_WIDTH = 380;
 const DESKTOP_MIN_WIDTH = 860;
-/** Approximate share of the viewport height the bottom sheet covers on narrow screens. */
-const SHEET_HEIGHT_SHARE = 0.5;
+/** Share of the viewport height the bottom sheet covers on narrow screens; must match `--sheet-height` (52dvh) in app/globals.css. */
+const SHEET_HEIGHT_SHARE = 0.52;
 
 /**
  * Pixel offset for `flyTo` that centres the target in the part of the map the place panel

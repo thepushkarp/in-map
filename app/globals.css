@@ -10,10 +10,15 @@
   /* Darker green-earth for text: the pigment itself is too pale on kaolin to read. */
   --moss: #434d2e;
 
-  --font-display: "Tiro Devanagari Sanskrit", serif;
-  --font-ui: "Anek Latin", system-ui, sans-serif;
+  /* --font-tiro and --font-anek are set on <html> by next/font and hold its self-hosted family
+     names (hashed in production). Redefining them here would override those names, so these
+     tokens wrap them with fallbacks instead. */
+  --font-display: var(--font-tiro), serif;
+  --font-ui: var(--font-anek), system-ui, sans-serif;
 
   --panel-width: 380px;
+  /* Height of the mobile bottom sheet; the map controls and credits ride above it. */
+  --sheet-height: 52dvh;
 }
 
 *,

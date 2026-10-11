@@ -120,8 +120,7 @@
     top: auto;
     left: 0;
     width: 100%;
-    min-height: 40dvh;
-    max-height: 55dvh;
+    height: var(--sheet-height);
     border-top: 1px solid var(--lamp-black);
     border-left: 0;
     transform: translateY(100%);

@@ -202,11 +202,19 @@
   }
 }
 
-/* On narrow screens the bottom sheet covers the bottom edge (55dvh at most), so while it is open
-   the buttons and the scale ride above it. */
+/* On narrow screens the bottom sheet covers the bottom edge, so while it is open the buttons, the
+   scale and the credits ride above it. The credits must stay visible (CC BY attribution). */
 @media (max-width: 859px) {
   .root[data-panel-open="true"] .column {
-    bottom: calc(55dvh + var(--controls-inset));
+    bottom: calc(var(--sheet-height) + var(--controls-inset));
+  }
+
+  .root :global(.maplibregl-ctrl-bottom-left) {
+    transition: bottom 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .root[data-panel-open="true"] :global(.maplibregl-ctrl-bottom-left) {
+    bottom: var(--sheet-height);
   }
 
   .root :global(.maplibregl-ctrl-attrib-inner) {

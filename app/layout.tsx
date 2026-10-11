@@ -7,14 +7,14 @@ const display = Tiro_Devanagari_Sanskrit({
   subsets: ["devanagari", "latin"],
   weight: "400",
   style: ["normal", "italic"],
-  variable: "--font-display",
+  variable: "--font-tiro",
   display: "swap",
 });
 
 const ui = Anek_Latin({
   subsets: ["latin"],
   axes: ["wdth"],
-  variable: "--font-ui",
+  variable: "--font-anek",
   display: "swap",
 });
 
