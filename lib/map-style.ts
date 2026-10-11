@@ -1,5 +1,6 @@
 import type { ExpressionSpecification, StyleSpecification } from "maplibre-gl";
 import { PALETTE, STATE_WASHES } from "./palette";
+import { TERRAIN_BOUNDS, TERRAIN_MAX_ZOOM, TERRAIN_PATH } from "./terrain";
 
 export const STATES_SOURCE = "states";
 export const STATES_FILL_LAYER = "states-fill";
@@ -43,9 +44,10 @@ export function buildMapStyle(): StyleSpecification {
         // The encoding must be stated: MapLibre assumes Mapbox's packing, and decoding Terrarium
         // tiles with it silently renders noise instead of failing.
         encoding: "terrarium",
-        tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
+        tiles: [`${TERRAIN_PATH}/{z}/{x}/{y}.png`],
+        bounds: TERRAIN_BOUNDS,
         tileSize: 256,
-        maxzoom: 12,
+        maxzoom: TERRAIN_MAX_ZOOM,
       },
     },
     layers: [

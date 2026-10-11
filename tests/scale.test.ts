@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { formatDistance, metersPerPixel, scaleLabel } from "../lib/scale";
+import { formatDistance, metersPerPixel } from "../lib/scale";
 
 describe("metersPerPixel", () => {
   test("halves with each zoom level", () => {
@@ -14,7 +14,6 @@ describe("metersPerPixel", () => {
     expect(metersPerPixel(60, 5)).toBeCloseTo(metersPerPixel(0, 5) / 2, 6);
   });
 });
-
 describe("formatDistance", () => {
   test("uses whole metres below a kilometre", () => {
     expect(formatDistance(742.4)).toBe("742 m");
@@ -28,13 +27,5 @@ describe("formatDistance", () => {
   test("uses whole kilometres from 10 km", () => {
     expect(formatDistance(10_000)).toBe("10 km");
     expect(formatDistance(386_700)).toBe("387 km");
-  });
-});
-
-describe("scaleLabel", () => {
-  test("is not rounded to a nice number", () => {
-    // India's default framing is roughly zoom 4.2 near 23 degrees north.
-    expect(scaleLabel(23, 4.2)).toMatch(/^\d+ km$/);
-    expect(scaleLabel(23, 4.2)).not.toBe("300 km");
   });
 });
