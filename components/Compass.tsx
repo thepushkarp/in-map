@@ -8,9 +8,8 @@ const CARDINALS = [
 ] as const;
 
 /**
- * An atlas-style compass rose. It is decorative: the map is north-up, and the rose turns with the
- * map's bearing (`--bearing` on the map root, written on every move) so it stays right if a touch
- * gesture ever rotates the map.
+ * Decorative compass rose. Its rotation follows `--bearing` on the map root so north stays
+ * aligned with the map during mouse or touch rotation.
  */
 export default function Compass() {
   return (

@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Anek_Latin, Tiro_Devanagari_Sanskrit } from "next/font/google";
-import { preconnect } from "react-dom";
 import "./globals.css";
 
 const display = Tiro_Devanagari_Sanskrit({
@@ -28,9 +27,6 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  // Elevation tiles come from this host; opening the connection early shortens the first paint of relief.
-  preconnect("https://s3.amazonaws.com", { crossOrigin: "anonymous" });
-
   return (
     <html lang="en" className={`${display.variable} ${ui.variable}`}>
       <body>{children}</body>

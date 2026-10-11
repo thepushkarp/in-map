@@ -103,8 +103,8 @@
   display: block;
 }
 
-/* Zoom buttons with the scale underneath, in one column at the bottom right. The zoom buttons and
-   the scale bar share a width (--controls-width, set on the root from SCALE_WIDTH_PX). */
+/* Zoom buttons with the scale underneath at the bottom right. The scale's measured width
+   (--controls-width, set on the root from SCALE_WIDTH_PX) also sizes the default button column. */
 .column {
   position: absolute;
   bottom: var(--controls-inset);
@@ -127,7 +127,7 @@
   background: var(--kaolin);
 }
 
-/* The bar keeps one width at every zoom, the width of the zoom buttons above it. */
+/* The bar keeps its measured width at every zoom and viewport size. */
 .scale {
   display: flex;
   flex-direction: column;
@@ -316,5 +316,27 @@
      visible map even when a landscape viewport leaves only a small strip above the sheet. */
   .root[data-panel-open="true"] .creditsPopover {
     max-height: calc(100dvh - var(--sheet-height) - 2 * var(--controls-inset) - 44px - 8px);
+  }
+}
+
+/* Above a bottom sheet, short viewports need a button row to preserve the 44px targets and scale. */
+@media (max-width: 859px) and (max-height: 480px) {
+  .root[data-panel-open="true"] .column {
+    width: auto;
+  }
+
+  .root[data-panel-open="true"] .controls {
+    display: grid;
+    grid-template-columns: repeat(3, 44px);
+  }
+
+  .root[data-panel-open="true"] .controls button + button {
+    border-top: 0;
+    border-left: 1px solid color-mix(in srgb, var(--lamp-black) 30%, transparent);
+  }
+
+  .root[data-panel-open="true"] .scale {
+    align-self: flex-end;
+    width: var(--controls-width);
   }
 }

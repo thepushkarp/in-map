@@ -93,11 +93,12 @@ export default function AtlasMap() {
   // A stalled start (for example a worker script that never loads) raises no map error, so give up
   // after a generous wait. The state polygons arriving is what marks the map as started.
   useEffect(() => {
+    if (failure) return;
     const timer = window.setTimeout(() => {
       if (!revealed.current) setFailure("load");
     }, LOAD_TIMEOUT_MS);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [failure]);
 
   const onMapError = useCallback((event: ErrorEvent) => {
     console.error("[atlas] map error:", event.error);
@@ -280,7 +281,7 @@ export default function AtlasMap() {
         initialViewState={INITIAL_VIEW_STATE}
         maxZoom={MAX_ZOOM}
         maxBounds={MAX_BOUNDS}
-        dragRotate={false}
+        dragRotate
         touchPitch={false}
         maxPitch={0}
         attributionControl={false}
