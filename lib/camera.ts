@@ -1,9 +1,6 @@
 /** [west, south, east, north] enclosing all eight countries, including the southern Maldives. */
 export const REGION_BOUNDS: [number, number, number, number] = [60, -1, 98, 39];
 
-/** Wider than the region for landscape framing, inside the surrounding land data. */
-export const MAX_BOUNDS: [number, number, number, number] = [0, -32, 172, 68];
-
 export const MAX_ZOOM = 10;
 
 /** Zoom level at which each tier of city marker appears. Tier 1 (metros) is always shown. */

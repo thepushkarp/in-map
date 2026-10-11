@@ -21,7 +21,6 @@ import {
   CITY_TIER_ZOOM,
   REGION_BOUNDS,
   REGION_FIT_PADDING,
-  MAX_BOUNDS,
   MAX_ZOOM,
   panelOffset,
 } from "@/lib/camera";
@@ -321,7 +320,6 @@ export default function AtlasMap() {
         mapStyle={MAP_STYLE}
         initialViewState={INITIAL_VIEW_STATE}
         maxZoom={MAX_ZOOM}
-        maxBounds={MAX_BOUNDS}
         dragRotate
         touchPitch={false}
         maxPitch={0}

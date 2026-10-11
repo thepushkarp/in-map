@@ -47,7 +47,7 @@ A selected city lives in the URL (`?place=prayagraj`), so any card can be shared
 
 - **Indian states and union territories:** DataMeet `States/Admin2` (CC BY 4.0). The territorial extent was checked against the [Survey of India's 2026 political map](https://surveyofindia.gov.in/UserFiles/files/POLMAP_ENGLISH-2026.pdf), including the full Jammu & Kashmir, Ladakh and Arunachal Pradesh boundaries. The displayed linework is generalized from DataMeet rather than an official Survey of India vector.
 - **Countries:** [Natural Earth Admin 0, 1:10m](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/) (public domain) for the seven neighbours. India's outline comes from the dissolved DataMeet states. Neighbouring polygons are erased against that outline to prevent overlapping claims; borders have no dashed disputed styling. Country labels appear in the regional view and fade as state and city detail becomes visible.
-- **Land and rivers:** Natural Earth (public domain). Context land and neighbouring countries share the same simplified 1:10m country topology so their coastlines agree.
+- **Land and rivers:** Natural Earth (public domain). Worldwide context land and neighbouring countries share the same simplified 1:10m country topology so their coastlines agree. Full context coverage avoids clipped land edges in short, wide browser windows.
 - **Relief:** hillshade drawn from a committed snapshot of Mapzen / AWS Terrain Tiles (Terrarium encoding), served by the app itself. The snapshot contains 502 tiles (40 MB), covering the subcontinent and surrounding area through tile zoom 6 with neighbouring tiles for hillshade edge samples. Distant pan context stays flat. Higher zooms reuse these tiles, so close-up relief is softer.
 
 Browsers and builds do not contact AWS for terrain. Vercel serves the committed tiles alongside the map layers; versioned terrain URLs have a one-year immutable cache. If terrain is unavailable, boundaries, rivers, cities and interactions still work without relief shading. Failed boundary or ocean layers instead show the map's retry message.
@@ -62,7 +62,7 @@ Small Indian islands are simplified separately from large polygons. Country poly
 
 The ocean mask uses these same coastlines without further simplification during rendering. Extra tile simplification can corrupt island holes and draw ocean strips over land. Separate longitude bands keep island holes below the renderer's per-polygon ring limit in the regional view.
 
-The initial view and reset button frame all eight countries. Clicking the compass restores north-up without changing the map's centre or zoom.
+The initial view and reset button frame all eight countries. The camera has no regional pan clamp: restricting the whole viewport would force a closer zoom in short, wide windows and crop the region. Clicking the compass restores north-up without changing the map's centre or zoom.
 
 Map labels use dark ink over land and light ink over the sea. Their backgrounds are sampled from the rendered ocean layer after camera movement and source loading; coastlines use the majority of three samples across each label.
 

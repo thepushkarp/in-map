@@ -43,11 +43,7 @@ const NEIGHBOUR_CODES = ["PAK", "AFG", "BTN", "NPL", "BGD", "LKA", "MDV"];
 /** Fewer shared borders than this means topology detection failed, not that India has few borders. */
 const MIN_STATE_BORDERS = 40;
 
-/** [west, south, east, north]. Wider than the camera's maxBounds so panning never reveals an edge. */
-const LAND_BBOX = [-8, -36, 180, 74];
-/**
- * The ocean spans the world, not LAND_BBOX, so relief remains hidden outside the land polygons.
- */
+/** [west, south, east, north]. Ocean coverage reaches the Web Mercator latitude limits. */
 const WORLD_BBOX = [-180, -85, 180, 85];
 const OCEAN_BAND_COUNT = 32;
 const RIVER_BBOX = [58, -1, 102, 40];
@@ -178,7 +174,6 @@ async function buildMapshaperLayers() {
   await mapshaper(
     join(WORK, "country-source.geojson"),
     "-filter", `!${JSON.stringify(["IND", ...NEIGHBOUR_CODES])}.includes(code)`,
-    "-clip", `bbox=${LAND_BBOX.join(",")}`,
     "-dissolve",
     "-filter-fields",
     ...geojson(join(WORK, "land.geojson")),
