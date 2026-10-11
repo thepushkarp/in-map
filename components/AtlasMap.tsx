@@ -301,7 +301,7 @@ export default function AtlasMap() {
         scaleLabelRef={scaleLabelRef}
       />
 
-      <Compass />
+      <Compass onReset={() => mapRef.current?.resetNorth()} />
 
       <Credits />
 

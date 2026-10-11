@@ -8,13 +8,13 @@ const CARDINALS = [
 ] as const;
 
 /**
- * Decorative compass rose. Its rotation follows `--bearing` on the map root so north stays
+ * Compass rose. Its rotation follows `--bearing` on the map root so north stays
  * aligned with the map during mouse or touch rotation.
  */
-export default function Compass() {
+export default function Compass({ onReset }: { onReset: () => void }) {
   return (
-    <div className={styles.compass} aria-hidden="true">
-      <svg className={styles.compassRose} viewBox="0 0 100 100" width="100%" height="100%">
+    <button type="button" className={styles.compass} onClick={onReset} aria-label="Reset rotation to north" title="Reset rotation to north">
+      <svg className={styles.compassRose} viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
         <circle cx="50" cy="50" r="47" fill="var(--kaolin)" stroke="var(--lamp-black)" strokeWidth="1.5" />
         <circle cx="50" cy="50" r="35" fill="none" stroke="var(--lamp-black)" strokeWidth="0.6" />
 
@@ -56,6 +56,6 @@ export default function Compass() {
           </text>
         ))}
       </svg>
-    </div>
+    </button>
   );
 }
