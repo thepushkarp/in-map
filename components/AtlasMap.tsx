@@ -5,7 +5,6 @@ import {
   AttributionControl,
   Map,
   Marker,
-  ScaleControl,
   type MapLayerMouseEvent,
   type MapEvent,
   type MapSourceDataEvent,
@@ -32,6 +31,7 @@ import {
   STATES_SOURCE,
   STATES_WASH_OPACITY,
 } from "@/lib/map-style";
+import { scaleLabel } from "@/lib/scale";
 import CityMarker from "./CityMarker";
 import MapControls from "./MapControls";
 import PlacePanel from "./PlacePanel";
@@ -69,6 +69,7 @@ export default function AtlasMap() {
 
   const mapRef = useRef<MapRef>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const scaleLabelRef = useRef<HTMLSpanElement>(null);
   const hoveredState = useRef<number | null>(null);
   const revealed = useRef(false);
   // Callbacks handed to the map (onSourceData) outlive a render, so they read the current selection here.
@@ -125,7 +126,19 @@ export default function AtlasMap() {
     if (root.dataset.cityTier !== tier) root.dataset.cityTier = tier;
   }, []);
 
-  const onZoom = useCallback((event: ViewStateChangeEvent) => syncZoom(event.viewState.zoom), [syncZoom]);
+  const syncScale = useCallback((latitude: number, zoom: number) => {
+    if (scaleLabelRef.current) scaleLabelRef.current.textContent = scaleLabel(latitude, zoom);
+  }, []);
+
+  // `move` also fires for every frame of a zoom, so this one handler keeps the scale and the
+  // zoom-driven marker visibility current.
+  const onMove = useCallback(
+    (event: ViewStateChangeEvent) => {
+      syncZoom(event.viewState.zoom);
+      syncScale(event.viewState.latitude, event.viewState.zoom);
+    },
+    [syncZoom, syncScale],
+  );
 
   // Runs once, when the state polygons have loaded. MapLibre's own `load` and `idle` events are
   // unsuitable: they wait for every elevation tile, which arrive slowly from the tile host, and
@@ -143,11 +156,12 @@ export default function AtlasMap() {
       map.setPaintProperty(STATES_FILL_LAYER, "fill-opacity", STATES_WASH_OPACITY);
 
       syncZoom(map.getZoom());
+      syncScale(map.getCenter().lat, map.getZoom());
       // A shared link opens straight to its place. The effect above cannot do this: the map
       // instance does not exist yet when the page first mounts.
       if (selectedRef.current) focusCity(selectedRef.current);
     },
-    [syncZoom, focusCity],
+    [syncZoom, syncScale, focusCity],
   );
 
   const setHover = useCallback((event: MapEvent, id: number | null) => {
@@ -215,7 +229,7 @@ export default function AtlasMap() {
         touchPitch={false}
         attributionControl={false}
         interactiveLayerIds={[STATES_FILL_LAYER]}
-        onZoom={onZoom}
+        onMove={onMove}
         onSourceData={onSourceData}
         onError={(event) => console.error("[atlas] map error:", event.error)}
         onMouseMove={onMouseMove}
@@ -227,8 +241,6 @@ export default function AtlasMap() {
         {CITIES.map((city) => (
           <CityMarker key={city.id} city={city} selected={city.id === selected?.id} onSelect={select} />
         ))}
-        {/* Sits under the zoom buttons: positioned by the `maplibregl-ctrl-top-right` rule in AtlasMap.module.css. */}
-        <ScaleControl position="top-right" unit="metric" maxWidth={100} />
         <AttributionControl position="bottom-left" compact={false} />
       </Map>
 
@@ -236,6 +248,7 @@ export default function AtlasMap() {
         onZoomIn={() => mapRef.current?.zoomIn()}
         onZoomOut={() => mapRef.current?.zoomOut()}
         onReset={showAllOfIndia}
+        scaleLabelRef={scaleLabelRef}
       />
 
       <PlacePanel city={selected} onClose={() => select(null)} />
