@@ -28,7 +28,6 @@ import {
   buildMapStyle,
   STATES_FILL_LAYER,
   STATES_SOURCE,
-  STATES_WASH_OPACITY,
 } from "@/lib/map-style";
 import { SCALE_WIDTH_PX, scaleLabel } from "@/lib/scale";
 import CityMarker from "./CityMarker";
@@ -187,19 +186,13 @@ export default function AtlasMap() {
     [syncZoom, syncScale],
   );
 
-  // Reveal the states and focus shared links without waiting for optional terrain tiles.
+  // Mark the map ready and focus shared links without waiting for optional terrain tiles.
   // MapLibre's `load` and `idle` events wait for every source.
   const onSourceData = useCallback(
     (event: MapSourceDataEvent) => {
       if (revealed.current || event.sourceId !== STATES_SOURCE || !event.isSourceLoaded) return;
       revealed.current = true;
       const map = event.target;
-
-      // Let the washes fade in (they start fully transparent).
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        map.setPaintProperty(STATES_FILL_LAYER, "fill-opacity-transition", { duration: 0, delay: 0 });
-      }
-      map.setPaintProperty(STATES_FILL_LAYER, "fill-opacity", STATES_WASH_OPACITY);
 
       syncZoom(map.getZoom());
       syncScale(map.getCenter().lat, map.getZoom());

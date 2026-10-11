@@ -14,4 +14,4 @@ export const PALETTE = {
 } as const;
 
 /** Washes for state fills, indexed by the `colorIndex` the geo build assigns to each state. */
-export const STATE_WASHES = ["#E2B9A3", "#E9D3A1", "#C8CDA8", "#B8C6D3", "#EDE4D3"] as const;
+export const STATE_WASHES = ["#E2B9A3", "#E9D3A1", "#C8CDA8", "#B8C6D3", "#CBB9CA"] as const;

@@ -5,11 +5,8 @@ import { TERRAIN_BOUNDS, TERRAIN_MAX_ZOOM, TERRAIN_PATH } from "./terrain";
 export const STATES_SOURCE = "states";
 export const STATES_FILL_LAYER = "states-fill";
 
-/**
- * Final opacity of a state wash (hovered states go fully opaque). The layer itself starts at 0
- * so the map component can fade the states in once their data has loaded by setting this value.
- */
-export const STATES_WASH_OPACITY: ExpressionSpecification = [
+/** Hovered states go fully opaque; normal fills retain a little of the land beneath them. */
+const STATES_WASH_OPACITY: ExpressionSpecification = [
   "case",
   ["boolean", ["feature-state", "hover"], false],
   1,
@@ -64,8 +61,7 @@ export function buildMapStyle(): StyleSpecification {
         source: STATES_SOURCE,
         paint: {
           "fill-color": colorIndexWash,
-          "fill-opacity": 0,
-          "fill-opacity-transition": { duration: 700, delay: 0 },
+          "fill-opacity": STATES_WASH_OPACITY,
         },
       },
       {
