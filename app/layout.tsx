@@ -18,8 +18,8 @@ const ui = Anek_Latin({
 });
 
 export const metadata: Metadata = {
-  title: "India Atlas",
-  description: "An interactive map of India: states, rivers, relief and cities, with their ancient names.",
+  title: "Indian Subcontinent Atlas",
+  description: "Explore India, Pakistan, Afghanistan, Bhutan, Nepal, Bangladesh, Sri Lanka and the Maldives, with country borders, rivers, relief and Indian city histories.",
 };
 
 export const viewport: Viewport = {

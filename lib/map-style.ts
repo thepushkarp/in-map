@@ -3,6 +3,7 @@ import { PALETTE, STATE_WASHES } from "./palette";
 import { TERRAIN_BOUNDS, TERRAIN_MAX_ZOOM, TERRAIN_PATH } from "./terrain";
 
 export const STATES_SOURCE = "states";
+export const COUNTRIES_SOURCE = "countries";
 export const STATES_FILL_LAYER = "states-fill";
 
 /** Hovered states go fully opaque; normal fills retain a little of the land beneath them. */
@@ -33,8 +34,10 @@ export function buildMapStyle(): StyleSpecification {
       // Credits for these sources are listed in lib/credits.ts, shown by the info popover.
       land: { type: "geojson", data: "/geo/land.geojson" },
       [STATES_SOURCE]: { type: "geojson", data: "/geo/states.geojson" },
-      outline: { type: "geojson", data: "/geo/india-outline.geojson" },
-      ocean: { type: "geojson", data: "/geo/ocean.geojson" },
+      [COUNTRIES_SOURCE]: { type: "geojson", data: "/geo/countries.geojson" },
+      // Tile simplification can change the winding of small island holes, causing them to be
+      // classified as ocean exteriors. The build already simplifies these shared coastlines.
+      ocean: { type: "geojson", data: "/geo/ocean.geojson", tolerance: 0 },
       rivers: { type: "geojson", data: "/geo/rivers.geojson" },
       terrain: {
         type: "raster-dem",
@@ -54,6 +57,12 @@ export function buildMapStyle(): StyleSpecification {
         type: "fill",
         source: "land",
         paint: { "fill-color": PALETTE.kaolin },
+      },
+      {
+        id: "countries-fill",
+        type: "fill",
+        source: COUNTRIES_SOURCE,
+        paint: { "fill-color": colorIndexWash, "fill-opacity": 0.94 },
       },
       {
         id: STATES_FILL_LAYER,
@@ -103,9 +112,9 @@ export function buildMapStyle(): StyleSpecification {
         paint: { "line-color": PALETTE.lampBlack, "line-opacity": 0.35, "line-width": 0.7 },
       },
       {
-        id: "india-outline",
+        id: "country-borders",
         type: "line",
-        source: "outline",
+        source: COUNTRIES_SOURCE,
         layout: { "line-join": "round" },
         paint: { "line-color": PALETTE.lampBlack, "line-opacity": 0.8, "line-width": 1.3 },
       },

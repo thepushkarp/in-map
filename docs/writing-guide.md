@@ -201,7 +201,7 @@ Suggestions only; nothing has been changed in code. All are sentence case.
 
 | Location | Current | Suggested | Reason |
 | --- | --- | --- | --- |
-| `app/page.tsx` heading | India Atlas | Keep | Product name |
+| `app/page.tsx` heading | Indian Subcontinent Atlas | Keep | Product name |
 | `app/page.tsx` subtitle | Base map prototype. Cities now, Gupta-period sites next. | Select a city to read about it. Gupta-period sites will be added next. | "Base map prototype" is team language; tell the reader what they can do. To keep the status visible: "Early version with modern cities only. Gupta-period sites will be added next." |
 | `components/PlacePanel.tsx` heading | Why it matters | History | Name what the section contains. "Why it matters" claims importance before the text shows any |
 | `components/AtlasClient.tsx` loading | Drawing the map | Loading map… | The wording people expect for a status. Low priority |
