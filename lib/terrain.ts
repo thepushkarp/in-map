@@ -1,0 +1,28 @@
+import { MAX_BOUNDS } from "./camera";
+
+// Bump the version when refreshing tile bytes; these URLs are cached as immutable assets.
+export const TERRAIN_PATH = "/terrain/mapzen-v1";
+export const TERRAIN_MAX_ZOOM = 6;
+export const TERRAIN_BOUNDS = MAX_BOUNDS;
+
+export type TerrainTile = { z: number; x: number; y: number };
+
+/** Include one neighbouring tile on every side for hillshade's edge samples. */
+export function terrainTiles(): TerrainTile[] {
+  const [west, south, east, north] = TERRAIN_BOUNDS;
+  const tiles: TerrainTile[] = [];
+  for (let z = 0; z <= TERRAIN_MAX_ZOOM; z++) {
+    const count = 2 ** z;
+    const x = (longitude: number) => Math.floor(((longitude + 180) / 360) * count);
+    const y = (latitude: number) => {
+      const radians = latitude * Math.PI / 180;
+      return Math.floor((1 - Math.asinh(Math.tan(radians)) / Math.PI) * count / 2);
+    };
+    for (let column = Math.max(0, x(west) - 1); column <= Math.min(count - 1, x(east) + 1); column++) {
+      for (let row = Math.max(0, y(north) - 1); row <= Math.min(count - 1, y(south) + 1); row++) {
+        tiles.push({ z, x: column, y: row });
+      }
+    }
+  }
+  return tiles;
+}

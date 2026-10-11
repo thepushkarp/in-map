@@ -1,0 +1,17 @@
+import type { NextConfig } from "next";
+import { TERRAIN_PATH } from "./lib/terrain";
+
+const nextConfig: NextConfig = {
+  cacheComponents: true,
+  partialPrefetching: true,
+  // The dev-only route badge would sit on top of the credits button; every corner is in use.
+  devIndicators: false,
+  headers() {
+    return [{
+      source: `${TERRAIN_PATH}/:path*`,
+      headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+    }];
+  },
+};
+
+export default nextConfig;

@@ -1,0 +1,77 @@
+/* Pigments of the Ajanta murals. Mirrors lib/palette.ts, which feeds the map style. */
+:root {
+  --lapis: #1f3a5f;
+  --lapis-river: #3e6a99;
+  --kaolin: #ece6da;
+  --geru: #8e3b26;
+  --hartal: #c9973a;
+  --green-earth: #7d8b5f;
+  --lamp-black: #1e1b18;
+  /* Darker green-earth for text: the pigment itself is too pale on kaolin to read. */
+  --moss: #434d2e;
+
+  /* --font-tiro and --font-anek are set on <html> by next/font and hold its self-hosted family
+     names (hashed in production). Redefining them here would override those names, so these
+     tokens wrap them with fallbacks instead. */
+  --font-display: var(--font-tiro), serif;
+  --font-ui: var(--font-anek), system-ui, sans-serif;
+
+  --panel-width: 380px;
+  /* Height of the mobile bottom sheet; the map controls and credits ride above it. */
+  --sheet-height: 52dvh;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  /* Matches the map's sea so the page never flashes white before the map paints. */
+  background: var(--lapis);
+  color: var(--lamp-black);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* Lapis clears 3:1 against kaolin and every state wash (hartal reaches only about 1.5 to 2.1).
+   The kaolin ring in the offset gap keeps the outline visible over the lapis sea as well. */
+:focus-visible {
+  outline: 2px solid var(--lapis);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--kaolin);
+}
+
+.map-loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--kaolin);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

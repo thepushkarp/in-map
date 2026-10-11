@@ -1,0 +1,342 @@
+.root {
+  position: absolute;
+  inset: 0;
+  --zoom: 4;
+  --controls-inset: 16px;
+}
+
+/* State names fade in over a third of a zoom level once the map passes their threshold. */
+.stateLabel {
+  display: block;
+  font-family: var(--font-ui);
+  font-stretch: 85%;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--moss);
+  text-shadow:
+    0 0 3px var(--kaolin),
+    0 0 3px var(--kaolin),
+    0 0 7px var(--kaolin);
+  pointer-events: none;
+  opacity: clamp(0, calc((var(--zoom) - var(--min-zoom)) * 3), 1);
+}
+
+/* The button is only as large as the dot's touch target; the name hangs off its right edge so
+   the dot sits exactly on the coordinates. */
+.city {
+  position: relative;
+  display: block;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border: 2px solid var(--kaolin);
+  border-radius: 50%;
+  background: var(--geru);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--lamp-black) 55%, transparent);
+  transition: transform 160ms ease-out;
+}
+
+.city[data-tier="1"] .dot {
+  width: 15px;
+  height: 15px;
+  margin: -7.5px 0 0 -7.5px;
+}
+
+.city:hover .dot {
+  transform: scale(1.25);
+}
+
+.city[data-selected="true"] .dot {
+  background: var(--hartal);
+  box-shadow:
+    0 0 0 2px var(--geru),
+    0 0 0 5px color-mix(in srgb, var(--hartal) 45%, transparent);
+}
+
+.cityName {
+  position: absolute;
+  top: 50%;
+  left: calc(50% + 10px);
+  transform: translateY(-50%);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--lamp-black);
+  text-shadow:
+    0 0 3px var(--kaolin),
+    0 0 3px var(--kaolin),
+    0 0 6px var(--kaolin);
+  pointer-events: none;
+}
+
+.city[data-label-side="left"] .cityName {
+  right: calc(50% + 10px);
+  left: auto;
+}
+
+.city[data-selected="true"] .cityName {
+  font-weight: 700;
+}
+
+/* Lower tiers stay out of the layout (and the tab order) until the map is zoomed in far enough. */
+.root[data-city-tier="1"] .city[data-tier="2"],
+.root[data-city-tier="1"] .city[data-tier="3"],
+.root[data-city-tier="2"] .city[data-tier="3"] {
+  display: none;
+}
+
+.root[data-city-tier] .city[data-tier][data-selected="true"] {
+  display: block;
+}
+
+/* Zoom buttons with the scale underneath at the bottom right. The scale's measured width
+   (--controls-width, set on the root from SCALE_WIDTH_PX) also sizes the default button column. */
+.column {
+  position: absolute;
+  bottom: var(--controls-inset);
+  right: var(--controls-inset);
+  /* The column can overlap the compass above a mobile sheet in a short viewport. */
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: var(--controls-width);
+  transition:
+    right 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    bottom 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--lamp-black);
+  background: var(--kaolin);
+}
+
+/* The bar keeps its measured width at every zoom and viewport size. */
+.scale {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.scaleLabel {
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--lamp-black);
+  text-shadow:
+    0 0 3px var(--kaolin),
+    0 0 3px var(--kaolin),
+    0 0 6px var(--kaolin);
+}
+
+.scaleBar {
+  height: 6px;
+  border: 1.5px solid var(--lamp-black);
+  border-top: 0;
+}
+
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lamp-black);
+  cursor: pointer;
+}
+
+.controls button + button {
+  border-top: 1px solid color-mix(in srgb, var(--lamp-black) 30%, transparent);
+}
+
+.controls button:hover {
+  background: color-mix(in srgb, var(--hartal) 28%, var(--kaolin));
+}
+
+/* The canvas is the first tab stop and fills the container, so the default outside-the-box ring
+   would be clipped. Draw an inset frame instead. */
+.root :global(.maplibregl-canvas):focus-visible {
+  outline: 3px solid var(--lapis);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 6px var(--kaolin);
+}
+
+/* An atlas compass rose at the top right. It is flat artwork on a kaolin disc, so it reads over
+   land, relief and sea alike, and it does not take pointer events. */
+.compass {
+  position: absolute;
+  top: var(--controls-inset);
+  right: var(--controls-inset);
+  z-index: 4;
+  width: 76px;
+  height: 76px;
+  pointer-events: none;
+  transition: right 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.compassRose {
+  display: block;
+  transform: rotate(var(--bearing, 0deg));
+}
+
+.compassLetter,
+.compassNorth {
+  font-family: var(--font-display);
+  font-size: 9px;
+  fill: var(--lamp-black);
+}
+
+.compassNorth {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--geru);
+}
+
+/* The credits button: an "i" at the bottom left that opens a popover with the map credits. */
+.credits {
+  position: absolute;
+  bottom: var(--controls-inset);
+  left: var(--controls-inset);
+  z-index: 4;
+  transition: bottom 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.creditsButton,
+.creditsClose {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--lamp-black);
+  cursor: pointer;
+}
+
+.creditsButton {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--lamp-black);
+  background: var(--kaolin);
+}
+
+.creditsButton[aria-expanded="true"],
+.creditsButton:hover,
+.creditsClose:hover {
+  background: color-mix(in srgb, var(--hartal) 28%, var(--kaolin));
+}
+
+.creditsPopover {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  width: min(21rem, calc(100vw - 2 * var(--controls-inset)));
+  padding: 0.9rem 1.1rem 1.1rem;
+  border: 1px solid var(--lamp-black);
+  background: var(--kaolin);
+  max-height: calc(100dvh - 2 * var(--controls-inset) - 44px - 8px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.creditsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.creditsTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+.creditsClose {
+  width: 36px;
+  height: 36px;
+  margin-right: -0.5rem;
+  border: 0;
+  background: none;
+}
+
+.creditsList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.creditsList li + li {
+  margin-top: 0.4rem;
+}
+
+.creditsList a {
+  color: var(--geru);
+  text-underline-offset: 2px;
+}
+
+/* On wide screens the drawer covers the right edge, so the buttons, the scale and the compass move
+   left of it. */
+@media (min-width: 860px) {
+  .root[data-panel-open="true"] .column,
+  .root[data-panel-open="true"] .compass {
+    right: calc(var(--panel-width) + var(--controls-inset));
+  }
+}
+
+/* On narrow screens the bottom sheet covers the bottom edge, so while it is open the buttons, the
+   scale and the credits button ride above it. */
+@media (max-width: 859px) {
+  .root[data-panel-open="true"] .column,
+  .root[data-panel-open="true"] .credits {
+    bottom: calc(var(--sheet-height) + var(--controls-inset));
+  }
+
+  /* The popover opens above the raised button; keep its close button and links within the
+     visible map even when a landscape viewport leaves only a small strip above the sheet. */
+  .root[data-panel-open="true"] .creditsPopover {
+    max-height: calc(100dvh - var(--sheet-height) - 2 * var(--controls-inset) - 44px - 8px);
+  }
+}
+
+/* Above a bottom sheet, short viewports need a button row to preserve the 44px targets and scale. */
+@media (max-width: 859px) and (max-height: 480px) {
+  .root[data-panel-open="true"] .column {
+    width: auto;
+  }
+
+  .root[data-panel-open="true"] .controls {
+    display: grid;
+    grid-template-columns: repeat(3, 44px);
+  }
+
+  .root[data-panel-open="true"] .controls button + button {
+    border-top: 0;
+    border-left: 1px solid color-mix(in srgb, var(--lamp-black) 30%, transparent);
+  }
+
+  .root[data-panel-open="true"] .scale {
+    align-self: flex-end;
+    width: var(--controls-width);
+  }
+}
