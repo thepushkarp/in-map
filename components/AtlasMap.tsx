@@ -1,0 +1,244 @@
+"use client";
+
+import "maplibre-gl/dist/maplibre-gl.css";
+import {
+  AttributionControl,
+  Map,
+  Marker,
+  ScaleControl,
+  type MapLayerMouseEvent,
+  type MapEvent,
+  type MapSourceDataEvent,
+  type MapRef,
+  type ViewStateChangeEvent,
+} from "@vis.gl/react-maplibre";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import stateLabelData from "@/public/geo/state-labels.json";
+import { CITIES, CITIES_BY_ID, type City } from "@/data/cities";
+import {
+  CITY_FOCUS_ZOOM,
+  CITY_TIER_ZOOM,
+  INDIA_BOUNDS,
+  INDIA_FIT_PADDING,
+  MAX_BOUNDS,
+  MAX_ZOOM,
+  minZoomFor,
+  panelOffset,
+} from "@/lib/camera";
+import {
+  buildMapStyle,
+  STATES_FILL_LAYER,
+  STATES_SOURCE,
+  STATES_WASH_OPACITY,
+} from "@/lib/map-style";
+import CityMarker from "./CityMarker";
+import MapControls from "./MapControls";
+import PlacePanel from "./PlacePanel";
+import styles from "./AtlasMap.module.css";
+
+type StateLabel = { name: string; label: string; coordinates: [number, number]; minZoom: number };
+const STATE_LABELS = stateLabelData as StateLabel[];
+
+// Built once: a new style object would make the map re-diff its whole style.
+const MAP_STYLE = buildMapStyle();
+
+const INITIAL_VIEW_STATE = {
+  bounds: INDIA_BOUNDS,
+  fitBoundsOptions: { padding: INDIA_FIT_PADDING },
+};
+
+// MapLibre locates its worker relative to its own module URL, which the bundler relocates, so
+// the worker is served from public/vendor (see scripts/copy-maplibre-worker.ts) and set explicitly.
+// The library is imported here, not by the React wrapper, so the URL is set before any map exists.
+const MAP_LIB = import("maplibre-gl").then((lib) => {
+  lib.setWorkerUrl(`/vendor/maplibre-gl-worker.mjs?v=${lib.getVersion()}`);
+  return lib;
+});
+
+function cityTierForZoom(zoom: number): "1" | "2" | "3" {
+  if (zoom >= CITY_TIER_ZOOM[3]) return "3";
+  if (zoom >= CITY_TIER_ZOOM[2]) return "2";
+  return "1";
+}
+
+export default function AtlasMap() {
+  const searchParams = useSearchParams();
+  const placeId = searchParams.get("place");
+  const selected = placeId ? (CITIES_BY_ID.get(placeId) ?? null) : null;
+
+  const mapRef = useRef<MapRef>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const hoveredState = useRef<number | null>(null);
+  const revealed = useRef(false);
+  // Callbacks handed to the map (onSourceData) outlive a render, so they read the current selection here.
+  const selectedRef = useRef<City | null>(selected);
+  useEffect(() => {
+    selectedRef.current = selected;
+  }, [selected]);
+
+  // Window size is only read here, on the client, because this component is never server-rendered.
+  const [minZoom] = useState(() => minZoomFor(window.innerWidth));
+
+  const select = useCallback((id: string | null) => {
+    const url = new URL(window.location.href);
+    if (id) url.searchParams.set("place", id);
+    else url.searchParams.delete("place");
+    // Next.js routes history.replaceState through its router, so useSearchParams updates.
+    window.history.replaceState(null, "", url);
+  }, []);
+
+  const showAllOfIndia = useCallback(() => {
+    select(null);
+    mapRef.current?.fitBounds(INDIA_BOUNDS, { padding: INDIA_FIT_PADDING });
+  }, [select]);
+
+  const focusCity = useCallback((city: City) => {
+    const map = mapRef.current;
+    if (!map) return;
+    map.flyTo({
+      center: city.coordinates,
+      zoom: Math.max(map.getZoom(), CITY_FOCUS_ZOOM[city.tier]),
+      offset: panelOffset(),
+    });
+  }, []);
+
+  useEffect(() => {
+    if (selected) focusCity(selected);
+  }, [selected, focusCity]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") select(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [select]);
+
+  // Zoom drives marker visibility through CSS (a custom property and a tier attribute on the
+  // root), so the map never re-renders React on every zoom frame.
+  const syncZoom = useCallback((zoom: number) => {
+    const root = rootRef.current;
+    if (!root) return;
+    root.style.setProperty("--zoom", zoom.toFixed(2));
+    const tier = cityTierForZoom(zoom);
+    if (root.dataset.cityTier !== tier) root.dataset.cityTier = tier;
+  }, []);
+
+  const onZoom = useCallback((event: ViewStateChangeEvent) => syncZoom(event.viewState.zoom), [syncZoom]);
+
+  // Runs once, when the state polygons have loaded. MapLibre's own `load` and `idle` events are
+  // unsuitable: they wait for every elevation tile, which arrive slowly from the tile host, and
+  // would hold back the washes and the shared-link focus until the relief finishes.
+  const onSourceData = useCallback(
+    (event: MapSourceDataEvent) => {
+      if (revealed.current || event.sourceId !== STATES_SOURCE || !event.isSourceLoaded) return;
+      revealed.current = true;
+      const map = event.target;
+
+      // Let the washes fade in (they start fully transparent).
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        map.setPaintProperty(STATES_FILL_LAYER, "fill-opacity-transition", { duration: 0, delay: 0 });
+      }
+      map.setPaintProperty(STATES_FILL_LAYER, "fill-opacity", STATES_WASH_OPACITY);
+
+      syncZoom(map.getZoom());
+      // A shared link opens straight to its place. The effect above cannot do this: the map
+      // instance does not exist yet when the page first mounts.
+      if (selectedRef.current) focusCity(selectedRef.current);
+    },
+    [syncZoom, focusCity],
+  );
+
+  const setHover = useCallback((event: MapEvent, id: number | null) => {
+    if (id === hoveredState.current) return;
+    const map = event.target;
+    if (hoveredState.current !== null) {
+      map.setFeatureState({ source: STATES_SOURCE, id: hoveredState.current }, { hover: false });
+    }
+    if (id !== null) map.setFeatureState({ source: STATES_SOURCE, id }, { hover: true });
+    hoveredState.current = id;
+  }, []);
+
+  const onMouseMove = useCallback(
+    (event: MapLayerMouseEvent) => {
+      const id = event.features?.[0]?.id;
+      setHover(event, typeof id === "number" ? id : null);
+    },
+    [setHover],
+  );
+
+  const onMouseLeave = useCallback((event: MapLayerMouseEvent) => setHover(event, null), [setHover]);
+
+  const onMapClick = useCallback(
+    (event: MapLayerMouseEvent) => {
+      // DOM markers sit inside the map container, so their clicks also reach the map.
+      const target = event.originalEvent.target;
+      if (target instanceof Element && target.closest("[data-city-marker]")) return;
+      select(null);
+    },
+    [select],
+  );
+
+  const stateLabels = useMemo(
+    () =>
+      STATE_LABELS.map((state) => (
+        <Marker
+          key={state.name}
+          longitude={state.coordinates[0]}
+          latitude={state.coordinates[1]}
+          anchor="center"
+          style={{ pointerEvents: "none" }}
+        >
+          <span
+            className={styles.stateLabel}
+            style={{ "--min-zoom": state.minZoom } as React.CSSProperties}
+          >
+            {state.label}
+          </span>
+        </Marker>
+      )),
+    [],
+  );
+
+  return (
+    <div ref={rootRef} className={styles.root} data-city-tier="1" data-panel-open={selected !== null}>
+      <Map
+        ref={mapRef}
+        mapLib={MAP_LIB}
+        mapStyle={MAP_STYLE}
+        initialViewState={INITIAL_VIEW_STATE}
+        minZoom={minZoom}
+        maxZoom={MAX_ZOOM}
+        maxBounds={MAX_BOUNDS}
+        dragRotate={false}
+        touchPitch={false}
+        attributionControl={false}
+        interactiveLayerIds={[STATES_FILL_LAYER]}
+        onZoom={onZoom}
+        onSourceData={onSourceData}
+        onError={(event) => console.error("[atlas] map error:", event.error)}
+        onMouseMove={onMouseMove}
+        onMouseLeave={onMouseLeave}
+        onClick={onMapClick}
+        style={{ width: "100%", height: "100%" }}
+      >
+        {stateLabels}
+        {CITIES.map((city) => (
+          <CityMarker key={city.id} city={city} selected={city.id === selected?.id} onSelect={select} />
+        ))}
+        {/* Sits under the zoom buttons: positioned by the `maplibregl-ctrl-top-right` rule in AtlasMap.module.css. */}
+        <ScaleControl position="top-right" unit="metric" maxWidth={100} />
+        <AttributionControl position="bottom-left" compact={false} />
+      </Map>
+
+      <MapControls
+        onZoomIn={() => mapRef.current?.zoomIn()}
+        onZoomOut={() => mapRef.current?.zoomOut()}
+        onReset={showAllOfIndia}
+      />
+
+      <PlacePanel city={selected} onClose={() => select(null)} />
+    </div>
+  );
+}

@@ -1,0 +1,69 @@
+/* Pigments of the Ajanta murals. Mirrors lib/palette.ts, which feeds the map style. */
+:root {
+  --lapis: #1f3a5f;
+  --lapis-river: #3e6a99;
+  --kaolin: #ece6da;
+  --geru: #8e3b26;
+  --hartal: #c9973a;
+  --green-earth: #7d8b5f;
+  --lamp-black: #1e1b18;
+  /* Darker green-earth for text: the pigment itself is too pale on kaolin to read. */
+  --moss: #434d2e;
+
+  --font-display: "Tiro Devanagari Sanskrit", serif;
+  --font-ui: "Anek Latin", system-ui, sans-serif;
+
+  --panel-width: 380px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  /* Matches the map's sea so the page never flashes white before the map paints. */
+  background: var(--lapis);
+  color: var(--lamp-black);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--hartal);
+  outline-offset: 2px;
+}
+
+.map-loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--kaolin);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

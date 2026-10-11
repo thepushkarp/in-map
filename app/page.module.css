@@ -1,0 +1,38 @@
+/* A solid lapis plate flush with the corner: it stays legible over any land or sea behind it. */
+.title {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  max-width: 19rem;
+  padding: 0.9rem 1.25rem 1rem;
+  background: var(--lapis);
+  color: var(--kaolin);
+  pointer-events: none;
+}
+
+.title h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.title p {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--kaolin) 78%, transparent);
+}
+
+@media (max-width: 859px) {
+  .title {
+    max-width: 14rem;
+    padding: 0.7rem 1rem 0.8rem;
+  }
+
+  .title h1 {
+    font-size: 1.5rem;
+  }
+}
