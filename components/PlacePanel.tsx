@@ -48,7 +48,7 @@ export default function PlacePanel({ city, onClose }: Props) {
       {shown ? (
         // Keyed by place so each one opens at the top rather than at the previous scroll position.
         <div key={shown.id} className={styles.scroll}>
-          <button type="button" className={styles.close} onClick={onClose} aria-label="Close place details">
+          <button type="button" className={styles.close} onClick={onClose} aria-label="Close place details" title="Close place details">
             <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
               <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" fill="none" />
             </svg>

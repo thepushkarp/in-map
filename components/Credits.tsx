@@ -4,7 +4,6 @@ import { useEffect, useId, useRef, useState } from "react";
 import { CREDITS } from "@/lib/credits";
 import styles from "./AtlasMap.module.css";
 
-/** An "i" button that opens a popover listing the map credits, closed by its x, by Escape or by the button again. */
 export default function Credits() {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -41,7 +40,7 @@ export default function Credits() {
             <h2 id={titleId} className={styles.creditsTitle}>
               Map credits
             </h2>
-            <button ref={closeRef} type="button" className={styles.creditsClose} onClick={close} aria-label="Close map credits">
+            <button ref={closeRef} type="button" className={styles.creditsClose} onClick={close} aria-label="Close map credits" title="Close map credits">
               <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
                 <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" fill="none" />
               </svg>
@@ -66,6 +65,7 @@ export default function Credits() {
         type="button"
         className={styles.creditsButton}
         aria-label="Map credits"
+        title="Map credits"
         aria-expanded={open}
         aria-controls={open ? popoverId : undefined}
         onClick={() => setOpen((isOpen) => !isOpen)}
