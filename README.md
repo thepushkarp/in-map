@@ -1,4 +1,4 @@
-# Gupta Atlas
+# India Atlas
 
 An interactive map of India: current states, rivers, relief and major cities, each with its ancient name and a short note on why it matters. It is the base for a map of Gupta-period sites, inscriptions and coin hoards.
 

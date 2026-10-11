@@ -18,7 +18,7 @@ const ui = Anek_Latin({
 });
 
 export const metadata: Metadata = {
-  title: "Gupta Atlas",
+  title: "India Atlas",
   description: "An interactive map of India: states, rivers, relief and cities, with their ancient names.",
 };
 
