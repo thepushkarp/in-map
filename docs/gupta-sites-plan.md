@@ -38,7 +38,7 @@ How the evidence was gathered: the catalogue was converted from .docx and parsed
   - campaigns, routes or Huna wars
   
   For "explore the glory of the period", several of these matter more to a lay visitor than flat-roofed shrine number 17.
-- **The idea is new.** No public, polished map of the Gupta world grounded in its inscriptions exists. Siddham, the inscription database at the British Museum and SOAS, has the scholarship but only a Google Earth map. India history apps reduce the Guptas to one shaded blob and a handful of pins. The open space is a map that explains *how we know*, as well as what is where.
+- **The idea is new.** No public, polished map of the Gupta world grounded in its inscriptions exists. Siddham, the inscription database built by the *Beyond Boundaries* project (British Museum, British Library, SOAS), has the scholarship but only a Google Earth map. India history apps reduce the Guptas to one shaded blob and a handful of pins. The open space is a map that explains *how we know*, as well as what is where.
 - **The repo is ready for it.** It has a strict writing guide, a claims-and-sources file with confidence labels, data tests and a calm visual style. These are the right foundations. Three things have to change:
   - **Data model.** Cities become a family of places (site → structure → inscription/object).
   - **Map rendering.** Up to about 400 points, many in dense clusters around Vidisha, need clustering. DOM markers alone won't do it.
@@ -56,7 +56,7 @@ How the evidence was gathered: the catalogue was converted from .docx and parsed
 | Map | MapLibre GL 6 via `@vis.gl/react-maplibre`. Self-hosted GeoJSON layers (DataMeet states, Natural Earth). Committed terrain snapshot to tile zoom 6. `MAX_ZOOM = 10` | Good regional base. There is **no detailed basemap above zoom 10** and relief is soft beyond zoom 6. Site-level exploration (Udayagiri's caves, Sanchi's terrace) needs a close-zoom basemap; see [7.3](#73-map-rendering). |
 | Places | `data/cities.ts`: 47 modern cities in three tiers. Each has `ancientName` (IAST-free Latin and Devanagari), `summary` and `significance`. Rendered as DOM `<Marker>` buttons; tier visibility is driven by CSS on zoom | The Gupta notes already on cities (Patna/Pataliputra, Ujjain, Vidisha, Prayagraj, Mathura) become the link between modern and ancient geography. |
 | Panel | `PlacePanel.tsx`: side drawer ≥ 860 px, bottom sheet below. Focus is managed. The selection lives in `?place=` | The interaction pattern is right. The content model is too thin for sites (no dates, images, sources or sub-structures). |
-| Writing | `docs/writing-guide.md`: voice, banned phrases, how to word evidence versus tradition ("An inscription records…", "tradition places…"), self-checks | **This is the house style for every site card.** It already bans "golden age", which matters for this project; see [10](#10-decisions-needed-from-you). |
+| Writing | `docs/writing-guide.md`: voice, banned phrases, how to word evidence versus tradition ("An inscription records…", "tradition places…"), self-checks | **This is the house style for every site card.** Its list of phrases to avoid includes "golden age", which matters for this project; see [10](#10-decisions-needed-from-you). |
 | Sourcing | `docs/city-sources.md`: per-claim sources with labels *Confirmed / Single source / Traditional-uncertain*, plus a "Needs PC's review" list | The same pattern, made structured, becomes the site provenance model. |
 | Tests | Data tests check each city lies inside its state (0.15° tolerance), the geo files are valid, and camera/scale logic | Extend them to sites: coordinates, precision, licences, source codes, dates. |
 | Framework | Next.js 16.4 with `cacheComponents: true` and `partialPrefetching: true`. Bun. Vercel | Per-site static routes need `generateStaticParams`, and per-site `opengraph-image`. Read `node_modules/next/dist/docs/` before writing them (AGENTS.md); this Next version differs from older training data. |
@@ -88,7 +88,7 @@ The table below comes from parsing the converted document.
 | Country | India 122, Bangladesh 5, Nepal 1, Pakistan 1 | Sites outside India need careful border handling |
 | State (by point-in-polygon) | MP 46, UP 18, Bihar 16, Maharashtra 11, Rajasthan 9, others ≤ 5 | Heavy clustering in central India |
 | Tradition (keyword-tagged, rough) | Buddhist 39, Vaishnava 23, Shaiva 23, Shakta 11, Jain 5, Saura 3, unclear 36 | Needs a proper `tradition` field |
-| Centuries named in "Dating" | 4th: 18, 5th: 55, 6th: 49, 7th: 23, 8th: 2 | About a quarter reach into the 7th century or later |
+| Centuries named in "Dating" | 4th: 18, 5th: 55, 6th: 49, 7th: 23, 8th: 2 | 23 entries (about one in six) are dated to the 7th century or later |
 
 **Strengths to keep:**
 - Dates are tied to their evidence ("architectural comparison", "palaeography", an inscription's own year).
@@ -138,13 +138,18 @@ Each line was confirmed against a primary or scholarly source. I re-checked two 
 | 108 Badoh–Pathari Mothers | "Jayasena" | **Jayatsena**. The record was issued by his son, and may name Kumaragupta I | Siddham IN00225; Balogh, *IIJ* 2019 |
 | 109 Chhapara | Same coordinate as Badoh–Pathari | A separate village **3.8 km north**: 23.9596, 78.2073. Krishna Deva dates the shrines to the 7th–8th century | OSM; Krishna Deva |
 | 112 Mahua | Builder "unknown"; 7th century | The porch inscription names **Vatsaraja**. The date is contested: Krishna Deva says 650–675, the inscription's editors (EI XXXVII) say 738–838 | EI XXXVII |
-| 114 Baraho | Coordinate is Pawai town | Baraho village is about 11 km ENE. Needs the source paper's map | OSM |
-| 073 Bangarh fortification and gateway phase | Calls the wall, bastions and gateway Gupta | The catalogue's own source (*IAR 2009–10*, pp. 155–163) dates the brick wall, its five bastions and the possible gateway to **Period VI, the Pala period**. The Gupta level (Period IV) produced only tiles, pottery and lead coins. Retitle or drop | IAR 2009–10 |
-| 074 Chandraketugarh, Khana Mihirer Dhipi | Presented as a debated Gupta temple | The ASI's sign at the site says the temple "earlier thought to be of Gupta period infact belongs to Pala period" | ASI site signage |
-| 070 Bakraur Sujata stupa | Gupta phase asserted | No source found for a Gupta phase. The first phase is 2nd century BCE and the last carries a 9th-century inscription of the Pala king Devapala. The cited 1973–74 ASI report was unreachable (HTTP 503), so this is **unverified**, not refuted | Wikipedia; ASI Patna |
-| 086 Devni Mori | "4th–5th century" | The relic casket's year 127 is read as either 204 or 375 CE, and the context is **Western Kshatrapa**, not Gupta. Say both | Scholarly literature in the verification file |
-| 097 Tala Devrani and Jethani | "5th–6th century" | Better dated about 525–550 or late 6th century, under the **Sharabhapuriya** dynasty | Verification file |
-| 085 Koteshwar | ASI excavation, earlier date | The source dates the temple to the 6th–7th century, and **HNB Garhwal University** excavated it, not the ASI | Verification file |
+| 114 Baraho | Says "about 7 km east of Pawai", but the coordinate is Pawai town | OpenStreetMap's Baraho village is about 12 km from the mapped point. Which Baraho the source means needs the source paper's map | OSM |
+| 073 Bangarh fortification and gateway phase | Says "published accounts identify fortification work in the Gupta phase" | The catalogue's own source (*IAR 2009–10*, pp. 155–163) dates the brick wall, its five bastions and the possible gateway to **Period VI, the Pala period**. The Gupta level (Period IV) produced only tiles, pottery and lead coins. Retitle or drop | IAR 2009–10 |
+| 074 Chandraketugarh, Khana Mihirer Dhipi | Says Gupta and early medieval dates "differ" for the main temple | The ASI's sign at the site says the temple "earlier thought to be of Gupta period infact belongs to Pala period" | ASI site signage |
+| 070 Bakraur Sujata stupa | Proposes a "Gupta or late Gupta attribution for an early phase" | No source found for a Gupta phase. The first phase is 2nd century BCE and the last carries a 9th-century inscription of the Pala king Devapala. The cited 1973–74 ASI report was unreachable (HTTP 503), so this is **unverified**, not refuted | Wikipedia; ASI Patna |
+
+**Dating and context corrections (minor).** The catalogue already hedges these, but it leaves out context a general reader needs:
+
+| Entry | Catalogue says | Better | Evidence |
+|---|---|---|---|
+| 086 Devni Mori | "Fourth–fifth centuries CE, disputed era of the reliquary inscription" | Give both readings of the casket's year 127 (about 204 or about 375 CE). Say that the context is **Western Kshatrapa**, not Gupta | Verification file |
+| 097 Tala Devrani and Jethani | "Approximately fifth–sixth centuries CE, regional chronology debated" | Better dated about 525–550 or late 6th century, under the **Sharabhapuriya** dynasty | Verification file |
+| 085 Koteshwar | "Approximately sixth century CE"; coordinates from ASI exploration | The excavation source gives the 6th–7th century, and the excavators were **HNB Garhwal University** | Verification file |
 
 Not an error: **075 Baigram**. My automated check put the point in West Bengal, but that is an artefact of the map's simplified border near Hili. The ASI's 1934–35 report puts the mound about two miles north-east of Hili station, and OpenStreetMap and Banglapedia place it in Hakimpur Upazila, **Bangladesh**, as the catalogue says. The mapped point is the station, not the mound. Lesson for the tests: within a few km of an international border, check against OSM as well, not only the generalised polygons.
 
@@ -170,7 +175,7 @@ Not an error: **075 Baigram**. My automated check put the point in West Bengal, 
    | Post-550 dates, sometimes presented as settled | 047 Kolvi (Wikipedia c. 700–900), 043 Charchoma, 058 Chaukhandi |
 
 2. **"Unknown" when the inscription names someone.** These are village headmen, monks and lay donors, not kings. They are exactly the people the patrons essay celebrates. Re-read every "Unknown" patron that has an attached inscription.
-3. **One coordinate for several structures, and town points posing as monument points.** UNESCO's own coordinates are wrong in places: Bhumara by 5.7 km, Deori by about 140 km. The catalogue's coordinates are *better* there. Wikipedia infobox points for towns (Eran, Sirpur, Paithan, Bhita) are 1–6 km off.
+3. **One coordinate for several structures, and town points posing as monument points.** UNESCO's own coordinates are off in places. Bhumara's is 5.7 km from the temple. For Deori, the catalogue itself notes that the UNESCO table points to Deori in Sagar district, far from the Marha Deori temple in Katni. The catalogue's coordinates are *better* in both cases. Town or group points used as monument points (Eran, Sirpur, Paithan, Bhita) are 0.9–6 km off.
 4. **Debated dates written as settled.** Mundeshwari leaves out Neuss (c. 570–590) and Buckee (a 16th–17th-century rebuild). The popular claim of "108 CE, the oldest temple" will reach users anyway. Maniyar Math, Chaukhandi, Ajanta's short chronology and Elephanta are similar.
 5. **Brick sites in Bengal and Bihar attributed to the Guptas when the excavations say Pala.** Bangarh (073), Chandraketugarh (074) and possibly Bakraur (070). Early 20th-century attributions were often revised later. Check the latest excavation report for every brick site.
 6. **Comparisons inverted.** For 103 Elephanta, the Paithan excavators list Elephanta *as one of the comparison sites* for Paithan. They do not compare Elephanta *with* Nachna.
@@ -270,7 +275,7 @@ Full survey with links and a pattern library: [`research/prior-art.md`](research
 
 The audience is a curious Indian student or adult who knows "the Guptas" from a school textbook and has never heard of Bhitargaon. Within two minutes they should find three things:
 
-- **It was real and near me.** "There is a 1,500-year-old brick temple 60 km from Kanpur."
+- **It was real and near me.** "There is a brick temple about 1,500 years old less than 30 km from Kanpur" (Bhitargaon, 5th–early 6th century, 27 km in a straight line).
 - **We know because of specific things.** "A Sanskrit inscription in this cave gives a date that works out to about 401 CE."
 - **It hangs together.** Temples, pillars, coins, a pilgrim's route and a poet's city all belong to one world.
 
@@ -406,7 +411,7 @@ flowchart LR
 | Concern | Today | Proposal |
 |---|---|---|
 | Point count | 47 DOM markers | 129 features at 110 distinct points now, about 100 sites once neighbours are grouped, 300–400 points with the gap layers |
-| Dense areas | None | Vidisha–Sanchi–Udayagiri–Eran–Badoh fall within 50 km. Use a GeoJSON source with `cluster: true`, drawn as WebGL circle and symbol layers. Keep DOM markers for cities and the selected site so they keep the web fonts. Expand clusters on click, and spread out (spiderfy) features that share a site's point |
+| Dense areas | None | Sanchi and Udayagiri are 7 km apart and Eran and Badoh–Pathari 19 km apart; the whole Vidisha group (Sanchi, Udayagiri, Eran, Ramgarh, Badoh–Pathari) spans about 80 km and holds 18 entries. Use a GeoJSON source with `cluster: true`, drawn as WebGL circle and symbol layers. Keep DOM markers for cities and the selected site so they keep the web fonts. Expand clusters on click, and spread out (spiderfy) features that share a site's point |
 | Labels | DOM, web fonts | Symbol layers need glyph PBFs. Generate them for Anek/Tiro with a font-to-PBF tool, or keep labels as DOM for the top N visible sites only. Prototype both |
 | Close zoom | `MAX_ZOOM = 10`, no detail beyond | Site exploration needs zoom 14–16. Option: a keyless vector basemap (OpenFreeMap, OSM data) that appears only above zoom 10, with boundary layers removed. Its OSM boundaries draw India's borders the way India's map rules forbid, so hide them; see the prior-art survey. Or satellite imagery for the site view, with licences checked |
 | Time filtering | None | `setFilter` on `from`/`to` with a slider. Follow OpenHistoricalMap's decimal-year convention |
@@ -476,7 +481,7 @@ Where I have a recommendation it's marked **Rec**.
 | D1 | **What counts as "Gupta period" on the map?** | (a) imperial Gupta and feudatories only, about 320–550; (b) plus contemporaries (Vakataka, Aulikara, Huna, Licchavi) with badges; (c) also continuity items up to about 700 and Later Guptas; (d) everything in the catalogue | **(c)**, with strong visual and verbal distinction. Default the filter to (b), and let users widen it |
 | D2 | **Time window for the slider** | 300–600 / 300–700 / 250–750 | 300–700, with 320–550 highlighted |
 | D3 | **Mundeshwari and other public-claim sites** | Show only scholarly dating / also state the popular claim (for example "108 CE") as a claim | Name the popular claim once as a claim and give the evidence. Users will arrive with it |
-| D4 | **"Golden age" framing** | Avoid entirely (the current writing guide bans it) / use it in the title only / use it freely | Keep the ban in the body text. You used "glory of that period": a title such as "The Gupta World" carries that without the contested label. Your call |
+| D4 | **"Golden age" framing** | Avoid entirely (the current writing guide lists it among phrases to avoid) / use it in the title only / use it freely | Keep the ban in the body text. You used "glory of that period": a title such as "The Gupta World" carries that without the contested label. Your call |
 | D5 | **Sites outside India** (Kahu jo Daro in Pakistan, 5 in Bangladesh, Changu Narayan in Nepal) | Include / exclude | Include. The period had no modern borders, and Gupta mode hides them by default |
 | D6 | **Modern borders in Gupta mode** | Off by default with an optional toggle / always on | Off by default. The toggle uses the existing Survey of India-checked DataMeet boundary |
 | D7 | **Where your edits live** | Markdown/YAML in git (rec) / TypeScript / Google Sheet + sync | Files in git |
