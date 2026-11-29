@@ -124,7 +124,7 @@ Full tables: [`research/catalogue-verification.md`](research/catalogue-verificat
 
 ### 3.2 Errors to fix
 
-Each line was confirmed against a primary or scholarly source. I re-checked two myself, marked ✔︎.
+Each line was checked twice against a primary or scholarly source: first by the fact-check, then by an independent audit (see [section 12](#12-how-this-guide-was-checked)). Two I also checked myself, marked ✔︎.
 
 | Entry | Problem | Correction | Evidence |
 |---|---|---|---|
@@ -132,15 +132,15 @@ Each line was confirmed against a primary or scholarly source. I re-checked two 
 | 032 Eran memorial pillar of Goparaja | Presents it as Goparaja's own monument | The epitaph (Gupta year 191, 510–11 CE) is cut on an **older pillar** that already carried the Saka king Sridharavarman's inscription (Mirashi, CII IV no. 119). The front matter's own rule for reused pillars applies | Mirashi via whatisindia.com; Siddham OB00045 |
 | 039 Bhumara "boundary pillar" of Hastin and Sharvanatha | Builder "unknown"; called a boundary pillar | The text says **Śivadāsa**, son of the village headman Vāsu, raised a *bala-yaṣṭi* (memorial post). The "boundary" reading is Fleet's emendation, refuted by Sircar | ✔︎ DHARMA edition: "vāsu-grāmika-puttra-śivadāsena vala-yaṣṭir ucchritaḥ" |
 | 048 Bihar Kotra | Maker "unknown" | The cave inscription (year 474, Naravarman's reign) names **Saṅghila**, disciple of Bhadanta Dāsa | DHARMA INSSiddham00224 |
-| 035 Dithwara | Says Cunningham recorded it | The catalogue's own cited source says it came to light in a 1964 ASI village survey and was cleared in 1978 | puratattva.in field account |
-| 061 Shravasti twin shrines | "Gupta period, Period I" | ASI Excavation Branch: panchayatana temple of the **6th–7th century** | IAR / ASI Patna |
+| 035 Dithwara | Says Cunningham recorded it | The catalogue's own cited source says it "came into light in 1964 during village-to-village survey scheme of ASI", and the Madhya Pradesh archaeology department cleared it in 1978. That source also notes the state signboard says 7th–8th century, against S. N. Mishra's Gupta date | puratattva.in field account |
+| 061 Shravasti twin shrines | "Gupta period, Period I" | The ASI Excavation Branch, Patna describes a "Panchayatan temple of c. 6th 7th Cent. A.D." with "a smaller temple … just north", which matches the catalogue's description. Its page doesn't mention the Kandbhari gate, so confirm they're the same pair against *IAR 2000–01* (unreachable during the audit) | asiexbrpatna.bih.nic.in |
 | 062 Bhita | Coordinate | About 5–6 km off. Use **25.306, 81.784** | Pramāṇa / Wikimapia |
 | 108 Badoh–Pathari Mothers | "Jayasena" | **Jayatsena**. The record was issued by his son, and may name Kumaragupta I | Siddham IN00225; Balogh, *IIJ* 2019 |
 | 109 Chhapara | Same coordinate as Badoh–Pathari | A separate village **3.8 km north**: 23.9596, 78.2073. Krishna Deva dates the shrines to the 7th–8th century | OSM; Krishna Deva |
-| 112 Mahua | Builder "unknown"; 7th century | The porch inscription names **Vatsaraja**. The date is contested: Krishna Deva says 650–675, the inscription's editors (EI XXXVII) say 738–838 | EI XXXVII |
+| 112 Mahua | Builder "unknown"; 7th century | The inscription on the Shiva *mandapika* shrine names **Vatsaraja** as builder. The date is contested: Krishna Deva says 650–675, the inscription's editors (EI XXXVII) say 738–838 | EI XXXVII |
 | 114 Baraho | Says "about 7 km east of Pawai", but the coordinate is Pawai town | OpenStreetMap's Baraho village is about 12 km from the mapped point. Which Baraho the source means needs the source paper's map | OSM |
-| 073 Bangarh fortification and gateway phase | Says "published accounts identify fortification work in the Gupta phase" | The catalogue's own source (*IAR 2009–10*, pp. 155–163) dates the brick wall, its five bastions and the possible gateway to **Period VI, the Pala period**. The Gupta level (Period IV) produced only tiles, pottery and lead coins. Retitle or drop | IAR 2009–10 |
-| 074 Chandraketugarh, Khana Mihirer Dhipi | Says Gupta and early medieval dates "differ" for the main temple | The ASI's sign at the site says the temple "earlier thought to be of Gupta period infact belongs to Pala period" | ASI site signage |
+| 073 Bangarh fortification and gateway phase | Says "published accounts identify fortification work in the Gupta phase" | The catalogue's own source (*IAR 2009–10*, pp. 154–163) dates the brick wall, its five bastions and the possible gateway to **Period VI, the Pala period**. The Gupta level (Period IV) produced only tiles, pottery and lead coins. Retitle or drop | IAR 2009–10 |
+| 074 Chandraketugarh, Khana Mihirer Dhipi | Says Gupta and early medieval dates "differ" for the main temple | The ASI's sign at the site says the temple "earlier thought to be of Gupta period infact belongs to Pala period". The ASI Kolkata Circle website gives "6th–7th centuries" instead, so the ASI itself is inconsistent. Either way it isn't Gupta | Photo of the ASI board on Commons; asikolkata.in |
 | 070 Bakraur Sujata stupa | Proposes a "Gupta or late Gupta attribution for an early phase" | No source found for a Gupta phase. The first phase is 2nd century BCE and the last carries a 9th-century inscription of the Pala king Devapala. The cited 1973–74 ASI report was unreachable (HTTP 503), so this is **unverified**, not refuted | Wikipedia; ASI Patna |
 
 **Dating and context corrections (minor).** The catalogue already hedges these, but it leaves out context a general reader needs:
@@ -149,7 +149,7 @@ Each line was confirmed against a primary or scholarly source. I re-checked two 
 |---|---|---|---|
 | 086 Devni Mori | "Fourth–fifth centuries CE, disputed era of the reliquary inscription" | Give both readings of the casket's year 127 (about 204 or about 375 CE). Say that the context is **Western Kshatrapa**, not Gupta | Verification file |
 | 097 Tala Devrani and Jethani | "Approximately fifth–sixth centuries CE, regional chronology debated" | Better dated about 525–550 or late 6th century, under the **Sharabhapuriya** dynasty | Verification file |
-| 085 Koteshwar | "Approximately sixth century CE"; coordinates from ASI exploration | The excavation source gives the 6th–7th century, and the excavators were **HNB Garhwal University** | Verification file |
+| 085 Koteshwar | "Approximately sixth century CE"; coordinates from ASI exploration | The excavators were **HNB Garhwal University** (PIB, 2006–07 season). Dates come from art historians and differ: Chanchani says "a seventh-century brick temple"; a review of his book says 6th century. Show the range | PIB 2011; Chanchani, *Ars Orientalis* 45 |
 
 Not an error: **075 Baigram**. My automated check put the point in West Bengal, but that is an artefact of the map's simplified border near Hili. The ASI's 1934–35 report puts the mound about two miles north-east of Hili station, and OpenStreetMap and Banglapedia place it in Hakimpur Upazila, **Bangladesh**, as the catalogue says. The mapped point is the station, not the mound. Lesson for the tests: within a few km of an international border, check against OSM as well, not only the generalised polygons.
 
@@ -511,3 +511,41 @@ Where I have a recommendation it's marked **Rec**.
 - **Aphsad (018):** a second coordinate, 1.1 km WNW, from a Google listing. Needs a field or satellite check.
 - **Kushinagar (059):** the claim that "the ASI's 1908–09 report" compared plinth mouldings with Bhitargaon wasn't found.
 - **UNESCO page:** it blocks automated fetching. It was read through a fetch service, and the coordinate comparisons rest on that copy.
+
+---
+
+## 12. How this guide was checked
+
+You asked that nothing be invented. Every factual claim here comes from one of three places:
+
+1. **The catalogue itself.** Every statement about what the catalogue says was compared with its converted text, and the catalogue's own wording is quoted where it matters. That check changed four rows: 070, 073, 074 and 085 had overstated what the catalogue claims. 086, 097 and 085 were moved to "minor" because the catalogue already calls their dates debated.
+2. **Computation from the catalogue's data.** Counts, shared coordinates and distances were re-run with a script. That caught four mistakes of mine:
+   - the number of entries sharing a coordinate (26, not 34)
+   - entries without images (16, not 18)
+   - the share dated to the 7th century or later (one in six, not a quarter)
+   - the Vidisha group's span (about 80 km, not "within 50 km")
+   
+   An illustrative distance, "60 km from Kanpur", was also wrong: it is 27 km.
+3. **Web sources.** After the first research pass, three independent audits re-opened the sources for 62 claims: 20 from the error table, 25 from the gap layers and 17 from prior art and data.
+
+   | Audit | Supported | Partly | Contradicted |
+   |---|---|---|---|
+   | Error table | 16 (+1 corrected) | 3 | 0 |
+   | Gap layers | 17 (+1 existence check) | 7 | 0 |
+   | Prior art and data | 12 | 5 | 0 |
+
+   Every "partly" was fixed above. The fixes:
+   - jiangshan-map's figures (v1.0 had 164 snapshots and 1,382 cities)
+   - the Met's quote ("effective *colonial* control")
+   - Siddham's host (the Royal Asiatic Society)
+   - usaciv, which does state its gaps
+   - IAST coverage in both fonts (ḹ is missing)
+   - the "Poona" plates, which belong to Wardha district
+   - Siddham's numbering, which isn't purely Gupta
+   - dates now marked as estimates: Chandragupta II's silver, the Kshatrapa conquest, Sondani
+   - Koteshwar's date, which comes from art historians, not the excavators
+   - the Chandraketugarh dating, on which ASI sources disagree
+   - the "Harshadatta plates" article, now called unverified rather than fabricated
+
+**What is not independently re-checked.** The detailed rows in `docs/research/` beyond those 62 claims rely on the first research pass. Each row there cites the page it came from, and anything that pass could not confirm is marked "unverified". Treat those rows as leads with sources attached, and check them during your review (section 9). Recommendations, proposals and design choices in sections 6–10 are judgement, not fact, and are written as such.
+
