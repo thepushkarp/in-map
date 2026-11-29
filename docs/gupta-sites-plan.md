@@ -31,7 +31,7 @@ How the evidence was gathered: the catalogue was converted from .docx and parsed
   - A large set of entries that are not Gupta commissions at all: Vakataka, Aulikara, Panduvamshi, Shailodbhava, Pratihara-era, Huna, Later Gupta. The front matter says why such entries belong, but individual entries rarely do. A general reader would take every pin for a Gupta temple. That is the biggest framing risk.
 - **It covers buildings, not the period.** The catalogue has no:
   - capitals or cities (Pataliputra, Ujjayini, Ayodhya)
-  - inscriptions that aren't attached to a building (Allahabad pillar, Damodarpur plates, Mandsaur)
+  - inscriptions that aren't attached to a building (Allahabad pillar, Damodarpur plates, the Sanchi railing record)
   - coins and hoards (Bayana)
   - sculpture or the museums where it now sits
   - people (Faxian, Aryabhata, Kalidasa)
@@ -60,7 +60,7 @@ How the evidence was gathered: the catalogue was converted from .docx and parsed
 | Sourcing | `docs/city-sources.md`: per-claim sources with labels *Confirmed / Single source / Traditional-uncertain*, plus a "Needs PC's review" list | The same pattern, made structured, becomes the site provenance model. |
 | Tests | Data tests check each city lies inside its state (0.15° tolerance), the geo files are valid, and camera/scale logic | Extend them to sites: coordinates, precision, licences, source codes, dates. |
 | Framework | Next.js 16.4 with `cacheComponents: true` and `partialPrefetching: true`. Bun. Vercel | Per-site static routes need `generateStaticParams`, and per-site `opengraph-image`. Read `node_modules/next/dist/docs/` before writing them (AGENTS.md); this Next version differs from older training data. |
-| Look | Ajanta-pigment palette (lapis, kaolin, geru, hartal, green earth). Tiro Devanagari Sanskrit and Anek Latin fonts | It already has a period feel. Check IAST diacritic coverage in both fonts; see [research/data-pipeline.md](research/data-pipeline.md). |
+| Look | Ajanta-pigment palette (lapis, kaolin, geru, hartal, green earth). Tiro Devanagari Sanskrit and Anek Latin fonts | It already has a period feel. Both fonts cover IAST, except that Anek Latin lacks ṝ/Ṝ. Add the `latin-ext` subset so the diacritics preload. |
 
 ### 2.2 The catalogue
 
@@ -82,8 +82,8 @@ The table below comes from parsing the converted document.
 |---|---|---|
 | Entries with coordinates | 127 of 129 | 113 Makanganj and 116 Shankargarh have none |
 | Low-precision coordinates (2 decimals, about 1 km) | 15 | Needs a precision field, not false confidence |
-| Entries sharing an exact coordinate with another entry | 34 | Udayagiri ×6, Sanchi ×4, Eran ×3, Ajanta ×3, Ahichhatra ×2, Mansar ×2, Kolhua ×2, Nachna ×2, Badoh/Chhapara. A site → structure hierarchy is needed |
-| Embedded image | 113 | 18 have none. One image, 101 Paithan, is CC BY-NC-ND and can't be used |
+| Entries sharing an exact coordinate with another entry | 26, in 9 groups | Udayagiri ×6, Sanchi ×4, Eran ×3, Ajanta ×3, Ahichhatra ×2, Mansar ×2, Kolhua ×2, Nachna ×2, Badoh/Chhapara ×2. Nalanda and Sarnath entries sit 180–250 m apart. 127 coordinates give only 110 distinct points. A site → structure hierarchy is needed |
+| Embedded image | 113 | 16 have none. One image, 101 Paithan, is CC BY-NC-ND and can't be used, so 17 entries lack a free image |
 | Named patron | 36 | 93 "Unknown". The fact-check found names for at least three of those (039, 048, 112) |
 | Country | India 122, Bangladesh 5, Nepal 1, Pakistan 1 | Sites outside India need careful border handling |
 | State (by point-in-polygon) | MP 46, UP 18, Bihar 16, Maharashtra 11, Rajasthan 9, others ≤ 5 | Heavy clustering in central India |
@@ -178,6 +178,8 @@ Not an error: **075 Baigram**. My automated check put the point in West Bengal, 
 ### 3.4 Traps for whoever enters the data
 
 - Some Siddham and Wikidata records are wrong, so don't copy their coordinates blindly. Siddham's Bilsar page places it in Pilibhit. Wikidata "Bhita" (Q109448255) is a different place. "Dharmarajika Stupa" usually resolves to Taxila. "Vijaygarh Fort" (Q24908139) is in Sonbhadra.
+- **Never take coordinates from Wikidata.** Use it only as a cross-check. It matches 98 of 129 entries, but only 54 at the level of the actual monument. Gokul Medh's Wikidata point is 43.9 km off, and many others are rounded to the arc-minute.
+- Image credits: 059 and 069 say "Wikimedia Commons contributor", but the uploader is **Bpilgrim**. Generate credits from the Commons API, never by hand.
 - Eras: the Aulikara records (119–124) use the **Mālava/Kṛta era** (year − 57 ≈ CE), not the Gupta era (year + 319/320 ≈ CE). The catalogue handles this correctly. Any automated date code must keep the era as a field.
 - CE conversions can be ±1 year, depending on current versus expired years and the month. Udayagiri Cave 6 (GE 82) is given as 401–402 by Fleet and 400–401 by Bhandarkar. The repo's convention ("about") already handles this.
 
@@ -225,7 +227,7 @@ Every entry will need these fields, whatever new sites are added:
 | `polity` / dynasty and `inclusion` reason | The labelling problem in 3.3 |
 | `tradition` | Filter by Vaishnava, Shaiva, Buddhist, Jain, Shakta, Saura or civic |
 | `kind` | Temple, cave, stupa, monastery, pillar, inscription, settlement or waterwork |
-| `parent` site | Udayagiri as one site with seven features |
+| `parent` site | Udayagiri as one site with six features |
 | `precision` | Structure, site, locality, approximate or unlocated |
 | `dateBasis` and machine-readable `from`/`to` years | To drive a timeline and an honest date chip |
 | `evidence` tier | Inscription / excavation / stylistic / tradition |
@@ -254,7 +256,7 @@ Full survey with links and a pattern library: [`research/prior-art.md`](research
 | **YugMap, Itihasa, Bharath Maps, Indophile** (2026 India history apps) | Broad timelines of Indian history | Story mode next to explore mode. An optional modern-borders toggle labelled honestly | A partisan tone. Coarse polygons. Few places |
 
 **Lessons:**
-1. **The data review is the product.** Every viral history map in 2025–26 was attacked within hours over factual errors and omissions. Publish what's missing as plainly as what's there.
+1. **The data review is the product.** The viral history maps in the survey (usaciv, jiangshan-map, GeaCron, Timemap, a 6,000-year timeline) all drew public criticism over factual errors and omissions. Publish what's missing as plainly as what's there.
 2. **Show how each claim is known,** in the interface, on every card.
 3. **Use two or three uncertainty signals and use them everywhere.** Here: solid versus hollow (built structure versus known from text), a halo for an approximate location, and chip styles for date evidence.
 4. **Guided stories as well as free exploration.** Four to six tours.
@@ -387,8 +389,9 @@ flowchart LR
 
 1. **Import once.** Convert with pandoc, parse into `raw.json`, and commit it unchanged. It records what the friend wrote. A prototype parser already extracts all 129 entries: title, location, coordinates, dating, patron, description, image and licence, and source codes.
 2. **Generate draft site files** from `raw.json`, grouping features that share a site. Mark every record `review.status: imported`. Attach the fact-check's findings to each record as `review.notes`, rather than silently rewriting the friend's text. You decide each one.
-3. **Enrich** with Wikidata QIDs and Commons licence metadata, using cached JSON so builds never call the network. Siddham IDs come from the research files. See [research/data-pipeline.md](research/data-pipeline.md) for working queries and match rates.
-4. **Validate in `bun test`**, extending the existing tests:
+3. **Images.** Don't ship the images embedded in the .docx: 96 of the 113 are only 500 px wide and re-encoded. A `fetch:images` script pulls 1280 px versions from Commons and Zenodo through the API, then writes AVIF and WebP at 480 and 960 px under a versioned path with an immutable cache header, like the terrain tiles. That's about 19 MB committed. Never hotlink Wikimedia. 17 entries have no free image; 101 Paithan's is CC BY-NC-ND and must go.
+4. **Enrich** with Wikidata QIDs and Commons licence metadata, using cached JSON so builds never call the network. Siddham IDs come from the research files. See [research/data-pipeline.md](research/data-pipeline.md) for working queries and match rates.
+5. **Validate in `bun test`**, extending the existing tests:
    - each point lies inside its stated state or country (the current test already does this for cities)
    - only features with `precision: site` may share a site's point
    - image licences are in an allowlist (no NC or ND)
@@ -396,13 +399,13 @@ flowchart LR
    - `from ≤ to`, and the `era` conversion matches `from` within ±1
    - slugs are unique
    - text runs a lint for the writing guide's banned phrases ("golden age", "testament to", "nestled")
-5. **Link check** on a schedule rather than in CI, because government sites (nmma.nic.in, ignca.gov.in, UNESCO) block bots or time out.
+6. **Link check** on a schedule rather than in CI, because government sites (nmma.nic.in, ignca.gov.in, UNESCO) block bots or time out.
 
 ### 7.3 Map rendering
 
 | Concern | Today | Proposal |
 |---|---|---|
-| Point count | 47 DOM markers | 130 features on about 80 sites now, 300–400 with the gap layers |
+| Point count | 47 DOM markers | 129 features at 110 distinct points now, about 100 sites once neighbours are grouped, 300–400 points with the gap layers |
 | Dense areas | None | Vidisha–Sanchi–Udayagiri–Eran–Badoh fall within 50 km. Use a GeoJSON source with `cluster: true`, drawn as WebGL circle and symbol layers. Keep DOM markers for cities and the selected site so they keep the web fonts. Expand clusters on click, and spread out (spiderfy) features that share a site's point |
 | Labels | DOM, web fonts | Symbol layers need glyph PBFs. Generate them for Anek/Tiro with a font-to-PBF tool, or keep labels as DOM for the top N visible sites only. Prototype both |
 | Close zoom | `MAX_ZOOM = 10`, no detail beyond | Site exploration needs zoom 14–16. Option: a keyless vector basemap (OpenFreeMap, OSM data) that appears only above zoom 10, with boundary layers removed. Its OSM boundaries draw India's borders the way India's map rules forbid, so hide them; see the prior-art survey. Or satellite imagery for the site view, with licences checked |
@@ -423,7 +426,7 @@ flowchart LR
 │ Summary (what you'd see)             │
 │ Who built it · Why it matters        │
 │ ▸ The evidence  (inscription text, debate) │
-│ ▸ Also on this hill (6 features)     │
+│ ▸ Also on this hill (5 more)         │
 │ ▸ Visit                              │
 │ Sources (3) · Report an error        │
 └──────────────────────────────────────┘
