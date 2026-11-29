@@ -117,7 +117,7 @@ Full tables: [`research/catalogue-verification.md`](research/catalogue-verificat
 |---|---|---|---|---|
 | 001–032 (UNESCO 20, Udayagiri, Sanchi, Eran) | 20 | 6 | 2 | 4 |
 | 033–064 (Malwa, Rajasthan, northern plains) | 17 | 8 | 5 | 2 |
-| 065–097 (east, west, Deccan) | ⟨065–097 results⟩ | | | |
+| 065–097 (east, west, Deccan) | 15 | 15 | 1 | 2 |
 | 098–129 (Chhattisgarh, continuity, inscription-only) | 11 | 14 | 4 | 3 |
 
 "Minor" means wording, rounding, a debate presented as settled, or a coordinate 1–2 km off. "Error" means a substantive factual or location mistake.
@@ -139,8 +139,14 @@ Each line was confirmed against a primary or scholarly source. I re-checked two 
 | 109 Chhapara | Same coordinate as Badoh–Pathari | A separate village **3.8 km north**: 23.9596, 78.2073. Krishna Deva dates the shrines to the 7th–8th century | OSM; Krishna Deva |
 | 112 Mahua | Builder "unknown"; 7th century | The porch inscription names **Vatsaraja**. The date is contested: Krishna Deva says 650–675, the inscription's editors (EI XXXVII) say 738–838 | EI XXXVII |
 | 114 Baraho | Coordinate is Pawai town | Baraho village is about 11 km ENE. Needs the source paper's map | OSM |
-| 075 Baigram | The text says Bangladesh but the point falls in West Bengal | ⟨065–097 results⟩ | geocheck |
-| ⟨more from 065–097⟩ | | | |
+| 073 Bangarh fortification and gateway phase | Calls the wall, bastions and gateway Gupta | The catalogue's own source (*IAR 2009–10*, pp. 155–163) dates the brick wall, its five bastions and the possible gateway to **Period VI, the Pala period**. The Gupta level (Period IV) produced only tiles, pottery and lead coins. Retitle or drop | IAR 2009–10 |
+| 074 Chandraketugarh, Khana Mihirer Dhipi | Presented as a debated Gupta temple | The ASI's sign at the site says the temple "earlier thought to be of Gupta period infact belongs to Pala period" | ASI site signage |
+| 070 Bakraur Sujata stupa | Gupta phase asserted | No source found for a Gupta phase. The first phase is 2nd century BCE and the last carries a 9th-century inscription of the Pala king Devapala. The cited 1973–74 ASI report was unreachable (HTTP 503), so this is **unverified**, not refuted | Wikipedia; ASI Patna |
+| 086 Devni Mori | "4th–5th century" | The relic casket's year 127 is read as either 204 or 375 CE, and the context is **Western Kshatrapa**, not Gupta. Say both | Scholarly literature in the verification file |
+| 097 Tala Devrani and Jethani | "5th–6th century" | Better dated about 525–550 or late 6th century, under the **Sharabhapuriya** dynasty | Verification file |
+| 085 Koteshwar | ASI excavation, earlier date | The source dates the temple to the 6th–7th century, and **HNB Garhwal University** excavated it, not the ASI | Verification file |
+
+Not an error: **075 Baigram**. My automated check put the point in West Bengal, but that is an artefact of the map's simplified border near Hili. The ASI's 1934–35 report puts the mound about two miles north-east of Hili station, and OpenStreetMap and Banglapedia place it in Hakimpur Upazila, **Bangladesh**, as the catalogue says. The mapped point is the station, not the mound. Lesson for the tests: within a few km of an international border, check against OSM as well, not only the generalised polygons.
 
 ### 3.3 Patterns behind the errors
 
@@ -154,7 +160,9 @@ Each line was confirmed against a primary or scholarly source. I re-checked two 
    | Aulikara / Manavayani (Malwa, contemporary, partly feudatory) | 038 Sondani, 119–124 |
    | Huna | 128 Gwalior |
    | Licchavi Nepal | 081 Changu Narayan |
-   | Panduvamshi / Nala (Chhattisgarh, 7th c.) | 098, 099, 104 |
+   | Panduvamshi / Nala / Sharabhapuriya (Chhattisgarh, 6th–7th c.) | 097, 098, 099, 104 |
+   | Western Kshatrapa context | 086 Devni Mori |
+   | Pala-period fabric once attributed to the Guptas | 073 Bangarh, 074 Chandraketugarh, possibly 070 Bakraur |
    | Shailodbhava Odisha | 117, 118 |
    | Shashanka's Gauda | 115 |
    | Kalachuri / Konkan | 103 Elephanta |
@@ -164,7 +172,8 @@ Each line was confirmed against a primary or scholarly source. I re-checked two 
 2. **"Unknown" when the inscription names someone.** These are village headmen, monks and lay donors, not kings. They are exactly the people the patrons essay celebrates. Re-read every "Unknown" patron that has an attached inscription.
 3. **One coordinate for several structures, and town points posing as monument points.** UNESCO's own coordinates are wrong in places: Bhumara by 5.7 km, Deori by about 140 km. The catalogue's coordinates are *better* there. Wikipedia infobox points for towns (Eran, Sirpur, Paithan, Bhita) are 1–6 km off.
 4. **Debated dates written as settled.** Mundeshwari leaves out Neuss (c. 570–590) and Buckee (a 16th–17th-century rebuild). The popular claim of "108 CE, the oldest temple" will reach users anyway. Maniyar Math, Chaukhandi, Ajanta's short chronology and Elephanta are similar.
-5. **Comparisons inverted.** For 103 Elephanta, the Paithan excavators list Elephanta *as one of the comparison sites* for Paithan. They do not compare Elephanta *with* Nachna.
+5. **Brick sites in Bengal and Bihar attributed to the Guptas when the excavations say Pala.** Bangarh (073), Chandraketugarh (074) and possibly Bakraur (070). Early 20th-century attributions were often revised later. Check the latest excavation report for every brick site.
+6. **Comparisons inverted.** For 103 Elephanta, the Paithan excavators list Elephanta *as one of the comparison sites* for Paithan. They do not compare Elephanta *with* Nachna.
 
 ### 3.4 Traps for whoever enters the data
 
@@ -475,12 +484,20 @@ Where I have a recommendation it's marked **Rec**.
 | D12 | **Images** | Commons only / also seek AIIS and ASI permission for better photos | Commons for launch; ask AIIS later for key sites |
 | D13 | **Scope of the next build** | Architecture only first / architecture plus P0 gap layers | Architecture plus the P0 gap layers. A map with no Pataliputra and no Allahabad pillar would miss what lay visitors are looking for |
 | D14 | **Credit the friend?** | Name them as the catalogue's compiler on the About page / keep anonymous | Ask them |
+| D15 | **Ajanta and other contested chronologies** | Follow one scholar (Spink) / show the debate in a sentence | Show the debate: the date chip gives the range, and the note names both positions |
+| D16 | **Entries the evidence moves out of the period** (073 Bangarh, 074 Chandraketugarh, 070 Bakraur if unconfirmed) | Drop / keep as "once thought Gupta" teaching examples | Drop from the map. List them on the About page under "once attributed to the Guptas", which is honest and interesting |
+| D17 | **Licence for the published dataset** | CC BY-SA 4.0 (required if it includes Siddham-derived records) / CC BY 4.0 for our own records only, Siddham kept as a separate layer | One dataset under CC BY-SA 4.0. It's simplest, and it matches Siddham and most Commons images |
 
 ---
 
 ## 11. Open questions I could not settle
 
-- ⟨items from 065–097 and data pipeline⟩
+- **070 Bakraur:** whether any Gupta phase exists. Needs the ASI's *IAR 1973–74*, which was unreachable.
+- **075 Baigram:** where the "Siver mandap" mound is. A rough estimate is 25.298, 89.030, about two miles NE of Hili station; not checked on the ground.
+- **092 Mansar Hidimba Tekdi:** no separate published point. 091's excavation site is 21.39634, 79.27813.
+- **083 Kashipur:** the September 2026 news report of new finds couldn't be opened.
+- **Bibliography code GUJ:** points to the same PDF as KD (Krishna Deva), so the link or the title is wrong. The Khambhalida source link (gujarattourism.com) is dead (404).
+- **Ajanta (093–096):** present Spink's short chronology (about 460–480) as one view alongside Bakker, Shastri and others, who extend the work into the 6th century? This is decision D15.
 - **Baraho (114):** which Baraho the source's field map shows. It needs the BAR paper's map 1.
 - **Sanchi pillar 34:** Wikipedia says its capital is lost; the catalogue implies it survives. Check Marshall's *Guide*.
 - **Aphsad (018):** a second coordinate, 1.1 km WNW, from a Google listing. Needs a field or satellite check.
