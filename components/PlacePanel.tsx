@@ -10,6 +10,8 @@ import {
   type CatalogueEntry,
 } from "@/data/sites";
 import { SOURCES_BY_CODE } from "@/data/sources";
+import { categoryForEntry } from "@/lib/site-icons";
+import SiteCategoryIcon from "./SiteCategoryIcon";
 import styles from "./PlacePanel.module.css";
 
 type Props = {
@@ -115,6 +117,8 @@ export default function PlacePanel({
   const mapsUrl = shown?.coordinates
     ? `https://www.google.com/maps/search/?api=1&query=${shown.coordinates[1]},${shown.coordinates[0]}`
     : null;
+  const entryCategory = shown ? categoryForEntry(shown.id) : null;
+  const entryVariant = shown?.factCheck.commissionLabel ? "regional" : "gupta";
 
   return (
     <section
@@ -174,9 +178,20 @@ export default function PlacePanel({
               ) : null}
             </div>
 
-            <h2 ref={headingRef} tabIndex={-1} className={styles.name}>
-              {shown.name}
-            </h2>
+            <div className={styles.titleRow}>
+              {entryCategory ? (
+                <SiteCategoryIcon
+                  category={entryCategory}
+                  variant={entryVariant}
+                  size={28}
+                  className={styles.titleIcon}
+                  decorative={false}
+                />
+              ) : null}
+              <h2 ref={headingRef} tabIndex={-1} className={styles.name}>
+                {shown.name}
+              </h2>
+            </div>
 
             <p className={styles.location}>
               {shown.location}

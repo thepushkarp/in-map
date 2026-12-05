@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { CREDITS } from "@/lib/credits";
-import { CATEGORY_GLYPH_PATHS, SITE_CATEGORIES } from "@/lib/site-icons";
+import { SITE_CATEGORIES } from "@/lib/site-icons";
+import SiteCategoryIcon from "./SiteCategoryIcon";
 import styles from "./AtlasMap.module.css";
 
 type Props = {
@@ -105,47 +106,12 @@ export default function Credits({ open: controlledOpen, onOpenChange }: Props = 
           </div>
 
           <div className={styles.creditsIconKey} aria-label="Site type icons">
-            {SITE_CATEGORIES.map(({ id, label }) => {
-              const glyph = CATEGORY_GLYPH_PATHS[id];
-              const isHollow = id === "inscription";
-              const discFill = isHollow ? "var(--kaolin)" : "var(--geru)";
-              const discStroke = isHollow ? "var(--geru)" : "var(--kaolin)";
-              const glyphColor = isHollow ? "var(--geru)" : "var(--kaolin)";
-              return (
-                <span key={id}>
-                  <svg className={styles.keyIconSwatch} viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                    <circle
-                      cx="12"
-                      cy="12"
-                      r="10.2"
-                      fill={discFill}
-                      stroke={discStroke}
-                      strokeWidth={isHollow ? "1.8" : "1.2"}
-                    />
-                    <g transform="translate(4.56 4.56) scale(0.62)">
-                      {glyph.fillPaths.map((d, idx) => (
-                        <path key={`f-${idx}`} d={d} fill={glyphColor} />
-                      ))}
-                      {glyph.cutoutPaths?.map((d, idx) => (
-                        <path key={`c-${idx}`} d={d} fill={discFill} />
-                      ))}
-                      {glyph.strokePaths?.map((d, idx) => (
-                        <path
-                          key={`s-${idx}`}
-                          d={d}
-                          fill="none"
-                          stroke={glyphColor}
-                          strokeWidth="2.1"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      ))}
-                    </g>
-                  </svg>
-                  {label}
-                </span>
-              );
-            })}
+            {SITE_CATEGORIES.map(({ id, label }) => (
+              <span key={id}>
+                <SiteCategoryIcon category={id} size={20} className={styles.keyIconSwatch} />
+                {label}
+              </span>
+            ))}
           </div>
 
           <ul className={styles.creditsList}>

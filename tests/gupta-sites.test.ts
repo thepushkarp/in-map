@@ -16,7 +16,9 @@ import { RandomSiteDeck } from "../lib/random-site";
 import {
   CATEGORY_GLYPH_PATHS,
   SITE_CATEGORIES,
+  categoryForEntry,
   categoryForGroup,
+  hasExplicitEntryCategory,
   type SiteCategory,
 } from "../lib/site-icons";
 import { SITES_GEOJSON } from "../lib/sites-geo";
@@ -236,5 +238,16 @@ describe("Gupta catalogue data", () => {
       expect(glyph.fillPaths.length + (glyph.strokePaths?.length ?? 0)).toBeGreaterThan(0);
     }
     expect(geoCounts).toEqual(counts);
+
+    for (const entry of SITES) {
+      expect(hasExplicitEntryCategory(entry.id), `missing explicit category for #${entry.id}`).toBe(true);
+      expect(validIds.has(categoryForEntry(entry.id))).toBe(true);
+    }
+    expect(categoryForEntry("001")).toBe("temple");
+    expect(categoryForEntry("023")).toBe("cave");
+    expect(categoryForEntry("026")).toBe("pillar");
+    expect(categoryForEntry("030")).toBe("pillar");
+    expect(categoryForEntry("092")).toBe("temple");
+    expect(categoryForEntry("120")).toBe("inscription");
   });
 });

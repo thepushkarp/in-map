@@ -45,8 +45,42 @@ const CATEGORY_BY_PRIMARY_ID = new Map<string, SiteCategory>(
   ),
 );
 
+/**
+ * Per-entry categories for non-primary siblings inside multi-entry complexes, plus entries
+ * whose individual monument type differs from their shared map-group symbol (e.g. Sanchi
+ * Temple 17 is a temple inside the Sanchi stupa-and-monastery complex).
+ */
+const ENTRY_CATEGORY_OVERRIDES: Readonly<Record<string, SiteCategory>> = {
+  "001": "temple",
+  "021": "cave",
+  "022": "cave",
+  "023": "cave",
+  "024": "cave",
+  "025": "cave",
+  "026": "pillar",
+  "027": "stupa_monastery",
+  "028": "stupa_monastery",
+  "030": "pillar",
+  "031": "temple",
+  "063": "temple",
+  "068": "stupa_monastery",
+  "092": "temple",
+  "094": "cave",
+  "095": "cave",
+  "106": "temple",
+  "109": "temple",
+};
+
 export function categoryForGroup(primaryEntryId: string): SiteCategory {
   return CATEGORY_BY_PRIMARY_ID.get(primaryEntryId) ?? "temple";
+}
+
+export function categoryForEntry(entryId: string): SiteCategory {
+  return ENTRY_CATEGORY_OVERRIDES[entryId] ?? CATEGORY_BY_PRIMARY_ID.get(entryId) ?? "temple";
+}
+
+export function hasExplicitEntryCategory(entryId: string): boolean {
+  return entryId in ENTRY_CATEGORY_OVERRIDES || CATEGORY_BY_PRIMARY_ID.has(entryId);
 }
 
 /**
