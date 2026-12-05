@@ -119,6 +119,70 @@ function runCmd(cmd: string[], allowedExitCodes = [0]): Uint8Array {
   return proc.stdout;
 }
 
+/**
+ * Parses a PDF literal string after `/URI (` while respecting backslash escapes (`\(`, `\)`, `\\`,
+ * octal escapes, line continuations) and balanced nested parentheses (ISO 32000-1 §7.3.4.2).
+ */
+function extractPdfUri(body: string): string | null {
+  const match = /\/URI\s*\(/.exec(body);
+  if (!match) return null;
+
+  let i = match.index + match[0].length;
+  let depth = 1;
+  let out = "";
+
+  while (i < body.length) {
+    const ch = body[i];
+    if (ch === "\\") {
+      i++;
+      if (i >= body.length) break;
+      const esc = body[i];
+      if (esc === "\r") {
+        if (body[i + 1] === "\n") i++;
+      } else if (esc === "\n") {
+        // Escaped line break: omit both backslash and newline.
+      } else if (esc >= "0" && esc <= "7") {
+        let oct = esc;
+        if (i + 1 < body.length && body[i + 1] >= "0" && body[i + 1] <= "7") {
+          oct += body[++i];
+          if (i + 1 < body.length && body[i + 1] >= "0" && body[i + 1] <= "7") {
+            oct += body[++i];
+          }
+        }
+        out += String.fromCharCode(parseInt(oct, 8));
+      } else {
+        const map: Record<string, string> = {
+          n: "\n",
+          r: "\r",
+          t: "\t",
+          b: "\b",
+          f: "\f",
+          "(": "(",
+          ")": ")",
+          "\\": "\\",
+        };
+        out += map[esc] ?? esc;
+      }
+      i++;
+      continue;
+    }
+
+    if (ch === "(") {
+      depth++;
+      out += ch;
+    } else if (ch === ")") {
+      depth--;
+      if (depth === 0) return out;
+      out += ch;
+    } else {
+      out += ch;
+    }
+    i++;
+  }
+
+  return null;
+}
+
 function extractLinksByPage(): Map<number, PageLink[]> {
   const rawBytes = runCmd(["qpdf", "--qdf", "--object-streams=disable", PDF_PATH, "-"], [0, 3]);
   const raw = Buffer.from(rawBytes).toString("latin1");
@@ -168,14 +232,10 @@ function extractLinksByPage(): Map<number, PageLink[]> {
     const links: PageLink[] = [];
     for (const am of annotsMatch[1].matchAll(/(\d+) 0 R/g)) {
       const ab = objs.get(Number(am[1])) ?? "";
-      const uriMatch = ab.match(/\/URI \(([\s\S]*?)\)/);
-      if (!uriMatch) continue;
+      const uri = extractPdfUri(ab);
+      if (!uri) continue;
       const rectMatch = ab.match(/\/Rect \[([^\]]+)\]/);
       const rect = rectMatch ? rectMatch[1].trim().split(/\s+/).map(Number) : [0, 0, 0, 0];
-      const uri = uriMatch[1]
-        .replace(/\\\(/g, "(")
-        .replace(/\\\)/g, ")")
-        .replace(/\\\\/g, "\\");
       links.push({ y: rect[1], x: rect[0], uri });
     }
     links.sort((a, b) => (Math.abs(b.y - a.y) > 4 ? b.y - a.y : a.x - b.x));

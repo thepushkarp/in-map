@@ -141,6 +141,25 @@ describe("Gupta catalogue data", () => {
         expect(ref!.citation.length).toBeGreaterThan(10);
       }
     }
+
+    const allUrls: [string, string][] = [];
+    for (const entry of SITES) {
+      if (entry.coordinateSourceUrl) allUrls.push([`${entry.id}.coordinateSourceUrl`, entry.coordinateSourceUrl]);
+      if (entry.illustrationDoc?.url) allUrls.push([`${entry.id}.illustrationDoc.url`, entry.illustrationDoc.url]);
+      if (entry.image?.creditUrl) allUrls.push([`${entry.id}.image.creditUrl`, entry.image.creditUrl]);
+      if (entry.image?.licenceUrl) allUrls.push([`${entry.id}.image.licenceUrl`, entry.image.licenceUrl]);
+    }
+    for (const ref of SOURCES) {
+      if (ref.url) allUrls.push([`source.${ref.code}`, ref.url]);
+    }
+
+    for (const [label, url] of allUrls) {
+      expect(() => new URL(url), `${label}: invalid URL "${url}"`).not.toThrow();
+      expect(url, `${label}: unexpected backslash in "${url}"`).not.toContain("\\");
+      const openParens = (url.match(/\(/g) ?? []).length;
+      const closeParens = (url.match(/\)/g) ?? []).length;
+      expect(openParens, `${label}: unbalanced parentheses in "${url}"`).toBe(closeParens);
+    }
   });
 
   test("matches the HTML guide fact-check tallies and attaches all 14 error corrections", () => {
