@@ -1,0 +1,429 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Gupta Sites Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@100,400;100,500;100,600&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a planning document to read, edited to be scanned
+   IDEA an archaeological survey report from the project's own Ajanta-pigment atlas
+   PICTURE a map of all 129 catalogue entries, each dot coloured by its fact-check verdict
+   COLOUR white ground, lamp-black ink, lapis sea, kaolin land, geru / hartal / green earth / river blue for verdicts
+   TYPE Tiro Devanagari Sanskrit display + Anek Latin text (the app's fonts)
+   LAYOUT laptop: title and finding left, map right; phone: title, map, finding */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15130f);--ink:light-dark(#1e1b18,#ece6da);--soft:light-dark(#5b544b,#b7ad9c);--rule:light-dark(#e2dccf,#3a352d);--panel:light-dark(#f6f2ea,#201d18);--sea:light-dark(#1f3a5f,#13253d);--land:light-dark(#ece6da,#3b362d);--river:light-dark(#7f9fc4,#4e78a6);--ok:light-dark(#5f6e3f,#9fb36f);--minor:light-dark(#b07f22,#d9a94a);--q:light-dark(#3e6a99,#7fa8d6);--err:light-dark(#8e3b26,#e07a5c);--lapis:light-dark(#1f3a5f,#9dbbe0)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16.5px/1.6 "Anek Latin",system-ui,sans-serif;font-variation-settings:"wdth" 100;overflow-x:clip;margin:0}
+h1,h2,h3{font-family:"Tiro Devanagari Sanskrit",Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.12;margin:0}
+h1{font-size:clamp(34px,4.6vw,52px)}
+h2{font-size:clamp(26px,3vw,34px);margin-bottom:.5em}
+h3{font-size:21px;margin:1.6em 0 .4em}
+p{margin:.5em 0 .9em}
+a{color:var(--lapis);text-underline-offset:2px}
+code{font-size:.9em;background:var(--panel);padding:.05em .3em;border-radius:3px;overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.text{max-width:860px}
+.rule{border-top:1px solid var(--rule)}
+.first{display:grid;gap:clamp(16px,2.4vw,28px) clamp(20px,3vw,44px);grid-template-columns:minmax(0,1fr)}
+.hd{order:1}.mp{order:2}.bd{order:3}
+@media(min-width:900px){.first{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto 1fr;align-items:start}.bd{align-self:start}.hd{align-self:end}.hd{grid-column:1;grid-row:1}.bd{grid-column:1;grid-row:2}.mp{grid-column:2;grid-row:1/3}}
+.lede{font-size:18px;color:var(--ink)}
+.meta{color:var(--soft);font-size:14.5px;margin-top:.2em}
+.fig{position:relative;min-height:420px;background:var(--sea);border-radius:6px;overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+@media(min-width:900px){.fig{min-height:560px}}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.legend button{font:inherit;font-size:15px;display:flex;align-items:center;gap:8px;padding:8px 12px;min-height:44px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;cursor:pointer}
+.legend button[aria-pressed=false]{opacity:.45}
+.legend button:focus-visible{outline:2px solid var(--lapis);outline-offset:2px}
+.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.legend b{font-variant-numeric:tabular-nums}
+.tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--rule);padding:6px 10px;border-radius:4px;font-size:14px;max-width:260px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px;margin:18px 0 6px}
+.facts div{border-top:2px solid var(--ink);padding-top:6px}
+.facts b{display:block;font-size:30px;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
+.facts span{font-size:14.5px;color:var(--soft)}
+ul,ol{padding-left:1.3em;margin:.4em 0 1em}
+li{margin:.3em 0}
+.scroll{overflow-x:auto;margin:10px 0 18px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--rule)}
+th{font-weight:600;border-bottom:1.5px solid var(--ink)}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.bars{display:grid;gap:10px;margin:14px 0}
+.bar{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr);gap:12px;align-items:center;font-size:15px}
+.bar .track{display:flex;height:22px;border-radius:3px;overflow:hidden}
+.bar .track span{display:block;height:100%}
+.two{display:grid;gap:clamp(18px,3vw,40px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.panel{background:var(--panel);border-radius:6px;padding:16px 18px}
+.chip{display:inline-block;font-size:13.5px;padding:1px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+pre{overflow-x:auto;background:var(--panel);padding:14px 16px;border-radius:6px;font-size:13.5px;line-height:1.45}
+details{border-top:1px solid var(--rule);padding:10px 0}
+summary{cursor:pointer;font-weight:600}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin-top:14px}
+@media(max-width:600px){table{font-size:13.5px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:600;color:var(--soft)}.bar{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<section class="band">
+<div class="wrap first">
+<div class="hd">
+<h1>Gupta-period sites: survey and build guide</h1>
+<p class="meta">Plan for adding the 129-entry catalogue <i>Architecture of the Gupta Age</i> to the Indian Subcontinent Atlas. Nothing in the app has changed yet.</p>
+</div>
+<div class="bd">
+<p class="lede">The catalogue is a strong base, but not publishable as is. 63 entries check out and 35 have minor issues. 12 have substantive errors, and 19 are questionable inclusions or couldn't be confirmed.</p>
+<p>Many entries are not Gupta commissions (Vakataka, Aulikara, Huna, Panduvamshi, Pala-period work), and the entries rarely say so. The catalogue also covers buildings, not the period. It has no capitals, no Allahabad pillar, no copper plates, coins, museums or Faxian. A map that shows <em>how we know</em>, built on Gupta inscriptions, does not exist yet.</p>
+<div class="facts">
+<div><b>129</b><span>entries checked</span></div>
+<div><b>62</b><span>claims re-audited at source</span></div>
+<div><b>17</b><span>decisions for you</span></div>
+</div>
+<nav class="toc" aria-label="Sections">
+<a href="#check">Fact-check</a><a href="#gaps">Gaps</a><a href="#prior">Prior art</a><a href="#product">Product</a><a href="#repo">Repo fit</a><a href="#plan">Build plan</a><a href="#decide">Decisions</a><a href="#audit">How it was checked</a>
+</nav>
+</div>
+<div class="mp">
+<div class="fig" id="map" role="img" aria-label="Map of the 129 catalogue entries across South Asia, coloured by fact-check verdict"><div class="tip" id="tip" hidden></div></div>
+<div class="legend" id="legend"></div>
+<p class="meta">127 entries have coordinates; 113 Makanganj and 116 Shankargarh have none. Tap a dot for its entry. Coastline only; modern borders are left off.</p>
+</div>
+</div>
+</section>
+
+<section class="band rule"><div class="wrap">
+<h2>The short version</h2>
+<div class="two">
+<div>
+<ul>
+<li><b>Use the catalogue, but don't publish it as is.</b> The 20 UNESCO entries match India's 2025 Tentative List one for one, and most inscription readings check out against Siddham. The 12 errors include a wrong cave number and builders listed as unknown when the inscription names them. A few coordinates are 4–12 km off.</li>
+<li><b>The biggest risk is framing.</b> About 40 entries are not Gupta commissions. A general reader would take every pin for a Gupta temple.</li>
+<li><b>It covers buildings, not the period.</b> Missing: capitals, inscriptions not on buildings (the Allahabad pillar, the Damodarpur plates, the Sanchi railing record), coins and hoards (Bayana), sculpture and museums, people (Faxian, Aryabhata), campaigns and the Huna wars.</li>
+</ul>
+</div>
+<div>
+<ul>
+<li><b>The open space is real.</b> Siddham, hosted by the Royal Asiatic Society, holds the scholarship. Its Gupta collection came from the ERC <i>Beyond Boundaries</i> project. Its only map, though, is in Google Earth. India history apps reduce the Guptas to a shaded blob and a few pins.</li>
+<li><b>The repo is ready.</b> Its writing guide, claims-and-sources file, data tests and Ajanta palette are the right base. Three things change: a site → structure → inscription data model, clustering for about 400 points, and static <code>/site/&lt;slug&gt;</code> pages so shared links get preview images.</li>
+<li><b>Decide first:</b> what counts as Gupta (D1), the time window (D2) and where your edits live (D7).</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="band rule" id="have"><div class="wrap">
+<h2>What we have</h2>
+<div class="two">
+<div>
+<h3 style="margin-top:0">The repo</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Area</th><th>Today</th><th>What it means</th></tr></thead><tbody>
+<tr><td data-l="Area">Map</td><td data-l="Today">MapLibre GL 6; self-hosted DataMeet and Natural Earth layers; terrain to tile zoom 6; <code>MAX_ZOOM = 10</code></td><td data-l="Means">There's no detailed basemap above zoom 10, which site-level views need</td></tr>
+<tr><td data-l="Area">Places</td><td data-l="Today">47 cities with ancient names and Gupta notes, shown as DOM markers in three tiers</td><td data-l="Means">These cities become the bridge between modern and ancient places</td></tr>
+<tr><td data-l="Area">Panel</td><td data-l="Today">Side drawer at 860 px and up, bottom sheet below; selection in <code>?place=</code></td><td data-l="Means">The pattern is right; the content model is too thin for sites</td></tr>
+<tr><td data-l="Area">Writing</td><td data-l="Today"><code>docs/writing-guide.md</code> lists "golden age" among phrases to avoid</td><td data-l="Means">This is the house style for every site card</td></tr>
+<tr><td data-l="Area">Sourcing</td><td data-l="Today"><code>docs/city-sources.md</code> labels claims Confirmed / Single source / Traditional</td><td data-l="Means">Becomes the provenance model for sites</td></tr>
+<tr><td data-l="Area">Framework</td><td data-l="Today">Next.js 16.4 with <code>cacheComponents</code> and <code>partialPrefetching</code></td><td data-l="Means">Read the bundled Next docs before adding routes (AGENTS.md)</td></tr>
+<tr><td data-l="Area">Fonts</td><td data-l="Today">Tiro Devanagari Sanskrit, Anek Latin</td><td data-l="Means">Common IAST is covered, but both lack ḹ/Ḹ and Anek lacks ṝ/Ṝ. Add the <code>latin-ext</code> subset</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<h3 style="margin-top:0">The catalogue, parsed</h3>
+<div class="scroll"><table><thead><tr><th>Measure</th><th>Value</th></tr></thead><tbody>
+<tr><td>Sections · source codes</td><td class="n">7 · 132</td></tr>
+<tr><td>With coordinates</td><td class="n">127 of 129</td></tr>
+<tr><td>Distinct points</td><td class="n">110</td></tr>
+<tr><td>Sharing an exact coordinate</td><td class="n">26, in 9 groups</td></tr>
+<tr><td>Low precision (2 decimals, about 1 km)</td><td class="n">15</td></tr>
+<tr><td>With a freely licensed image</td><td class="n">112 (101 is CC BY-NC-ND)</td></tr>
+<tr><td>Named patron</td><td class="n">36</td></tr>
+<tr><td>Dated to 7th c. or later</td><td class="n">23</td></tr>
+<tr><td>Madhya Pradesh / UP / Bihar</td><td class="n">46 / 18 / 16</td></tr>
+<tr><td>Bangladesh / Nepal / Pakistan</td><td class="n">5 / 1 / 1</td></tr>
+</tbody></table></div>
+<p>Strengths to keep: every date is tied to its evidence, find-spots are kept separate from museums, every image carries its credit and licence, and sources open to real editions. The weaknesses are no dynasty or inclusion field, "Unknown" patrons that are sometimes wrong, and shared or town-level points posing as monument points.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band rule" id="check"><div class="wrap">
+<h2>Fact-check of all 129 entries</h2>
+<div class="bars" id="bars"></div>
+<p class="meta">Bars follow each report's primary verdict. The map above counts an entry that is both minor and a questionable inclusion as questionable, which is why it shows 35 and 19 rather than 43 and 11. "Minor" means wording, rounding, a debate stated as settled, or a coordinate 1–2 km off. "Questionable" groups doubtful inclusions with claims that couldn't be confirmed.</p>
+<h3>Errors to fix</h3>
+<p>Each was checked twice against a primary or scholarly source: once in the fact-check, then in an independent audit. 070 and 074 are counted as questionable in the tallies, but their fix belongs here.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Entry</th><th>Catalogue says</th><th>Correction and evidence</th></tr></thead><tbody id="errs"></tbody></table></div>
+<h3>Dating and context (minor)</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Entry</th><th>Catalogue says</th><th>Better</th></tr></thead><tbody>
+<tr><td data-l="Entry">086 Devni Mori</td><td data-l="Says">"Fourth–fifth centuries CE, disputed era"</td><td data-l="Better">Give both readings of the casket's year 127 (about 204 or 375 CE), and say the context is Western Kshatrapa</td></tr>
+<tr><td data-l="Entry">097 Tala</td><td data-l="Says">"Approximately fifth–sixth centuries, debated"</td><td data-l="Better">About 525–550 or late 6th century, under the Sharabhapuriya dynasty</td></tr>
+<tr><td data-l="Entry">085 Koteshwar</td><td data-l="Says">"Approximately sixth century"</td><td data-l="Better">Excavated by HNB Garhwal University. Art historians differ: Chanchani says 7th century, a review of his book says 6th</td></tr>
+</tbody></table></div>
+<p><b>Not an error: 075 Baigram.</b> The automated check placed it in West Bengal, but that was a border-generalisation artefact. The ASI's 1934–35 report, OSM and Banglapedia put it in Hakimpur Upazila, Bangladesh, as the catalogue says.</p>
+<div class="two">
+<div>
+<h3>Patterns behind the errors</h3>
+<ol>
+<li><b>Inclusion without labelling.</b> Entries rarely say why a non-Gupta monument is included.</li>
+<li><b>"Unknown" patrons whom the inscription names:</b> Śivadāsa, Saṅghila, Vatsaraja. These are exactly the donors the catalogue's patron essay celebrates.</li>
+<li><b>Shared and town-level points.</b> UNESCO's own coordinates are off for Bhumara (5.7 km) and Deori, and the catalogue's are better there. Town or group points (Eran, Sirpur, Paithan, Bhita) are 0.9–6 km off.</li>
+<li><b>Debates written as settled:</b> Mundeshwari, Maniyar Math, Ajanta's chronology, Elephanta.</li>
+<li><b>Brick sites in Bengal and Bihar called Gupta when the excavations say Pala:</b> 073, 074, possibly 070.</li>
+<li><b>An inverted comparison:</b> the Paithan excavators list Elephanta as one of their comparison sites; they don't compare Elephanta with Nachna.</li>
+</ol>
+</div>
+<div>
+<h3>Entries to label as not Gupta commissions</h3>
+<div class="scroll"><table><tbody>
+<tr><td>Pre-Gupta core</td><td>012; 032 pillar shaft</td></tr>
+<tr><td>Later Gupta / post-imperial Magadha</td><td>015, 017, 018, 019</td></tr>
+<tr><td>Vakataka</td><td>089–096, 102</td></tr>
+<tr><td>Aulikara / Manavayani</td><td>038, 119–124</td></tr>
+<tr><td>Huna · Licchavi · Kshatrapa</td><td>128 · 081 · 086</td></tr>
+<tr><td>Panduvamshi / Nala / Sharabhapuriya</td><td>097, 098, 099, 104</td></tr>
+<tr><td>Shailodbhava · Gauda · Kalachuri</td><td>117, 118 · 115 · 103</td></tr>
+<tr><td>Pala-period fabric</td><td>073, 074, possibly 070</td></tr>
+<tr><td>Pratihara-era reuse</td><td>106, 112, 114</td></tr>
+<tr><td>Post-550 dates</td><td>043, 047, 058</td></tr>
+</tbody></table></div>
+</div>
+</div>
+<h3>Traps for whoever enters the data</h3>
+<ul>
+<li><b>Never take coordinates from Wikidata.</b> It matches 98 of the 129 entries, but only 54 of those at the level of the monument itself. Gokul Medh's item is about 47 km off; "Bhita" (Q109448255) is another village; Siddham's Bilsar page places it in Pilibhit.</li>
+<li><b>Keep the era as a field.</b> The Aulikara records use the Mālava/Kṛta era (year − 57 ≈ CE), not the Gupta era (year + 319/320). CE conversions can be ±1 year.</li>
+<li><b>Generate image credits from the Commons API.</b> Entries 059 and 069 credit "Wikimedia Commons contributor"; the uploader is Bpilgrim.</li>
+</ul>
+</div></section>
+
+<section class="band rule" id="gaps"><div class="wrap">
+<h2>What the catalogue leaves out</h2>
+<p class="text">The catalogue includes most inscribed monuments. What it lacks is everything portable or non-architectural, and the political and human story that connects the sites. P0 means needed at launch.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Layer</th><th>Examples</th><th>Handle with care</th></tr></thead><tbody>
+<tr><td data-l="Layer">Capitals and realms</td><td data-l="Examples">Pataliputra, Ujjayini, Prayaga, Vidisha, Airikina, Pundravardhana, and Nandivardhana (Nagardhan), the Vakataka capital, where Prabhavatigupta's sealings were excavated in 2015–18</td><td data-l="Care">Pataliputra as capital is "generally regarded"; Ujjain as a second capital is an inference</td></tr>
+<tr><td data-l="Layer">The Allahabad pillar</td><td data-l="Examples">The pillar (Siddham OB00001) and the kings it names: Pishtapura, Vengi, Kanchi, Kosala; frontier states as region labels</td><td data-l="Care">"Kings the eulogy names", with no campaign arrows: the text gives no order of march</td></tr>
+<tr><td data-l="Layer">Inscriptions not on buildings</td><td data-l="Examples">Ramagupta's Vidisha images, the Sanchi railing (GE 93), Dhruvasvamini's Basarh seal, the Dhanaidaha, Damodarpur and Paharpur plates, Prabhavatigupta's charters, Toramana's Kura and Sanjeli records</td><td data-l="Care">The "Poona" plates belong to Wardha district. Siddham's IN00001–IN00215 run mixes Gupta, Vakataka, Aulikara and Huna records</td></tr>
+<tr><td data-l="Layer">Coins and hoards</td><td data-l="Examples">Bayana: found in 1946, 1,821 coins recovered, "the biggest hoard of Gupta gold coins" (Altekar)</td><td data-l="Care">No source places Gupta mints, so map find-spots. Wikipedia's Kalighat claim to the largest hoard is wrong</td></tr>
+<tr><td data-l="Layer">Sculpture and museums</td><td data-l="Examples">Sarnath Buddha, the Ahichhatra Ganga (National Museum), the Nachne village museum (58 pieces, opened Nov 2025)</td><td data-l="Care">Sultanganj Buddha: radiocarbon 600–650, so possibly post-Gupta</td></tr>
+<tr><td data-l="Layer">People and texts</td><td data-l="Examples">Aryabhata (Kusumapura = Pataliputra per Bhaskara I), Varahamihira (Avanti, epoch 505 CE)</td><td data-l="Care">Taregna's "observatory" has no archaeological support; mark Kalidasa's places as tradition</td></tr>
+<tr><td data-l="Layer">Faxian and trade</td><td data-l="Examples">About 25 stops, 399–412: three years at Pataliputra, two at Tamralipti, then Sri Lanka</td><td data-l="Care">Mark places he visited apart from places he only described. He names no Gupta king</td></tr>
+<tr><td data-l="Layer">Conflict and decline</td><td data-l="Examples">The Kshatrapa conquest (tentatively 397–409), Skandagupta and the Hunas, Eran in 510, Yashodharman</td><td data-l="Care">The Sondani inscription is undated; estimates run about 525–534</td></tr>
+</tbody></table></div>
+<div class="two">
+<div class="panel"><b>No border dataset is fit to draw the empire.</b> historical-basemaps (GPL-3.0) puts Vakataka Ajanta and Kamarupa inside "Gupta" in 400 CE. Schwartzberg's atlas is all rights reserved. Build extent from dated evidence per reign instead, with at most a soft, labelled zone.</div>
+<div class="panel"><b>Source hazards.</b> A 2026 article on "Harshadatta copper plates" has no edition, museum or Siddham record, so treat it as unverified. Wikipedia's <i>Taregana</i> article states Aryabhata's observatory as fact. The National Museum's own text calls the period "the golden era".</div>
+</div>
+</div></section>
+
+<section class="band rule" id="prior"><div class="wrap">
+<h2>What similar maps teach</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Project</th><th>What it is</th><th>Take</th></tr></thead><tbody>
+<tr><td data-l="Project">usaciv, Karpathy, 26 Nov 2026</td><td data-l="What">The US as a strategy-game map from 31 public datasets. Built with Claude Code in about 7 hours: plain JS on Canvas 2D, no map library</td><td data-l="Take">An Almanac saying where every number comes from; links that keep the view; share image; <code>/</code> search. It maps the 48 contiguous states and DC, and gaps belong up front</td></tr>
+<tr><td data-l="Project">Jobs treemap, Karpathy, Mar 2026</td><td data-l="What">342 occupations scored by an LLM, with the prompt printed on the page</td><td data-l="Take">He took it down after it was "wildly misinterpreted"; it's back now. Caveats must be in the interface</td></tr>
+<tr><td data-l="Project">jiangshan-map, Dean Chen, Oct 2026</td><td data-l="What">Chinese history atlas: v1.0 had 164 snapshots and 1,382 cities</td><td data-l="Take">A place-name history card, travellers' routes over time, a dashed ghost of the previous border. Avoid its non-commercial CHGIS data</td></tr>
+<tr><td data-l="Project">Tirtha Atlas</td><td data-l="What">3,031 sourced sacred sites</td><td data-l="Take">Colour for era, shape for tradition, hollow for "sacred before the structure was built"</td></tr>
+<tr><td data-l="Project">Pleiades · Viabundus · Bharata chart</td><td data-l="What">How others show certainty</td><td data-l="Take">Precise/rough locations; dashed lines for uncertain routes; Firm / Approximate / Disputed / Traditional</td></tr>
+<tr><td data-l="Project">The Met (2025) · Willis (2021)</td><td data-l="What">"Zones under effective colonial control"; Samudragupta's core and submitting powers</td><td data-l="Take">Draw the realm as a gradient, not a blob</td></tr>
+</tbody></table></div>
+<p class="text">The lessons: the data review is the product. Show how each claim is known on every card. Use two or three uncertainty signals everywhere, offer stories as well as free exploration, and stay static: about 400 points need no server.</p>
+</div></section>
+
+<section class="band rule" id="product"><div class="wrap two">
+<div>
+<h2>The product</h2>
+<p>For a curious reader who knows "the Guptas" from school, three things should land within two minutes:</p>
+<ul>
+<li><b>It was real and near.</b> Bhitargaon, a brick temple about 1,500 years old, stands about 27 km from Kanpur in a straight line.</li>
+<li><b>We know because of specific things.</b> A Sanskrit inscription in a cave at Udayagiri gives a date that works out to about 401 CE.</li>
+<li><b>It hangs together:</b> temples, pillars, coins, a pilgrim's route and a poet's city.</li>
+</ul>
+<p>In priority order: explore and the site card (P0); timeline and stories (P1), such as the birth of the Hindu temple, Udayagiri, Samudragupta's pillar, Faxian and the Huna wars; place names through time (P1); visit information and open data (P2).</p>
+</div>
+<div>
+<h3 style="margin-top:0">One mark system</h3>
+<ul>
+<li>Shape = kind. Fill = evidence: solid for a structure, hollow for one known only from text. A halo for an approximate location. Colour = tradition.</li>
+<li>Dynasty is a filter and a badge, not a colour. Non-Gupta items carry a badge and a lighter mark.</li>
+<li>Date chips explain how the date is known: <span class="chip">Gupta year 82 → about 401 CE · inscription</span> or <span class="chip">about 425–450 CE · style</span></li>
+<li>No modern borders by default in Gupta mode.</li>
+<li>Every card has "Sources (n)" and "Report an error".</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band rule" id="repo"><div class="wrap">
+<h2>How it fits the repo</h2>
+<div class="two">
+<div>
+<p><b>Model.</b> A <i>Site</i> (Udayagiri hill) contains <i>Features</i> (the catalogue's entries). <i>Inscriptions</i> and <i>Objects</i> have a find-spot and a current home. <i>Polity</i>, <i>Source</i>, <i>Image</i> and <i>Story</i> complete it.</p>
+<p><b>Storage.</b> One file per site in <code>content/sites/&lt;slug&gt;.md</code>, with YAML features and Markdown evidence notes, validated at build time into <code>sites.geojson</code>.</p>
+<p><b>Pipeline.</b></p>
+<ol>
+<li>Import the .docx once into a frozen <code>raw.json</code>.</li>
+<li>Generate draft site files marked <code>imported</code>, with fact-check notes attached, not silently applied.</li>
+<li>Fetch images from Commons at 1280 px and write AVIF/WebP at 480 and 960, about 19 MB in total. Never hotlink.</li>
+<li>Cache Wikidata and Commons metadata so builds never call the network.</li>
+<li>Run tests for coordinates, precision, licences (no NC/ND), source codes, dates and eras, and banned phrases.</li>
+</ol>
+</div>
+<div>
+<p><b>Rendering.</b> Use a clustered GeoJSON source drawn as WebGL layers. The Vidisha group alone spans about 80 km with 18 entries. Spread out features that share a point. Close zoom needs a basemap beyond zoom 10 with boundary layers hidden. Filter time with <code>from</code>/<code>to</code>. Use static <code>/site/&lt;slug&gt;</code> pages with preview images, and a list view for accessibility.</p>
+<details><summary>Proposed Feature record</summary>
+<pre>type Feature = {
+  id: string; catalogueNo?: string; site: string; name: string;
+  kind: "temple"|"cave"|"stupa"|"monastery"|"pillar"|"inscription"|"settlement"|"waterwork";
+  tradition?: "vaishnava"|"shaiva"|"shakta"|"saura"|"buddhist"|"jain"|"civic";
+  coordinates?: [number, number];
+  precision: "structure"|"site"|"locality"|"approximate"|"unlocated";
+  date: { from: number; to: number; label: string;
+          evidence: "inscription"|"excavation"|"stylistic"|"tradition";
+          era?: { name: "gupta"|"malava-krta"|"saka"|"regnal"; year: number };
+          note?: string };
+  polity: string[];
+  inclusion: "gupta"|"feudatory"|"contemporary"|"later-gupta"|"continuity"|"reused-earlier";
+  patron?: { name: string; role?: string; evidence: string };
+  extant: "standing"|"ruined"|"excavated"|"text-only"|"moved";
+  summary: string; significance?: string;
+  images: { commonsFile: string; author: string; licence: string; caption: string }[];
+  sources: { code: string; pages?: string }[];
+  ids?: { wikidata?: string; siddham?: string; asi?: string; unesco?: string };
+  review: { status: "imported"|"needs-check"|"verified"|"disputed";
+            by?: string; date?: string; notes?: string };
+};</pre></details>
+</div>
+</div>
+</div></section>
+
+<section class="band rule" id="plan"><div class="wrap two">
+<div>
+<h2>Build plan</h2>
+<div class="scroll"><table><thead><tr><th>Phase</th><th>Scope · exit check</th></tr></thead><tbody>
+<tr><td>0 Decisions</td><td>Answer D1–D17</td></tr>
+<tr><td>1 Data</td><td>Import, schema, draft site files, enrichment cache, tests · <code>bun test</code> passes and every record has a review status</td></tr>
+<tr><td>2 Review build</td><td>Clustered layer, basic card, filters, <code>?review=1</code> · you can work through every record</td></tr>
+<tr><td>3 Public MVP</td><td>Cards, date chips, site pages, list view, credits · only verified records ship</td></tr>
+<tr><td>4 Time and stories</td><td>Slider with reign bands; 2–3 stories</td></tr>
+<tr><td>5 Beyond buildings</td><td>Capitals, inscriptions, hoards, museums, Faxian, the Allahabad pillar</td></tr>
+<tr><td>6 Open and visit</td><td>GeoJSON download, <code>llms.txt</code>, visit info</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<h2>Your review workflow</h2>
+<ol>
+<li>Every record starts <code>imported</code>, with the fact-check notes and evidence links attached.</li>
+<li>Open <code>?review=1</code>: status rings (grey for imported, amber for needs-check, green for verified). Each card shows the friend's text beside the current text, every source, and a button to copy the file path.</li>
+<li>Edit the site file, set <code>verified</code> with your initials and date, and commit. Git history is the audit trail.</li>
+<li>Production includes only verified records, or disputed ones with the debate shown.</li>
+</ol>
+</div>
+</div></section>
+
+<section class="band rule" id="decide"><div class="wrap">
+<h2>Decisions needed from you</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Question</th><th>Recommendation</th></tr></thead><tbody id="dec"></tbody></table></div>
+<h3>Open questions the research could not settle</h3>
+<ul id="open"></ul>
+</div></section>
+
+<section class="band rule" id="audit"><div class="wrap two">
+<div>
+<h2>How this guide was checked</h2>
+<p>Every claim comes from the catalogue's text, a computation from its data, or a web source opened during research. Three independent audits then re-opened sources for 62 claims. None was contradicted outright; every "partly" was corrected.</p>
+<div class="scroll"><table><thead><tr><th>Audit</th><th>Supported</th><th>Partly</th></tr></thead><tbody>
+<tr><td>Error table</td><td class="n">17</td><td class="n">3</td></tr>
+<tr><td>Gap layers</td><td class="n">18</td><td class="n">7</td></tr>
+<tr><td>Prior art and data</td><td class="n">12</td><td class="n">5</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<p><b>Mistakes the audit caught, now fixed:</b></p>
+<ul>
+<li>My own counts and distances: 26 shared coordinates, not 34; the Vidisha span is 80 km, not "within 50 km"; Kanpur is 27 km away, not 60.</li>
+<li>jiangshan-map's numbers.</li>
+<li>The Met's exact phrase.</li>
+<li>Siddham's host.</li>
+<li>Font coverage.</li>
+<li>Where the "Poona" plates belong.</li>
+<li>Several dates that are estimates, not facts.</li>
+</ul>
+<p class="meta">Detailed rows in the research files beyond these 62 claims come from the first research pass. Each cites its source, and anything that pass couldn't confirm is marked unverified. Recommendations are judgement, not fact. The full guide and research live in the repo under <code>docs/</code> on branch <code>claude/nifty-fermi-ziaydc</code>.</p>
+</div>
+</div></section>
+
+<script>
+{
+const LAND=[[[[89.07,22.04],[89.11,21.82],[89.37,21.83],[89.67,21.75],[89.89,21.9],[90.19,21.8],[90.27,21.86],[90.33,22.04],[90.46,22.09],[90.61,22.32],[90.61,22.47],[90.42,22.78],[90.51,22.94],[90.47,23.08],[90.63,23.09],[90.77,22.78],[90.96,22.58],[91.13,22.53],[91.24,22.58],[91.39,22.77],[91.46,22.79],[91.68,22.54],[91.86,22.11],[91.91,21.84],[92.02,21.6],[91.96,21.42],[92.05,21.3],[92.05,21.16],[92.19,21],[92.27,21.06],[92.38,20.7],[92.45,20.67],[92.63,20.45],[92.83,20.48],[92.9,20.31],[92.77,20.2],[93.15,19.99],[93.38,20.09],[93.41,19.98],[93.57,19.92],[93.61,19.8],[93.74,19.62],[93.92,19.47],[93.98,19.46],[93.98,19.37],[93.93,19.3],[93.8,19.24],[93.67,19.31],[93.5,19.31],[93.64,19.13],[93.68,19.02],[93.93,18.86],[94.18,18.79],[94.28,18.48],[94.49,18.07],[94.45,17.97],[94.56,17.58],[94.57,17.31],[94.38,16.89],[94.4,16.79],[94.33,16.53],[94.27,16.54],[94.22,16.16],[94.24,15.98],[94.34,16],[94.51,16.19],[94.68,16.21],[94.64,16.05],[94.56,15.96],[94.66,15.85],[94.84,15.95],[94.86,15.78],[94.98,15.76],[95.12,15.89],[95.17,15.78],[95.42,15.72],[95.67,15.95],[95.76,16.15],[95.98,16.22],[96.07,16.31],[96.29,16.37],[96.34,16.44],[96.62,16.52],[96.8,16.74],[96.91,17.02],[96.85,17.21],[96.91,17.29],[97.07,17.25],[97.2,17],[97.18,16.92],[97.26,16.7],[97.4,16.52],[97.67,16.53],[97.62,16.39],[97.65,16.27],[97.58,16.01],[97.71,15.89],[97.79,15.42],[97.74,15.27],[97.81,15.18],[97.8,14.88],[97.93,14.61],[97.99,14.33],[98.11,14.13],[98.06,14.01],[98.1,13.7],[98.25,13.71],[98.39,13.54],[98.5,13.25],[98.58,13.19],[98.59,12.92],[98.67,12.68],[98.61,12.43],[98.68,12.32],[98.54,12.26],[98.72,11.96],[98.61,11.73],[98.68,11.68],[98.7,11.39],[98.76,11.27],[98.71,11.1],[98.7,10.92],[98.58,10.77],[98.46,10.72],[98.53,10.36],[98.49,10.2],[98.59,9.9],[98.51,9.84],[98.54,9.71],[98.46,9.6],[98.33,9.2],[98.38,9.07],[98.22,8.74],[98.2,8.53],[98.28,8.23],[98.39,8.14],[98.45,8.32],[98.6,8.38],[98.74,8.22],[98.75,8.07],[98.91,8.05],[99.14,7.74],[99.29,7.62],[99.39,7.31],[99.53,7.31],[99.58,7.16],[99.69,7.12],[99.69,6.88],[99.8,6.82],[100.12,6.46],[100.18,6.29],[100.35,6.01],[100.38,5.81],[100.34,5.67],[100.43,5.19],[100.37,5.08],[100.45,4.91],[100.58,4.85],[100.63,4.53],[100.57,4.32],[100.63,4.16],[100.78,4.09],[100.72,3.87],[101.04,3.62],[101.2,3.36],[101.3,3.28],[101.37,3],[101.28,2.91],[101.54,2.66],[101.78,2.58],[101.86,2.42],[101.99,2.4],[102.19,2.22],[102.49,2.09],[102.7,1.86],[102.8,1.86],[103.37,1.54],[103.52,1.27],[103.68,1.44],[103.84,1.48],[104.22,1.35],[104.3,1.45],[104.26,1.64],[104.12,1.95],[103.98,2.19],[103.94,2.35],[103.84,2.46],[103.77,2.62],[103.64,2.67],[103.47,2.85],[103.44,2.96],[103.46,3.2],[103.43,3.37],[103.48,3.51],[103.34,3.76],[103.44,3.98],[103.4,4.12],[103.49,4.34],[103.44,4.82],[103.12,5.38],[102.96,5.54],[102.88,5.57],[102.5,5.9],[102.38,6.13],[102.16,6.2],[101.77,6.5],[101.57,6.83],[101.39,6.91],[101,6.86],[100.77,6.98],[100.61,7.19],[100.42,7.17],[100.37,7.33],[100.28,7.36],[100.19,7.51],[100.14,7.7],[100.31,7.76],[100.32,7.62],[100.44,7.48],[100.27,8.32],[100.1,8.43],[99.96,8.64],[99.92,9.1],[99.85,9.3],[99.69,9.32],[99.52,9.27],[99.48,9.2],[99.26,9.23],[99.29,9.39],[99.18,9.64],[99.16,10.3],[99.29,10.4],[99.25,10.54],[99.38,10.69],[99.49,10.97],[99.52,11.17],[99.64,11.52],[99.81,11.83],[99.86,11.97],[99.96,12.07],[100.01,12.23],[99.96,12.63],[99.97,12.75],[100.1,13.06],[99.97,13.26],[100.04,13.4],[100.29,13.51],[100.34,13.48],[100.68,13.51],[100.95,13.47],[100.98,13.36],[100.88,13.1],[100.93,13],[100.92,12.83],[100.84,12.71],[100.93,12.62],[101.09,12.68],[101.44,12.63],[101.83,12.67],[101.96,12.54],[102.07,12.49],[102.23,12.32],[102.29,12.19],[102.75,12.04],[102.78,11.9],[103.11,11.47],[103.07,11.26],[103.11,11.16],[103.1,10.93],[103.18,10.86],[103.28,10.93],[103.4,10.88],[103.47,11.13],[103.66,11.03],[103.72,10.9],[103.67,10.76],[103.51,10.64],[103.62,10.5],[103.95,10.59],[104.25,10.57],[104.31,10.48],[104.45,10.43],[104.59,10.26],[104.81,10.21],[104.9,10.1],[105.09,10],[104.97,9.85],[104.89,9.85],[104.84,9.56],[104.81,9.05],[104.78,8.82],[104.85,8.73],[104.86,8.57],[105.1,8.63],[105.33,8.84],[105.41,9],[105.54,9.13],[106.19,9.37],[106.2,9.54],[106.07,9.75],[106.4,9.54],[106.58,9.65],[106.66,9.88],[106.65,9.97],[106.8,10.15],[106.79,10.39],[106.73,10.52],[106.88,10.65],[106.96,10.5],[107.33,10.44],[107.88,10.72],[108,10.7],[108.11,10.92],[108.35,10.95],[108.58,11.18],[108.74,11.19],[108.82,11.32],[109.02,11.36],[109.03,11.52],[109.14,11.57],[109.24,11.74],[109.13,11.86],[109.2,11.95],[109.21,12.39],[109.3,12.48],[109.21,12.65],[109.46,12.92],[109.31,13.13],[109.3,13.48],[109.23,13.74],[109.3,13.76],[109.19,14.29],[109.07,14.58],[109.08,14.73],[108.92,15.06],[108.88,15.34],[108.7,15.45],[108.46,15.75],[108.42,15.87],[108.31,15.96],[108.18,16.22],[107.95,16.36],[107.82,16.39],[107.61,16.6],[107.22,16.91],[107.11,17.09],[106.76,17.34],[106.64,17.47],[106.47,17.75],[106.44,17.85],[106.53,17.95],[106.27,18.2],[106.1,18.29],[105.83,18.59],[105.78,18.75],[105.64,18.91],[105.64,19.07],[105.74,19.11],[105.81,19.28],[105.81,19.6],[105.92,19.77],[106.03,20],[106.16,19.98],[106.4,20.2],[106.57,20.23],[106.64,20.63],[106.79,20.73],[106.95,20.95],[107.16,20.93],[107.33,21.01],[107.39,21.28],[107.59,21.29],[107.88,21.53],[107.93,21.44],[108.14,21.58],[108.25,21.6],[108.32,21.71],[108.52,21.6],[108.46,21.86],[108.75,21.65],[109.14,21.6],[109.14,21.4],[109.53,21.49],[109.59,21.63],[109.71,21.48],[109.93,21.48],[109.81,21.36],[109.77,21.22],[109.67,21.12],[109.66,20.93],[109.76,20.81],[109.75,20.67],[109.82,20.52],[110,20.44],[110,45],[51.07,45],[50.97,44.85],[51.2,44.74],[51.32,44.6],[51.12,44.49],[50.9,44.62],[50.3,44.66],[50.23,44.57],[50.23,44.39],[50.35,44.31],[50.7,44.26],[50.85,44.19],[50.86,44.07],[51.14,43.63],[51.32,43.44],[51.27,43.19],[51.37,43.15],[51.65,43.19],[51.84,42.91],[51.93,42.84],[52.17,42.89],[52.57,42.8],[52.75,42.66],[52.6,42.35],[52.4,42.09],[52.49,41.94],[52.44,41.75],[52.6,41.63],[52.56,41.52],[52.81,41.38],[52.92,41.67],[52.78,41.73],[52.96,41.98],[53.12,42.09],[53.68,42.14],[53.9,42.08],[53.93,41.88],[54.02,41.73],[54.04,41.54],[54.31,41.34],[54.6,41.19],[54.76,40.97],[54.64,40.84],[54.25,40.88],[54.31,40.73],[54.01,40.66],[53.72,40.63],[53.54,40.76],[53.11,40.77],[53.01,40.96],[52.93,40.98],[52.74,40.49],[52.7,40.27],[52.74,40.05],[52.88,39.95],[53.17,40],[53.29,39.94],[53.44,40],[53.57,39.95],[53.43,39.76],[53.53,39.63],[53.71,39.54],[53.58,39.47],[53.45,39.53],[53.25,39.52],[53.09,39.38],[53.39,39.32],[53.58,39.33],[53.56,39.22],[53.7,39.1],[53.97,38.93],[53.84,38.61],[53.86,38.21],[53.81,38.03],[53.83,37.74],[53.92,37.26],[54.03,36.95],[54.01,36.82],[53.7,36.82],[53.49,36.89],[52.78,36.74],[51.91,36.58],[51.09,36.74],[50.48,37.03],[50.32,37.15],[50.15,37.4],[50,37.43],[50,30.22],[50.13,30.12],[50.15,29.94],[50.24,29.87],[50.4,29.66],[50.66,29.45],[50.69,29.29],[50.64,29.14],[50.84,29.14],[50.92,29],[50.81,28.92],[51.06,28.74],[51.07,28.57],[51.14,28.4],[51.27,28.27],[51.27,28.16],[51.38,27.99],[51.59,27.85],[52.01,27.83],[52.25,27.68],[52.42,27.65],[52.57,27.54],[52.6,27.35],[53.07,27.1],[53.41,26.99],[53.49,26.85],[53.72,26.71],[54,26.75],[54.31,26.72],[54.39,26.61],[54.62,26.51],[54.8,26.5],[55.27,26.79],[55.44,26.76],[55.57,26.83],[55.69,27],[55.94,27.03],[56.12,27.16],[56.35,27.2],[56.81,27.14],[56.97,26.97],[57.09,26.62],[57.08,26.42],[57.21,26.17],[57.17,26.1],[57.33,25.78],[57.76,25.74],[57.96,25.69],[58.05,25.58],[58.17,25.54],[58.36,25.61],[58.81,25.56],[58.99,25.42],[59.12,25.39],[59.45,25.46],[59.54,25.4],[59.78,25.39],[59.9,25.33],[60.08,25.37],[60.36,25.33],[60.55,25.45],[60.63,25.28],[61.03,25.21],[61.19,25.12],[61.41,25.06],[61.59,25.2],[61.73,25.09],[62.08,25.1],[62.08,25.2],[62.37,25.18],[62.48,25.26],[62.77,25.26],[63.03,25.22],[63.18,25.26],[63.5,25.19],[63.57,25.37],[63.81,25.38],[64.07,25.35],[64.66,25.23],[64.74,25.32],[65.14,25.3],[65.36,25.39],[65.67,25.35],[65.86,25.42],[66.25,25.47],[66.44,25.6],[66.59,25.43],[66.55,25.37],[66.72,25.23],[66.68,24.83],[66.88,24.85],[67.14,24.8],[67.15,24.64],[67.25,24.47],[67.3,24.19],[67.44,24.07],[67.52,23.91],[67.63,23.8],[67.83,23.81],[68.01,23.77],[68.29,23.93],[68.21,23.87],[68.14,23.6],[68.31,23.58],[68.33,23.5],[68.66,23.15],[69.19,22.85],[69.49,22.8],[69.72,22.81],[70.08,22.93],[70.24,23.16],[70.39,23.22],[70.51,23.18],[70.72,23.19],[70.56,23.02],[70.45,22.84],[70.38,22.91],[70.13,22.55],[70.04,22.57],[69.79,22.42],[69.62,22.37],[69.16,22.26],[69.2,22.4],[68.96,22.37],[68.97,22.24],[69.22,21.96],[69.71,21.53],[70.09,21.11],[70.36,20.9],[70.59,20.78],[70.81,20.7],[70.99,20.71],[71.34,20.85],[71.51,20.95],[71.8,21.05],[72.08,21.18],[72.13,21.33],[72.31,21.61],[72.19,21.75],[72.2,21.91],[72.34,22.18],[72.52,22.31],[72.62,22.22],[72.54,22.13],[72.51,21.94],[72.64,21.94],[72.61,21.59],[72.68,21.43],[72.6,21.32],[72.83,20.81],[72.9,20.58],[72.74,20.25],[72.72,19.99],[72.67,19.85],[72.77,19.51],[72.79,18.94],[72.86,18.81],[72.86,18.67],[72.93,18.54],[72.92,18.35],[73.02,18.24],[73.01,18.02],[73.14,17.72],[73.18,17.41],[73.29,17.1],[73.31,16.54],[73.51,15.94],[73.59,15.91],[73.8,15.45],[73.88,15.36],[73.98,15.05],[74.15,14.75],[74.23,14.74],[74.4,14.4],[74.5,14.03],[74.61,13.87],[74.67,13.65],[74.7,13.37],[74.82,12.85],[75.04,12.39],[75.2,12.01],[75.25,12.01],[75.53,11.7],[75.62,11.48],[75.68,11.45],[75.83,11.12],[75.91,10.8],[76.1,10.38],[76.26,9.88],[76.35,9.39],[76.54,8.94],[77.02,8.36],[77.24,8.18],[77.56,8.08],[77.6,8.15],[77.79,8.16],[78.14,8.5],[78.14,8.68],[78.22,8.97],[78.4,9.11],[78.58,9.13],[78.87,9.26],[79.07,9.3],[78.9,9.46],[78.94,9.61],[79.25,10.06],[79.27,10.24],[79.38,10.32],[79.76,10.27],[79.88,10.32],[79.86,10.57],[79.86,11.15],[79.83,11.36],[79.76,11.54],[79.8,11.8],[79.87,12.04],[80.14,12.41],[80.26,12.78],[80.25,12.86],[80.35,13.32],[80.23,13.67],[80.26,13.78],[80.14,14.05],[80.17,14.61],[80.11,14.74],[80.05,15.08],[80.11,15.35],[80.21,15.48],[80.27,15.67],[80.5,15.84],[80.78,15.87],[80.82,15.71],[81.01,15.75],[81,15.83],[81.15,15.97],[81.21,16.2],[81.34,16.32],[81.52,16.36],[81.72,16.31],[81.96,16.4],[82.32,16.57],[82.36,16.81],[82.25,16.88],[82.31,17.05],[82.5,17.22],[82.69,17.34],[83.21,17.59],[83.3,17.69],[83.47,17.91],[83.71,18.11],[84.07,18.28],[84.36,18.56],[84.55,18.8],[84.84,19.2],[85.35,19.59],[85.68,19.74],[86.36,19.95],[86.52,20.17],[86.78,20.33],[86.77,20.52],[87.06,20.72],[86.87,21.05],[86.84,21.16],[86.95,21.36],[87.15,21.51],[87.36,21.54],[87.67,21.65],[87.85,21.74],[87.99,21.87],[88.04,22.01],[88.22,22.06],[88.16,21.88],[88.28,21.72],[88.35,21.87],[88.55,21.87],[88.71,21.99],[89,21.9],[89.07,22.04]],[[91.57,27.86],[91.64,27.88],[91.63,27.86],[91.57,27.86]],[[92.3,27.79],[92.61,27.88],[92.56,27.82],[92.3,27.79]],[[92.72,27.96],[92.74,27.99],[92.69,28.05],[92.64,28.06],[92.66,28.11],[92.79,28.18],[92.68,28.12],[92.67,28.06],[92.7,28.05],[92.74,27.99],[92.72,27.96]],[[96.92,28.34],[97.08,28.38],[97.22,28.29],[97.09,28.36],[96.92,28.34]],[[97.07,27.09],[96.87,27.17],[96.7,27.36],[96.8,27.35],[96.86,27.2],[97.07,27.09]],[[93.16,23.05],[93.18,22.88],[93.1,22.79],[93.16,23.05]],[[92.61,22],[92.58,21.98],[92.58,22.17],[92.5,22.7],[92.35,22.96],[92.33,23.17],[92.36,23.29],[92.23,23.65],[92.27,23.64],[92.38,23.35],[92.35,23.23],[92.37,22.94],[92.46,22.86],[92.53,22.67],[92.61,22.14],[92.61,22]],[[91.6,22.96],[91.54,22.98],[91.4,23.26],[91.45,23.26],[91.54,23],[91.6,22.96]],[[91.37,23.07],[91.3,23.14],[91.16,23.65],[91.25,23.49],[91.37,23.07]],[[91.47,24.09],[91.65,24.18],[91.62,24.1],[91.47,24.09]],[[92.02,24.39],[92.11,24.41],[92.23,24.78],[92.25,24.91],[92.28,24.74],[92.21,24.5],[92.11,24.38],[92.02,24.39]],[[92.16,25.13],[92.03,25.18],[91.96,25.17],[91.9,25.18],[91.79,25.17],[91.75,25.17],[91.7,25.15],[91.75,25.17],[91.8,25.17],[92,25.19],[92.08,25.18],[92.16,25.13]],[[91.22,25.2],[90.82,25.14],[90.76,25.17],[91.22,25.2]],[[90.41,25.15],[90.13,25.21],[89.89,25.3],[90.41,25.15]],[[89.88,25.29],[89.8,25.37],[89.83,25.64],[89.78,25.81],[89.83,25.91],[89.66,26.21],[89.74,26.16],[89.88,25.92],[89.83,25.74],[89.88,25.62],[89.82,25.39],[89.88,25.29]],[[89.38,26.01],[89.13,26.13],[89.07,26.28],[89.07,26.3],[89.07,26.31],[89.1,26.33],[89.15,26.15],[89.38,26.01]],[[89.1,26.33],[89.05,26.37],[88.99,26.41],[88.97,26.41],[88.95,26.44],[89.08,26.4],[89.1,26.33]],[[89.05,26.26],[88.72,26.29],[88.79,26.31],[89.05,26.26]],[[88.81,25.17],[88.73,25.17],[88.48,25.2],[88.46,25.14],[88.47,25.21],[88.56,25.19],[88.72,25.21],[88.81,25.17]],[[88.37,24.94],[88.31,24.87],[88.15,24.85],[88.37,24.94]],[[68.4,23.97],[68.72,23.97],[68.73,24.29],[68.81,24.31],[68.77,24.25],[68.75,23.97],[68.4,23.97]],[[68.97,24.26],[69.17,24.25],[69.28,24.28],[69.59,24.29],[69.31,24.28],[69.19,24.24],[68.97,24.26]],[[70,24.17],[70.11,24.31],[70.42,24.4],[70.57,24.42],[70.11,24.3],[70,24.17]],[[70.58,24.28],[70.76,24.23],[70.97,24.36],[70.81,24.22],[70.67,24.22],[70.58,24.28]],[[71,24.45],[70.96,24.59],[71.06,24.68],[70.89,25],[70.86,25.14],[70.72,25.29],[70.65,25.43],[70.66,25.63],[70.59,25.71],[70.67,25.68],[70.67,25.4],[70.89,25.13],[70.94,24.93],[71.07,24.72],[71.07,24.66],[70.99,24.6],[71,24.45]],[[70.51,25.68],[70.27,25.7],[70.08,25.93],[70.08,26.1],[70.13,26.18],[70.16,26.53],[70.06,26.59],[69.89,26.58],[70.06,26.6],[70.17,26.55],[70.18,26.25],[70.08,26.08],[70.1,25.94],[70.27,25.71],[70.51,25.68]],[[69.89,26.58],[69.77,26.6],[69.5,26.74],[69.47,26.81],[69.51,27.05],[69.58,27.19],[69.85,27.41],[70.02,27.6],[70.09,27.79],[70.34,28.01],[70.51,28.04],[70.37,28.01],[70.13,27.81],[70.03,27.56],[69.59,27.18],[69.51,27.01],[69.51,26.74],[69.89,26.58]],[[70.88,27.71],[71.15,27.82],[71.34,27.86],[70.88,27.71]],[[71.59,27.88],[71.86,27.95],[71.91,28.14],[72.15,28.35],[72.26,28.65],[72.38,28.78],[72.74,28.95],[72.4,28.78],[72.3,28.67],[72.21,28.39],[71.93,28.12],[71.9,27.96],[71.67,27.88],[71.59,27.88]],[[72.74,28.95],[72.9,29.02],[73.23,29.54],[73.37,29.93],[73.39,29.94],[73.56,30.01],[73.62,30.03],[73.4,29.95],[73.28,29.57],[72.94,29.03],[72.74,28.95]],[[73.69,30.04],[73.94,30.19],[73.85,30.37],[73.98,30.49],[73.9,30.35],[73.97,30.2],[73.81,30.07],[73.69,30.04]],[[73.98,30.49],[74.16,30.67],[74.3,30.87],[74.46,30.96],[74.26,30.72],[73.98,30.49]],[[74.97,32.04],[75.3,32.15],[75.32,32.3],[75.37,32.23],[75.26,32.1],[74.97,32.04]],[[75.33,32.31],[75.01,32.47],[75.19,32.43],[75.33,32.31]],[[74.94,32.45],[74.72,32.46],[74.66,32.5],[74.64,32.61],[74.68,32.49],[74.86,32.49],[74.94,32.45]],[[74.89,36.93],[74.9,36.95],[74.91,36.91],[74.89,36.93]],[[79.09,32.39],[78.94,32.35],[78.63,32.58],[78.44,32.56],[78.76,32.66],[78.83,32.44],[78.96,32.37],[79.09,32.39]],[[87.99,26.37],[88.07,26.45],[88.17,26.73],[88.16,26.85],[87.97,27.11],[87.99,27.22],[88.03,27.3],[88.02,27.39],[88.04,27.44],[88.02,27.5],[88.16,27.77],[88.12,27.86],[88.14,27.95],[88.2,27.79],[88.04,27.5],[88.04,27.37],[88.03,27.29],[87.99,27.11],[88.12,26.99],[88.19,26.77],[88.09,26.44],[87.99,26.37]],[[91.34,26.79],[91.48,26.87],[91.63,26.82],[91.34,26.79]],[[91.98,26.86],[92.08,26.94],[91.99,27.1],[92.07,27.26],[92.03,27.08],[92.11,26.89],[91.98,26.86]],[[93.49,8.05],[93.46,8.14],[93.51,8.07],[93.49,8.05]]],[[[93.87,7.18],[93.84,7.23],[93.65,7.13],[93.78,6.83],[93.88,6.79],[93.94,7],[93.87,7.18]]],[[[92.89,12.9],[92.9,13.02],[93.02,13.05],[93.08,13.34],[92.99,13.57],[92.84,13.38],[92.79,12.89],[92.72,12.79],[92.71,12.31],[92.8,12.31],[92.83,12.42],[92.97,12.52],[92.97,12.71],[92.89,12.9]]],[[[92.86,12.3],[92.8,12.31],[92.76,12.15],[92.82,12.17],[92.86,12.3]]],[[[92.55,11.93],[92.52,11.86],[92.6,11.58],[92.71,11.48],[92.79,11.85],[92.75,12.03],[92.76,12.17],[92.65,12.19],[92.61,11.95],[92.55,11.93]]],[[[81.88,7.09],[81.88,7.33],[81.76,7.62],[81.64,7.73],[81.57,7.99],[81.45,8.13],[81.37,8.48],[81.21,8.47],[81.23,8.65],[81.09,8.85],[80.93,9.02],[80.74,9.36],[80.41,9.62],[80.23,9.83],[79.99,9.82],[79.95,9.69],[80.11,9.61],[80.17,9.65],[80.43,9.5],[80.29,9.45],[80.19,9.49],[80.05,9.39],[80.12,9.23],[80.05,9.03],[79.95,8.95],[79.94,8.64],[79.87,8.54],[79.83,8.14],[79.76,7.99],[79.79,7.59],[79.86,7.01],[79.86,6.81],[79.97,6.54],[80.03,6.27],[80.19,6.04],[80.59,5.92],[80.81,6.04],[81.11,6.12],[81.36,6.23],[81.68,6.46],[81.78,6.61],[81.89,6.98],[81.88,7.09]]],[[[110,-1.28],[110,1.69],[109.73,1.84],[109.56,1.99],[109.34,1.94],[109.35,1.81],[109.25,1.67],[109.1,1.56],[109.06,1.38],[108.93,1.14],[108.98,1],[108.86,0.83],[108.93,0.64],[108.92,0.34],[109.1,0.24],[109.17,0.11],[109.2,-0.22],[109.09,-0.29],[109.12,-0.5],[109.36,-0.65],[109.25,-0.7],[109.27,-0.85],[109.44,-0.85],[109.73,-0.95],[109.84,-1.09],[109.92,-1.1],[110,-1.28]]],[[[100.95,1.83],[100.86,2],[100.67,2.13],[100.51,2.2],[100.38,2.36],[100.31,2.57],[100.2,2.71],[100.02,2.73],[99.98,2.95],[99.75,3.18],[99.59,3.23],[99.42,3.39],[98.96,3.67],[98.8,3.73],[98.68,3.92],[98.36,4.09],[98.26,4.18],[98.28,4.43],[98.06,4.56],[97.91,4.89],[97.66,5.07],[97.5,5.25],[97.27,5.16],[96.97,5.27],[96.83,5.28],[96.65,5.22],[96.36,5.23],[96.13,5.28],[95.93,5.41],[95.89,5.51],[95.61,5.63],[95.41,5.65],[95.2,5.55],[95.25,5.4],[95.2,5.29],[95.29,5.19],[95.42,4.85],[95.53,4.7],[96.13,4.14],[96.19,4.13],[96.43,3.83],[96.56,3.75],[96.76,3.75],[96.88,3.68],[97.02,3.52],[97.17,3.27],[97.27,3.21],[97.33,3.03],[97.42,2.93],[97.6,2.87],[97.66,2.41],[97.74,2.28],[97.96,2.27],[98.24,2.09],[98.27,2.04],[98.54,1.94],[98.66,1.76],[98.77,1.75],[98.82,1.63],[98.75,1.54],[98.92,1.12],[99.04,0.65],[99.12,0.51],[99.14,0.26],[99.32,0.24],[99.41,0.16],[99.61,0.1],[99.75,-0.03],[99.81,-0.29],[100,-0.46],[100.33,-0.86],[100.41,-1.07],[100.37,-1.15],[100.45,-1.27],[100.56,-1.32],[100.65,-1.62],[100.87,-1.91],[100.88,-2],[104.6,-2],[104.45,-1.53],[104.46,-1.38],[104.38,-1.03],[104.21,-1.07],[103.96,-0.98],[103.84,-1.03],[103.65,-0.94],[103.46,-0.76],[103.38,-0.73],[103.48,-0.37],[103.4,-0.38],[103.5,-0.25],[103.47,-0.18],[103.49,-0.12],[103.67,-0.02],[103.79,-0.01],[103.76,0.24],[103.69,0.33],[103.36,0.54],[103.17,0.41],[102.88,0.73],[102.51,0.75],[102.24,0.98],[102.2,1.18],[102.12,1.39],[101.78,1.64],[101.57,1.66],[101.38,1.77],[101.3,2.05],[101.07,2.22],[100.91,2.3],[100.8,2.16],[100.89,2.04],[100.95,1.83]]],[[[99.27,-1.63],[99.18,-1.5],[98.88,-0.91],[98.67,-0.95],[98.59,-1.2],[98.81,-1.53],[98.89,-1.68],[99.1,-1.8],[99.26,-1.76],[99.27,-1.63]]],[[[96.48,2.42],[96.42,2.51],[96.25,2.6],[96.09,2.76],[95.98,2.79],[95.88,2.92],[95.77,2.91],[95.7,2.78],[95.93,2.6],[96.07,2.58],[96.31,2.37],[96.48,2.42]]],[[[108.4,3.88],[108.4,3.99],[108.26,4.13],[108.23,4.25],[107.99,4.01],[108.06,3.86],[108.18,3.82],[108.17,3.65],[108.32,3.68],[108.4,3.88]]],[[[105.13,-2],[106.16,-2],[106.18,-1.88],[106.04,-1.68],[106.03,-1.58],[105.88,-1.49],[105.72,-1.52],[105.76,-1.64],[105.65,-1.71],[105.61,-1.54],[105.46,-1.56],[105.35,-1.65],[105.38,-1.82],[105.15,-1.94],[105.13,-2]]],[[[97.93,1],[97.79,1.14],[97.69,1.19],[97.49,1.48],[97.35,1.55],[97.24,1.42],[97.25,1.27],[97.39,1.02],[97.39,0.95],[97.61,0.82],[97.7,0.57],[97.83,0.56],[97.88,0.64],[97.93,1]]],[[[50,26],[50,14.84],[50.18,14.84],[50.55,15.05],[50.66,15.06],[51.37,15.23],[51.68,15.4],[52.05,15.57],[52.23,15.62],[52.22,15.85],[52.16,15.98],[52.22,16.16],[52.32,16.29],[52.53,16.45],[52.99,16.63],[53.34,16.74],[53.58,16.75],[53.83,16.89],[53.98,16.91],[54.09,17.01],[54.39,17.04],[54.67,17.02],[54.81,16.95],[55.03,17.01],[55.26,17.23],[55.3,17.42],[55.23,17.52],[55.45,17.84],[55.65,17.9],[55.91,17.91],[56.19,17.96],[56.35,17.94],[56.56,18.15],[56.66,18.6],[56.92,18.81],[57.21,18.91],[57.5,18.95],[57.71,18.94],[57.84,19.02],[57.75,19.27],[57.77,19.41],[57.7,19.55],[57.7,19.75],[57.76,19.84],[57.85,20.11],[57.86,20.26],[57.97,20.33],[57.99,20.44],[58.18,20.61],[58.26,20.56],[58.2,20.41],[58.42,20.36],[58.52,20.42],[58.68,20.83],[58.79,20.93],[58.92,21.14],[59.17,21.36],[59.34,21.44],[59.5,21.76],[59.65,21.93],[59.69,22.08],[59.79,22.2],[59.85,22.45],[59.8,22.54],[59.53,22.59],[59.3,22.79],[59.21,22.97],[59.08,23.06],[58.79,23.51],[58.49,23.66],[58.41,23.62],[58.04,23.73],[57.91,23.72],[57.18,23.93],[56.94,24.12],[56.61,24.5],[56.41,24.9],[56.36,25.06],[56.37,25.53],[56.28,25.63],[56.29,25.74],[56.41,25.94],[56.38,26.1],[56.47,26.21],[56.18,26.25],[56.09,26.11],[56.01,25.88],[55.84,25.71],[55.53,25.54],[55.47,25.41],[55.36,25.35],[55.08,25.02],[54.71,24.8],[54.58,24.51],[54.38,24.26],[54.32,24.27],[54.12,24.15],[53.88,24.07],[53.58,24.05],[53.44,24.12],[53.25,24.1],[52.67,24.15],[52.22,23.97],[51.81,24],[51.78,24.24],[51.63,24.23],[51.48,24.31],[51.28,24.3],[51.3,24.52],[51.27,24.62],[51.44,24.68],[51.5,24.86],[51.59,24.95],[51.62,25.14],[51.51,25.31],[51.47,25.51],[51.55,25.63],[51.58,25.88],[51.4,25.95],[51.35,26.11],[51.25,26.16],[51.03,26.03],[50.89,25.67],[50.75,25.42],[50.78,25.09],[50.73,24.88],[50.56,25.06],[50.47,25.44],[50.35,25.48],[50.23,25.62],[50.22,25.72],[50,26]]],[[[50,11.51],[50,8.09],[50.11,8.2],[50.16,8.32],[50.32,8.54],[50.42,8.86],[50.61,9.04],[50.64,9.2],[50.77,9.32],[50.84,9.48],[50.82,9.65],[50.9,10.02],[50.93,10.33],[51.09,10.41],[51.14,10.68],[51.12,10.99],[51.17,11.16],[51.09,11.19],[51.12,11.51],[51.25,11.65],[51.29,11.83],[51.03,11.89],[50.8,11.99],[50.58,11.92],[50.51,11.77],[50.29,11.6],[50,11.51]]],[[[110,18.44],[110,19.91],[109.61,20],[109.47,19.83],[109.26,19.9],[109.16,19.79],[109.16,19.65],[109.01,19.6],[108.63,19.27],[108.62,19.1],[108.69,18.72],[108.7,18.51],[108.8,18.49],[109.17,18.29],[109.46,18.28],[109.57,18.19],[109.68,18.25],[109.75,18.4],[110,18.44]]],[[[54.47,12.54],[54.12,12.7],[54.01,12.65],[53.76,12.62],[53.66,12.71],[53.5,12.71],[53.4,12.66],[53.33,12.52],[53.57,12.34],[53.78,12.31],[54.14,12.35],[54.25,12.43],[54.45,12.49],[54.47,12.54]]]];
+const RIV=[[[73.6,33.32],[73.52,34.01],[74.53,34.3]],[[72.14,31.18],[72.24,32.01],[72.61,32.44],[73.52,32.7],[73.64,33.14]],[[77.68,11.97],[77.43,12.29],[76.57,12.43]],[[77.82,11.82],[77.89,11.1],[78.68,10.87]],[[79.53,10.34],[79.33,10.8],[78.89,10.82],[78.6,10.88]],[[79.84,10.91],[78.89,10.82],[78.88,10.82]],[[75.67,22.47],[75.35,23.8],[75.39,24.22]],[[75.57,24.92],[76.91,26.1],[78.37,26.85],[79.25,26.5]],[[80.92,30.55],[81.75,30.04],[81.72,29.28],[81.21,28.91],[81.07,28.25],[81.45,27.14],[81.99,26.79],[83.78,26.25],[84.71,25.74]],[[85.76,28.55],[86.4,28.78],[87.37,28.59],[87.27,27.14],[86.93,26.5],[86.42,25.99],[86.78,25.48],[87.76,25.24]],[[91.78,28.29],[91.67,27.5],[90.65,26.2],[90.65,26.19]],[[73.69,19.01],[73.99,18.68],[75.09,18.22],[75.16,17.79],[76.36,17.12],[76.91,17.04],[77.29,16.42]],[[88.59,27.7],[88.44,27.27],[88.78,26.46],[89.7,25.43]],[[80.94,31.39],[80.45,31.49],[80.04,32.15],[79.81,32.39],[79.7,32.45],[79.68,32.5]],[[74.97,22.73],[74.53,23.54],[73.44,23.03],[72.91,22.28]],[[78.13,21.7],[77.31,21.81],[76,21.1],[75.01,21.19],[74.31,21.52],[73.68,21.25],[72.73,21.15]],[[83.9,23.2],[84.38,22.98],[84.67,22.27]],[[77.57,13.41],[77.27,14.67],[77.93,14.96],[78.93,14.47],[80.15,14.57]],[[84.67,22.27],[84.94,21.44],[85.55,20.74],[86.13,20.87],[86.94,20.7]],[[77.53,35.52],[77.45,36.43],[76.46,36.5]],[[81.2,30.85],[80.49,31.05],[79.9,31.46],[78.84,31.81],[77.14,31.24],[76.77,31.41]],[[76.44,31.42],[76.53,31],[75.4,30.99],[75.03,31.18],[74.33,30.9],[73.91,30.4],[73.05,30.09],[72.17,29.58],[71.39,29.37],[71.02,29.37]],[[80.63,20.6],[81.23,21.1],[81.44,21.62],[82.04,21.89],[82.33,21.72],[83.3,21.7]],[[83.86,21.52],[83.83,20.93],[84.23,20.89],[85.17,20.38],[85.87,20.45],[86.16,20.14]],[[73.8,17.99],[74.2,17.15],[74.61,16.81],[76.28,16.16],[76.88,16.48],[77.74,16.33],[78.18,15.95],[79,16.23]],[[80.88,16.01],[80.48,16.59],[79.31,16.58]],[[78.34,30.92],[77.23,29.98],[77.07,29.57],[77.22,28.69],[77.78,27.34],[79.25,26.5],[81.51,25.28],[81.9,25.42]],[[81.57,22.75],[80.83,23.05],[80.24,22.8],[79.94,23.1],[78.49,23.01],[77.31,22.56],[75.95,22.19],[74.43,22.04],[73.13,21.75]],[[77.44,32.29],[76.43,32.8],[76.1,33.3],[74.78,32.92],[73.42,32.24],[73.11,31.83],[72.14,31.18]],[[72.14,31.18],[71.36,30.32],[71.14,29.64],[71.01,29.53],[71,29.29],[70.64,29.04]],[[73.65,20.01],[74.06,20.05],[75.44,19.42],[76.36,19.23],[76.76,18.99],[77.36,19.16],[77.71,18.88],[79.01,19.08],[79.64,18.73],[80.3,18.7],[80.9,17.92],[80.92,17.63],[81.67,17.31],[81.73,16.92],[81.86,16.58],[81.71,16.31]],[[82.34,16.7],[81.85,16.77],[81.76,16.95]],[[91.52,31.94],[91.81,31.41],[92.24,31.3],[93,31.56]],[[89.06,22.13],[88.74,22.94],[88.41,22.95]],[[79.84,30.89],[79.27,30.3],[78.32,30.14],[77.99,29.53],[78.29,28.31],[79.16,27.82],[79.91,27.15],[80.67,26.12],[81.9,25.42],[82.78,25.13],[83.12,25.45],[84.14,25.74],[85.09,25.72],[86.31,25.29],[87.76,25.24],[88.13,24.48],[88.68,24.33],[89.09,23.98],[89.75,23.85]],[[90.01,22.49],[89.6,23.47],[89.09,23.98]],[[88.07,22.24],[88.41,22.95],[88.16,23.62],[88.25,24.31],[87.94,24.62],[87.94,24.81]],[[89.29,22.6],[88.85,23.93],[88.43,24.36]],[[89.35,21.97],[89.29,22.6],[89.48,22.3]],[[67.65,23.93],[67.71,24.07],[67.66,24.11]],[[67.93,23.99],[67.93,23.98],[67.86,23.91]],[[79.43,32.74],[79.68,32.51],[79.74,32.44]],[[79.44,32.74],[78.96,33.2],[78.15,33.47],[77.59,34.09],[76.84,34.33],[75.92,35.17],[74.87,35.71],[74.21,35.41],[73.32,35.55],[72.78,34.62]],[[72.71,34.09],[72.24,33.94],[71.74,33.38],[70.79,31.43],[70.84,29.9],[70.66,29.06],[69.58,28.26],[68.45,27.68],[67.91,26.95],[67.94,26.27],[68.43,25.66],[68.35,25.28],[67.66,24.11],[67.53,24.06]],[[81.64,31.45],[81.39,31.99],[80.74,32.54],[80.2,32.55],[80.01,32.48],[79.74,32.44]],[[82.4,30.41],[84.42,29.54],[86.15,29.18],[87.66,29.15]],[[87.66,29.15],[87.78,29.33],[89.66,29.37],[92.15,29.3],[93,29.06]],[[93,26.65],[91.5,26.14],[90.65,26.2],[89.98,26.02],[89.61,24.96],[89.75,23.85],[90.25,23.46]]];
+const PTS=[["001","Sanchi Temple 17",23.47944,77.73965,"O"],["002","Udayagiri Cave 1",23.53639,77.77222,"O"],["003","Nachna Parvati temple",24.39923,80.4474,"O"],["004","Bhitargaon brick temple",26.20972,80.27528,"O"],["005","Deogarh Dashavatara temple",24.5273,78.2401,"O"],["006","Tigawa Kankali Devi temple",23.69,80.06667,"O"],["007","Bhumara Shiva temple",24.42836,80.64156,"M"],["008","Sakor Shiva temple",24.21138,79.71632,"O"],["009","Marha Deori Vamana temple",23.93305,80.25375,"O"],["010","Darra Bhim ki Chauri",24.8149,75.9858,"O"],["011","Pawaya terraced temple of Padmavati",25.78317,78.24027,"O"],["012","Nandangarh terraced stupa",26.98639,84.39417,"Q"],["013","Ahichhatra terraced Shiva temple ACI",28.3725,79.13444,"O"],["014","Maniyar Math serpent shrine",25.00181,85.42247,"M"],["015","Nalanda Temple 3 and its fifth building phase",25.13525,85.44257,"O"],["016","Bodh Gaya Mahabodhi temple",24.69583,84.99139,"O"],["017","Nalanda stone Temple 2",25.13694,85.44416,"Q"],["018","Aphsad terraced Vishnu temple",25.0697,85.6717,"M"],["019","Mundeshwari temple",24.98342,83.56477,"Q"],["020","Bhitari temple ruins and Skandagupta’s pillar",25.56706,83.28925,"O"],["021","Udayagiri Cave 5 and the Varaha relief",23.53639,77.77222,"O"],["022","Udayagiri Cave 6 and the Sanakanika dedication",23.53639,77.77222,"M"],["023","Udayagiri Shaiva cave of Virasena",23.53639,77.77222,"E"],["024","Udayagiri remaining Hindu excavations and summit remains",23.53639,77.77222,"O"],["025","Udayagiri Jain Cave 20",23.53639,77.77222,"O"],["026","Sanchi pillars 26, 34 and 35",23.47944,77.73965,"M"],["027","Sanchi image shrines, minor stupas and temple phases",23.47944,77.73965,"O"],["028","Sanchi monasteries and the early eastern shrine",23.47944,77.73965,"Q"],["029","Eran Vishnu and Narasimha shrine remains",24.09385,78.1727,"M"],["030","Eran standard of Janardana",24.09385,78.1727,"O"],["031","Eran Varaha sanctuary and inscribed boar",24.09385,78.1727,"O"],["032","Eran memorial pillar of Goparaja",24.08611,78.17639,"E"],["033","Behti Math temple",24.61056,78.20158,"O"],["034","Khoh Shaiva temple fragments",24.36,80.72,"O"],["035","Dithwara brick temple",23.939314,80.464708,"E"],["036","Bagh Buddhist cave monasteries",22.31727,74.80062,"M"],["037","Dhamnar Buddhist caves",24.19306,75.49806,"O"],["038","Sondani victory pillars of Yashodharman",24.0413,75.0918,"M"],["039","Bhumara boundary pillar of Hastin and Sharvanatha",24.445367,80.690854,"E"],["040","Ajaigarh pair of temples traditionally ascribed to the Guptas",24.9,80.26,"Q"],["041","Kunda flat-roofed shrine near Tigawa",23.69,80.12,"O"],["042","Bayana sacrificial pillar of Vishnuvardhana",26.88778,77.24111,"O"],["043","Charchoma Shiva temple",25.09436,76.12327,"M"],["044","Khanderia Shiva temple foundations",25.29809,75.40626,"O"],["045","Rangpur carved architectural block",25.26,75.94,"O"],["046","Nagari Mahadeva temple and sculptured gateway",24.9757,74.6825,"O"],["047","Kolvi Buddhist caves and rock-cut stupas",24.01181,75.84806,"Q"],["048","Bihar Kotra Buddhist rock shelters and dedication",23.62528,77.08389,"E"],["049","Supia family memorial pillar",24.42783,81.40024,"O"],["050","Mehrauli iron pillar of Chandra",28.52466,77.18507,"O"],["051","Mathura inscribed Shaiva pillar",27.49636,77.68544,"O"],["052","Bilsar Mahasena temple gateway, pillars and steps",27.55446,79.19313,"O"],["053","Kahaon Jain pillar of Madra",26.26325,83.85982,"O"],["054","Garhwa carved temple members and charitable foundation",25.2262,81.5858,"O"],["055","Sarnath Dhamekh stupa",25.3808,83.0245,"O"],["056","Sarnath Dharmarajika stupa",25.381,83.0227,"O"],["057","Sarnath main shrine and Monastery V",25.378,83.0251,"M"],["058","Chaukhandi terraced stupa",25.3741,83.02366,"M"],["059","Kushinagar Nirvana shrine and main stupa",26.741,83.888,"M"],["060","Kaushambi Ghoshitarama monastery",25.34,81.39,"M"],["061","Shravasti twin brick shrines at Maheth",27.52,82.05,"E"],["062","Bhita excavated urban buildings",25.34,81.74,"E"],["063","Ahichhatra second terraced brick monument, ACII",28.3725,79.13444,"M"],["064","Bihar Sharif inscribed pillar",25.20521,85.51774,"O"],["065","Rajgir Son Bhandar Jain caves",25.00417,85.41667,"O"],["066","Kumrahar Arogya Vihara",25.59889,85.18472,"O"],["067","Kolhua stupa encasements and Kutagarashala",26.014,85.109,"O"],["068","Kolhua swastika-plan monastery",26.014,85.109,"O"],["069","Kesariya terraced Buddhist stupa",26.33414,84.85476,"M"],["070","Bakraur Sujata stupa",24.69764,85.00449,"Q"],["071","Telhara monastic remains",25.2225,85.1825,"O"],["072","Moghalmari monastery, early stucco phase",21.9925,87.29639,"Q"],["073","Bangarh fortification and gateway phase",25.4125,88.53056,"E"],["074","Chandraketugarh temple at Khana Mihirer Dhipi",22.69778,88.68833,"Q"],["075","Baigram temple of Govindasvamin",25.27764,89.00684,"M"],["076","Mahasthan Govinda Bhita temple platforms",24.964,89.345,"O"],["077","Gokul Medh terraced shrine",24.9363,89.3364,"M"],["078","Bharat Bhayna terraced brick shrine",22.84977,89.34883,"O"],["079","Lalitagiri apsidal chaitya and Monastery 3",20.5894,86.2506,"O"],["080","Da Parbatia stone temple doorway",26.6313,92.75764,"O"],["081","Changu Narayan pillar of Manadeva",27.71628,85.42789,"O"],["082","Basarh excavated administrative buildings and fort phases",25.98,85.13,"M"],["083","Govishana temple platform at Bhim Gaja",29.216,78.974,"M"],["084","Lakhamandal early flat-roofed shrine",30.73122,78.06742,"O"],["085","Koteshwar excavated brick temple remains",30.30833,78.99167,"M"],["086","Devni Mori stupa and monastery",23.67,73.39632,"Q"],["087","Khambhalida Buddhist cave group",21.7753,70.7078,"M"],["088","Gop temple at Zinavari",22.02861,69.92889,"M"],["089","Ramtek hill temples of Narasimha, Varaha and Trivikrama",21.396,79.336,"O"],["090","Mandhal temples at Bomgi Hudki",20.9523,79.4611,"O"],["091","Mansar palace or royal residence MNS II",21.39,79.27,"M"],["092","Mansar sanctuary on Hidimba Tekdi MNS III",21.39,79.27,"M"],["093","Ajanta monasteries of the Vakataka campaign",20.55333,75.70028,"M"],["094","Ajanta chaitya Cave 19",20.55333,75.70028,"O"],["095","Ajanta chaitya Cave 26 and its dependencies",20.55333,75.70028,"O"],["096","Ghatotkacha Buddhist vihara",20.55262,75.58498,"M"],["097","Tala Devrani and Jethani temples",21.90667,82.02583,"Q"],["098","Sirpur Lakshmana temple",21.34522,82.18481,"Q"],["099","Rajim Rajiv Lochan temple",20.964,81.8775,"Q"],["100","Kahu jo Daro Buddhist stupa",25.54483,69.00863,"O"],["101","Paithan north and south brick temples",19.48,75.38,"M"],["102","Aurangabad Cave 3, western group",19.917,75.312,"M"],["103","Elephanta Great Cave, Cave 1",18.96333,72.93139,"Q"],["104","Sirpur Anandaprabhu Kutivihara",21.35,82.19,"Q"],["105","Pataini Devi stone shrine",24.43836,80.77556,"O"],["106","Nachna Chaumukhnath, early architectural members",24.39923,80.4474,"Q"],["107","Ramgarh hill shrines and rock-cut caves",23.977172,78.222703,"M"],["108","Badoh–Pathari Mothers’ rock sanctuary",23.92544,78.21186,"E"],["109","Chhapara flat-roofed shrines",23.92544,78.21186,"E"],["110","Badoh–Pathari freestanding shrine group",23.92,78.21,"M"],["111","Kundalpur flat-roofed shrines",23.98494,79.71996,"M"],["112","Mahua Shiva temple, mandapika shrine",25.035528,77.9593,"E"],["113","Makanganj pair of stone temples",null,null,"Q"],["114","Baraho Varaha shrine and early architectural fragments",24.27,80.16,"E"],["115","Karnasuvarna Raktamrittika monastery",24.03028,88.19083,"Q"],["116","Shankargarh early tower temple",null,null,"Q"],["117","Bhubaneswar Shatrughneshvara, Bharateshvara and Lakshmaneshvara shrines",20.25333,85.83583,"M"],["118","Bhubaneswar Parashurameshvara temple",20.24301,85.83952,"O"],["119","Gangdhar temples of Vishnu and the Mothers, and well",23.94194,75.62056,"O"],["120","Dashapura Sun temple of the silk weavers",24.05556,75.07306,"O"],["121","Dashapura Lokottara monastery stupa and public works",24.06,75.07,"M"],["122","Chhoti Sadri goddess temple",24.35056,74.69306,"O"],["123","Risthal reservoir and Shiva temple of Prakashadharman",24.12944,75.33056,"O"],["124","Dashapura memorial well of Nirdosha",24.06361,75.07694,"M"],["125","Tumbavana temple dedicated by five brothers",24.4899,77.7088,"O"],["126","Indrapura Sun temple",28.24917,78.21333,"M"],["127","Junagadh Sudarshana dam repairs and Vishnu shrine",21.52583,70.48306,"O"],["128","Gwalior hill Sun temple of Matricheta",26.22172,78.16603,"O"],["129","Gunaighar Avalokiteshvara monastery",23.58556,90.97583,"O"]];
+const CLS={O:["Checks out","--ok"],M:["Minor issue","--minor"],Q:["Questionable or unverified","--q"],E:["Error","--err"]};
+const ORDER=["O","M","Q","E"];
+const on={O:true,M:true,Q:true,E:true};
+const cnt={};PTS.forEach(p=>cnt[p[4]]=(cnt[p[4]]||0)+1);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const box=document.getElementById("map");const tip=document.getElementById("tip");
+const B={w:66,e:93,s:6,n:36.5};const K=Math.cos(22*Math.PI/180);
+function draw(){
+  const W=box.clientWidth,H=box.clientHeight,pad=14;
+  const sx=(B.e-B.w)*K,sy=B.n-B.s;const sc=Math.min((W-2*pad)/sx,(H-2*pad)/sy);
+  const ox=(W-sx*sc)/2,oy=(H-sy*sc)/2;
+  const X=lon=>ox+(lon-B.w)*K*sc,Y=lat=>oy+(B.n-lat)*sc;
+  const ring=r=>"M"+r.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join("L")+"Z";
+  const line=r=>"M"+r.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join("L");
+  const land=LAND.map(poly=>poly.map(ring).join("")).join("");
+  const riv=RIV.map(line).join("");
+  const r=W<520?3.6:4.6;
+  const dots=ORDER.map(c=>PTS.filter(p=>p[4]===c&&p[2]!=null).map(p=>`<circle data-n="${esc(p[0])}" cx="${X(p[3]).toFixed(1)}" cy="${Y(p[2]).toFixed(1)}" r="${c==="E"?r+1.4:r}" fill="var(${CLS[c][1]})" stroke="var(--sea)" stroke-width="1.2" opacity="${on[c]?1:.08}"/>`).join("")).join("");
+  box.querySelector("svg")?.remove();
+  box.insertAdjacentHTML("afterbegin",`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${land}" fill="var(--land)" fill-rule="evenodd"/><path d="${riv}" fill="none" stroke="var(--river)" stroke-width="1" opacity=".8"/>${dots}</svg>`);
+}
+const ro=new ResizeObserver(draw);ro.observe(box);
+const byN={};PTS.forEach(p=>byN[p[0]]=p);
+function show(e){const t=e.target.closest("circle");if(!t){tip.hidden=true;return}const p=byN[t.dataset.n];const b=box.getBoundingClientRect();tip.textContent=p[0]+" "+p[1]+" · "+CLS[p[4]][0];tip.hidden=false;let x=e.clientX-b.left+12,y=e.clientY-b.top+12;x=Math.min(x,b.width-tip.offsetWidth-8);y=Math.min(y,b.height-tip.offsetHeight-8);tip.style.left=x+"px";tip.style.top=y+"px"}
+box.addEventListener("pointermove",show);box.addEventListener("click",show);box.addEventListener("pointerleave",()=>tip.hidden=true);
+const lg=document.getElementById("legend");
+lg.innerHTML=ORDER.map(c=>`<button type="button" aria-pressed="true" data-c="${c}"><i style="background:var(${CLS[c][1]})"></i>${CLS[c][0]} <b>${cnt[c]||0}</b></button>`).join("");
+lg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const c=b.dataset.c;on[c]=!on[c];b.setAttribute("aria-pressed",on[c]);draw()});
+const BATCH=[["001–032",20,6,4,2],["033–064",17,8,2,5],["065–097",15,15,2,1],["098–129",11,14,3,4]];
+document.getElementById("bars").innerHTML=BATCH.map(b=>{const t=b[1]+b[2]+b[3]+b[4];return `<div class="bar"><span>Entries ${b[0]}: ${b[1]} ok, ${b[2]} minor, ${b[3]} questionable, ${b[4]} errors</span><div class="track" aria-hidden="true">${["--ok","--minor","--q","--err"].map((v,i)=>`<span style="width:${b[i+1]/t*100}%;background:var(${v})"></span>`).join("")}</div></div>`}).join("");
+const ERR=[
+["023 Udayagiri cave of Virasena","Tawa cave \"commonly numbered 7\"","It is Cave 8. Siddham IN00014 is titled \"Udayagiri Cave 8 Inscription of the Time of Candragupta II\""],
+["032 Eran pillar of Goparaja","A memorial monument of Goparaja","The 510–511 CE epitaph is cut on an older pillar of the Saka king Sridharavarman (Mirashi, CII IV no. 119)"],
+["035 Dithwara","Cunningham recorded it","It \"came into light in 1964\" in an ASI village survey and was cleared in 1978 (the catalogue's own source)"],
+["039 Bhumara pillar","Boundary pillar, builder unknown","Śivadāsa, son of the headman Vāsu, raised a memorial post (bala-yaṣṭi). Sircar refuted Fleet's \"boundary\" reading"],
+["048 Bihar Kotra","Maker unknown","The year-474 cave inscription names Saṅghila, disciple of Bhadanta Dāsa"],
+["061 Shravasti shrines","Gupta, Period I","The ASI Patna branch describes a \"Panchayatan temple of c. 6th 7th Cent.\"; confirm it's the same pair against IAR 2000–01"],
+["062 Bhita","Its coordinate","About 6 km off; use 25.306, 81.784"],
+["073 Bangarh","Gupta fortification work","IAR 2009–10 puts the wall and bastions in Period VI (Pala); the Gupta level has tiles, pottery and lead coins"],
+["074 Chandraketugarh","Gupta and early medieval dates differ","The ASI board says it \"belongs to Pala period\"; the ASI Kolkata site says 6th–7th c. Not Gupta either way"],
+["070 Bakraur","A Gupta or late Gupta early phase","First phase 2nd c. BCE, last phase Devapala (9th c.). No Gupta phase found (unverified: the 1973–74 report was unreachable)"],
+["108 Badoh–Pathari Mothers","King Jayasena","Jayatsena. His son issued the record, which may name Kumaragupta I (Balogh 2019)"],
+["109 Chhapara","The same point as Badoh–Pathari","A separate village 3.8 km north: 23.9596, 78.2073"],
+["112 Mahua","Builder unknown; 7th c.","Vatsaraja built the Shiva mandapika. Dates differ: 650–675 (Krishna Deva) or 738–838 (EI XXXVII)"],
+["114 Baraho","\"About 7 km east of Pawai\"","The point is Pawai town; OSM's Baraho is about 12 km away. Needs the source map"]];
+document.getElementById("errs").innerHTML=ERR.map(r=>`<tr><td data-l="Entry">${esc(r[0])}</td><td data-l="Says">${esc(r[1])}</td><td data-l="Fix">${esc(r[2])}</td></tr>`).join("");
+const DEC=[
+["D1","What counts as \"Gupta period\"?","Include contemporaries and continuity items up to about 700 with clear badges; default the filter to Gupta plus contemporaries"],
+["D2","Slider window","300–700, with 320–550 highlighted"],
+["D3","Popular claims (Mundeshwari \"108 CE\")","Name the claim once as a claim, then give the evidence"],
+["D4","\"Golden age\" framing","Keep it out of body text; a title like \"The Gupta World\" carries the glory without the contested label. Your call"],
+["D5","Sites in Pakistan, Bangladesh, Nepal","Include them"],
+["D6","Modern borders in Gupta mode","Off by default; the toggle uses the existing Survey of India-checked boundary"],
+["D7","Where your edits live","Files in git (alternatives: TypeScript, a Google Sheet)"],
+["D8","Udayagiri cave numbering","Siddham's, with the ASI number where it differs"],
+["D9","Unlocatable entries (113, 116, 040)","An unlocated tray for 113 and 040; a halo pin for 116"],
+["D10","040 Ajaigarh may duplicate Nachna","Hold until identified"],
+["D11","Renames","039 → \"Bhumara memorial pillar of Śivadāsa\"; drop \"early tower\" from 116"],
+["D12","Images","Commons for launch; ask AIIS later"],
+["D13","Scope of the next build","Architecture plus the P0 gap layers"],
+["D14","Credit the friend?","Ask them"],
+["D15","Contested chronologies (Ajanta)","Show the debate: a range, plus both positions"],
+["D16","073, 074 (and 070 if unconfirmed)","Drop from the map; list them on the About page as \"once attributed to the Guptas\""],
+["D17","Licence of the published dataset","CC BY-SA 4.0, matching Siddham and most Commons images"]];
+document.getElementById("dec").innerHTML=DEC.map(r=>`<tr><td data-l="#" class="n">${r[0]}</td><td data-l="Question">${esc(r[1])}</td><td data-l="Rec">${esc(r[2])}</td></tr>`).join("");
+const OPEN=["070 Bakraur: whether any Gupta phase exists (needs IAR 1973–74)","075 Baigram: where the mound is; rough estimate 25.298, 89.030","092 Mansar Hidimba Tekdi: no separate published point","114 Baraho: which Baraho the source's map shows","Sanchi pillar 34: whether its capital survives (check Marshall's Guide)","018 Aphsad: a second point 1.1 km WNW needs checking","059 Kushinagar: the 1908–09 ASI report comparison wasn't found","Bibliography code GUJ points to the same PDF as KD; the Khambhalida link is dead"];
+document.getElementById("open").innerHTML=OPEN.map(t=>`<li>${esc(t)}</li>`).join("");
+}
+</script>
+
+</body></html>
