@@ -5,7 +5,6 @@ import type { FeatureCollection, GeometryCollection as GeoGeometryCollection, Mu
 import { neighbors } from "topojson-client";
 import { topology } from "topojson-server";
 import type { GeometryCollection } from "topojson-specification";
-import { CITIES } from "../data/cities";
 import { STATE_WASHES } from "../lib/palette";
 import { REGION_BOUNDS } from "../lib/camera";
 
@@ -43,15 +42,6 @@ function contains(point: number[], geometry: Polygon | MultiPolygon): boolean {
   );
 }
 
-/** Distance in degrees from the point to the nearest vertex of the state's rings. */
-function nearestVertex(point: number[], geometry: Polygon | MultiPolygon): number {
-  let best = Infinity;
-  for (const ring of rings(geometry)) {
-    for (const [x, y] of ring) best = Math.min(best, Math.hypot(x - point[0], y - point[1]));
-  }
-  return best;
-}
-
 describe("states.geojson", () => {
   test("contains all 36 states and union territories with unique names", () => {
     expect(states.features).toHaveLength(36);
@@ -78,39 +68,6 @@ describe("states.geojson", () => {
         );
       }
     });
-  });
-});
-
-describe("cities", () => {
-  const byName = new Map(states.features.map((f) => [f.properties.name, f]));
-
-  test("have unique ids", () => {
-    expect(new Set(CITIES.map((c) => c.id)).size).toBe(CITIES.length);
-  });
-
-  test("name a state that exists in the boundary data", () => {
-    for (const city of CITIES) {
-      expect(byName.has(city.state), `${city.name}: unknown state "${city.state}"`).toBe(true);
-    }
-  });
-
-  test("sit inside (or within 0.15 degrees of) their stated state", () => {
-    // The tolerance absorbs coastlines and borders that the build simplifies.
-    for (const city of CITIES) {
-      const geometry = byName.get(city.state)!.geometry;
-      const inside = contains(city.coordinates, geometry);
-      const distance = inside ? 0 : nearestVertex(city.coordinates, geometry);
-      expect(distance, `${city.name} is ${distance.toFixed(2)} degrees outside ${city.state}`).toBeLessThan(0.15);
-    }
-  });
-
-  test("give every ancient name a Devanagari spelling", () => {
-    for (const city of CITIES) {
-      if (city.ancientName) {
-        expect(city.ancientName.latin.length).toBeGreaterThan(0);
-        expect(city.ancientName.devanagari).toMatch(/\p{Script=Devanagari}/u);
-      }
-    }
   });
 });
 

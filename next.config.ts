@@ -4,6 +4,9 @@ import { TERRAIN_PATH } from "./lib/terrain";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    agentUpgrade: "security",
+  },
   // The dev-only route badge would sit on top of the credits button; every corner is in use.
   devIndicators: false,
   headers() {

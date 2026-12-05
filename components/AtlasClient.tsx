@@ -16,7 +16,7 @@ function MapLoading() {
 const AtlasMap = dynamic(() => import("./AtlasMap"), { ssr: false, loading: MapLoading });
 
 export default function AtlasClient() {
-  // AtlasMap reads the URL (`?place=`); during prerender that suspends up to this boundary.
+  // AtlasMap reads the URL (`?site=`); during prerender that suspends up to this boundary.
   return (
     <Suspense fallback={<MapLoading />}>
       <AtlasMap />
