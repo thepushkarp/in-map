@@ -17,8 +17,9 @@
   --font-ui: var(--font-anek), system-ui, sans-serif;
 
   --panel-width: 380px;
-  /* Height of the mobile bottom sheet; the map controls and credits ride above it. */
-  --sheet-height: 52dvh;
+  /* The map camera frames selected sites above the preview height. */
+  --sheet-height: 42dvh;
+  --sheet-expanded-height: 84dvh;
 }
 
 *,

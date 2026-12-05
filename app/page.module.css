@@ -4,10 +4,18 @@
   top: 0;
   left: 0;
   z-index: 5;
-  padding: 0.85rem 1.25rem;
+  padding: 0.7rem 1.25rem 0.85rem;
   background: var(--lapis);
   color: var(--kaolin);
   pointer-events: none;
+}
+
+.brahmi {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-brahmi), "Noto Sans Brahmi", sans-serif;
+  font-size: clamp(1rem, 1.45vw, 1.2rem);
+  line-height: 1.35;
+  color: color-mix(in srgb, var(--hartal) 68%, var(--kaolin));
 }
 
 .title h1 {
@@ -21,11 +29,15 @@
 
 @media (max-width: 859px) {
   .title {
-    padding: 0.65rem 1rem;
-    max-width: calc(100% - 108px);
+    padding: 0.45rem 0.75rem 0.55rem;
+    max-width: calc(100% - 68px);
+  }
+
+  .brahmi {
+    font-size: 0.875rem;
   }
 
   .title h1 {
-    font-size: clamp(1.125rem, 5.5vw, 1.5rem);
+    font-size: clamp(1rem, 5vw, 1.375rem);
   }
 }

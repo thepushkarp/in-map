@@ -8,12 +8,18 @@ const CARDINALS = [
 ] as const;
 
 /**
- * Compass rose. Its rotation follows `--bearing` on the map root so north stays
- * aligned with the map during mouse or touch rotation.
+ * Compass rose on wide viewports and a compact 44px north-arrow button on mobile.
+ * Both follow `--bearing` on the map root so north stays aligned during rotation.
  */
 export default function Compass({ onReset }: { onReset: () => void }) {
   return (
-    <button type="button" className={styles.compass} onClick={onReset} aria-label="Reset rotation to north" title="Reset rotation to north">
+    <button
+      type="button"
+      className={styles.compass}
+      onClick={onReset}
+      aria-label="Reset rotation to north"
+      title="Reset rotation to north"
+    >
       <svg className={styles.compassRose} viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
         <circle cx="50" cy="50" r="47" fill="var(--kaolin)" stroke="var(--lamp-black)" strokeWidth="1.5" />
         <circle cx="50" cy="50" r="35" fill="none" stroke="var(--lamp-black)" strokeWidth="0.6" />
@@ -55,6 +61,27 @@ export default function Compass({ onReset }: { onReset: () => void }) {
             {letter}
           </text>
         ))}
+      </svg>
+
+      <svg className={styles.compassCompact} viewBox="0 0 44 44" width="100%" height="100%" aria-hidden="true">
+        <circle cx="22" cy="22" r="20.75" fill="var(--kaolin)" stroke="var(--lamp-black)" strokeWidth="1.2" />
+        <text
+          x="22"
+          y="11.5"
+          textAnchor="middle"
+          dominantBaseline="central"
+          className={styles.compassCompactNorth}
+        >
+          N
+        </text>
+        <path d="M22 17.5 L17 33.5 L22 30 Z" fill="var(--geru)" />
+        <path
+          d="M22 17.5 L27 33.5 L22 30 Z"
+          fill="var(--kaolin)"
+          stroke="var(--geru)"
+          strokeWidth="1"
+          strokeLinejoin="round"
+        />
       </svg>
     </button>
   );
