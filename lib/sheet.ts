@@ -43,6 +43,22 @@ export function clampDragSheetHeightPx(heightPx: number, viewportHeight: number)
   return Math.max(minPx, Math.min(viewportHeight, heightPx));
 }
 
+/** Minimum resting height as a percentage of `viewportHeight`, enforcing both `MIN_SHEET_PERCENT` and `MIN_SHEET_HEIGHT_PX`. */
+export function minSheetPercent(viewportHeight: number): number {
+  if (viewportHeight <= 0) return MIN_SHEET_PERCENT;
+  const minRestingPx = Math.min(
+    viewportHeight,
+    Math.max(MIN_SHEET_HEIGHT_PX, viewportHeight * (MIN_SHEET_PERCENT / 100)),
+  );
+  return Math.min(MAX_SHEET_PERCENT, Math.round((minRestingPx / viewportHeight) * 1000) / 10);
+}
+
+/** Clamps a resting sheet percentage between the viewport-aware minimum floor and 100%. */
+export function clampRestingSheetPercent(percent: number, viewportHeight: number): number {
+  const minPercent = minSheetPercent(viewportHeight);
+  return Math.max(minPercent, Math.min(MAX_SHEET_PERCENT, Math.round(percent * 10) / 10));
+}
+
 /**
  * Resolves where the mobile sheet should settle when the user releases a drag:
  * - dismisses if pulled into the bottom dismiss zone,
@@ -63,13 +79,7 @@ export function resolveSheetRelease(heightPx: number, viewportHeight: number): S
     return { action: "set", percent: MAX_SHEET_PERCENT };
   }
 
-  const minRestingPx = Math.min(
-    viewportHeight,
-    Math.max(MIN_SHEET_HEIGHT_PX, viewportHeight * (MIN_SHEET_PERCENT / 100)),
-  );
-  const clampedPx = Math.max(minRestingPx, Math.min(viewportHeight, heightPx));
-  const percent = Math.round((clampedPx / viewportHeight) * 1000) / 10;
-  return { action: "set", percent: Math.min(MAX_SHEET_PERCENT, percent) };
+  return { action: "set", percent: clampRestingSheetPercent(rawPercent, viewportHeight) };
 }
 
 /** Whether a sheet at `heightPx` leaves too little room above it for the floating mobile map controls. */

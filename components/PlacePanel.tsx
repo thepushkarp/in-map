@@ -25,6 +25,7 @@ import {
   MAX_SHEET_PERCENT,
   MIN_SHEET_PERCENT,
   clampDragSheetHeightPx,
+  clampRestingSheetPercent,
   isFullScreenSheet,
   resolveSheetRelease,
   sheetHeightCss,
@@ -136,16 +137,19 @@ export default function PlacePanel({
 
   const syncRestingMetrics = useCallback(
     (percent: number) => {
-      const heightCss = sheetHeightCss(percent);
-      const isFull = isFullScreenSheet(percent);
-      applyPanelDom(heightCss, false, isFull);
-
       if (typeof window === "undefined" || isDesktopWidth(window.innerWidth)) {
+        const heightCss = sheetHeightCss(percent);
+        applyPanelDom(heightCss, false, isFullScreenSheet(percent));
         onSheetMetricsChange?.({ heightCss: null, dragging: false, coversControls: false });
         return;
       }
       const viewportHeight = window.innerHeight;
-      const heightPx = (viewportHeight * percent) / 100;
+      const clampedPercent = clampRestingSheetPercent(percent, viewportHeight);
+      const heightCss = sheetHeightCss(clampedPercent);
+      const isFull = isFullScreenSheet(clampedPercent);
+      applyPanelDom(heightCss, false, isFull);
+
+      const heightPx = (viewportHeight * clampedPercent) / 100;
       onSheetMetricsChange?.({
         heightCss,
         dragging: false,
@@ -264,14 +268,21 @@ export default function PlacePanel({
   const handleDragHandleKeyDown = useCallback(
     (event: ReactKeyboardEvent<HTMLDivElement>) => {
       if (isDesktopWidth(window.innerWidth)) return;
+      const viewportHeight = window.innerHeight;
       if (event.key === "ArrowUp") {
         event.preventDefault();
-        const next = Math.min(MAX_SHEET_PERCENT, Math.round(sheetPercent + KEYBOARD_RESIZE_STEP_PERCENT));
+        const next = clampRestingSheetPercent(
+          Math.round(sheetPercent + KEYBOARD_RESIZE_STEP_PERCENT),
+          viewportHeight,
+        );
         setSheetPercent(next);
         syncRestingMetrics(next);
       } else if (event.key === "ArrowDown") {
         event.preventDefault();
-        const next = Math.max(MIN_SHEET_PERCENT, Math.round(sheetPercent - KEYBOARD_RESIZE_STEP_PERCENT));
+        const next = clampRestingSheetPercent(
+          Math.round(sheetPercent - KEYBOARD_RESIZE_STEP_PERCENT),
+          viewportHeight,
+        );
         setSheetPercent(next);
         syncRestingMetrics(next);
       } else if (event.key === "Home") {
@@ -280,8 +291,9 @@ export default function PlacePanel({
         syncRestingMetrics(MAX_SHEET_PERCENT);
       } else if (event.key === "End") {
         event.preventDefault();
-        setSheetPercent(DEFAULT_SHEET_PERCENT);
-        syncRestingMetrics(DEFAULT_SHEET_PERCENT);
+        const next = clampRestingSheetPercent(DEFAULT_SHEET_PERCENT, viewportHeight);
+        setSheetPercent(next);
+        syncRestingMetrics(next);
       } else if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         toggleExpanded();

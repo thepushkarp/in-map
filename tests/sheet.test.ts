@@ -2,7 +2,9 @@ import { describe, expect, test } from "bun:test";
 import {
   DEFAULT_SHEET_PERCENT,
   clampDragSheetHeightPx,
+  clampRestingSheetPercent,
   isFullScreenSheet,
+  minSheetPercent,
   resolveSheetRelease,
   sheetHeightCss,
   shouldHideMapControls,
@@ -33,6 +35,15 @@ describe("sheet geometry", () => {
   test("enforces a readable resting minimum above the dismiss zone", () => {
     expect(resolveSheetRelease(110, 844)).toEqual({ action: "set", percent: 18 });
     expect(resolveSheetRelease(90, 360)).toEqual({ action: "set", percent: 35.6 });
+  });
+
+  test("enforces the pixel floor when clamping resting percentages for keyboard resizing", () => {
+    expect(minSheetPercent(844)).toBe(18);
+    expect(minSheetPercent(360)).toBe(35.6);
+    expect(clampRestingSheetPercent(18, 360)).toBe(35.6);
+    expect(clampRestingSheetPercent(27, 360)).toBe(35.6);
+    expect(clampRestingSheetPercent(18, 844)).toBe(18);
+    expect(clampRestingSheetPercent(120, 844)).toBe(100);
   });
 
   test("hides floating mobile map controls before they collide with the title bar and compass", () => {
