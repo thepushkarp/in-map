@@ -475,12 +475,17 @@
 
   .root[data-panel-open="true"] .column,
   .root[data-panel-open="true"] .bottomBar {
-    bottom: calc(var(--sheet-height) + var(--controls-inset));
+    bottom: calc(var(--sheet-live-height, var(--sheet-height)) + var(--controls-inset));
   }
 
   .root[data-panel-open="true"] .creditsPopover,
   .root[data-panel-open="true"] .settingsPopover {
-    max-height: calc(100dvh - var(--sheet-height) - 2 * var(--controls-inset) - 44px - 8px);
+    max-height: calc(100dvh - var(--sheet-live-height, var(--sheet-height)) - 2 * var(--controls-inset) - 44px - 8px);
+  }
+
+  .root[data-sheet-dragging="true"] .column,
+  .root[data-sheet-dragging="true"] .bottomBar {
+    transition: opacity 200ms ease;
   }
 
   .root[data-sheet-expanded="true"] .column,

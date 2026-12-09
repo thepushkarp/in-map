@@ -56,7 +56,7 @@ import Compass from "./Compass";
 import Credits from "./Credits";
 import MapControls from "./MapControls";
 import MapFailure, { type MapFailureReason } from "./MapFailure";
-import PlacePanel from "./PlacePanel";
+import PlacePanel, { type SheetMetrics } from "./PlacePanel";
 import styles from "./AtlasMap.module.css";
 
 type StateLabel = { name: string; label: string; coordinates: [number, number]; minZoom: number };
@@ -321,10 +321,19 @@ export default function AtlasMap() {
   const onPrevEntry = useCallback(() => stepEntry(-1), [stepEntry]);
   const onNextEntry = useCallback(() => stepEntry(1), [stepEntry]);
 
-  const handleSheetExpandChange = useCallback((expanded: boolean) => {
-    setSheetExpanded(expanded);
-    if (expanded) setActivePopover(null);
-  }, []);
+  const handleSheetMetricsChange = useCallback(
+    ({ heightCss, dragging, coversControls }: SheetMetrics) => {
+      const root = rootRef.current;
+      if (root) {
+        if (heightCss) root.style.setProperty("--sheet-live-height", heightCss);
+        else root.style.removeProperty("--sheet-live-height");
+        root.dataset.sheetDragging = String(dragging);
+      }
+      setSheetExpanded(coversControls);
+      if (coversControls) setActivePopover(null);
+    },
+    [],
+  );
 
   const closeSettings = useCallback(() => {
     setActivePopover(null);
@@ -860,7 +869,7 @@ export default function AtlasMap() {
         onSelectEntry={select}
         onPrevEntry={onPrevEntry}
         onNextEntry={onNextEntry}
-        onSheetExpandChange={handleSheetExpandChange}
+        onSheetMetricsChange={handleSheetMetricsChange}
         onClose={() => select(null)}
       />
     </div>
