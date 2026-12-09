@@ -1,7 +1,16 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type MutableRefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MutableRefObject,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import {
   GROUP_TAB_LABELS,
   SECTIONS_BY_ID,
@@ -10,9 +19,30 @@ import {
   type CatalogueEntry,
 } from "@/data/sites";
 import { SOURCES_BY_CODE } from "@/data/sources";
+import { isDesktopWidth } from "@/lib/camera";
+import {
+  DEFAULT_SHEET_PERCENT,
+  MAX_SHEET_PERCENT,
+  MIN_SHEET_PERCENT,
+  clampDragSheetHeightPx,
+  clampRestingSheetPercent,
+  isFullScreenSheet,
+  resolveSheetRelease,
+  sheetHeightCss,
+  shouldHideMapControls,
+} from "@/lib/sheet";
 import { categoryForEntry } from "@/lib/site-icons";
 import SiteCategoryIcon from "./SiteCategoryIcon";
 import styles from "./PlacePanel.module.css";
+
+export type SheetMetrics = {
+  /** Live CSS height value (`px` while dragging, `dvh` when resting, or `null` for default). */
+  heightCss: string | null;
+  /** True while the user is actively dragging the mobile sheet handle. */
+  dragging: boolean;
+  /** True when the sheet leaves too little room above it for the floating mobile map controls. */
+  coversControls: boolean;
+};
 
 type Props = {
   /** The selected catalogue entry; the panel is closed when null. */
@@ -26,9 +56,22 @@ type Props = {
   onSelectEntry: (id: string) => void;
   onPrevEntry: () => void;
   onNextEntry: () => void;
-  onSheetExpandChange?: (expanded: boolean) => void;
+  onSheetMetricsChange?: (metrics: SheetMetrics) => void;
   onClose: () => void;
 };
+
+type DragState = {
+  pointerId: number;
+  startY: number;
+  startHeightPx: number;
+  viewportHeight: number;
+  currentHeightPx: number;
+  hasMoved: boolean;
+  startedOnHandle: boolean;
+};
+
+const DRAG_ACTIVATION_PX = 4;
+const KEYBOARD_RESIZE_STEP_PERCENT = 15;
 
 type DisclaimerTone = "error" | "questionable" | "minor";
 
@@ -53,31 +96,211 @@ export default function PlacePanel({
   onSelectEntry,
   onPrevEntry,
   onNextEntry,
-  onSheetExpandChange,
+  onSheetMetricsChange,
   onClose,
 }: Props) {
   const panelRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const previousId = useRef(entry?.id ?? null);
+  const dragRef = useRef<DragState | null>(null);
 
   // Keep rendering the last entry while the panel slides out, so its content does not vanish
   // before the drawer leaves the screen.
   const [shown, setShown] = useState(entry);
   const [shownSiblings, setShownSiblings] = useState(siblings);
   const [shownGroupLabel, setShownGroupLabel] = useState(groupLabel);
-  const [expanded, setExpanded] = useState(false);
+  const [wasOpen, setWasOpen] = useState(entry !== null);
+  const [sheetPercent, setSheetPercent] = useState(DEFAULT_SHEET_PERCENT);
+
   if (entry && entry !== shown) {
     setShown(entry);
     setShownSiblings(siblings);
     setShownGroupLabel(groupLabel);
   }
-  if (!entry && expanded) setExpanded(false);
-
-  function toggleExpanded() {
-    const nextExpanded = !expanded;
-    setExpanded(nextExpanded);
-    onSheetExpandChange?.(nextExpanded);
+  if (entry !== null && !wasOpen) {
+    setWasOpen(true);
+    setSheetPercent(DEFAULT_SHEET_PERCENT);
+  } else if (entry === null && wasOpen) {
+    setWasOpen(false);
   }
+
+  const fullScreen = isFullScreenSheet(sheetPercent);
+
+  const applyPanelDom = useCallback((heightCss: string | null, dragging: boolean, isFull: boolean) => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    if (heightCss) panel.style.setProperty("--sheet-live-height", heightCss);
+    else panel.style.removeProperty("--sheet-live-height");
+    panel.dataset.dragging = String(dragging);
+    panel.dataset.fullscreen = String(isFull);
+  }, []);
+
+  const syncRestingMetrics = useCallback(
+    (percent: number) => {
+      if (typeof window === "undefined" || isDesktopWidth(window.innerWidth)) {
+        const heightCss = sheetHeightCss(percent);
+        applyPanelDom(heightCss, false, isFullScreenSheet(percent));
+        onSheetMetricsChange?.({ heightCss: null, dragging: false, coversControls: false });
+        return;
+      }
+      const viewportHeight = window.innerHeight;
+      const clampedPercent = clampRestingSheetPercent(percent, viewportHeight);
+      const heightCss = sheetHeightCss(clampedPercent);
+      const isFull = isFullScreenSheet(clampedPercent);
+      applyPanelDom(heightCss, false, isFull);
+
+      const heightPx = (viewportHeight * clampedPercent) / 100;
+      onSheetMetricsChange?.({
+        heightCss,
+        dragging: false,
+        coversControls: shouldHideMapControls(heightPx, viewportHeight),
+      });
+    },
+    [applyPanelDom, onSheetMetricsChange],
+  );
+
+  useLayoutEffect(() => {
+    if (!entry) {
+      dragRef.current = null;
+      if (panelRef.current) panelRef.current.dataset.dragging = "false";
+      onSheetMetricsChange?.({ heightCss: null, dragging: false, coversControls: false });
+      return;
+    }
+    if (dragRef.current?.hasMoved) return;
+    syncRestingMetrics(sheetPercent);
+  }, [entry, sheetPercent, syncRestingMetrics, onSheetMetricsChange]);
+
+  useEffect(() => {
+    if (!entry) return;
+    const onResize = () => {
+      if (dragRef.current?.hasMoved) return;
+      syncRestingMetrics(sheetPercent);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [entry, sheetPercent, syncRestingMetrics]);
+
+  const toggleExpanded = useCallback(() => {
+    const nextPercent = isFullScreenSheet(sheetPercent) ? DEFAULT_SHEET_PERCENT : MAX_SHEET_PERCENT;
+    setSheetPercent(nextPercent);
+    syncRestingMetrics(nextPercent);
+  }, [sheetPercent, syncRestingMetrics]);
+
+  const handleSheetPointerDown = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0 || isDesktopWidth(window.innerWidth)) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest("button, a")) return;
+    const panel = panelRef.current;
+    if (!panel) return;
+
+    const startHeightPx = panel.getBoundingClientRect().height;
+    const viewportHeight = window.innerHeight;
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startY: event.clientY,
+      startHeightPx,
+      viewportHeight,
+      currentHeightPx: startHeightPx,
+      hasMoved: false,
+      startedOnHandle: Boolean(target?.closest("[data-sheet-handle]")),
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }, []);
+
+  const handleSheetPointerMove = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      const drag = dragRef.current;
+      if (!drag || drag.pointerId !== event.pointerId) return;
+
+      const deltaY = drag.startY - event.clientY;
+      if (!drag.hasMoved && Math.abs(deltaY) < DRAG_ACTIVATION_PX) return;
+      drag.hasMoved = true;
+
+      const nextHeightPx = clampDragSheetHeightPx(drag.startHeightPx + deltaY, drag.viewportHeight);
+      drag.currentHeightPx = nextHeightPx;
+
+      const heightCss = `${Math.round(nextHeightPx)}px`;
+      const isFull = nextHeightPx >= drag.viewportHeight - 2;
+      applyPanelDom(heightCss, true, isFull);
+      onSheetMetricsChange?.({
+        heightCss,
+        dragging: true,
+        coversControls: shouldHideMapControls(nextHeightPx, drag.viewportHeight),
+      });
+    },
+    [applyPanelDom, onSheetMetricsChange],
+  );
+
+  const handleSheetPointerEnd = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      const drag = dragRef.current;
+      if (!drag || drag.pointerId !== event.pointerId) return;
+      dragRef.current = null;
+
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      }
+
+      if (event.type === "pointercancel") {
+        syncRestingMetrics(sheetPercent);
+        return;
+      }
+
+      if (!drag.hasMoved) {
+        if (drag.startedOnHandle) toggleExpanded();
+        return;
+      }
+
+      const result = resolveSheetRelease(drag.currentHeightPx, drag.viewportHeight);
+      if (result.action === "dismiss") {
+        if (panelRef.current) panelRef.current.dataset.dragging = "false";
+        onSheetMetricsChange?.({ heightCss: null, dragging: false, coversControls: false });
+        onClose();
+        return;
+      }
+
+      setSheetPercent(result.percent);
+      syncRestingMetrics(result.percent);
+    },
+    [onClose, onSheetMetricsChange, sheetPercent, syncRestingMetrics, toggleExpanded],
+  );
+
+  const handleDragHandleKeyDown = useCallback(
+    (event: ReactKeyboardEvent<HTMLDivElement>) => {
+      if (isDesktopWidth(window.innerWidth)) return;
+      const viewportHeight = window.innerHeight;
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
+        const next = clampRestingSheetPercent(
+          Math.round(sheetPercent + KEYBOARD_RESIZE_STEP_PERCENT),
+          viewportHeight,
+        );
+        setSheetPercent(next);
+        syncRestingMetrics(next);
+      } else if (event.key === "ArrowDown") {
+        event.preventDefault();
+        const next = clampRestingSheetPercent(
+          Math.round(sheetPercent - KEYBOARD_RESIZE_STEP_PERCENT),
+          viewportHeight,
+        );
+        setSheetPercent(next);
+        syncRestingMetrics(next);
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        setSheetPercent(MAX_SHEET_PERCENT);
+        syncRestingMetrics(MAX_SHEET_PERCENT);
+      } else if (event.key === "End") {
+        event.preventDefault();
+        const next = clampRestingSheetPercent(DEFAULT_SHEET_PERCENT, viewportHeight);
+        setSheetPercent(next);
+        syncRestingMetrics(next);
+      } else if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        toggleExpanded();
+      }
+    },
+    [sheetPercent, syncRestingMetrics, toggleExpanded],
+  );
 
   useEffect(() => {
     const closedId = previousId.current;
@@ -125,46 +348,68 @@ export default function PlacePanel({
       ref={panelRef}
       className={styles.panel}
       data-open={entry !== null}
-      data-expanded={expanded}
+      data-expanded={fullScreen}
       inert={entry === null}
       aria-label="Site details"
     >
       {shown ? (
-        <header className={styles.panelHeader}>
-          <nav className={styles.navigation} aria-label="Catalogue navigation">
-            <button type="button" className={styles.iconButton} onClick={onPrevEntry} aria-label="Previous site">
-              <span aria-hidden="true">←</span>
-            </button>
-            <span className={styles.position}>{shown.id} / {SITES.length}</span>
-            <button type="button" className={styles.iconButton} onClick={onNextEntry} aria-label="Next site">
-              <span aria-hidden="true">→</span>
-            </button>
-          </nav>
-          <div className={styles.actions}>
-            <button
-              type="button"
-              className={`${styles.iconButton} ${styles.expand}`}
-              aria-expanded={expanded}
-              aria-label={expanded ? "Collapse details" : "Expand details"}
-              onClick={toggleExpanded}
-            >
-              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-                <path d="m5 12 5-5 5 5" stroke="currentColor" strokeWidth="1.8" fill="none" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              className={styles.iconButton}
-              onClick={onClose}
-              aria-label={`Close ${shown.name}`}
-              title="Close site details"
-            >
-              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-                <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" fill="none" />
-              </svg>
-            </button>
+        <div
+          className={styles.sheetTop}
+          onPointerDown={handleSheetPointerDown}
+          onPointerMove={handleSheetPointerMove}
+          onPointerUp={handleSheetPointerEnd}
+          onPointerCancel={handleSheetPointerEnd}
+        >
+          <div
+            className={styles.dragHandle}
+            data-sheet-handle=""
+            role="separator"
+            aria-orientation="horizontal"
+            aria-label="Drag to resize site details"
+            aria-valuemin={MIN_SHEET_PERCENT}
+            aria-valuemax={MAX_SHEET_PERCENT}
+            aria-valuenow={Math.round(sheetPercent)}
+            tabIndex={0}
+            onKeyDown={handleDragHandleKeyDown}
+          >
+            <span className={styles.dragPill} aria-hidden="true" />
           </div>
-        </header>
+          <header className={styles.panelHeader}>
+            <nav className={styles.navigation} aria-label="Catalogue navigation">
+              <button type="button" className={styles.iconButton} onClick={onPrevEntry} aria-label="Previous site">
+                <span aria-hidden="true">←</span>
+              </button>
+              <span className={styles.position}>{shown.id} / {SITES.length}</span>
+              <button type="button" className={styles.iconButton} onClick={onNextEntry} aria-label="Next site">
+                <span aria-hidden="true">→</span>
+              </button>
+            </nav>
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className={`${styles.iconButton} ${styles.expand}`}
+                aria-expanded={fullScreen}
+                aria-label={fullScreen ? "Collapse details" : "Expand details to full screen"}
+                onClick={toggleExpanded}
+              >
+                <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                  <path d="m5 12 5-5 5 5" stroke="currentColor" strokeWidth="1.8" fill="none" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className={styles.iconButton}
+                onClick={onClose}
+                aria-label={`Close ${shown.name}`}
+                title="Close site details"
+              >
+                <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                  <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" fill="none" />
+                </svg>
+              </button>
+            </div>
+          </header>
+        </div>
       ) : null}
       {shown ? (
         // Keyed by entry id so each selection resets scroll position to the top.

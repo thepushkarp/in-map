@@ -19,7 +19,7 @@
   --panel-width: 380px;
   /* The map camera frames selected sites above the preview height. */
   --sheet-height: 42dvh;
-  --sheet-expanded-height: 84dvh;
+  --sheet-expanded-height: 100dvh;
 }
 
 *,
