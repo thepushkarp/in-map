@@ -764,6 +764,8 @@ export async function saveCatalogue(params: {
 
     // 3. Preserve rollback copies for any overwritten image files, then write staged images
     const rollbackCopies = new Map<string, Buffer | null>();
+    let catalogueReplaced = false;
+    const cataloguePath = join(/*turbopackIgnore: true*/ rootDir, "data/catalogue.json");
     try {
       for (const [filename, { bytes }] of preparedStaged.entries()) {
         const destPath = join(/*turbopackIgnore: true*/ publicSitesDir, filename);
@@ -778,10 +780,10 @@ export async function saveCatalogue(params: {
       }
 
       // 4. Atomically replace data/catalogue.json
-      const cataloguePath = join(/*turbopackIgnore: true*/ rootDir, "data/catalogue.json");
       const tmpPath = `${cataloguePath}.tmp-${randomUUID()}`;
       await writeFile(/*turbopackIgnore: true*/ tmpPath, nextJson, "utf8");
       await rename(/*turbopackIgnore: true*/ tmpPath, cataloguePath);
+      catalogueReplaced = true;
 
       const diff = diffCatalogues(prev.catalogue, normalized);
       const message = params.commitMessage?.trim() || buildDefaultCommitMessage(diff);
@@ -810,7 +812,13 @@ export async function saveCatalogue(params: {
         revalidated,
       };
     } catch (err) {
-      // Roll back newly written image files if publish failed mid-flight
+      // Roll back catalogue.json AND newly written image files if publish/snapshot failed mid-flight
+      if (catalogueReplaced) {
+        const rollbackTmp = `${cataloguePath}.rollback-${randomUUID()}`;
+        await writeFile(/*turbopackIgnore: true*/ rollbackTmp, prev.rawJson, "utf8")
+          .then(() => rename(/*turbopackIgnore: true*/ rollbackTmp, cataloguePath))
+          .catch(() => {});
+      }
       for (const [filename, previousBytes] of rollbackCopies.entries()) {
         const destPath = join(/*turbopackIgnore: true*/ publicSitesDir, filename);
         if (previousBytes === null) {
@@ -1102,6 +1110,8 @@ export async function restoreRevision(params: {
 
     // 2. Apply image replacements with rollback tracking, then replace catalogue.json + snapshot
     const rollbackCopies = new Map<string, Buffer | null>();
+    let catalogueReplaced = false;
+    const cataloguePath = join(/*turbopackIgnore: true*/ rootDir, "data/catalogue.json");
     try {
       for (const [filename, blobBytes] of pendingWrites.entries()) {
         const destPath = join(/*turbopackIgnore: true*/ publicSitesDir, filename);
@@ -1116,10 +1126,10 @@ export async function restoreRevision(params: {
       }
 
       const nextJson = serializeCatalogue(targetCatalogue);
-      const cataloguePath = join(/*turbopackIgnore: true*/ rootDir, "data/catalogue.json");
       const tmpPath = `${cataloguePath}.tmp-${randomUUID()}`;
       await writeFile(/*turbopackIgnore: true*/ tmpPath, nextJson, "utf8");
       await rename(/*turbopackIgnore: true*/ tmpPath, cataloguePath);
+      catalogueReplaced = true;
 
       const diff = diffCatalogues(live.catalogue, targetCatalogue, changedImages);
       const message = `admin: restore catalogue to revision ${record.shortSha}`;
@@ -1144,6 +1154,12 @@ export async function restoreRevision(params: {
         revalidated,
       };
     } catch (err) {
+      if (catalogueReplaced) {
+        const rollbackTmp = `${cataloguePath}.rollback-${randomUUID()}`;
+        await writeFile(/*turbopackIgnore: true*/ rollbackTmp, live.rawJson, "utf8")
+          .then(() => rename(/*turbopackIgnore: true*/ rollbackTmp, cataloguePath))
+          .catch(() => {});
+      }
       for (const [filename, previousBytes] of rollbackCopies.entries()) {
         const destPath = join(/*turbopackIgnore: true*/ publicSitesDir, filename);
         if (previousBytes === null) {

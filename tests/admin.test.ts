@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { BUNDLED_CATALOGUE } from "../data/sites";
@@ -432,6 +432,49 @@ describe("local storage save, concurrency lock, preflight & revision restore", (
     expect(restored.catalogue.sites[0].image?.src).toBe("/sites/001.png");
     const restoredImg = await readFile(join(tempDir, "public/sites/001.png"));
     expect(restoredImg.equals(VALID_PNG_1X1)).toBe(true);
+  });
+
+  test("rolls back both catalogue.json and staged image if local snapshot creation fails after catalogue replacement", async () => {
+    const initial = await loadAdminCatalogue({ rootDir: tempDir });
+    const receipt = await stageMediaFile(VALID_PNG_RED, "001", { rootDir: tempDir });
+    const revDir = join(tempDir, ".cache/admin-revisions");
+    const blobsDir = join(revDir, "blobs");
+    await mkdir(blobsDir, { recursive: true });
+    // Pre-populate a non-empty index so saveCatalogue skips baseline creation and fails inside post-rename snapshotLocalRevision
+    await writeFile(
+      join(revDir, "index.json"),
+      JSON.stringify([{ sha: "0".repeat(64), shortSha: "0000000", message: "seed", date: "", author: "test", imageBlobs: {} }]),
+      "utf8",
+    );
+    await chmod(blobsDir, 0o555);
+
+    const edited = structuredClone(initial.catalogue);
+    edited.sites[0].name = "Should Roll Back";
+    edited.sites[0].image = {
+      ...edited.sites[0].image!,
+      src: receipt.src,
+      width: receipt.width,
+      height: receipt.height,
+    };
+
+    try {
+      await expect(
+        saveCatalogue({
+          catalogue: edited,
+          baseSha: initial.headSha,
+          stagingReceipts: [receipt],
+          rootDir: tempDir,
+        }),
+      ).rejects.toThrow();
+    } finally {
+      await chmod(blobsDir, 0o755);
+    }
+
+    // Both data/catalogue.json and public/sites/ must remain rolled back to pre-save state
+    const afterFailure = await loadAdminCatalogue({ rootDir: tempDir });
+    expect(afterFailure.catalogue.sites[0].name).toBe("Sanchi Temple 17");
+    expect(afterFailure.catalogue.sites[0].image?.src).toBe("/sites/001.png");
+    await expect(readFile(join(tempDir, "public/sites", receipt.filename))).rejects.toThrow();
   });
 });
 

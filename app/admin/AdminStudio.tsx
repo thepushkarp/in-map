@@ -124,6 +124,13 @@ export default function AdminStudio({ initialData }: Props) {
     });
   }, []);
 
+  const resetDraftForms = useCallback(() => {
+    setPendingBibForm(false);
+    setPendingSecForm(false);
+    setPendingInlineSource(false);
+    setDraftGeneration((g) => g + 1);
+  }, []);
+
   const reloadFromServer = useCallback(async () => {
     const res = await fetch("/api/admin/catalogue", { cache: "no-store" });
     if (!res.ok) {
@@ -136,11 +143,11 @@ export default function AdminStudio({ initialData }: Props) {
     setServerMediaDisplayUrls(latest.mediaDisplayUrls ?? {});
     setRemoteNewerSha(null);
     clearStagedAssets();
-    setDraftGeneration((g) => g + 1);
+    resetDraftForms();
     if (!latest.catalogue.sites.some((s) => s.id === selectedSiteId)) {
       setSelectedSiteId(latest.catalogue.sites[0]?.id ?? "");
     }
-  }, [selectedSiteId, clearStagedAssets]);
+  }, [selectedSiteId, clearStagedAssets, resetDraftForms]);
 
   const notifyPublished = () => {
     try {
@@ -235,7 +242,7 @@ export default function AdminStudio({ initialData }: Props) {
       setHeadSha(publishedHead);
       setBaseline(structuredClone(draft));
       clearStagedAssets();
-      setDraftGeneration((g) => g + 1);
+      resetDraftForms();
       setShowPublishModal(false);
       notifyPublished();
 
@@ -270,7 +277,7 @@ export default function AdminStudio({ initialData }: Props) {
     if (!window.confirm("Discard all unsaved edits in this session?")) return;
     setDraft(structuredClone(baseline));
     clearStagedAssets();
-    setDraftGeneration((g) => g + 1);
+    resetDraftForms();
     setValidationIssues([]);
     setBanner({ tone: "warn", text: "Discarded unsaved edits." });
   };
@@ -445,9 +452,10 @@ export default function AdminStudio({ initialData }: Props) {
         </div>
       ) : null}
 
-      {/* Keep manager tabs mounted so pending sub-forms are preserved across tab switches (M14). */}
+      {/* Keep manager tabs mounted across tab switches (M14), keyed by draftGeneration so discard/reload/restore resets pending forms. */}
       <div style={{ display: activeTab === "sites" ? "contents" : "none" }}>
         <SiteEditor
+          key={`sites-${draftGeneration}`}
           catalogue={draft}
           baselineSitesById={baselineSitesById}
           selectedSiteId={selectedSiteId}
@@ -462,6 +470,7 @@ export default function AdminStudio({ initialData }: Props) {
       </div>
       <div style={{ display: activeTab === "bibliography" ? "contents" : "none" }}>
         <BibliographyManager
+          key={`bib-${draftGeneration}`}
           sources={draft.sources}
           sites={draft.sites}
           onChangeSources={(next) => setDraft((prev) => ({ ...prev, sources: next }))}
@@ -470,6 +479,7 @@ export default function AdminStudio({ initialData }: Props) {
       </div>
       <div style={{ display: activeTab === "sections" ? "contents" : "none" }}>
         <SectionsManager
+          key={`sec-${draftGeneration}`}
           sections={draft.sections}
           sites={draft.sites}
           onChangeSections={(next) => setDraft((prev) => ({ ...prev, sections: next }))}
