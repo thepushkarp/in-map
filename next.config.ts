@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: "security",
   },
+  // Exclude static site photos, terrain tiles, and local dev caches from serverless function bundles.
+  outputFileTracingExcludes: {
+    "/*": ["./public/sites/**", "./public/terrain/**", "./.cache/**"],
+  },
   // The dev-only route badge would sit on top of the credits button; every corner is in use.
   devIndicators: false,
   headers() {

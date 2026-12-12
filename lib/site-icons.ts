@@ -1,12 +1,8 @@
+import type { CatalogueEntry, SiteCategory, SiteGroup } from "./catalogue";
+import { VALID_SITE_CATEGORY_SET } from "./catalogue";
 import { PALETTE } from "./palette";
 
-export type SiteCategory =
-  | "temple"
-  | "stupa_monastery"
-  | "cave"
-  | "pillar"
-  | "inscription"
-  | "urban_fort";
+export type { SiteCategory };
 
 export const SITE_CATEGORIES: readonly { id: SiteCategory; label: string }[] = [
   { id: "temple", label: "Temple / Shrine" },
@@ -21,71 +17,21 @@ export const CATEGORY_LABEL: Readonly<Record<SiteCategory, string>> = Object.fro
   SITE_CATEGORIES.map((c) => [c.id, c.label]),
 ) as Record<SiteCategory, string>;
 
-const CATEGORY_BUCKETS: Record<SiteCategory, readonly string[]> = {
-  temple: [
-    "003", "004", "005", "006", "007", "008", "009", "010", "011", "013", "014", "016", "017",
-    "018", "019", "020", "029", "033", "034", "035", "040", "041", "043", "044", "045", "046",
-    "052", "054", "061", "074", "075", "076", "077", "078", "080", "083", "084", "085", "088",
-    "089", "090", "097", "098", "099", "101", "105", "108", "110", "111", "112", "113", "114",
-    "116", "117", "118",
-  ],
-  stupa_monastery: [
-    "001", "012", "015", "055", "056", "057", "058", "059", "060", "066", "067", "069", "070",
-    "071", "072", "079", "086", "100", "104", "115",
-  ],
-  cave: ["002", "036", "037", "047", "048", "065", "087", "093", "096", "102", "103", "107"],
-  pillar: ["032", "038", "039", "042", "049", "050", "051", "053", "064", "081"],
-  inscription: ["119", "120", "121", "122", "123", "124", "125", "126", "127", "128", "129"],
-  urban_fort: ["062", "073", "082", "091"],
-};
-
-const CATEGORY_BY_PRIMARY_ID = new Map<string, SiteCategory>(
-  (Object.entries(CATEGORY_BUCKETS) as [SiteCategory, readonly string[]][]).flatMap(
-    ([category, ids]) => ids.map((id) => [id, category] as const),
-  ),
-);
-
-/**
- * Per-entry categories for non-primary siblings inside multi-entry complexes, plus entries
- * whose individual monument type differs from their shared map-group symbol (e.g. Sanchi
- * Temple 17 is a temple inside the Sanchi stupa-and-monastery complex).
- */
-const ENTRY_CATEGORY_OVERRIDES: Readonly<Record<string, SiteCategory>> = {
-  "001": "temple",
-  "021": "cave",
-  "022": "cave",
-  "023": "cave",
-  "024": "cave",
-  "025": "cave",
-  "026": "pillar",
-  "027": "stupa_monastery",
-  "028": "stupa_monastery",
-  "030": "pillar",
-  "031": "temple",
-  "063": "temple",
-  "068": "stupa_monastery",
-  "092": "temple",
-  "094": "cave",
-  "095": "cave",
-  "106": "temple",
-  "109": "temple",
-};
-
-export function categoryForGroup(primaryEntryId: string): SiteCategory {
-  return CATEGORY_BY_PRIMARY_ID.get(primaryEntryId) ?? "temple";
+export function categoryForEntry(entry: Pick<CatalogueEntry, "category">): SiteCategory {
+  return VALID_SITE_CATEGORY_SET.has(entry.category) ? entry.category : "temple";
 }
 
-export function categoryForEntry(entryId: string): SiteCategory {
-  return ENTRY_CATEGORY_OVERRIDES[entryId] ?? CATEGORY_BY_PRIMARY_ID.get(entryId) ?? "temple";
+export function categoryForGroup(group: Pick<SiteGroup, "category">): SiteCategory {
+  return VALID_SITE_CATEGORY_SET.has(group.category) ? group.category : "temple";
 }
 
-export function hasExplicitEntryCategory(entryId: string): boolean {
-  return entryId in ENTRY_CATEGORY_OVERRIDES || CATEGORY_BY_PRIMARY_ID.has(entryId);
+export function hasExplicitEntryCategory(entry: Pick<CatalogueEntry, "category">): boolean {
+  return VALID_SITE_CATEGORY_SET.has(entry.category);
 }
 
 /**
  * Minimalist Ajanta silhouettes on a 24×24 coordinate space.
- * Shared between MapLibre Canvas markers (`Path2D`) and the Credits key (`<svg>`).
+ * Shared between MapLibre Canvas markers (`Path2D`) and React `<svg>` components.
  */
 export const CATEGORY_GLYPH_PATHS: Readonly<
   Record<SiteCategory, { fillPaths: readonly string[]; strokePaths?: readonly string[]; cutoutPaths?: readonly string[] }>
@@ -154,7 +100,7 @@ export type MarkerVariant = "gupta" | "regional" | "selected";
  * - Standing sites: coloured disc (`geru` or `lapisRiver`) with `kaolin` border and `kaolin` glyph.
  * - Inscriptional records: hollow `kaolin` disc with coloured border and coloured tablet glyph.
  * - Selected state: larger `hartal` gold disc with `geru` border and `lampBlack` glyph.
- * - Multi-entry complexes (`entryCount > 1`): includes a crisp top-right count badge (`2`–`6`).
+ * - Multi-entry complexes (`entryCount > 1`): includes a crisp top-right count badge (`2`–`9+`).
  */
 export function createSiteMarkerImage(
   category: SiteCategory,
@@ -167,7 +113,6 @@ export function createSiteMarkerImage(
   const isComplex = entryCount > 1;
   const isHollow = category === "inscription" && !isSelected;
 
-  // 34 CSS px canvas at 2× Retina gives room for the disc + optional corner count pill
   const cssSize = 34;
   const scale = 2;
   const px = cssSize * scale;
@@ -194,7 +139,6 @@ export function createSiteMarkerImage(
   const discStroke = isSelected ? PALETTE.geru : isHollow ? accent : PALETTE.kaolin;
   const glyphColor = isSelected ? PALETTE.lampBlack : isHollow ? accent : PALETTE.kaolin;
 
-  // Subtle dark grounding shadow for contrast over pale washes and rivers
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy + 0.5, radius + 1.1, 0, Math.PI * 2);
@@ -202,7 +146,6 @@ export function createSiteMarkerImage(
   ctx.fill();
   ctx.restore();
 
-  // Outer soft halo when selected
   if (isSelected) {
     ctx.beginPath();
     ctx.arc(cx, cy, radius + 3.2, 0, Math.PI * 2);
@@ -210,7 +153,6 @@ export function createSiteMarkerImage(
     ctx.fill();
   }
 
-  // Main badge disc
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
   ctx.fillStyle = discFill;
@@ -219,7 +161,6 @@ export function createSiteMarkerImage(
   ctx.strokeStyle = discStroke;
   ctx.stroke();
 
-  // Draw the 24×24 architectural silhouette centered inside the disc
   const glyphBox = isSelected ? 15.2 : isComplex ? 14 : 12.8;
   const glyphScale = glyphBox / 24;
   const glyph = CATEGORY_GLYPH_PATHS[category];
@@ -251,7 +192,6 @@ export function createSiteMarkerImage(
   }
   ctx.restore();
 
-  // Crisp top-right count pill for co-located complexes (e.g., Udayagiri 6, Sanchi 4, Eran 3, Ajanta 3)
   if (isComplex) {
     const bx = cx + radius * 0.72;
     const by = cy - radius * 0.72;
@@ -265,17 +205,49 @@ export function createSiteMarkerImage(
     ctx.strokeStyle = isSelected ? PALETTE.kaolin : PALETTE.lampBlack;
     ctx.stroke();
 
-    ctx.font = '700 8.5px "Anek Latin", system-ui, sans-serif';
+    const badgeText = entryCount > 99 ? "99" : String(entryCount);
+    ctx.font = `700 ${badgeText.length >= 2 ? 7.2 : 8.5}px "Anek Latin", system-ui, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = isSelected ? PALETTE.kaolin : PALETTE.lampBlack;
-    ctx.fillText(String(entryCount), bx, by + 0.4);
+    ctx.fillText(badgeText, bx, by + 0.4);
   }
 
   const imageData = ctx.getImageData(0, 0, px, px);
   return {
     width: px,
     height: px,
+    data: new Uint8Array(imageData.data.buffer),
+  };
+}
+
+/**
+ * Renders a crisp 2× Retina numeric glyph onto an offscreen canvas for MapLibre `symbol` layers.
+ * Avoids requiring an external PBF `glyphs` font server while using the page's loaded web font.
+ */
+export function createCountLabelImage(
+  text: string,
+  tone: "light" | "dark" = "light",
+): { width: number; height: number; data: Uint8Array } | null {
+  if (typeof document === "undefined") return null;
+  const size = 48; // 24 CSS px at pixelRatio 2
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  const fontSize = text.length >= 3 ? 19 : 22;
+  ctx.font = `600 ${fontSize}px "Anek Latin", system-ui, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = tone === "light" ? PALETTE.kaolin : PALETTE.lampBlack;
+  ctx.fillText(text, size / 2, size / 2 + 1);
+
+  const imageData = ctx.getImageData(0, 0, size, size);
+  return {
+    width: size,
+    height: size,
     data: new Uint8Array(imageData.data.buffer),
   };
 }

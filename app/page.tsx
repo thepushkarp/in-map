@@ -1,5 +1,12 @@
+import { Suspense } from "react";
 import AtlasClient from "@/components/AtlasClient";
+import { loadPublishedCatalogue } from "@/lib/catalogue-store";
 import styles from "./page.module.css";
+
+async function AtlasLoader() {
+  const { catalogue, versionHash } = await loadPublishedCatalogue();
+  return <AtlasClient initialCatalogue={catalogue} versionHash={versionHash} />;
+}
 
 export default function Page() {
   return (
@@ -12,7 +19,15 @@ export default function Page() {
         </p>
         <h1>Atlas of the Gupta Age</h1>
       </header>
-      <AtlasClient />
+      <Suspense
+        fallback={
+          <div className="map-loading" role="status">
+            Drawing the map
+          </div>
+        }
+      >
+        <AtlasLoader />
+      </Suspense>
     </main>
   );
 }

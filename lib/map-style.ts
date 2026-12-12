@@ -1,7 +1,13 @@
+import type { FeatureCollection, Point } from "geojson";
 import type { ExpressionSpecification, StyleSpecification } from "maplibre-gl";
+import type { SitePointProperties } from "./catalogue";
 import { PALETTE, STATE_WASHES } from "./palette";
-import { SITES_GEOJSON } from "./sites-geo";
 import { TERRAIN_BOUNDS, TERRAIN_MAX_ZOOM, TERRAIN_PATH } from "./terrain";
+
+const EMPTY_SITES_GEOJSON: FeatureCollection<Point, SitePointProperties> = {
+  type: "FeatureCollection",
+  features: [],
+};
 
 export const STATES_SOURCE = "states";
 export const COUNTRIES_SOURCE = "countries";
@@ -46,7 +52,9 @@ const colorIndexWash = [
  * Zoomable clusters wear a distinct outer halo ring so readers can tell them apart from
  * single-ringed multi-entry complex pins.
  */
-export function buildMapStyle(): StyleSpecification {
+export function buildMapStyle(
+  initialSitesGeoJson: FeatureCollection<Point, SitePointProperties> = EMPTY_SITES_GEOJSON,
+): StyleSpecification {
   return {
     version: 8,
     sources: {
@@ -65,7 +73,7 @@ export function buildMapStyle(): StyleSpecification {
       },
       [SITES_SOURCE]: {
         type: "geojson",
-        data: SITES_GEOJSON,
+        data: initialSitesGeoJson,
         cluster: true,
         clusterMaxZoom: 7,
         clusterRadius: 34,
