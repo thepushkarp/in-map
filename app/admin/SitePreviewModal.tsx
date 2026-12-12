@@ -33,12 +33,17 @@ export default function SitePreviewModal({
     return {
       ...catalogue,
       sites: catalogue.sites.map((site) => {
-        if (!site.image) return site;
-        const override = previewImageOverrides[site.image.src];
-        if (!override) return site;
+        const mainOverride = site.image ? previewImageOverrides[site.image.src] : undefined;
+        const detailOverride = site.detailImage
+          ? previewImageOverrides[site.detailImage.src]
+          : undefined;
+        if (!mainOverride && !detailOverride) return site;
         return {
           ...site,
-          image: { ...site.image, src: override },
+          ...(mainOverride && site.image ? { image: { ...site.image, src: mainOverride } } : {}),
+          ...(detailOverride && site.detailImage
+            ? { detailImage: { ...site.detailImage, src: detailOverride } }
+            : {}),
         };
       }),
     };

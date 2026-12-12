@@ -482,11 +482,24 @@
   border-color: var(--lapis);
 }
 
-/* Visual 6-card motif picker */
+/* Visual 4-card motif picker (2×2 symmetry on desktop and mobile) */
 .motifGrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+}
+
+.subSectionDivider {
+  margin: 14px 0 10px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--lamp-black) 14%, transparent);
+}
+
+.subSectionTitle {
+  margin: 0 0 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--lapis);
 }
 
 .motifOption {

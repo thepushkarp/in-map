@@ -114,16 +114,18 @@ describe("Gupta catalogue data", () => {
     const withImages = SITES.filter((s) => Boolean(s.image));
     expect(withImages).toHaveLength(112);
 
-    for (const entry of withImages) {
-      const img = entry.image!;
-      const filename = extractSiteImageFilename(img.src);
-      expect(filename, `${entry.id}: unsafe image path "${img.src}"`).not.toBeNull();
-      expect(existsSync(join(PUBLIC_SITES_DIR, filename!))).toBe(true);
-      expect(img.credit.length).toBeGreaterThan(0);
-      expect(img.licence.length).toBeGreaterThan(0);
-      expect(img.licence).not.toMatch(/\b(NC|ND)\b/);
-      expect(img.width).toBeGreaterThan(0);
-      expect(img.height).toBeGreaterThan(0);
+    for (const entry of SITES) {
+      for (const img of [entry.image, entry.detailImage]) {
+        if (!img) continue;
+        const filename = extractSiteImageFilename(img.src);
+        expect(filename, `${entry.id}: unsafe image path "${img.src}"`).not.toBeNull();
+        expect(existsSync(join(PUBLIC_SITES_DIR, filename!))).toBe(true);
+        expect(img.credit.length).toBeGreaterThan(0);
+        expect(img.licence.length).toBeGreaterThan(0);
+        expect(img.licence).not.toMatch(/\b(NC|ND)\b/);
+        expect(img.width).toBeGreaterThan(0);
+        expect(img.height).toBeGreaterThan(0);
+      }
     }
 
     const paithan = SITES_BY_ID.get("101")!;
@@ -150,6 +152,8 @@ describe("Gupta catalogue data", () => {
       if (entry.illustrationDoc?.url) allUrls.push([`${entry.id}.illustrationDoc.url`, entry.illustrationDoc.url]);
       if (entry.image?.creditUrl) allUrls.push([`${entry.id}.image.creditUrl`, entry.image.creditUrl]);
       if (entry.image?.licenceUrl) allUrls.push([`${entry.id}.image.licenceUrl`, entry.image.licenceUrl]);
+      if (entry.detailImage?.creditUrl) allUrls.push([`${entry.id}.detailImage.creditUrl`, entry.detailImage.creditUrl]);
+      if (entry.detailImage?.licenceUrl) allUrls.push([`${entry.id}.detailImage.licenceUrl`, entry.detailImage.licenceUrl]);
     }
     for (const ref of SOURCES) {
       if (ref.url) allUrls.push([`source.${ref.code}`, ref.url]);
@@ -216,17 +220,15 @@ describe("Gupta catalogue data", () => {
     expect(GROUP_BY_ENTRY_ID.get(afterCycle!)!.id).not.toBe(currentGroup);
   });
 
-  test("assigns every map group one of the 6 architectural SVG icon categories", () => {
+  test("assigns every map group one of the 4 architectural SVG icon categories", () => {
     const validIds = new Set<string>(SITE_CATEGORIES.map((c) => c.id));
-    expect(SITE_CATEGORIES).toHaveLength(6);
+    expect(SITE_CATEGORIES).toHaveLength(4);
 
     const counts: Record<SiteCategory, number> = {
       temple: 0,
-      stupa_monastery: 0,
       cave: 0,
-      pillar: 0,
       inscription: 0,
-      urban_fort: 0,
+      archaeological_site: 0,
     };
 
     for (const group of SITE_GROUPS) {
@@ -237,20 +239,16 @@ describe("Gupta catalogue data", () => {
 
     expect(counts).toEqual({
       temple: 55,
-      stupa_monastery: 20,
       cave: 12,
-      pillar: 10,
       inscription: 11,
-      urban_fort: 4,
+      archaeological_site: 34,
     });
 
     const geoCounts: Record<SiteCategory, number> = {
       temple: 0,
-      stupa_monastery: 0,
       cave: 0,
-      pillar: 0,
       inscription: 0,
-      urban_fort: 0,
+      archaeological_site: 0,
     };
     for (const feature of SITES_GEOJSON.features) {
       expect(validIds.has(feature.properties.category)).toBe(true);
@@ -266,8 +264,8 @@ describe("Gupta catalogue data", () => {
     }
     expect(categoryForEntry(SITES_BY_ID.get("001")!)).toBe("temple");
     expect(categoryForEntry(SITES_BY_ID.get("023")!)).toBe("cave");
-    expect(categoryForEntry(SITES_BY_ID.get("026")!)).toBe("pillar");
-    expect(categoryForEntry(SITES_BY_ID.get("030")!)).toBe("pillar");
+    expect(categoryForEntry(SITES_BY_ID.get("026")!)).toBe("archaeological_site");
+    expect(categoryForEntry(SITES_BY_ID.get("030")!)).toBe("archaeological_site");
     expect(categoryForEntry(SITES_BY_ID.get("092")!)).toBe("temple");
     expect(categoryForEntry(SITES_BY_ID.get("120")!)).toBe("inscription");
   });

@@ -2,19 +2,15 @@ import type { FeatureCollection, Point } from "geojson";
 
 export type SiteCategory =
   | "temple"
-  | "stupa_monastery"
   | "cave"
-  | "pillar"
   | "inscription"
-  | "urban_fort";
+  | "archaeological_site";
 
 export const SITE_CATEGORY_IDS: readonly SiteCategory[] = [
   "temple",
-  "stupa_monastery",
   "cave",
-  "pillar",
   "inscription",
-  "urban_fort",
+  "archaeological_site",
 ];
 
 export const VALID_SITE_CATEGORY_SET: ReadonlySet<string> = new Set(SITE_CATEGORY_IDS);
@@ -56,12 +52,27 @@ export type FactCheckInfo = {
 export type SiteImage = {
   src: string;
   caption: string;
+  /** Optional date of the photograph or archival plate (e.g. "2019", "1904–05"). */
+  date?: string;
   credit: string;
   creditUrl?: string;
   licence: string;
   licenceUrl?: string;
   width: number;
   height: number;
+};
+
+export type SiteInscription = {
+  /** Script and/or language label (e.g. "Gupta Brahmi · Sanskrit"). */
+  script?: string;
+  /** Date recorded in or assigned to the inscription (e.g. "GE 82 / 401 CE"). */
+  date?: string;
+  /** Original inscription text (transliteration or original script). */
+  originalText: string;
+  /** English translation paired alongside the original text. */
+  translation: string;
+  /** Edition or translation attribution (e.g. "Fleet, CII III, no. 3"). */
+  source?: string;
 };
 
 export type SiteSourceCitation = {
@@ -92,6 +103,10 @@ export type CatalogueEntry = {
   sources: SiteSourceCitation[];
   illustrationDoc?: { label: string; url?: string };
   image?: SiteImage;
+  /** Optional zoomable close-up photograph of sculpture, relief, or inscription. */
+  detailImage?: SiteImage;
+  /** Optional paired inscription text and English translation. */
+  inscription?: SiteInscription;
   excludedImageNotice?: string;
   /** Optional short label used inside co-located complex tabs. */
   tabLabel?: string;
@@ -124,6 +139,8 @@ export type SiteGroup = {
   category: SiteCategory;
   /** True when every entry at this point is flagged as a non-Gupta commission. */
   isNonGupta: boolean;
+  /** Number of entries at this point flagged as regional / later commissions. */
+  regionalCount: number;
   /** True when every entry at this point marks an approximate locality. */
   isApproximate: boolean;
   hasError: boolean;
@@ -136,6 +153,7 @@ export type SitePointProperties = {
   label: string;
   category: SiteCategory;
   entryCount: number;
+  regionalCount: number;
   isNonGupta: boolean;
   isApproximate: boolean;
   hasError: boolean;
@@ -197,6 +215,7 @@ export function buildSitesGeoJson(
         label: group.label,
         category: group.category,
         entryCount: group.entryIds.length,
+        regionalCount: group.regionalCount,
         isNonGupta: group.isNonGupta,
         isApproximate: group.isApproximate,
         hasError: group.hasError,
@@ -246,6 +265,7 @@ export function deriveCatalogue(doc: CatalogueDocument): DerivedCatalogue {
       entryIds: items.map((i) => i.id),
       category,
       isNonGupta: items.every((i) => Boolean(i.factCheck.commissionLabel)),
+      regionalCount: items.filter((i) => Boolean(i.factCheck.commissionLabel)).length,
       isApproximate: items.every((i) => Boolean(i.approximateLocation)),
       hasError: items.some((i) => i.factCheck.verdict === "error"),
       isUnesco: items.some((i) => i.section === 1),

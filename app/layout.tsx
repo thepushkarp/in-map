@@ -1,19 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Anek_Latin, Noto_Sans_Brahmi, Tiro_Devanagari_Sanskrit } from "next/font/google";
+import { Noto_Sans_Brahmi, Source_Sans_3, Spectral } from "next/font/google";
 import "./globals.css";
 
-const display = Tiro_Devanagari_Sanskrit({
-  subsets: ["devanagari", "latin", "latin-ext"],
-  weight: "400",
+const display = Spectral({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
-  variable: "--font-tiro",
+  variable: "--font-spectral",
   display: "swap",
 });
 
-const ui = Anek_Latin({
+const ui = Source_Sans_3({
   subsets: ["latin", "latin-ext"],
-  axes: ["wdth"],
-  variable: "--font-anek",
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-source-sans",
   display: "swap",
 });
 
@@ -27,11 +28,11 @@ const brahmi = Noto_Sans_Brahmi({
 export const metadata: Metadata = {
   title: "Atlas of the Gupta Age",
   description:
-    "Explore Gupta-period monuments, shrines, rock-cut caves, stupas, pillars and architectural inscriptions across the Indian subcontinent.",
+    "Explore Gupta-period temples, rock-cut caves, inscriptions, and archaeological sites across the Indian subcontinent.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1F3A5F",
+  themeColor: "#BBD2D9",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

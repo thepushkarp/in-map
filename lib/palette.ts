@@ -1,17 +1,44 @@
 /**
- * Pigments of the Ajanta murals: the single source for colours used inside MapLibre paint
- * properties. The same values are declared as CSS custom properties in app/globals.css; keep
- * the two lists in step.
+ * Master cartographic palette for Atlas of the Gupta Age:
+ * five material families — paper, water, earth, ink, and mineral pigment.
+ * Mirrors the CSS custom properties declared in app/globals.css; keep both in step.
  */
 export const PALETTE = {
+  // Cartographic surfaces & hydrography
+  land: "#F4EBD6",
+  sea: "#BBD2D9",
+  seaShelf: "#DDEBED",
+  seaGlow: "#E8F0EC",
+  coastline: "#456978",
+  riverMajor: "#34728E",
+  riverPrincipal: "#496F84",
+  riverMinor: "#5B7987",
+  riverLabel: "#284F63",
+  reliefShadow: "#887C64",
+  reliefHighlight: "#FFF9E9",
+  reliefAccent: "#A79A7C",
+  boundary: "#766B58",
+
+  // Paper, ink & ornamental pigments
+  paper: "#FCF7EA",
+  paperInset: "#F3E9D5",
+  ink: "#28241F",
+  inkSecondary: "#555044",
+  rule: "#D3C5A9",
+  ruleStrong: "#A99570",
+  geru: "#9F3C24",
+  regional: "#40566B",
+  selectionHalo: "#A33E42",
+  brass: "#A67A32",
   lapis: "#1F3A5F",
-  lapisRiver: "#3E6A99",
-  kaolin: "#ECE6DA",
-  geru: "#8E3B26",
-  hartal: "#C9973A",
+
+  // Semantic aliases retained for shared helpers
+  kaolin: "#FCF7EA",
+  lapisRiver: "#40566B",
+  hartal: "#A67A32",
   greenEarth: "#7D8B5F",
-  lampBlack: "#1E1B18",
+  lampBlack: "#28241F",
 } as const;
 
-/** Washes for state fills, indexed by the `colorIndex` the geo build assigns to each state. */
-export const STATE_WASHES = ["#E2B9A3", "#E9D3A1", "#C8CDA8", "#B8C6D3", "#CBB9CA"] as const;
+/** Mineral washes for modern state fills (rendered at 6–10% opacity so geography leads). */
+export const STATE_WASHES = ["#D9987D", "#D7B665", "#99AD83", "#8FAFC0", "#B69BB1"] as const;

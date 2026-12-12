@@ -77,6 +77,7 @@ type SavedPhotoAttribution = {
   licence: string;
   licenceUrl?: string;
   caption: string;
+  date?: string;
 };
 
 type Props = {
@@ -147,8 +148,15 @@ export default function SiteEditor({
 
   const [pasteInput, setPasteInput] = useState("");
   const [pasteError, setPasteError] = useState<string | null>(null);
-  const [uploadingCount, setUploadingCount] = useState(0);
-  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadingCounts, setUploadingCounts] = useState<{ main: number; detail: number }>({
+    main: 0,
+    detail: 0,
+  });
+  const [uploadErrorBySlot, setUploadErrorBySlot] = useState<{
+    siteId: string;
+    main?: string;
+    detail?: string;
+  }>({ siteId: "" });
   const [prevAttributionBySite, setPrevAttributionBySite] = useState<
     Record<string, SavedPhotoAttribution>
   >({});
@@ -163,15 +171,17 @@ export default function SiteEditor({
   const [newSrcError, setNewSrcError] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const detailFileInputRef = useRef<HTMLInputElement>(null);
   const uploadGenRef = useRef(draftGeneration);
 
   useEffect(() => {
     uploadGenRef.current = draftGeneration;
   }, [draftGeneration]);
 
+  const totalUploading = uploadingCounts.main + uploadingCounts.detail;
   useEffect(() => {
-    onUploadingChange?.(uploadingCount > 0);
-  }, [uploadingCount, onUploadingChange]);
+    onUploadingChange?.(totalUploading > 0);
+  }, [totalUploading, onUploadingChange]);
 
   const hasPendingInlineSource =
     showNewSource && Boolean(newSrcCode.trim() || newSrcCitation.trim() || newSrcUrl.trim());
@@ -449,29 +459,35 @@ export default function SiteEditor({
     }));
   };
 
-  const handlePhotoUpload = async (file: File) => {
+  const handlePhotoUpload = async (file: File, slot: "main" | "detail" = "main") => {
     if (!selectedSite) return;
     const targetSiteId = selectedSite.id;
     const startedGen = uploadGenRef.current;
+    const inputRef = slot === "detail" ? detailFileInputRef : fileInputRef;
 
-    // Warn before replacing an excluded-licence notice
+    // Warn before replacing an excluded-licence notice on the main photograph
     if (
+      slot === "main" &&
       selectedSite.excludedImageNotice &&
       !window.confirm(
         `This site currently has an excluded-image notice:\n"${selectedSite.excludedImageNotice}"\n\nAttach a new freely-licensed photograph?`,
       )
     ) {
-      if (fileInputRef.current) fileInputRef.current.value = "";
+      if (inputRef.current) inputRef.current.value = "";
       return;
     }
 
-    const previousImg = selectedSite.image;
-    setUploadingCount((c) => c + 1);
-    setUploadError(null);
+    const previousImg = slot === "detail" ? selectedSite.detailImage : selectedSite.image;
+    const attrKey = slot === "detail" ? `${targetSiteId}:detail` : targetSiteId;
+    setUploadingCounts((prev) => ({ ...prev, [slot]: prev[slot] + 1 }));
+    setUploadErrorBySlot((prev) => ({
+      ...(prev.siteId === targetSiteId ? prev : { siteId: targetSiteId }),
+      [slot]: undefined,
+    }));
     try {
       const formData = new FormData();
       formData.set("file", file);
-      formData.set("siteId", targetSiteId);
+      formData.set("siteId", slot === "detail" ? `${targetSiteId}-detail` : targetSiteId);
       const res = await fetch("/api/admin/media", {
         method: "POST",
         body: formData,
@@ -487,12 +503,13 @@ export default function SiteEditor({
       if (previousImg && (previousImg.credit || previousImg.licence)) {
         setPrevAttributionBySite((prev) => ({
           ...prev,
-          [targetSiteId]: {
+          [attrKey]: {
             credit: previousImg.credit,
             creditUrl: previousImg.creditUrl,
             licence: previousImg.licence,
             licenceUrl: previousImg.licenceUrl,
             caption: previousImg.caption,
+            date: previousImg.date,
           },
         }));
       }
@@ -505,28 +522,50 @@ export default function SiteEditor({
         ...prev,
         sites: prev.sites.map((s) => {
           if (s.id !== targetSiteId) return s;
+          const nextImage = {
+            src: receipt.src,
+            caption: slot === "detail" ? "" : s.name || "",
+            credit: "",
+            licence: "",
+            width: receipt.width,
+            height: receipt.height,
+          };
+          if (slot === "detail") {
+            return { ...s, detailImage: nextImage };
+          }
           return {
             ...s,
-            image: {
-              src: receipt.src,
-              caption: s.name || "",
-              credit: "",
-              licence: "",
-              width: receipt.width,
-              height: receipt.height,
-            },
+            image: nextImage,
             excludedImageNotice: undefined,
           };
         }),
       }));
     } catch (err) {
       if (uploadGenRef.current === startedGen) {
-        setUploadError(err instanceof Error ? err.message : "Failed to upload photo.");
+        const message = err instanceof Error ? err.message : "Failed to upload photo.";
+        setUploadErrorBySlot((prev) => ({
+          ...(prev.siteId === targetSiteId ? prev : { siteId: targetSiteId }),
+          [slot]: message,
+        }));
       }
     } finally {
-      setUploadingCount((c) => Math.max(0, c - 1));
-      if (fileInputRef.current) fileInputRef.current.value = "";
+      setUploadingCounts((prev) => ({ ...prev, [slot]: Math.max(0, prev[slot] - 1) }));
+      if (inputRef.current) inputRef.current.value = "";
     }
+  };
+
+  const updateInscription = (patch: Partial<NonNullable<CatalogueEntry["inscription"]>>) => {
+    if (!selectedSite) return;
+    const current = selectedSite.inscription ?? { originalText: "", translation: "" };
+    const next = { ...current, ...patch };
+    const hasAnyValue = Boolean(
+      next.script?.trim() ||
+        next.date?.trim() ||
+        next.originalText.trim() ||
+        next.translation.trim() ||
+        next.source?.trim(),
+    );
+    updateSite({ inscription: hasAnyValue ? next : undefined });
   };
 
   const handleCreateInlineSource = () => {
@@ -577,7 +616,19 @@ export default function SiteEditor({
   const resolvedPhotoPreview = selectedSite?.image
     ? previewImageOverrides[selectedSite.image.src] ?? selectedSite.image.src
     : null;
+  const resolvedDetailPreview = selectedSite?.detailImage
+    ? previewImageOverrides[selectedSite.detailImage.src] ?? selectedSite.detailImage.src
+    : null;
   const savedPrevAttribution = selectedSite ? prevAttributionBySite[selectedSite.id] : undefined;
+  const savedPrevDetailAttribution = selectedSite
+    ? prevAttributionBySite[`${selectedSite.id}:detail`]
+    : undefined;
+  const mainUploadError =
+    selectedSite && uploadErrorBySlot.siteId === selectedSite.id ? uploadErrorBySlot.main : undefined;
+  const detailUploadError =
+    selectedSite && uploadErrorBySlot.siteId === selectedSite.id
+      ? uploadErrorBySlot.detail
+      : undefined;
 
   const selectedSiteIndex = selectedSite
     ? catalogue.sites.findIndex((s) => s.id === selectedSite.id)
@@ -1223,9 +1274,10 @@ export default function SiteEditor({
               </div>
             </div>
 
-            {/* 4. Photograph & Documentation */}
+            {/* 4. Photographs & Documentation */}
             <div className={styles.card}>
-              <h3 className={styles.cardTitle}>4. Photograph &amp; Documentation</h3>
+              <h3 className={styles.cardTitle}>4. Photographs &amp; Documentation</h3>
+              <p className={styles.subSectionTitle}>Lead setting / façade photograph</p>
               <div className={styles.photoPanel}>
                 <div className={styles.photoBox}>
                   {resolvedPhotoPreview ? (
@@ -1251,16 +1303,16 @@ export default function SiteEditor({
                     style={{ display: "none" }}
                     onChange={(e) => {
                       const file = e.target.files?.[0];
-                      if (file) void handlePhotoUpload(file);
+                      if (file) void handlePhotoUpload(file, "main");
                     }}
                   />
                   <button
                     type="button"
                     className={styles.secondaryButton}
-                    disabled={uploadingCount > 0}
+                    disabled={uploadingCounts.main > 0}
                     onClick={() => fileInputRef.current?.click()}
                   >
-                    {uploadingCount > 0
+                    {uploadingCounts.main > 0
                       ? "Uploading…"
                       : selectedSite.image
                         ? "Replace photo"
@@ -1278,7 +1330,7 @@ export default function SiteEditor({
                 </div>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                  {uploadError ? <p className={styles.alertError}>{uploadError}</p> : null}
+                  {mainUploadError ? <p className={styles.alertError}>{mainUploadError}</p> : null}
 
                   {selectedSite.image ? (
                     <>
@@ -1303,6 +1355,7 @@ export default function SiteEditor({
                                     licenceUrl: savedPrevAttribution.licenceUrl,
                                     caption:
                                       selectedSite.image!.caption || savedPrevAttribution.caption,
+                                    date: selectedSite.image!.date || savedPrevAttribution.date,
                                   },
                                 })
                               }
@@ -1313,21 +1366,43 @@ export default function SiteEditor({
                         </div>
                       ) : null}
 
-                      <div className={styles.field}>
-                        <label className={styles.fieldLabel} htmlFor="img-caption">
-                          Caption
-                        </label>
-                        <input
-                          id="img-caption"
-                          type="text"
-                          value={selectedSite.image.caption}
-                          onChange={(e) =>
-                            updateSite({
-                              image: { ...selectedSite.image!, caption: e.target.value },
-                            })
-                          }
-                          className={styles.input}
-                        />
+                      <div className={styles.grid2}>
+                        <div className={styles.field}>
+                          <label className={styles.fieldLabel} htmlFor="img-caption">
+                            Caption
+                          </label>
+                          <input
+                            id="img-caption"
+                            type="text"
+                            value={selectedSite.image.caption}
+                            onChange={(e) =>
+                              updateSite({
+                                image: { ...selectedSite.image!, caption: e.target.value },
+                              })
+                            }
+                            className={styles.input}
+                          />
+                        </div>
+                        <div className={styles.field}>
+                          <label className={styles.fieldLabel} htmlFor="img-date">
+                            Photograph date (optional)
+                          </label>
+                          <input
+                            id="img-date"
+                            type="text"
+                            value={selectedSite.image.date ?? ""}
+                            onChange={(e) =>
+                              updateSite({
+                                image: {
+                                  ...selectedSite.image!,
+                                  date: e.target.value || undefined,
+                                },
+                              })
+                            }
+                            placeholder="e.g. 2019, or 1904–05"
+                            className={styles.input}
+                          />
+                        </div>
                       </div>
                       <div className={styles.grid2}>
                         <div className={styles.field}>
@@ -1383,11 +1458,6 @@ export default function SiteEditor({
                             placeholder="e.g. CC BY-SA 4.0, CC0, Public domain"
                             className={styles.input}
                           />
-                          <datalist id="licence-presets">
-                            {LICENCE_PRESETS.map((l) => (
-                              <option key={l} value={l} />
-                            ))}
-                          </datalist>
                         </div>
                         <div className={styles.field}>
                           <label className={styles.fieldLabel} htmlFor="img-licence-url">
@@ -1469,13 +1539,348 @@ export default function SiteEditor({
                   )}
                 </div>
               </div>
+
+              {/* Optional zoomable detail photograph (sculpture / inscription) */}
+              <div className={styles.subSectionDivider}>
+                <p className={styles.subSectionTitle}>
+                  Detail photograph — sculpture or inscription (optional)
+                </p>
+                <div className={styles.photoPanel}>
+                  <div className={styles.photoBox}>
+                    {resolvedDetailPreview ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={resolvedDetailPreview}
+                        alt={selectedSite.detailImage?.caption || `${selectedSite.name} detail`}
+                        className={styles.photoThumb}
+                      />
+                    ) : (
+                      <div className={styles.photoPlaceholder}>No detail photo</div>
+                    )}
+                    {selectedSite.detailImage ? (
+                      <span className={styles.fieldMeta}>
+                        {selectedSite.detailImage.width} × {selectedSite.detailImage.height}px ·{" "}
+                        {selectedSite.detailImage.src}
+                      </span>
+                    ) : null}
+                    <input
+                      ref={detailFileInputRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      style={{ display: "none" }}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) void handlePhotoUpload(file, "detail");
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className={styles.secondaryButton}
+                      disabled={uploadingCounts.detail > 0}
+                      onClick={() => detailFileInputRef.current?.click()}
+                    >
+                      {uploadingCounts.detail > 0
+                        ? "Uploading…"
+                        : selectedSite.detailImage
+                          ? "Replace detail photo"
+                          : "Upload detail photo"}
+                    </button>
+                    {selectedSite.detailImage ? (
+                      <button
+                        type="button"
+                        className={styles.ghostButton}
+                        onClick={() => updateSite({ detailImage: undefined })}
+                      >
+                        Remove detail photo
+                      </button>
+                    ) : null}
+                  </div>
+
+                  <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                    {detailUploadError ? (
+                      <p className={styles.alertError}>{detailUploadError}</p>
+                    ) : null}
+                    {selectedSite.detailImage ? (
+                      <>
+                        {savedPrevDetailAttribution &&
+                        (!selectedSite.detailImage.credit || !selectedSite.detailImage.licence) ? (
+                          <div className={styles.complexBox}>
+                            <div className={styles.sidebarRow}>
+                              <span style={{ fontSize: "0.84rem" }}>
+                                Confirm credit and open licence for this detail photograph.
+                              </span>
+                              <button
+                                type="button"
+                                className={styles.ghostButton}
+                                onClick={() =>
+                                  updateSite({
+                                    detailImage: {
+                                      ...selectedSite.detailImage!,
+                                      credit: savedPrevDetailAttribution.credit,
+                                      creditUrl: savedPrevDetailAttribution.creditUrl,
+                                      licence: savedPrevDetailAttribution.licence,
+                                      licenceUrl: savedPrevDetailAttribution.licenceUrl,
+                                      caption:
+                                        selectedSite.detailImage!.caption ||
+                                        savedPrevDetailAttribution.caption,
+                                      date:
+                                        selectedSite.detailImage!.date ||
+                                        savedPrevDetailAttribution.date,
+                                    },
+                                  })
+                                }
+                              >
+                                Reuse previous credit &amp; licence
+                              </button>
+                            </div>
+                          </div>
+                        ) : null}
+
+                        <div className={styles.grid2}>
+                          <div className={styles.field}>
+                            <label className={styles.fieldLabel} htmlFor="detail-img-caption">
+                              Detail caption
+                            </label>
+                            <input
+                              id="detail-img-caption"
+                              type="text"
+                              value={selectedSite.detailImage.caption}
+                              onChange={(e) =>
+                                updateSite({
+                                  detailImage: {
+                                    ...selectedSite.detailImage!,
+                                    caption: e.target.value,
+                                  },
+                                })
+                              }
+                              placeholder="e.g. Detail of sanctum doorway lintel or Brahmi inscription"
+                              className={styles.input}
+                            />
+                          </div>
+                          <div className={styles.field}>
+                            <label className={styles.fieldLabel} htmlFor="detail-img-date">
+                              Photograph date (optional)
+                            </label>
+                            <input
+                              id="detail-img-date"
+                              type="text"
+                              value={selectedSite.detailImage.date ?? ""}
+                              onChange={(e) =>
+                                updateSite({
+                                  detailImage: {
+                                    ...selectedSite.detailImage!,
+                                    date: e.target.value || undefined,
+                                  },
+                                })
+                              }
+                              placeholder="e.g. 2021"
+                              className={styles.input}
+                            />
+                          </div>
+                        </div>
+
+                        <div className={styles.grid2}>
+                          <div className={styles.field}>
+                            <label className={styles.fieldLabel} htmlFor="detail-img-credit">
+                              Photographer / credit (required)
+                            </label>
+                            <input
+                              id="detail-img-credit"
+                              type="text"
+                              value={selectedSite.detailImage.credit}
+                              onChange={(e) =>
+                                updateSite({
+                                  detailImage: {
+                                    ...selectedSite.detailImage!,
+                                    credit: e.target.value,
+                                  },
+                                })
+                              }
+                              placeholder="Enter photographer or archive name"
+                              className={styles.input}
+                            />
+                          </div>
+                          <div className={styles.field}>
+                            <label className={styles.fieldLabel} htmlFor="detail-img-credit-url">
+                              Credit URL (optional)
+                            </label>
+                            <input
+                              id="detail-img-credit-url"
+                              type="url"
+                              value={selectedSite.detailImage.creditUrl ?? ""}
+                              onChange={(e) =>
+                                updateSite({
+                                  detailImage: {
+                                    ...selectedSite.detailImage!,
+                                    creditUrl: e.target.value,
+                                  },
+                                })
+                              }
+                              placeholder="https://…"
+                              className={styles.input}
+                            />
+                          </div>
+                        </div>
+
+                        <div className={styles.grid2}>
+                          <div className={styles.field}>
+                            <label className={styles.fieldLabel} htmlFor="detail-img-licence">
+                              Licence (required)
+                            </label>
+                            <input
+                              id="detail-img-licence"
+                              type="text"
+                              list="licence-presets"
+                              value={selectedSite.detailImage.licence}
+                              onChange={(e) =>
+                                updateSite({
+                                  detailImage: {
+                                    ...selectedSite.detailImage!,
+                                    licence: e.target.value,
+                                  },
+                                })
+                              }
+                              placeholder="e.g. CC BY-SA 4.0, CC0, Public domain"
+                              className={styles.input}
+                            />
+                          </div>
+                          <div className={styles.field}>
+                            <label className={styles.fieldLabel} htmlFor="detail-img-licence-url">
+                              Licence URL (optional)
+                            </label>
+                            <input
+                              id="detail-img-licence-url"
+                              type="url"
+                              value={selectedSite.detailImage.licenceUrl ?? ""}
+                              onChange={(e) =>
+                                updateSite({
+                                  detailImage: {
+                                    ...selectedSite.detailImage!,
+                                    licenceUrl: e.target.value,
+                                  },
+                                })
+                              }
+                              placeholder="https://creativecommons.org/…"
+                              className={styles.input}
+                            />
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <p className={styles.fieldMeta} style={{ margin: 0 }}>
+                        Optional close-up view of a carved relief, architectural detail, or
+                        inscription. Appears as a zoomable companion panel on the site card.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <datalist id="licence-presets">
+                {LICENCE_PRESETS.map((l) => (
+                  <option key={l} value={l} />
+                ))}
+              </datalist>
             </div>
 
-            {/* 5. Sources & Citations */}
+            {/* 5. Inscription Text & Translation (Optional) */}
             <div className={styles.card}>
               <div className={styles.sidebarRow}>
                 <h3 className={styles.cardTitle} style={{ border: 0, padding: 0 }}>
-                  5. Sources &amp; Citations ({selectedSite.sources.length})
+                  5. Inscription Text &amp; Translation (Optional)
+                </h3>
+                {selectedSite.inscription ? (
+                  <button
+                    type="button"
+                    className={styles.ghostButton}
+                    onClick={() => updateSite({ inscription: undefined })}
+                  >
+                    Clear inscription
+                  </button>
+                ) : null}
+              </div>
+              <p className={styles.fieldMeta} style={{ margin: 0 }}>
+                When filled, the original text and English translation appear paired together on the
+                site card. Both original text and translation are required if an inscription is
+                attached.
+              </p>
+              <div className={styles.grid3}>
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor="insc-script">
+                    Script &amp; language (optional)
+                  </label>
+                  <input
+                    id="insc-script"
+                    type="text"
+                    value={selectedSite.inscription?.script ?? ""}
+                    onChange={(e) => updateInscription({ script: e.target.value })}
+                    placeholder="e.g. Gupta Brahmi · Sanskrit"
+                    className={styles.input}
+                  />
+                </div>
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor="insc-date">
+                    Inscription date (optional)
+                  </label>
+                  <input
+                    id="insc-date"
+                    type="text"
+                    value={selectedSite.inscription?.date ?? ""}
+                    onChange={(e) => updateInscription({ date: e.target.value })}
+                    placeholder="e.g. GE 82 (401 CE)"
+                    className={styles.input}
+                  />
+                </div>
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor="insc-source">
+                    Edition / translation source (optional)
+                  </label>
+                  <input
+                    id="insc-source"
+                    type="text"
+                    value={selectedSite.inscription?.source ?? ""}
+                    onChange={(e) => updateInscription({ source: e.target.value })}
+                    placeholder="e.g. Fleet, CII III, no. 3"
+                    className={styles.input}
+                  />
+                </div>
+              </div>
+              <div className={styles.grid2}>
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor="insc-original">
+                    Original text (transliteration or script)
+                  </label>
+                  <textarea
+                    id="insc-original"
+                    rows={4}
+                    value={selectedSite.inscription?.originalText ?? ""}
+                    onChange={(e) => updateInscription({ originalText: e.target.value })}
+                    placeholder="Enter original text or Sanskrit transliteration…"
+                    className={styles.textarea}
+                    style={{ minHeight: 96 }}
+                  />
+                </div>
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor="insc-translation">
+                    English translation
+                  </label>
+                  <textarea
+                    id="insc-translation"
+                    rows={4}
+                    value={selectedSite.inscription?.translation ?? ""}
+                    onChange={(e) => updateInscription({ translation: e.target.value })}
+                    placeholder="Enter paired English translation…"
+                    className={styles.textarea}
+                    style={{ minHeight: 96 }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* 6. Sources & Citations */}
+            <div className={styles.card}>
+              <div className={styles.sidebarRow}>
+                <h3 className={styles.cardTitle} style={{ border: 0, padding: 0 }}>
+                  6. Sources &amp; Citations ({selectedSite.sources.length})
                 </h3>
                 <div className={styles.inlineRow} style={{ gap: 6 }}>
                   <button
@@ -1597,9 +2002,9 @@ export default function SiteEditor({
               ))}
             </div>
 
-            {/* 6. Fact-Check & Disclaimers */}
+            {/* 7. Fact-Check & Disclaimers */}
             <div className={styles.card}>
-              <h3 className={styles.cardTitle}>6. Fact-Check Verdict &amp; Source Disclaimers</h3>
+              <h3 className={styles.cardTitle}>7. Fact-Check Verdict &amp; Source Disclaimers</h3>
               <div className={styles.grid2}>
                 <div className={styles.field}>
                   <label className={styles.fieldLabel} htmlFor="fc-verdict">

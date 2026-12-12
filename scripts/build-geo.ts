@@ -18,7 +18,8 @@
  *   countries.geojson     eight countries with numeric ids, names, codes and colour indices
  *   country-labels.json   country label anchors
  *   land.geojson           surrounding land (Natural Earth), context only
- *   ocean.geojson          world minus (countries + land); hides relief outside the land data
+ *   ocean.geojson          world minus continuous physical land cover; hides relief outside land
+ *   coastline.geojson      continuous physical shoreline lines (regional extent), zero inland seams
  *   rivers.geojson         major rivers (Natural Earth)
  *   state-labels.json      label anchor and first zoom level per state
  */
@@ -46,6 +47,7 @@ const MIN_STATE_BORDERS = 40;
 /** [west, south, east, north]. Ocean coverage reaches the Web Mercator latitude limits. */
 const WORLD_BBOX = [-180, -85, 180, 85];
 const OCEAN_BAND_COUNT = 32;
+const COASTLINE_BBOX = [36, -20, 128, 54];
 const RIVER_BBOX = [58, -1, 102, 40];
 /**
  * State polygons are simplified in two independent parts. Rings smaller than SMALL_RING_AREA_KM2
@@ -235,14 +237,21 @@ async function buildMapshaperLayers() {
       }),
     }),
   );
+  // Build a continuous physical land cover from the full Natural Earth world topology merged with
+  // DataMeet's India outline so inland political frontier differences never create ocean slivers.
   await mapshaper(
-    "-i", join(WORK, "bbox.geojson"), join(WORK, "countries.geojson"), join(WORK, "land.geojson"),
+    "-i", join(WORK, "bbox.geojson"), join(WORK, "country-source.geojson"), join(WORK, "india-country.geojson"),
     "combine-files",
-    "-filter-fields", "target=countries,land",
-    "-merge-layers", "target=countries,land", "name=cover",
+    "-filter-fields", "target=country-source,india-country",
+    "-merge-layers", "target=country-source,india-country", "name=cover",
     "-dissolve", "target=cover",
     "-erase", "target=bbox", "source=cover",
     ...geojson(join(OUT, "ocean.geojson")).concat("target=bbox"),
+    // Convert dissolved physical land boundaries to lines BEFORE clipping so the regional bbox
+    // never introduces artificial straight edge lines.
+    "-lines", "target=cover",
+    "-clip", `bbox=${COASTLINE_BBOX.join(",")}`, "target=cover",
+    ...geojson(join(OUT, "coastline.geojson")).concat("target=cover"),
   );
 
   await Bun.write(join(OUT, "land.geojson"), Bun.file(join(WORK, "land.geojson")));
@@ -319,7 +328,8 @@ async function finishStates() {
 async function report() {
   const files = [
     "states.geojson", "india-outline.geojson", "land.geojson",
-    "ocean.geojson", "rivers.geojson", "state-labels.json", "countries.geojson", "country-labels.json",
+    "ocean.geojson", "coastline.geojson", "rivers.geojson",
+    "state-labels.json", "countries.geojson", "country-labels.json",
   ];
   for (const file of files) {
     const { size } = await stat(join(OUT, file));

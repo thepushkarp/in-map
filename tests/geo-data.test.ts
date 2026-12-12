@@ -126,4 +126,20 @@ describe("countries.geojson", () => {
     );
     expect(boundary(india.geometry)).toEqual(boundary(outline.geometries[0] as Polygon | MultiPolygon));
   });
+
+  test("excludes inland frontier slivers from ocean.geojson and exports physical coastline.geojson", () => {
+    const ocean: FeatureCollection<Polygon | MultiPolygon> = JSON.parse(
+      readFileSync(join(import.meta.dir, "../public/geo/ocean.geojson"), "utf8"),
+    );
+    const coastline = JSON.parse(
+      readFileSync(join(import.meta.dir, "../public/geo/coastline.geojson"), "utf8"),
+    ) as FeatureCollection;
+
+    expect(coastline.features.length).toBeGreaterThan(0);
+    // Former inland sliver along India–Pakistan frontier must remain land, not ocean
+    expect(ocean.features.some((feature) => contains([69.92, 27.5], feature.geometry))).toBe(false);
+    // Open water in the Arabian Sea & Bay of Bengal must remain ocean
+    expect(ocean.features.some((feature) => contains([68.0, 15.0], feature.geometry))).toBe(true);
+    expect(ocean.features.some((feature) => contains([88.0, 15.0], feature.geometry))).toBe(true);
+  });
 });

@@ -1180,7 +1180,7 @@
       "section": 1,
       "name": "Nandangarh terraced stupa",
       "location": "Nandangarh excavation, southwest of Lauriya, West Champaran, Bihar",
-      "category": "stupa_monastery",
+      "category": "archaeological_site",
       "coordinates": [
         84.39417,
         26.98639
@@ -1307,7 +1307,7 @@
       "section": 1,
       "name": "Nalanda Temple 3 and its fifth building phase",
       "location": "Temple row, excavated mahavihara, Nalanda, Bihar",
-      "category": "stupa_monastery",
+      "category": "archaeological_site",
       "coordinates": [
         85.44257,
         25.13525
@@ -1802,7 +1802,7 @@
       "section": 2,
       "name": "Sanchi pillars 26, 34 and 35",
       "location": "Main terrace and site museum, Sanchi, Raisen, Madhya Pradesh",
-      "category": "pillar",
+      "category": "archaeological_site",
       "coordinates": [
         77.73965,
         23.47944
@@ -1844,7 +1844,7 @@
       "section": 2,
       "name": "Sanchi image shrines, minor stupas and temple phases",
       "location": "Main terrace, Sanchi, Raisen, Madhya Pradesh",
-      "category": "stupa_monastery",
+      "category": "archaeological_site",
       "coordinates": [
         77.73965,
         23.47944
@@ -1885,7 +1885,7 @@
       "section": 2,
       "name": "Sanchi monasteries and the early eastern shrine",
       "location": "Southern and eastern precincts, Sanchi, Raisen, Madhya Pradesh",
-      "category": "stupa_monastery",
+      "category": "archaeological_site",
       "coordinates": [
         77.73965,
         23.47944
@@ -1967,7 +1967,7 @@
       "section": 2,
       "name": "Eran standard of Janardana",
       "location": "In front of the Vishnu precinct, Eran, Sagar, Madhya Pradesh",
-      "category": "pillar",
+      "category": "archaeological_site",
       "coordinates": [
         78.1727,
         24.09385
@@ -2051,7 +2051,7 @@
       "section": 2,
       "name": "Eran memorial pillar of Goparaja",
       "location": "Near Pahlejpur, separate from the main Eran temple terrace, Sagar, Madhya Pradesh",
-      "category": "pillar",
+      "category": "archaeological_site",
       "coordinates": [
         78.17639,
         24.08611
@@ -2304,7 +2304,7 @@
       "section": 2,
       "name": "Sondani victory pillars of Yashodharman",
       "location": "Sondani or Sondhni, southeast of Mandsaur, Madhya Pradesh",
-      "category": "pillar",
+      "category": "archaeological_site",
       "coordinates": [
         75.0918,
         24.0413
@@ -2346,7 +2346,7 @@
       "section": 2,
       "name": "Bhumara boundary pillar of Hastin and Sharvanatha",
       "location": "By Bhumara village on the plateau west of Unchehra, Satna, Madhya Pradesh",
-      "category": "pillar",
+      "category": "archaeological_site",
       "coordinates": [
         80.690854,
         24.445367
@@ -2454,7 +2454,7 @@
       "section": 3,
       "name": "Bayana sacrificial pillar of Vishnuvardhana",
       "location": "Vijayagarh or Bijayagadh fort hill, Bayana, Bharatpur, Rajasthan",
-      "category": "pillar",
+      "category": "archaeological_site",
       "coordinates": [
         77.24111,
         26.88778
@@ -2719,7 +2719,7 @@
       "section": 3,
       "name": "Supia family memorial pillar",
       "location": "Supia or Supiya, Rewa region of Madhya Pradesh",
-      "category": "pillar",
+      "category": "archaeological_site",
       "coordinates": [
         81.40024,
         24.42783
@@ -2752,7 +2752,7 @@
       "section": 3,
       "name": "Mehrauli iron pillar of Chandra",
       "location": "Qutb complex, Mehrauli, Delhi. Present position",
-      "category": "pillar",
+      "category": "archaeological_site",
       "coordinates": [
         77.18507,
         28.52466
@@ -2795,7 +2795,7 @@
       "section": 3,
       "name": "Mathura inscribed Shaiva pillar",
       "location": "Rangeshwar temple vicinity, Mathura, Uttar Pradesh; Government Museum, Mathura, no. 29.1931",
-      "category": "pillar",
+      "category": "archaeological_site",
       "coordinates": [
         77.68544,
         27.49636
@@ -2875,7 +2875,7 @@
       "section": 3,
       "name": "Kahaon Jain pillar of Madra",
       "location": "Kahaon or Kahaum, ancient Kakubha, Deoria, Uttar Pradesh",
-      "category": "pillar",
+      "category": "archaeological_site",
       "coordinates": [
         83.85982,
         26.26325
@@ -2956,7 +2956,7 @@
       "section": 3,
       "name": "Sarnath Dhamekh stupa",
       "location": "Deer Park archaeological precinct, Sarnath, Varanasi, Uttar Pradesh",
-      "category": "stupa_monastery",
+      "category": "archaeological_site",
       "coordinates": [
         83.0245,
         25.3808
@@ -3000,7 +3000,7 @@
       "section": 3,
       "name": "Sarnath Dharmarajika stupa",
       "location": "West of the Dhamekh stupa, Sarnath archaeological precinct, Varanasi, Uttar Pradesh",
-      "category": "stupa_monastery",
+      "category": "archaeological_site",
       "coordinates": [
         83.0227,
         25.381
@@ -3043,7 +3043,7 @@
       "section": 3,
       "name": "Sarnath main shrine and Monastery V",
       "location": "Excavated Deer Park, Sarnath, Varanasi, Uttar Pradesh",
-      "category": "stupa_monastery",
+      "category": "archaeological_site",
       "coordinates": [
         83.0251,
         25.378
@@ -3087,7 +3087,7 @@
       "section": 3,
       "name": "Chaukhandi terraced stupa",
       "location": "South of the main Sarnath precinct, Varanasi, Uttar Pradesh",
-      "category": "stupa_monastery",
+      "category": "archaeological_site",
       "coordinates": [
         83.02366,
         25.3741
@@ -3129,7 +3129,7 @@
       "section": 3,
       "name": "Kushinagar Nirvana shrine and main stupa",
       "location": "Nirvana precinct, Kasia or Kushinagar, Uttar Pradesh",
-      "category": "stupa_monastery",
+      "category": "archaeological_site",
       "coordinates": [
         83.888,
         26.741
@@ -3175,7 +3175,7 @@
       "section": 3,
       "name": "Kaushambi Ghoshitarama monastery",
       "location": "Ghositarama excavation, Kosam, Kaushambi, Uttar Pradesh",
-      "category": "stupa_monastery",
+      "category": "archaeological_site",
       "coordinates": [
         81.39,
         25.34
@@ -3255,7 +3255,7 @@
       "section": 3,
       "name": "Bhita excavated urban buildings",
       "location": "Bhita, near the Yamuna southwest of Prayagraj, Uttar Pradesh",
-      "category": "urban_fort",
+      "category": "archaeological_site",
       "coordinates": [
         81.74,
         25.34
@@ -3340,7 +3340,7 @@
       "section": 4,
       "name": "Bihar Sharif inscribed pillar",
       "location": "Northern gate area of the old fort, Bihar Sharif, Nalanda, Bihar. Recorded in Patna Museum",
-      "category": "pillar",
+      "category": "archaeological_site",
       "coordinates": [
         85.51774,
         25.20521
@@ -3418,7 +3418,7 @@
       "section": 4,
       "name": "Kumrahar Arogya Vihara",
       "location": "Kumrahar archaeological park, Patna, Bihar",
-      "category": "stupa_monastery",
+      "category": "archaeological_site",
       "coordinates": [
         85.18472,
         25.59889
@@ -3458,7 +3458,7 @@
       "section": 4,
       "name": "Kolhua stupa encasements and Kutagarashala",
       "location": "Kolhua, Vaishali archaeological landscape, Muzaffarpur district, Bihar",
-      "category": "stupa_monastery",
+      "category": "archaeological_site",
       "coordinates": [
         85.109,
         26.014
@@ -3498,7 +3498,7 @@
       "section": 4,
       "name": "Kolhua swastika-plan monastery",
       "location": "Kolhua excavated precinct, near Vaishali, Muzaffarpur, Bihar",
-      "category": "stupa_monastery",
+      "category": "archaeological_site",
       "coordinates": [
         85.109,
         26.014
@@ -3538,7 +3538,7 @@
       "section": 4,
       "name": "Kesariya terraced Buddhist stupa",
       "location": "Tajpur Deur, Kesariya, East Champaran, Bihar",
-      "category": "stupa_monastery",
+      "category": "archaeological_site",
       "coordinates": [
         84.85476,
         26.33414
@@ -3579,7 +3579,7 @@
       "section": 4,
       "name": "Bakraur Sujata stupa",
       "location": "Bakraur, east of the river from Bodh Gaya, Gaya, Bihar",
-      "category": "stupa_monastery",
+      "category": "archaeological_site",
       "coordinates": [
         85.00449,
         24.69764
@@ -3626,7 +3626,7 @@
       "section": 4,
       "name": "Telhara monastic remains",
       "location": "Bulandi excavation, Telhara, Ekangarsarai, Nalanda, Bihar",
-      "category": "stupa_monastery",
+      "category": "archaeological_site",
       "coordinates": [
         85.1825,
         25.2225
@@ -3659,7 +3659,7 @@
       "section": 4,
       "name": "Moghalmari monastery, early stucco phase",
       "location": "Sakhisener Dhibi, Moghalmari near Dantan, Paschim Medinipur, West Bengal",
-      "category": "stupa_monastery",
+      "category": "archaeological_site",
       "coordinates": [
         87.29639,
         21.9925
@@ -3699,7 +3699,7 @@
       "section": 4,
       "name": "Bangarh fortification and gateway phase",
       "location": "Fortified city at Gangarampur, Dakshin Dinajpur, West Bengal",
-      "category": "urban_fort",
+      "category": "archaeological_site",
       "coordinates": [
         88.53056,
         25.4125
@@ -3952,7 +3952,7 @@
       "section": 4,
       "name": "Lalitagiri apsidal chaitya and Monastery 3",
       "location": "Lalitgiri Buddhist complex, Cuttack, Odisha",
-      "category": "stupa_monastery",
+      "category": "archaeological_site",
       "coordinates": [
         86.2506,
         20.5894
@@ -4031,7 +4031,7 @@
       "section": 4,
       "name": "Changu Narayan pillar of Manadeva",
       "location": "Temple courtyard, Changu hill, Bhaktapur, Kathmandu Valley, Nepal",
-      "category": "pillar",
+      "category": "archaeological_site",
       "coordinates": [
         85.42789,
         27.71628
@@ -4073,7 +4073,7 @@
       "section": 4,
       "name": "Basarh excavated administrative buildings and fort phases",
       "location": "Raja Vishal ka Garh area, Basarh, Vaishali, Bihar",
-      "category": "urban_fort",
+      "category": "archaeological_site",
       "coordinates": [
         85.13,
         25.98
@@ -4235,7 +4235,7 @@
       "section": 5,
       "name": "Devni Mori stupa and monastery",
       "location": "Near Shamlaji, under the Meshvo reservoir, Aravalli, Gujarat",
-      "category": "stupa_monastery",
+      "category": "archaeological_site",
       "coordinates": [
         73.39632,
         23.67
@@ -4435,7 +4435,7 @@
       "section": 5,
       "name": "Mansar palace or royal residence MNS II",
       "location": "Mansar archaeological complex, west of Ramtek, Nagpur, Maharashtra",
-      "category": "urban_fort",
+      "category": "archaeological_site",
       "coordinates": [
         79.27,
         21.39
@@ -4834,7 +4834,7 @@
       "section": 5,
       "name": "Kahu jo Daro Buddhist stupa",
       "location": "Mirpur Khas, Sindh, Pakistan",
-      "category": "stupa_monastery",
+      "category": "archaeological_site",
       "coordinates": [
         69.00863,
         25.54483
@@ -4988,7 +4988,7 @@
       "section": 5,
       "name": "Sirpur Anandaprabhu Kutivihara",
       "location": "Sirpur monastery precinct, Mahasamund, Chhattisgarh",
-      "category": "stupa_monastery",
+      "category": "archaeological_site",
       "coordinates": [
         82.19,
         21.35
@@ -5449,7 +5449,7 @@
       "section": 6,
       "name": "Karnasuvarna Raktamrittika monastery",
       "location": "Rajbaridanga, Chiruti near Karnasuvarna, Murshidabad, West Bengal",
-      "category": "stupa_monastery",
+      "category": "archaeological_site",
       "coordinates": [
         88.19083,
         24.03028
@@ -6043,7 +6043,7 @@
   "groupOverrides": {
     "23.47944,77.73965": {
       "label": "Sanchi",
-      "category": "stupa_monastery"
+      "category": "archaeological_site"
     },
     "23.53639,77.77222": {
       "label": "Udayagiri"

@@ -193,7 +193,9 @@ export default function AdminStudio({ initialData }: Props) {
 
     try {
       const referencedSrcs = new Set(
-        draft.sites.map((s) => s.image?.src).filter((s): s is string => Boolean(s)),
+        draft.sites
+          .flatMap((s) => [s.image?.src, s.detailImage?.src])
+          .filter((s): s is string => Boolean(s)),
       );
       const receiptsToSend = Object.values(stagedAssets)
         .filter((a) => referencedSrcs.has(a.receipt.src))
