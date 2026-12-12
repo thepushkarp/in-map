@@ -6038,31 +6038,6 @@
       "factCheck": {
         "verdict": "ok"
       }
-    },
-    {
-      "id": "130",
-      "section": 7,
-      "name": "Test",
-      "location": "Test",
-      "category": "temple",
-      "coordinates": [
-        80.6523,
-        7.09622
-      ],
-      "coordinateDisplay": "7.09622, 80.6523",
-      "coordinateNote": "",
-      "dating": "Test",
-      "patron": "Test",
-      "motive": "Test",
-      "description": "Test",
-      "sources": [],
-      "illustrationDoc": {
-        "label": "Test"
-      },
-      "excludedImageNotice": "Test",
-      "factCheck": {
-        "verdict": "ok"
-      }
     }
   ],
   "groupOverrides": {
