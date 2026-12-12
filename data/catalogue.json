@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "nextSiteNumber": 131,
   "sections": [
     {
       "id": 1,
@@ -2082,12 +2083,12 @@
       },
       "factCheck": {
         "verdict": "error",
+        "commissionLabel": "Pre-Gupta core",
+        "commissionNote": "Not a Gupta commission: pre-Gupta core or reused earlier shaft.",
         "errorCorrection": {
           "catalogueSays": "A memorial monument of Goparaja",
           "correction": "The 510–511 CE epitaph is cut on an older pillar of the Saka king Sridharavarman (Mirashi, CII IV no. 119)"
-        },
-        "commissionLabel": "Pre-Gupta core",
-        "commissionNote": "Not a Gupta commission: pre-Gupta core or reused earlier shaft."
+        }
       }
     },
     {
@@ -3611,12 +3612,12 @@
       },
       "factCheck": {
         "verdict": "questionable",
+        "commissionLabel": "Possibly Pala-period",
+        "commissionNote": "No confirmed Gupta phase; standing fabric extends to Devapala (9th century).",
         "errorCorrection": {
           "catalogueSays": "A Gupta or late Gupta early phase",
           "correction": "First phase 2nd c. BCE, last phase Devapala (9th c.). No Gupta phase found (unverified: the 1973–74 report was unreachable)"
         },
-        "commissionLabel": "Possibly Pala-period",
-        "commissionNote": "No confirmed Gupta phase; standing fabric extends to Devapala (9th century).",
         "openQuestion": "Whether any Gupta phase exists at Bakraur remains unverified (IAR 1973–74 could not be accessed during the audit)."
       }
     },
@@ -3731,12 +3732,12 @@
       },
       "factCheck": {
         "verdict": "error",
+        "commissionLabel": "Pala-period fabric",
+        "commissionNote": "Excavations indicate Pala-period standing fabric rather than Gupta construction.",
         "errorCorrection": {
           "catalogueSays": "Gupta fortification work",
           "correction": "IAR 2009–10 puts the wall and bastions in Period VI (Pala); the Gupta level has tiles, pottery and lead coins"
-        },
-        "commissionLabel": "Pala-period fabric",
-        "commissionNote": "Excavations indicate Pala-period standing fabric rather than Gupta construction."
+        }
       }
     },
     {
@@ -3777,12 +3778,12 @@
       },
       "factCheck": {
         "verdict": "questionable",
+        "commissionLabel": "Pala-period fabric",
+        "commissionNote": "Excavations indicate Pala-period standing fabric rather than Gupta construction.",
         "errorCorrection": {
           "catalogueSays": "Gupta and early medieval dates differ",
           "correction": "The ASI board says it \"belongs to Pala period\"; the ASI Kolkata site says 6th–7th c. Not Gupta either way"
-        },
-        "commissionLabel": "Pala-period fabric",
-        "commissionNote": "Excavations indicate Pala-period standing fabric rather than Gupta construction."
+        }
       }
     },
     {
@@ -4267,9 +4268,9 @@
       },
       "factCheck": {
         "verdict": "questionable",
-        "datingContextNote": "The reliquary casket's year 127 has two main era readings (about 204 CE or about 375 CE), and its historical context is Western Kshatrapa rather than imperial Gupta.",
         "commissionLabel": "Western Kshatrapa",
-        "commissionNote": "Western Kshatrapa cultural context rather than a Gupta commission."
+        "commissionNote": "Western Kshatrapa cultural context rather than a Gupta commission.",
+        "datingContextNote": "The reliquary casket's year 127 has two main era readings (about 204 CE or about 375 CE), and its historical context is Western Kshatrapa rather than imperial Gupta."
       }
     },
     {
@@ -4735,9 +4736,9 @@
       },
       "factCheck": {
         "verdict": "questionable",
-        "datingContextNote": "Regional scholarship places Tala around 525–550 CE or the late 6th century under the Sharabhapuriya dynasty.",
         "commissionLabel": "Dakshina Kosala",
-        "commissionNote": "Regional Dakshina Kosala work (Sharabhapuriya, Panduvamshi, or Nala dynasty), not a Gupta commission."
+        "commissionNote": "Regional Dakshina Kosala work (Sharabhapuriya, Panduvamshi, or Nala dynasty), not a Gupta commission.",
+        "datingContextNote": "Regional scholarship places Tala around 525–550 CE or the late 6th century under the Sharabhapuriya dynasty."
       }
     },
     {
@@ -5364,12 +5365,12 @@
       },
       "factCheck": {
         "verdict": "error",
+        "commissionLabel": "Pratihara-era reuse",
+        "commissionNote": "Standing fabric reflects Pratihara-era rebuilding or later reuse of early members.",
         "errorCorrection": {
           "catalogueSays": "Builder unknown; 7th c.",
           "correction": "Vatsaraja built the Shiva mandapika. Dates differ: 650–675 (Krishna Deva) or 738–838 (EI XXXVII)"
-        },
-        "commissionLabel": "Pratihara-era reuse",
-        "commissionNote": "Standing fabric reflects Pratihara-era rebuilding or later reuse of early members."
+        }
       }
     },
     {
@@ -5434,12 +5435,12 @@
       },
       "factCheck": {
         "verdict": "error",
+        "commissionLabel": "Pratihara-era reuse",
+        "commissionNote": "Standing fabric reflects Pratihara-era rebuilding or later reuse of early members.",
         "errorCorrection": {
           "catalogueSays": "\"About 7 km east of Pawai\"",
           "correction": "The point is Pawai town; OSM's Baraho is about 12 km away. Needs the source map"
         },
-        "commissionLabel": "Pratihara-era reuse",
-        "commissionNote": "Standing fabric reflects Pratihara-era rebuilding or later reuse of early members.",
         "openQuestion": "Mapped at Pawai town per the catalogue; OSM places Baraho about 12 km away and the source field map needs checking."
       }
     },
@@ -6034,6 +6035,31 @@
         "width": 800,
         "height": 535
       },
+      "factCheck": {
+        "verdict": "ok"
+      }
+    },
+    {
+      "id": "130",
+      "section": 7,
+      "name": "Test",
+      "location": "Test",
+      "category": "temple",
+      "coordinates": [
+        80.6523,
+        7.09622
+      ],
+      "coordinateDisplay": "7.09622, 80.6523",
+      "coordinateNote": "",
+      "dating": "Test",
+      "patron": "Test",
+      "motive": "Test",
+      "description": "Test",
+      "sources": [],
+      "illustrationDoc": {
+        "label": "Test"
+      },
+      "excludedImageNotice": "Test",
       "factCheck": {
         "verdict": "ok"
       }
