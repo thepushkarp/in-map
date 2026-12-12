@@ -79,7 +79,7 @@ export default function SectionsManager({
 
         <div className={styles.card}>
           <h3 className={styles.cardTitle}>Existing Sections</h3>
-          <table className={styles.table}>
+          <table className={`${styles.table} ${styles.responsiveTable}`}>
             <thead>
               <tr>
                 <th style={{ width: 64 }}>ID</th>
@@ -94,10 +94,10 @@ export default function SectionsManager({
                 const count = countBySection.get(sec.id) ?? 0;
                 return (
                   <tr key={sec.id}>
-                    <td>
+                    <td data-label="Section ID">
                       <span className={styles.codeChip}>#{sec.id}</span>
                     </td>
-                    <td>
+                    <td data-label="Full label">
                       <input
                         type="text"
                         value={sec.label}
@@ -106,7 +106,7 @@ export default function SectionsManager({
                         aria-label={`Section ${sec.id} full label`}
                       />
                     </td>
-                    <td>
+                    <td data-label="Short label (site card)">
                       <input
                         type="text"
                         value={sec.shortLabel}
@@ -115,8 +115,8 @@ export default function SectionsManager({
                         aria-label={`Section ${sec.id} short label`}
                       />
                     </td>
-                    <td>{count}</td>
-                    <td>
+                    <td data-label="Sites">{count}</td>
+                    <td data-label="Order & Actions">
                       <div className={styles.inlineRow} style={{ gap: 4 }}>
                         <button
                           type="button"

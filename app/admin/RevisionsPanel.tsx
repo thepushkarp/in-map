@@ -42,6 +42,7 @@ export default function RevisionsPanel({ baseSha, hasUnsavedChanges, onRestored 
   const [listError, setListError] = useState<string | null>(null);
 
   const [selectedSha, setSelectedSha] = useState<string | null>(null);
+  const [mobileView, setMobileView] = useState<"list" | "detail">("list");
   const [detail, setDetail] = useState<RevisionDetail | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
@@ -87,6 +88,7 @@ export default function RevisionsPanel({ baseSha, hasUnsavedChanges, onRestored 
         setLoadingList(false);
         setDetail(null);
         setSelectedSha(null);
+        setMobileView("list");
         setConfirmTarget(null);
       })
       .catch((err) => {
@@ -116,6 +118,7 @@ export default function RevisionsPanel({ baseSha, hasUnsavedChanges, onRestored 
     const reqId = ++inspectReqSeqRef.current;
 
     setSelectedSha(sha);
+    setMobileView("detail");
     setLoadingDetail(true);
     setDetailError(null);
     setDetail(null);
@@ -208,7 +211,7 @@ export default function RevisionsPanel({ baseSha, hasUnsavedChanges, onRestored 
             </p>
           </div>
         ) : (
-          <div className={styles.revisionsGrid}>
+          <div className={styles.revisionsGrid} data-mobile-view={mobileView}>
             <ul className={styles.revisionList}>
               {revisions.map((rev, idx) => (
                 <li key={rev.sha}>
@@ -231,7 +234,17 @@ export default function RevisionsPanel({ baseSha, hasUnsavedChanges, onRestored 
               ))}
             </ul>
 
-            <div className={styles.card}>
+            <div className={`${styles.card} ${styles.revisionDetailPane}`}>
+              <div className={styles.mobileBackBar} style={{ margin: "-14px -12px 4px" }}>
+                <button
+                  type="button"
+                  className={styles.ghostButton}
+                  onClick={() => setMobileView("list")}
+                >
+                  ← All revisions
+                </button>
+                {selectedSha ? <span className={styles.codeChip}>{selectedSha.slice(0, 7)}</span> : null}
+              </div>
               {!selectedSha ? (
                 <p className={styles.cardHint}>
                   Select a revision on the left to inspect what restoring it would change compared to
