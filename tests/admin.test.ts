@@ -39,7 +39,7 @@ import {
   normalizeCatalogueDocument,
   validateCatalogueDocument,
 } from "../lib/catalogue-validation";
-import { GitHubApiError, GitHubClient, type FetchLike } from "../lib/github-client";
+import { getGitHubConfig, GitHubApiError, GitHubClient, type FetchLike } from "../lib/github-client";
 import { verifyUploadedImage } from "../lib/image-verify";
 
 const VALID_PNG_1X1 = Buffer.from(
@@ -658,6 +658,40 @@ describe("GitHub Git Data API integration (mocked)", () => {
       },
     };
   }
+
+  test("defaults branch to VERCEL_GIT_COMMIT_REF on Vercel preview deployments and encodes slash branch refs safely", async () => {
+    const prevToken = process.env.GITHUB_TOKEN;
+    const prevBranch = process.env.GITHUB_BRANCH;
+    const prevEnv = process.env.VERCEL_ENV;
+    const prevRef = process.env.VERCEL_GIT_COMMIT_REF;
+    try {
+      process.env.GITHUB_TOKEN = "mock-token";
+      delete process.env.GITHUB_BRANCH;
+      process.env.VERCEL_ENV = "preview";
+      process.env.VERCEL_GIT_COMMIT_REF = "feat/curator-admin-panel";
+
+      const cfg = getGitHubConfig();
+      expect(cfg?.branch).toBe("feat/curator-admin-panel");
+
+      const seenUrls: string[] = [];
+      const client = new GitHubClient(cfg!, async (input) => {
+        const url = String(input);
+        seenUrls.push(url);
+        return new Response(JSON.stringify({ object: { sha: "a".repeat(40) } }), { status: 200 });
+      });
+      await client.getBranchHeadSha();
+      expect(seenUrls[0]).toEndWith("/git/ref/heads/feat/curator-admin-panel");
+    } finally {
+      if (prevToken === undefined) delete process.env.GITHUB_TOKEN;
+      else process.env.GITHUB_TOKEN = prevToken;
+      if (prevBranch === undefined) delete process.env.GITHUB_BRANCH;
+      else process.env.GITHUB_BRANCH = prevBranch;
+      if (prevEnv === undefined) delete process.env.VERCEL_ENV;
+      else process.env.VERCEL_ENV = prevEnv;
+      if (prevRef === undefined) delete process.env.VERCEL_GIT_COMMIT_REF;
+      else process.env.VERCEL_GIT_COMMIT_REF = prevRef;
+    }
+  });
 
   test("handles >1MB catalogue blobs, same-filename photo-only diff/restore, real 409 conflicts, and branch-rule 422 errors", async () => {
     // Build a genuine >1 MB valid CatalogueDocument (~1.15 MB JSON) to exercise Git Blobs API beyond 1 MB

@@ -43,11 +43,15 @@ export class GitHubConflictError extends Error {
 export function getGitHubConfig(): GitHubConfig | null {
   const token = process.env.GITHUB_TOKEN?.trim();
   if (!token) return null;
+  const previewBranch =
+    process.env.VERCEL_ENV === "preview"
+      ? process.env.VERCEL_GIT_COMMIT_REF?.trim()
+      : undefined;
   return {
     token,
     owner: process.env.GITHUB_OWNER?.trim() || "thepushkarp",
     repo: process.env.GITHUB_REPO?.trim() || "in-map",
-    branch: process.env.GITHUB_BRANCH?.trim() || "main",
+    branch: process.env.GITHUB_BRANCH?.trim() || previewBranch || "main",
   };
 }
 
@@ -68,6 +72,13 @@ function putBounded<K, V>(map: Map<K, V>, key: K, value: V, limit: number): void
     if (oldest === undefined) break;
     map.delete(oldest);
   }
+}
+
+function encodeGitRefPath(branch: string): string {
+  return branch
+    .split("/")
+    .map((segment) => encodeURIComponent(segment))
+    .join("/");
 }
 
 export class GitHubClient {
@@ -114,7 +125,7 @@ export class GitHubClient {
 
   async getBranchHeadSha(): Promise<string> {
     const ref = await this.requestJson<{ object: { sha: string } }>(
-      `/git/ref/heads/${encodeURIComponent(this.config.branch)}`,
+      `/git/ref/heads/${encodeGitRefPath(this.config.branch)}`,
     );
     return ref.object.sha;
   }
@@ -288,7 +299,7 @@ export class GitHubClient {
     });
 
     try {
-      await this.requestJson(`/git/refs/heads/${encodeURIComponent(this.config.branch)}`, {
+      await this.requestJson(`/git/refs/heads/${encodeGitRefPath(this.config.branch)}`, {
         method: "PATCH",
         body: JSON.stringify({
           sha: newCommit.sha,
