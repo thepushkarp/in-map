@@ -1,0 +1,1700 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useEffect, useMemo, useRef, useState } from "react";
+import SiteCategoryIcon from "@/components/SiteCategoryIcon";
+import type { SignedStagingReceipt } from "@/lib/admin-auth";
+import {
+  coordKey,
+  deriveCatalogue,
+  formatCoordinateDisplay,
+  nextSiteId,
+  parseCoordinateInput,
+  type CatalogueDocument,
+  type CatalogueEntry,
+  type FactCheckVerdict,
+  type GroupOverride,
+  type SiteCategory,
+  type SourceReference,
+} from "@/lib/catalogue";
+import { deepEqual } from "@/lib/catalogue-diff";
+import { isSafeHttpUrl, SOURCE_CODE_RE } from "@/lib/catalogue-validation";
+import { SITE_CATEGORIES } from "@/lib/site-icons";
+import SitePreviewModal from "./SitePreviewModal";
+import styles from "./AdminStudio.module.css";
+
+const SitePlacementMap = dynamic(() => import("./SitePlacementMap"), {
+  ssr: false,
+  loading: () => (
+    <div
+      className={styles.mapWrap}
+      style={{ display: "grid", placeItems: "center", color: "var(--kaolin)" }}
+    >
+      Loading placement map…
+    </div>
+  ),
+});
+
+const COMMISSION_PRESETS = [
+  "Vakataka",
+  "Aulikara",
+  "Later Gupta",
+  "Dakshina Kosala",
+  "Pre-Gupta core",
+  "Pala-period fabric",
+  "Possibly Pala-period",
+  "Pratihara-era reuse",
+  "Shailodbhava",
+  "Kalachuri",
+  "Western Kshatrapa",
+  "Licchavi",
+  "Gauda",
+  "Huna period",
+  "Post-550 / later phase",
+] as const;
+
+const LICENCE_PRESETS = [
+  "CC BY-SA 4.0",
+  "CC BY-SA 3.0",
+  "CC BY 4.0",
+  "CC BY 2.0",
+  "CC0",
+  "Public domain",
+  "Public domain in India (government work)",
+  "GODL-India",
+] as const;
+
+const VERDICT_OPTIONS: { value: FactCheckVerdict; label: string }[] = [
+  { value: "ok", label: "Verified (no disclaimer)" },
+  { value: "minor", label: "Minor caveat" },
+  { value: "questionable", label: "Questionable attribution / scope" },
+  { value: "error", label: "Error correction" },
+];
+
+type SavedPhotoAttribution = {
+  credit: string;
+  creditUrl?: string;
+  licence: string;
+  licenceUrl?: string;
+  caption: string;
+};
+
+type Props = {
+  catalogue: CatalogueDocument;
+  baselineSitesById: ReadonlyMap<string, CatalogueEntry>;
+  selectedSiteId: string;
+  draftGeneration: number;
+  previewImageOverrides: Readonly<Record<string, string>>;
+  onSelectSite: (id: string) => void;
+  onUpdateCatalogue: (updater: (prev: CatalogueDocument) => CatalogueDocument) => void;
+  onStageReceipt: (receipt: SignedStagingReceipt, file: File) => void;
+  onUploadingChange?: (uploading: boolean) => void;
+  onPendingChange?: (hasPendingForm: boolean) => void;
+};
+
+function wordCount(text: string): number {
+  const t = text.trim();
+  return t ? t.split(/\s+/).length : 0;
+}
+
+export default function SiteEditor({
+  catalogue,
+  baselineSitesById,
+  selectedSiteId,
+  draftGeneration,
+  previewImageOverrides,
+  onSelectSite,
+  onUpdateCatalogue,
+  onStageReceipt,
+  onUploadingChange,
+  onPendingChange,
+}: Props) {
+  const [search, setSearch] = useState("");
+  const [filterSection, setFilterSection] = useState<string>("all");
+  const [filterCategory, setFilterCategory] = useState<string>("all");
+  const [filterVerdict, setFilterVerdict] = useState<string>("all");
+  const [filterCommission, setFilterCommission] = useState<string>("all");
+
+  // Separate coordinate text state prevents partial/invalid typing from crashing MapLibre (H5).
+  const [coordInputState, setCoordInputState] = useState<{
+    siteId: string;
+    coordSig: string;
+    latText: string;
+    lngText: string;
+    error: string | null;
+  }>({
+    siteId: "",
+    coordSig: "",
+    latText: "",
+    lngText: "",
+    error: null,
+  });
+
+  const [pasteInput, setPasteInput] = useState("");
+  const [pasteError, setPasteError] = useState<string | null>(null);
+  const [uploadingCount, setUploadingCount] = useState(0);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [prevAttributionBySite, setPrevAttributionBySite] = useState<
+    Record<string, SavedPhotoAttribution>
+  >({});
+  const [showPreview, setShowPreview] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  // Quick-add bibliography source inline drawer
+  const [showNewSource, setShowNewSource] = useState(false);
+  const [newSrcCode, setNewSrcCode] = useState("");
+  const [newSrcCitation, setNewSrcCitation] = useState("");
+  const [newSrcUrl, setNewSrcUrl] = useState("");
+  const [newSrcError, setNewSrcError] = useState<string | null>(null);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const uploadGenRef = useRef(draftGeneration);
+
+  useEffect(() => {
+    uploadGenRef.current = draftGeneration;
+  }, [draftGeneration]);
+
+  useEffect(() => {
+    onUploadingChange?.(uploadingCount > 0);
+  }, [uploadingCount, onUploadingChange]);
+
+  const hasPendingInlineSource =
+    showNewSource && Boolean(newSrcCode.trim() || newSrcCitation.trim() || newSrcUrl.trim());
+  useEffect(() => {
+    onPendingChange?.(hasPendingInlineSource);
+  }, [hasPendingInlineSource, onPendingChange]);
+
+  // Escape closes delete modal
+  useEffect(() => {
+    if (!confirmDelete) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setConfirmDelete(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [confirmDelete]);
+
+  // Memoize map GeoJSON strictly on map-relevant fields so typing descriptions never triggers MapLibre setData() (L6).
+  const mapRelevantSignature = useMemo(
+    () =>
+      JSON.stringify({
+        sites: catalogue.sites.map((s) => [
+          s.id,
+          s.name,
+          s.section,
+          s.category,
+          s.coordinates,
+          Boolean(s.approximateLocation),
+          s.factCheck.verdict,
+          Boolean(s.factCheck.commissionLabel),
+        ]),
+        groupOverrides: catalogue.groupOverrides,
+      }),
+    [catalogue.sites, catalogue.groupOverrides],
+  );
+
+  const mapDerived = useMemo(() => deriveCatalogue(catalogue), [mapRelevantSignature]); // eslint-disable-line react-hooks/exhaustive-deps
+  const sitesById = useMemo(
+    () => new Map<string, CatalogueEntry>(catalogue.sites.map((s) => [s.id, s])),
+    [catalogue.sites],
+  );
+  const selectedSite = sitesById.get(selectedSiteId) ?? catalogue.sites[0] ?? null;
+  const selectedGroup = selectedSite
+    ? (mapDerived.groupByEntryId.get(selectedSite.id) ?? null)
+    : null;
+  const isCoLocated = (selectedGroup?.entryIds.length ?? 0) > 1;
+  const activeCoordKey = selectedSite?.coordinates ? coordKey(selectedSite.coordinates) : null;
+  const activeGroupOverride: GroupOverride =
+    (activeCoordKey ? catalogue.groupOverrides[activeCoordKey] : undefined) ?? {};
+  const hasGroupOverride = Boolean(activeGroupOverride.label || activeGroupOverride.category);
+
+  // Sync lat/lng text boxes when selected site or committed coordinates change externally (e.g. map click/drag).
+  const currentCoordSig = selectedSite?.coordinates
+    ? `${selectedSite.coordinates[0]},${selectedSite.coordinates[1]}`
+    : "null";
+  const latText =
+    selectedSite &&
+    coordInputState.siteId === selectedSite.id &&
+    coordInputState.coordSig === currentCoordSig
+      ? coordInputState.latText
+      : selectedSite?.coordinates
+        ? String(selectedSite.coordinates[1])
+        : "";
+  const lngText =
+    selectedSite &&
+    coordInputState.siteId === selectedSite.id &&
+    coordInputState.coordSig === currentCoordSig
+      ? coordInputState.lngText
+      : selectedSite?.coordinates
+        ? String(selectedSite.coordinates[0])
+        : "";
+  const coordInputError =
+    selectedSite &&
+    coordInputState.siteId === selectedSite.id &&
+    coordInputState.coordSig === currentCoordSig
+      ? coordInputState.error
+      : null;
+
+  const filteredSites = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return catalogue.sites.filter((s) => {
+      if (filterSection !== "all" && String(s.section) !== filterSection) return false;
+      if (filterCategory !== "all" && s.category !== filterCategory) return false;
+      if (filterVerdict !== "all" && s.factCheck.verdict !== filterVerdict) return false;
+      if (filterCommission === "gupta" && s.factCheck.commissionLabel) return false;
+      if (filterCommission === "regional" && !s.factCheck.commissionLabel) return false;
+      if (!q) return true;
+      return (
+        s.id.toLowerCase().includes(q) ||
+        s.name.toLowerCase().includes(q) ||
+        s.location.toLowerCase().includes(q) ||
+        s.patron.toLowerCase().includes(q) ||
+        s.dating.toLowerCase().includes(q) ||
+        (s.motive ?? "").toLowerCase().includes(q)
+      );
+    });
+  }, [catalogue.sites, search, filterSection, filterCategory, filterVerdict, filterCommission]);
+
+  const existingComplexes = useMemo(
+    () =>
+      mapDerived.siteGroups
+        .map((g) => ({
+          id: g.id,
+          label: `${g.label} (${g.entryIds.length > 1 ? `${g.entryIds.length} entries` : `#${g.entryIds[0]}`})`,
+          coordinates: g.coordinates,
+        }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
+    [mapDerived.siteGroups],
+  );
+
+  const updateSite = (patch: Partial<CatalogueEntry>) => {
+    if (!selectedSite) return;
+    const id = selectedSite.id;
+    onUpdateCatalogue((prev) => ({
+      ...prev,
+      sites: prev.sites.map((s) => (s.id === id ? { ...s, ...patch } : s)),
+    }));
+  };
+
+  const updateFactCheck = (patch: Partial<CatalogueEntry["factCheck"]>) => {
+    if (!selectedSite) return;
+    const id = selectedSite.id;
+    onUpdateCatalogue((prev) => ({
+      ...prev,
+      sites: prev.sites.map((s) =>
+        s.id === id ? { ...s, factCheck: { ...s.factCheck, ...patch } } : s,
+      ),
+    }));
+  };
+
+  const updateGroupOverride = (patch: Partial<GroupOverride>) => {
+    if (!activeCoordKey) return;
+    onUpdateCatalogue((prev) => {
+      const current = prev.groupOverrides[activeCoordKey] ?? {};
+      const next: GroupOverride = { ...current, ...patch };
+      const overrides = { ...prev.groupOverrides };
+      if (!next.label?.trim() && !next.category) {
+        delete overrides[activeCoordKey];
+      } else {
+        overrides[activeCoordKey] = next;
+      }
+      return { ...prev, groupOverrides: overrides };
+    });
+  };
+
+  const setCoordinates = (coords: [number, number] | null) => {
+    if (!selectedSite) return;
+    const nextSig = coords ? `${coords[0]},${coords[1]}` : "null";
+    setCoordInputState({
+      siteId: selectedSite.id,
+      coordSig: nextSig,
+      latText: coords ? String(coords[1]) : "",
+      lngText: coords ? String(coords[0]) : "",
+      error: null,
+    });
+    updateSite({
+      coordinates: coords,
+      coordinateDisplay: coords ? formatCoordinateDisplay(coords) : null,
+    });
+  };
+
+  const handleCoordTextChange = (axis: "lat" | "lng", value: string) => {
+    if (!selectedSite) return;
+    const nextLatText = axis === "lat" ? value : latText;
+    const nextLngText = axis === "lng" ? value : lngText;
+
+    if (!nextLatText.trim() && !nextLngText.trim()) {
+      setCoordInputState({
+        siteId: selectedSite.id,
+        coordSig: "null",
+        latText: "",
+        lngText: "",
+        error: null,
+      });
+      updateSite({ coordinates: null, coordinateDisplay: null });
+      return;
+    }
+
+    const lat = Number(nextLatText);
+    const lng = Number(nextLngText);
+    const latValid =
+      nextLatText.trim() !== "" && Number.isFinite(lat) && lat >= -90 && lat <= 90;
+    const lngValid =
+      nextLngText.trim() !== "" && Number.isFinite(lng) && lng >= -180 && lng <= 180;
+
+    if (!latValid || !lngValid) {
+      setCoordInputState({
+        siteId: selectedSite.id,
+        coordSig: currentCoordSig,
+        latText: nextLatText,
+        lngText: nextLngText,
+        error: "Enter a valid latitude (−90 to 90) and longitude (−180 to 180).",
+      });
+      return;
+    }
+
+    const nextCoords: [number, number] = [lng, lat];
+    const nextSig = `${lng},${lat}`;
+    setCoordInputState({
+      siteId: selectedSite.id,
+      coordSig: nextSig,
+      latText: nextLatText,
+      lngText: nextLngText,
+      error: null,
+    });
+    updateSite({
+      coordinates: nextCoords,
+      coordinateDisplay: formatCoordinateDisplay(nextCoords),
+    });
+  };
+
+  const handlePasteCoords = () => {
+    const parsed = parseCoordinateInput(pasteInput);
+    if (!parsed) {
+      setPasteError("Could not recognize coordinates. Try '23.47944, 77.73965' or a Google Maps URL.");
+      return;
+    }
+    setPasteError(null);
+    setPasteInput("");
+    setCoordinates([parsed.lng, parsed.lat]);
+  };
+
+  // Start new sites unlocated with empty required metadata so invented placeholders cannot publish (L9 + M15).
+  const handleAddSite = () => {
+    const newId = nextSiteId(catalogue.sites, catalogue.nextSiteNumber);
+    const nextNum = Number.parseInt(newId, 10) + 1;
+    const defaultSection = catalogue.sections[0]?.id ?? 1;
+    const blank: CatalogueEntry = {
+      id: newId,
+      section: defaultSection,
+      name: "",
+      location: "",
+      category: "temple",
+      coordinates: null,
+      coordinateDisplay: null,
+      coordinateNote: "",
+      dating: "",
+      patron: "",
+      motive: "",
+      description: "",
+      sources: [],
+      factCheck: { verdict: "ok" },
+    };
+    onUpdateCatalogue((prev) => ({
+      ...prev,
+      nextSiteNumber: Math.max(prev.nextSiteNumber ?? 0, nextNum),
+      sites: [...prev.sites, blank],
+    }));
+    onSelectSite(newId);
+  };
+
+  const handleDeleteSite = () => {
+    if (!selectedSite || catalogue.sites.length <= 1) return;
+    uploadGenRef.current += 1;
+    const deletedId = selectedSite.id;
+    const idx = catalogue.sites.findIndex((s) => s.id === deletedId);
+    const fallback = catalogue.sites[idx - 1]?.id ?? catalogue.sites[idx + 1]?.id ?? "";
+    onUpdateCatalogue((prev) => ({
+      ...prev,
+      sites: prev.sites.filter((s) => s.id !== deletedId),
+    }));
+    setConfirmDelete(false);
+    if (fallback) onSelectSite(fallback);
+  };
+
+  const handleResetSite = () => {
+    if (!selectedSite) return;
+    const original = baselineSitesById.get(selectedSite.id);
+    if (!original) return;
+    uploadGenRef.current += 1;
+    onUpdateCatalogue((prev) => ({
+      ...prev,
+      sites: prev.sites.map((s) => (s.id === selectedSite.id ? structuredClone(original) : s)),
+    }));
+  };
+
+  const handlePhotoUpload = async (file: File) => {
+    if (!selectedSite) return;
+    const targetSiteId = selectedSite.id;
+    const startedGen = uploadGenRef.current;
+
+    // Warn before replacing an excluded-licence notice
+    if (
+      selectedSite.excludedImageNotice &&
+      !window.confirm(
+        `This site currently has an excluded-image notice:\n"${selectedSite.excludedImageNotice}"\n\nAttach a new freely-licensed photograph?`,
+      )
+    ) {
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    const previousImg = selectedSite.image;
+    setUploadingCount((c) => c + 1);
+    setUploadError(null);
+    try {
+      const formData = new FormData();
+      formData.set("file", file);
+      formData.set("siteId", targetSiteId);
+      const res = await fetch("/api/admin/media", {
+        method: "POST",
+        body: formData,
+      });
+      const data = (await res.json()) as { receipt?: SignedStagingReceipt; error?: string };
+      if (!res.ok || !data.receipt) {
+        throw new Error(data.error ?? "Photo upload failed.");
+      }
+
+      // Guard against stale completion after discard/revert/delete/publish (M12)
+      if (uploadGenRef.current !== startedGen) return;
+
+      if (previousImg && (previousImg.credit || previousImg.licence)) {
+        setPrevAttributionBySite((prev) => ({
+          ...prev,
+          [targetSiteId]: {
+            credit: previousImg.credit,
+            creditUrl: previousImg.creditUrl,
+            licence: previousImg.licence,
+            licenceUrl: previousImg.licenceUrl,
+            caption: previousImg.caption,
+          },
+        }));
+      }
+
+      const receipt = data.receipt;
+      onStageReceipt(receipt, file);
+
+      // Merge against the latest site state; require deliberate photographer & licence entry (M13).
+      onUpdateCatalogue((prev) => ({
+        ...prev,
+        sites: prev.sites.map((s) => {
+          if (s.id !== targetSiteId) return s;
+          return {
+            ...s,
+            image: {
+              src: receipt.src,
+              caption: s.name || "",
+              credit: "",
+              licence: "",
+              width: receipt.width,
+              height: receipt.height,
+            },
+            excludedImageNotice: undefined,
+          };
+        }),
+      }));
+    } catch (err) {
+      if (uploadGenRef.current === startedGen) {
+        setUploadError(err instanceof Error ? err.message : "Failed to upload photo.");
+      }
+    } finally {
+      setUploadingCount((c) => Math.max(0, c - 1));
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  const handleCreateInlineSource = () => {
+    if (!selectedSite) return;
+    const code = newSrcCode.trim().toUpperCase();
+    const citation = newSrcCitation.trim();
+    const url = newSrcUrl.trim();
+    if (!SOURCE_CODE_RE.test(code)) {
+      setNewSrcError("Code must start with A–Z and use 1–16 uppercase letters, digits, _ or -.");
+      return;
+    }
+    if (catalogue.sources.some((s) => s.code === code)) {
+      setNewSrcError(`Source code "${code}" already exists.`);
+      return;
+    }
+    if (!citation) {
+      setNewSrcError("Citation text is required.");
+      return;
+    }
+    if (url && !isSafeHttpUrl(url)) {
+      setNewSrcError("URL must start with http:// or https://.");
+      return;
+    }
+
+    const newRef: SourceReference = { code, citation, ...(url ? { url } : {}) };
+    const siteId = selectedSite.id;
+    onUpdateCatalogue((prev) => ({
+      ...prev,
+      sources: [...prev.sources, newRef].sort((a, b) => a.code.localeCompare(b.code)),
+      sites: prev.sites.map((s) =>
+        s.id === siteId ? { ...s, sources: [...s.sources, { code, detail: "" }] } : s,
+      ),
+    }));
+    setNewSrcCode("");
+    setNewSrcCitation("");
+    setNewSrcUrl("");
+    setNewSrcError(null);
+    setShowNewSource(false);
+  };
+
+  const isSiteDirty = (site: CatalogueEntry): boolean => {
+    const base = baselineSitesById.get(site.id);
+    if (!base) return true;
+    return !deepEqual(base, site);
+  };
+
+  const isRegional = Boolean(selectedSite?.factCheck.commissionLabel);
+  const resolvedPhotoPreview = selectedSite?.image
+    ? previewImageOverrides[selectedSite.image.src] ?? selectedSite.image.src
+    : null;
+  const savedPrevAttribution = selectedSite ? prevAttributionBySite[selectedSite.id] : undefined;
+
+  return (
+    <div className={styles.splitPane}>
+      {/* Left searchable/filterable site rail */}
+      <aside className={styles.sidebar} aria-label="Catalogue sites">
+        <div className={styles.sidebarTop}>
+          <div className={styles.sidebarRow}>
+            <strong style={{ fontSize: "0.86rem" }}>
+              Sites ({filteredSites.length} / {catalogue.sites.length})
+            </strong>
+            <button type="button" className={styles.primaryButton} onClick={handleAddSite}>
+              + New Site
+            </button>
+          </div>
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search ID, name, location, motive…"
+            className={styles.input}
+          />
+          <div className={styles.filterGrid}>
+            <select
+              aria-label="Filter by section"
+              value={filterSection}
+              onChange={(e) => setFilterSection(e.target.value)}
+              className={styles.select}
+            >
+              <option value="all">All sections</option>
+              {catalogue.sections.map((sec) => (
+                <option key={sec.id} value={String(sec.id)}>
+                  {sec.id}. {sec.shortLabel}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Filter by architectural motif"
+              value={filterCategory}
+              onChange={(e) => setFilterCategory(e.target.value)}
+              className={styles.select}
+            >
+              <option value="all">All motifs</option>
+              {SITE_CATEGORIES.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.label}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Filter by badge style"
+              value={filterCommission}
+              onChange={(e) => setFilterCommission(e.target.value)}
+              className={styles.select}
+            >
+              <option value="all">Gupta &amp; Regional</option>
+              <option value="gupta">Gupta-period only</option>
+              <option value="regional">Regional / later only</option>
+            </select>
+            <select
+              aria-label="Filter by fact-check verdict"
+              value={filterVerdict}
+              onChange={(e) => setFilterVerdict(e.target.value)}
+              className={styles.select}
+            >
+              <option value="all">All verdicts</option>
+              {VERDICT_OPTIONS.map((v) => (
+                <option key={v.value} value={v.value}>
+                  {v.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <ul className={styles.siteList}>
+          {filteredSites.map((site) => {
+            const dirty = isSiteDirty(site);
+            return (
+              <li key={site.id}>
+                <button
+                  type="button"
+                  className={styles.siteListItem}
+                  aria-current={site.id === selectedSite?.id ? "true" : undefined}
+                  onClick={() => onSelectSite(site.id)}
+                >
+                  <SiteCategoryIcon
+                    category={site.category}
+                    variant={site.factCheck.commissionLabel ? "regional" : "gupta"}
+                    size={26}
+                  />
+                  <span className={styles.siteListMeta}>
+                    <span className={styles.siteListName}>
+                      #{site.id} {site.name || "(Untitled site)"}
+                    </span>
+                    <span className={styles.siteListSub}>
+                      {site.location || "No location entered yet"}
+                    </span>
+                  </span>
+                  {dirty ? <span className={styles.siteDirtyDot} title="Unsaved edits" /> : null}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </aside>
+
+      {/* Right full-featured site editor */}
+      <section className={styles.editorPane} aria-label="Site editor">
+        {!selectedSite ? (
+          <p>Select a site to begin editing.</p>
+        ) : (
+          <div className={styles.editorContainer}>
+            <div className={styles.editorHeader}>
+              <div className={styles.editorHeadingGroup}>
+                <SiteCategoryIcon
+                  category={selectedSite.category}
+                  variant={isRegional ? "regional" : "gupta"}
+                  size={34}
+                />
+                <div>
+                  <h2 className={styles.editorTitle}>
+                    #{selectedSite.id} · {selectedSite.name || "Untitled Site"}
+                  </h2>
+                  <p className={styles.editorSub}>
+                    {selectedSite.coordinates
+                      ? `Located at ${selectedSite.coordinates[1]}, ${selectedSite.coordinates[0]}`
+                      : "Unlocated entry (no map pin)"}
+                    {isCoLocated && selectedGroup
+                      ? ` · Co-located in ${selectedGroup.label} (${selectedGroup.entryIds.length} entries)`
+                      : ""}
+                  </p>
+                </div>
+              </div>
+              <div className={styles.editorHeaderActions}>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  onClick={() => setShowPreview(true)}
+                >
+                  Preview Site Card
+                </button>
+                {baselineSitesById.has(selectedSite.id) && isSiteDirty(selectedSite) ? (
+                  <button type="button" className={styles.ghostButton} onClick={handleResetSite}>
+                    Revert site
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  className={styles.dangerButton}
+                  disabled={catalogue.sites.length <= 1}
+                  onClick={() => setConfirmDelete(true)}
+                >
+                  Delete site
+                </button>
+              </div>
+            </div>
+
+            {/* 1. Identity, Motif & Badge */}
+            <div className={styles.card}>
+              <h3 className={styles.cardTitle}>1. Identity, Architectural Motif &amp; Badge</h3>
+              <div className={styles.grid2}>
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor="site-name">
+                    Site name (required)
+                  </label>
+                  <input
+                    id="site-name"
+                    type="text"
+                    value={selectedSite.name}
+                    onChange={(e) => updateSite({ name: e.target.value })}
+                    placeholder="e.g. Sanchi Temple 17"
+                    className={styles.input}
+                  />
+                </div>
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor="site-section">
+                    Catalogue section
+                  </label>
+                  <select
+                    id="site-section"
+                    value={selectedSite.section}
+                    onChange={(e) => updateSite({ section: Number(e.target.value) })}
+                    className={styles.select}
+                  >
+                    {catalogue.sections.map((sec) => (
+                      <option key={sec.id} value={sec.id}>
+                        {sec.id}. {sec.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className={styles.field}>
+                <span className={styles.fieldLabel}>
+                  Architectural motif (map pin &amp; site card icon)
+                </span>
+                <div className={styles.motifGrid} role="group" aria-label="Architectural motif">
+                  {SITE_CATEGORIES.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      className={styles.motifOption}
+                      aria-pressed={selectedSite.category === cat.id}
+                      onClick={() => updateSite({ category: cat.id })}
+                    >
+                      <SiteCategoryIcon
+                        category={cat.id}
+                        variant={isRegional ? "regional" : "gupta"}
+                        size={26}
+                      />
+                      <span>{cat.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className={styles.field}>
+                <span className={styles.fieldLabel}>
+                  Commission / pin colour
+                  <span className={styles.fieldMeta}>
+                    Controls terracotta (Gupta) vs. lapis (Regional / later) badge
+                  </span>
+                </span>
+                <div className={styles.segmented} role="group" aria-label="Commission style">
+                  <button
+                    type="button"
+                    className={styles.segmentedBtn}
+                    aria-pressed={!isRegional}
+                    onClick={() => {
+                      const hasNote = Boolean(selectedSite.factCheck.commissionNote?.trim());
+                      const clearNote =
+                        hasNote &&
+                        window.confirm(
+                          "Also clear the existing regional attribution note for this site?",
+                        );
+                      updateFactCheck({
+                        commissionLabel: undefined,
+                        ...(clearNote ? { commissionNote: undefined } : {}),
+                      });
+                    }}
+                  >
+                    <span className={styles.swatch} style={{ background: "var(--geru)" }} />
+                    Gupta-period
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.segmentedBtn}
+                    aria-pressed={isRegional}
+                    onClick={() =>
+                      updateFactCheck({
+                        commissionLabel: selectedSite.factCheck.commissionLabel || "Regional",
+                      })
+                    }
+                  >
+                    <span className={styles.swatch} style={{ background: "var(--lapis-river)" }} />
+                    Regional / later
+                  </button>
+                </div>
+              </div>
+
+              {isRegional ? (
+                <div className={styles.grid2}>
+                  <div className={styles.field}>
+                    <label className={styles.fieldLabel} htmlFor="commission-label">
+                      Dynasty / period badge label
+                    </label>
+                    <input
+                      id="commission-label"
+                      type="text"
+                      list="commission-presets"
+                      value={selectedSite.factCheck.commissionLabel ?? ""}
+                      onChange={(e) => updateFactCheck({ commissionLabel: e.target.value })}
+                      className={styles.input}
+                      placeholder="e.g. Vakataka, Aulikara, Later Gupta"
+                    />
+                    <datalist id="commission-presets">
+                      {COMMISSION_PRESETS.map((p) => (
+                        <option key={p} value={p} />
+                      ))}
+                    </datalist>
+                  </div>
+                  <div className={styles.field}>
+                    <label className={styles.fieldLabel} htmlFor="commission-note-quick">
+                      Attribution note (shown in disclaimer)
+                    </label>
+                    <input
+                      id="commission-note-quick"
+                      type="text"
+                      value={selectedSite.factCheck.commissionNote ?? ""}
+                      onChange={(e) => updateFactCheck({ commissionNote: e.target.value })}
+                      className={styles.input}
+                      placeholder="Short note explaining regional/later patronage"
+                    />
+                  </div>
+                </div>
+              ) : null}
+
+              {(isCoLocated || hasGroupOverride) && selectedGroup ? (
+                <div className={styles.complexBox}>
+                  <div className={styles.sidebarRow}>
+                    <p className={styles.complexHeading}>
+                      Shared complex at this coordinate ({selectedGroup.entryIds.length}{" "}
+                      {selectedGroup.entryIds.length === 1 ? "entry" : "entries"}:{" "}
+                      {selectedGroup.entryIds.map((id) => `#${id}`).join(", ")})
+                    </p>
+                    {hasGroupOverride ? (
+                      <button
+                        type="button"
+                        className={styles.ghostButton}
+                        onClick={() =>
+                          updateGroupOverride({ label: undefined, category: undefined })
+                        }
+                      >
+                        Reset to default
+                      </button>
+                    ) : null}
+                  </div>
+                  <div className={styles.grid3}>
+                    <div className={styles.field}>
+                      <label className={styles.fieldLabel} htmlFor="group-label">
+                        Complex pin label
+                      </label>
+                      <input
+                        id="group-label"
+                        type="text"
+                        value={activeGroupOverride.label ?? selectedGroup.label}
+                        onChange={(e) => updateGroupOverride({ label: e.target.value })}
+                        className={styles.input}
+                      />
+                    </div>
+                    <div className={styles.field}>
+                      <label className={styles.fieldLabel} htmlFor="group-motif">
+                        Complex pin motif
+                      </label>
+                      <select
+                        id="group-motif"
+                        value={activeGroupOverride.category ?? selectedGroup.category}
+                        onChange={(e) =>
+                          updateGroupOverride({ category: e.target.value as SiteCategory })
+                        }
+                        className={styles.select}
+                      >
+                        {SITE_CATEGORIES.map((cat) => (
+                          <option key={cat.id} value={cat.id}>
+                            {cat.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className={styles.field}>
+                      <label className={styles.fieldLabel} htmlFor="site-tab-label">
+                        This entry’s short tab label
+                      </label>
+                      <input
+                        id="site-tab-label"
+                        type="text"
+                        value={selectedSite.tabLabel ?? ""}
+                        onChange={(e) => updateSite({ tabLabel: e.target.value })}
+                        placeholder={selectedSite.name}
+                        className={styles.input}
+                      />
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+
+            {/* 2. Placement */}
+            <div className={styles.card}>
+              <h3 className={styles.cardTitle}>2. Map Placement &amp; Location</h3>
+              <SitePlacementMap
+                coordinates={selectedSite.coordinates}
+                sitesGeoJson={mapDerived.sitesGeoJson}
+                onChangeCoordinates={(coords) => setCoordinates(coords)}
+              />
+
+              <div className={styles.grid3}>
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor="site-lat">
+                    Latitude (°N)
+                  </label>
+                  <input
+                    id="site-lat"
+                    type="text"
+                    inputMode="decimal"
+                    value={latText}
+                    onChange={(e) => handleCoordTextChange("lat", e.target.value)}
+                    placeholder="e.g. 23.47944"
+                    className={styles.input}
+                  />
+                </div>
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor="site-lng">
+                    Longitude (°E)
+                  </label>
+                  <input
+                    id="site-lng"
+                    type="text"
+                    inputMode="decimal"
+                    value={lngText}
+                    onChange={(e) => handleCoordTextChange("lng", e.target.value)}
+                    placeholder="e.g. 77.73965"
+                    className={styles.input}
+                  />
+                </div>
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor="snap-complex">
+                    Snap to existing site/complex
+                  </label>
+                  <select
+                    id="snap-complex"
+                    value=""
+                    onChange={(e) => {
+                      const found = existingComplexes.find((c) => c.id === e.target.value);
+                      if (found) setCoordinates([...found.coordinates]);
+                    }}
+                    className={styles.select}
+                  >
+                    <option value="">Choose a location to co-locate…</option>
+                    {existingComplexes.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              {coordInputError ? <p className={styles.alertError}>{coordInputError}</p> : null}
+
+              <div className={styles.inlineRow}>
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor="paste-coords">
+                    Paste coordinates or Google Maps link
+                  </label>
+                  <input
+                    id="paste-coords"
+                    type="text"
+                    value={pasteInput}
+                    onChange={(e) => setPasteInput(e.target.value)}
+                    placeholder="e.g. 23.47944, 77.73965 or https://www.google.com/maps/…"
+                    className={styles.input}
+                  />
+                </div>
+                <button type="button" className={styles.secondaryButton} onClick={handlePasteCoords}>
+                  Apply coords
+                </button>
+                {selectedSite.coordinates ? (
+                  <button
+                    type="button"
+                    className={styles.ghostButton}
+                    onClick={() => setCoordinates(null)}
+                  >
+                    Mark unlocated
+                  </button>
+                ) : null}
+              </div>
+              {pasteError ? <p className={styles.alertError}>{pasteError}</p> : null}
+
+              <label className={styles.checkboxRow}>
+                <input
+                  type="checkbox"
+                  checked={Boolean(selectedSite.approximateLocation)}
+                  onChange={(e) =>
+                    updateSite({ approximateLocation: e.target.checked ? true : undefined })
+                  }
+                />
+                Approximate locality (shows soft golden halo around pin &amp; badge on card)
+              </label>
+
+              <div className={styles.field}>
+                <label className={styles.fieldLabel} htmlFor="site-location">
+                  Location description (required)
+                </label>
+                <input
+                  id="site-location"
+                  type="text"
+                  value={selectedSite.location}
+                  onChange={(e) => updateSite({ location: e.target.value })}
+                  placeholder="e.g. Main terrace south of Stupa 1, Sanchi, Raisen, Madhya Pradesh"
+                  className={styles.input}
+                />
+              </div>
+
+              <div className={styles.grid3}>
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor="site-coord-display">
+                    Coordinate display text
+                  </label>
+                  <input
+                    id="site-coord-display"
+                    type="text"
+                    value={selectedSite.coordinateDisplay ?? ""}
+                    onChange={(e) => updateSite({ coordinateDisplay: e.target.value || null })}
+                    className={styles.input}
+                  />
+                </div>
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor="site-coord-note">
+                    Coordinate provenance note
+                  </label>
+                  <input
+                    id="site-coord-note"
+                    type="text"
+                    value={selectedSite.coordinateNote}
+                    onChange={(e) => updateSite({ coordinateNote: e.target.value })}
+                    className={styles.input}
+                  />
+                </div>
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor="site-coord-url">
+                    Coordinate source URL (optional)
+                  </label>
+                  <input
+                    id="site-coord-url"
+                    type="url"
+                    value={selectedSite.coordinateSourceUrl ?? ""}
+                    onChange={(e) => updateSite({ coordinateSourceUrl: e.target.value })}
+                    placeholder="https://…"
+                    className={styles.input}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* 3. Historical Details & Motive */}
+            <div className={styles.card}>
+              <h3 className={styles.cardTitle}>3. Historical Details &amp; Motive</h3>
+              <div className={styles.grid2}>
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor="site-dating">
+                    Dating (required)
+                  </label>
+                  <input
+                    id="site-dating"
+                    type="text"
+                    value={selectedSite.dating}
+                    onChange={(e) => updateSite({ dating: e.target.value })}
+                    placeholder="e.g. Early fifth century CE, architectural comparison"
+                    className={styles.input}
+                  />
+                </div>
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor="site-patron">
+                    Patron or builder (required)
+                  </label>
+                  <input
+                    id="site-patron"
+                    type="text"
+                    value={selectedSite.patron}
+                    onChange={(e) => updateSite({ patron: e.target.value })}
+                    placeholder="e.g. Unknown, or Chandragupta II"
+                    className={styles.input}
+                  />
+                </div>
+              </div>
+
+              <div className={styles.field}>
+                <label className={styles.fieldLabel} htmlFor="site-motive">
+                  Historical motive / purpose
+                  <span className={styles.fieldMeta}>
+                    Shown in the site card metadata when filled
+                  </span>
+                </label>
+                <textarea
+                  id="site-motive"
+                  rows={2}
+                  value={selectedSite.motive ?? ""}
+                  onChange={(e) => updateSite({ motive: e.target.value })}
+                  placeholder="Optional: why this monument or foundation was commissioned…"
+                  className={styles.textarea}
+                  style={{ minHeight: 68 }}
+                />
+              </div>
+
+              <div className={styles.field}>
+                <label className={styles.fieldLabel} htmlFor="site-description">
+                  Architectural &amp; historical description (required)
+                  <span className={styles.fieldMeta}>
+                    {wordCount(selectedSite.description)} words
+                  </span>
+                </label>
+                <textarea
+                  id="site-description"
+                  rows={6}
+                  value={selectedSite.description}
+                  onChange={(e) => updateSite({ description: e.target.value })}
+                  className={styles.textarea}
+                />
+              </div>
+            </div>
+
+            {/* 4. Photograph & Documentation */}
+            <div className={styles.card}>
+              <h3 className={styles.cardTitle}>4. Photograph &amp; Documentation</h3>
+              <div className={styles.photoPanel}>
+                <div className={styles.photoBox}>
+                  {resolvedPhotoPreview ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={resolvedPhotoPreview}
+                      alt={selectedSite.image?.caption || selectedSite.name}
+                      className={styles.photoThumb}
+                    />
+                  ) : (
+                    <div className={styles.photoPlaceholder}>No photograph attached</div>
+                  )}
+                  {selectedSite.image ? (
+                    <span className={styles.fieldMeta}>
+                      {selectedSite.image.width} × {selectedSite.image.height}px ·{" "}
+                      {selectedSite.image.src}
+                    </span>
+                  ) : null}
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    style={{ display: "none" }}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) void handlePhotoUpload(file);
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className={styles.secondaryButton}
+                    disabled={uploadingCount > 0}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    {uploadingCount > 0
+                      ? "Uploading…"
+                      : selectedSite.image
+                        ? "Replace photo"
+                        : "Upload photo"}
+                  </button>
+                  {selectedSite.image ? (
+                    <button
+                      type="button"
+                      className={styles.ghostButton}
+                      onClick={() => updateSite({ image: undefined })}
+                    >
+                      Remove photo
+                    </button>
+                  ) : null}
+                </div>
+
+                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                  {uploadError ? <p className={styles.alertError}>{uploadError}</p> : null}
+
+                  {selectedSite.image ? (
+                    <>
+                      {savedPrevAttribution &&
+                      (!selectedSite.image.credit || !selectedSite.image.licence) ? (
+                        <div className={styles.complexBox}>
+                          <div className={styles.sidebarRow}>
+                            <span style={{ fontSize: "0.84rem" }}>
+                              Please confirm photographer credit and open licence for this newly
+                              uploaded photograph.
+                            </span>
+                            <button
+                              type="button"
+                              className={styles.ghostButton}
+                              onClick={() =>
+                                updateSite({
+                                  image: {
+                                    ...selectedSite.image!,
+                                    credit: savedPrevAttribution.credit,
+                                    creditUrl: savedPrevAttribution.creditUrl,
+                                    licence: savedPrevAttribution.licence,
+                                    licenceUrl: savedPrevAttribution.licenceUrl,
+                                    caption:
+                                      selectedSite.image!.caption || savedPrevAttribution.caption,
+                                  },
+                                })
+                              }
+                            >
+                              Reuse previous credit &amp; licence
+                            </button>
+                          </div>
+                        </div>
+                      ) : null}
+
+                      <div className={styles.field}>
+                        <label className={styles.fieldLabel} htmlFor="img-caption">
+                          Caption
+                        </label>
+                        <input
+                          id="img-caption"
+                          type="text"
+                          value={selectedSite.image.caption}
+                          onChange={(e) =>
+                            updateSite({
+                              image: { ...selectedSite.image!, caption: e.target.value },
+                            })
+                          }
+                          className={styles.input}
+                        />
+                      </div>
+                      <div className={styles.grid2}>
+                        <div className={styles.field}>
+                          <label className={styles.fieldLabel} htmlFor="img-credit">
+                            Photographer / credit (required)
+                          </label>
+                          <input
+                            id="img-credit"
+                            type="text"
+                            value={selectedSite.image.credit}
+                            onChange={(e) =>
+                              updateSite({
+                                image: { ...selectedSite.image!, credit: e.target.value },
+                              })
+                            }
+                            placeholder="Enter photographer or archive name"
+                            className={styles.input}
+                          />
+                        </div>
+                        <div className={styles.field}>
+                          <label className={styles.fieldLabel} htmlFor="img-credit-url">
+                            Credit URL (optional)
+                          </label>
+                          <input
+                            id="img-credit-url"
+                            type="url"
+                            value={selectedSite.image.creditUrl ?? ""}
+                            onChange={(e) =>
+                              updateSite({
+                                image: { ...selectedSite.image!, creditUrl: e.target.value },
+                              })
+                            }
+                            placeholder="https://…"
+                            className={styles.input}
+                          />
+                        </div>
+                      </div>
+                      <div className={styles.grid2}>
+                        <div className={styles.field}>
+                          <label className={styles.fieldLabel} htmlFor="img-licence">
+                            Licence (required)
+                          </label>
+                          <input
+                            id="img-licence"
+                            type="text"
+                            list="licence-presets"
+                            value={selectedSite.image.licence}
+                            onChange={(e) =>
+                              updateSite({
+                                image: { ...selectedSite.image!, licence: e.target.value },
+                              })
+                            }
+                            placeholder="e.g. CC BY-SA 4.0, CC0, Public domain"
+                            className={styles.input}
+                          />
+                          <datalist id="licence-presets">
+                            {LICENCE_PRESETS.map((l) => (
+                              <option key={l} value={l} />
+                            ))}
+                          </datalist>
+                        </div>
+                        <div className={styles.field}>
+                          <label className={styles.fieldLabel} htmlFor="img-licence-url">
+                            Licence URL (optional)
+                          </label>
+                          <input
+                            id="img-licence-url"
+                            type="url"
+                            value={selectedSite.image.licenceUrl ?? ""}
+                            onChange={(e) =>
+                              updateSite({
+                                image: { ...selectedSite.image!, licenceUrl: e.target.value },
+                              })
+                            }
+                            placeholder="https://creativecommons.org/…"
+                            className={styles.input}
+                          />
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className={styles.grid2}>
+                        <div className={styles.field}>
+                          <label className={styles.fieldLabel} htmlFor="doc-label">
+                            Illustration / documentation label
+                          </label>
+                          <input
+                            id="doc-label"
+                            type="text"
+                            value={selectedSite.illustrationDoc?.label ?? ""}
+                            onChange={(e) =>
+                              updateSite({
+                                illustrationDoc: e.target.value
+                                  ? {
+                                      label: e.target.value,
+                                      url: selectedSite.illustrationDoc?.url,
+                                    }
+                                  : undefined,
+                              })
+                            }
+                            className={styles.input}
+                          />
+                        </div>
+                        <div className={styles.field}>
+                          <label className={styles.fieldLabel} htmlFor="doc-url">
+                            Documentation URL
+                          </label>
+                          <input
+                            id="doc-url"
+                            type="url"
+                            value={selectedSite.illustrationDoc?.url ?? ""}
+                            onChange={(e) =>
+                              updateSite({
+                                illustrationDoc: {
+                                  label: selectedSite.illustrationDoc?.label ?? "",
+                                  url: e.target.value,
+                                },
+                              })
+                            }
+                            placeholder="https://…"
+                            className={styles.input}
+                          />
+                        </div>
+                      </div>
+                      <div className={styles.field}>
+                        <label className={styles.fieldLabel} htmlFor="excluded-notice">
+                          Excluded image notice (optional)
+                        </label>
+                        <input
+                          id="excluded-notice"
+                          type="text"
+                          value={selectedSite.excludedImageNotice ?? ""}
+                          onChange={(e) => updateSite({ excludedImageNotice: e.target.value })}
+                          className={styles.input}
+                        />
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* 5. Sources & Citations */}
+            <div className={styles.card}>
+              <div className={styles.sidebarRow}>
+                <h3 className={styles.cardTitle} style={{ border: 0, padding: 0 }}>
+                  5. Sources &amp; Citations ({selectedSite.sources.length})
+                </h3>
+                <div className={styles.inlineRow} style={{ gap: 6 }}>
+                  <button
+                    type="button"
+                    className={styles.ghostButton}
+                    onClick={() => setShowNewSource((v) => !v)}
+                  >
+                    + New bibliography entry
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.secondaryButton}
+                    onClick={() => {
+                      const defaultCode = catalogue.sources[0]?.code;
+                      if (!defaultCode) return;
+                      updateSite({
+                        sources: [...selectedSite.sources, { code: defaultCode, detail: "" }],
+                      });
+                    }}
+                  >
+                    + Attach source
+                  </button>
+                </div>
+              </div>
+
+              {showNewSource ? (
+                <div className={styles.complexBox}>
+                  <p className={styles.complexHeading}>
+                    Quick-create bibliography source &amp; attach
+                  </p>
+                  <div className={styles.grid2}>
+                    <input
+                      type="text"
+                      value={newSrcCode}
+                      onChange={(e) => setNewSrcCode(e.target.value.toUpperCase())}
+                      placeholder="Short code (e.g. WILLIS)"
+                      className={styles.input}
+                    />
+                    <input
+                      type="url"
+                      value={newSrcUrl}
+                      onChange={(e) => setNewSrcUrl(e.target.value)}
+                      placeholder="https://… (optional)"
+                      className={styles.input}
+                    />
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={newSrcCitation}
+                    onChange={(e) => setNewSrcCitation(e.target.value)}
+                    placeholder="Full citation text"
+                    className={styles.textarea}
+                    style={{ minHeight: 60 }}
+                  />
+                  {newSrcError ? <p className={styles.alertError}>{newSrcError}</p> : null}
+                  <div className={styles.inlineRow} style={{ justifyContent: "flex-end" }}>
+                    <button
+                      type="button"
+                      className={styles.ghostButton}
+                      onClick={() => setShowNewSource(false)}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.primaryButton}
+                      onClick={handleCreateInlineSource}
+                    >
+                      Create &amp; attach
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+
+              {selectedSite.sources.map((citation, idx) => (
+                <div key={`${citation.code}-${idx}`} className={styles.citationRow}>
+                  <select
+                    aria-label={`Citation ${idx + 1} source code`}
+                    value={citation.code}
+                    onChange={(e) => {
+                      const next = selectedSite.sources.map((c, i) =>
+                        i === idx ? { ...c, code: e.target.value } : c,
+                      );
+                      updateSite({ sources: next });
+                    }}
+                    className={styles.select}
+                  >
+                    {catalogue.sources.map((ref) => (
+                      <option key={ref.code} value={ref.code}>
+                        {ref.code} — {ref.citation.slice(0, 48)}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    aria-label={`Citation ${idx + 1} page or note`}
+                    value={citation.detail}
+                    onChange={(e) => {
+                      const next = selectedSite.sources.map((c, i) =>
+                        i === idx ? { ...c, detail: e.target.value } : c,
+                      );
+                      updateSite({ sources: next });
+                    }}
+                    placeholder="Page / plate / figure (e.g. pp. 8–10)"
+                    className={styles.input}
+                  />
+                  <button
+                    type="button"
+                    className={styles.dangerButton}
+                    onClick={() =>
+                      updateSite({
+                        sources: selectedSite.sources.filter((_, i) => i !== idx),
+                      })
+                    }
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            {/* 6. Fact-Check & Disclaimers */}
+            <div className={styles.card}>
+              <h3 className={styles.cardTitle}>6. Fact-Check Verdict &amp; Source Disclaimers</h3>
+              <div className={styles.grid2}>
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor="fc-verdict">
+                    Audit verdict
+                  </label>
+                  <select
+                    id="fc-verdict"
+                    value={selectedSite.factCheck.verdict}
+                    onChange={(e) =>
+                      updateFactCheck({ verdict: e.target.value as FactCheckVerdict })
+                    }
+                    className={styles.select}
+                  >
+                    {VERDICT_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor="fc-dating">
+                    Dating &amp; context note
+                  </label>
+                  <input
+                    id="fc-dating"
+                    type="text"
+                    value={selectedSite.factCheck.datingContextNote ?? ""}
+                    onChange={(e) => updateFactCheck({ datingContextNote: e.target.value })}
+                    className={styles.input}
+                  />
+                </div>
+              </div>
+
+              {/* Always expose commissionNote whenever present or Regional so no hidden disclaimer can persist (M16). */}
+              {!isRegional && selectedSite.factCheck.commissionNote ? (
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor="fc-commission-note">
+                    Attribution / commission note (still active on this Gupta-marked site)
+                  </label>
+                  <input
+                    id="fc-commission-note"
+                    type="text"
+                    value={selectedSite.factCheck.commissionNote}
+                    onChange={(e) =>
+                      updateFactCheck({ commissionNote: e.target.value || undefined })
+                    }
+                    className={styles.input}
+                  />
+                </div>
+              ) : null}
+
+              <div className={styles.grid2}>
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor="fc-cat-says">
+                    Error correction — Catalogue states
+                  </label>
+                  <textarea
+                    id="fc-cat-says"
+                    rows={2}
+                    value={selectedSite.factCheck.errorCorrection?.catalogueSays ?? ""}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      const other = selectedSite.factCheck.errorCorrection?.correction ?? "";
+                      updateFactCheck({
+                        errorCorrection:
+                          val || other ? { catalogueSays: val, correction: other } : undefined,
+                      });
+                    }}
+                    className={styles.textarea}
+                    style={{ minHeight: 64 }}
+                  />
+                </div>
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor="fc-correction">
+                    Error correction — Fact-check correction
+                  </label>
+                  <textarea
+                    id="fc-correction"
+                    rows={2}
+                    value={selectedSite.factCheck.errorCorrection?.correction ?? ""}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      const other = selectedSite.factCheck.errorCorrection?.catalogueSays ?? "";
+                      updateFactCheck({
+                        errorCorrection:
+                          val || other ? { catalogueSays: other, correction: val } : undefined,
+                      });
+                    }}
+                    className={styles.textarea}
+                    style={{ minHeight: 64 }}
+                  />
+                </div>
+              </div>
+
+              <div className={styles.grid2}>
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor="fc-extra">
+                    Extra curatorial note
+                  </label>
+                  <textarea
+                    id="fc-extra"
+                    rows={2}
+                    value={selectedSite.factCheck.extraNote ?? ""}
+                    onChange={(e) => updateFactCheck({ extraNote: e.target.value })}
+                    className={styles.textarea}
+                    style={{ minHeight: 64 }}
+                  />
+                </div>
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor="fc-open">
+                    Open verification question
+                  </label>
+                  <textarea
+                    id="fc-open"
+                    rows={2}
+                    value={selectedSite.factCheck.openQuestion ?? ""}
+                    onChange={(e) => updateFactCheck({ openQuestion: e.target.value })}
+                    className={styles.textarea}
+                    style={{ minHeight: 64 }}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {showPreview && selectedSite ? (
+        <SitePreviewModal
+          catalogue={catalogue}
+          entryId={selectedSite.id}
+          previewImageOverrides={previewImageOverrides}
+          onSelectEntry={onSelectSite}
+          onClose={() => setShowPreview(false)}
+        />
+      ) : null}
+
+      {confirmDelete && selectedSite ? (
+        <div className={styles.modalBackdrop} role="dialog" aria-modal="true">
+          <div className={styles.modalCard}>
+            <h3 className={styles.modalTitle}>
+              Delete #{selectedSite.id} {selectedSite.name || "Untitled Site"}?
+            </h3>
+            <p style={{ margin: 0 }}>
+              This removes the site from your draft. When you click{" "}
+              <strong>Save &amp; Publish</strong>, its pin and card will be removed from the live
+              atlas (and can always be restored later from Revisions).
+            </p>
+            <div className={styles.modalFooter}>
+              <button
+                type="button"
+                className={styles.ghostButton}
+                onClick={() => setConfirmDelete(false)}
+              >
+                Cancel
+              </button>
+              <button type="button" className={styles.primaryButton} onClick={handleDeleteSite}>
+                Delete site from draft
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

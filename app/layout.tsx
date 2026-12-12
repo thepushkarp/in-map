@@ -27,7 +27,7 @@ const brahmi = Noto_Sans_Brahmi({
 export const metadata: Metadata = {
   title: "Atlas of the Gupta Age",
   description:
-    "Explore 129 Gupta-period monuments, shrines, rock-cut caves, stupas, pillars and architectural inscriptions across the Indian subcontinent.",
+    "Explore Gupta-period monuments, shrines, rock-cut caves, stupas, pillars and architectural inscriptions across the Indian subcontinent.",
 };
 
 export const viewport: Viewport = {

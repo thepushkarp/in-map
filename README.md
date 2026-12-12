@@ -68,6 +68,17 @@ The initial view and reset button frame all eight countries. The camera has no r
 
 Map labels use dark ink over light fills and light ink over the sea background. Their backgrounds are sampled from the topmost rendered fill after camera movement and surface loading; coastlines use the majority of three samples across each label. Contrast remains correct while context assets are downloading.
 
-## Adding places
+## Adding & editing sites (Curator Studio)
 
-Add an entry to `data/cities.ts`. `state` must match a name in `public/geo/states.geojson`; the tests check this, and that each point lies inside (or within 0.15 degrees of) its state. Markers appear by `tier`: 1 always, 2 from zoom 4.8, 3 from zoom 5.6 (`lib/camera.ts`).
+The canonical catalogue lives in `data/catalogue.json` (with photographs in `public/sites/`). Historians and editors can manage everything — sites, map placement (drag/click pin or Google Maps URL paste), architectural motif icons, Gupta vs. regional badges, historical motives, descriptions, photographs, bibliography sources, sections, and revision restores — at **`/admin`** without editing code.
+
+### Environment setup
+
+Copy `.env.example` to `.env.local`:
+
+- `ADMIN_PASSWORD`: shared passcode for `/admin` login.
+- `ADMIN_SESSION_SECRET`: independent 32+ character signing secret for session cookies and photo staging receipts (required in production).
+- `GITHUB_TOKEN`: fine-grained GitHub Personal Access Token scoped strictly to **Contents: Read and write** on this repository (`GITHUB_OWNER`, `GITHUB_REPO`, `GITHUB_BRANCH` default to `thepushkarp/in-map` on `main`).
+- `APP_ORIGIN` (optional): canonical production origin for strict CSRF origin checking.
+
+In **local development** (when `GITHUB_TOKEN` is unset), `/admin` reads and writes `data/catalogue.json` and `public/sites/` directly on disk and saves revision snapshots in `.cache/admin-revisions/`. In **production** (Vercel), `/admin` commits atomically to GitHub via the Git Data API and immediately revalidates the live catalogue cache while Vercel triggers an automatic rebuild. For multi-instance brute-force protection on `/api/admin/auth/login` in production, pair with a Vercel Firewall rate-limiting rule.

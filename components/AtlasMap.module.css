@@ -388,6 +388,25 @@
   background: var(--kaolin);
 }
 
+.settingLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  margin-top: 4px;
+  padding: 6px 4px;
+  border-top: 1px solid color-mix(in srgb, var(--lamp-black) 16%, transparent);
+  color: var(--lapis);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.settingLink:hover {
+  background: color-mix(in srgb, var(--hartal) 22%, var(--kaolin));
+}
+
 .creditsKey,
 .creditsIconKey {
   display: grid;

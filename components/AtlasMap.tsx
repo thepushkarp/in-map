@@ -12,16 +12,15 @@ import {
   type MapRef,
   type ViewStateChangeEvent,
 } from "@vis.gl/react-maplibre";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import stateLabelData from "@/public/geo/state-labels.json";
 import countryLabelData from "@/public/geo/country-labels.json";
 import {
-  GROUP_BY_ENTRY_ID,
-  SITES,
-  SITES_BY_ID,
+  deriveCatalogue,
+  type CatalogueDocument,
   type CatalogueEntry,
-} from "@/data/sites";
+} from "@/lib/catalogue";
 import {
   CLUSTER_MAX_EXPANSION_ZOOM,
   MAX_ZOOM,
@@ -44,11 +43,11 @@ import {
 import {
   CATEGORY_LABEL,
   SITE_CATEGORIES,
+  createCountLabelImage,
   createSiteMarkerImage,
   type MarkerVariant,
   type SiteCategory,
 } from "@/lib/site-icons";
-import { createCountLabelImage } from "@/lib/sites-geo";
 import { RandomSiteDeck } from "@/lib/random-site";
 import { SCALE_WIDTH_PX, scaleLabel } from "@/lib/scale";
 import { webglAvailable } from "@/lib/webgl";
@@ -72,10 +71,6 @@ const COUNTRY_LABELS = (
   ...country,
   coordinates: COUNTRY_LABEL_OVERRIDES[country.name] ?? country.coordinates,
 }));
-
-const SITE_INDEX_BY_ID = new globalThis.Map<string, number>(
-  SITES.map((site, index) => [site.id, index]),
-);
 
 /** How long the map may take to start before it is declared failed; slow connections need several seconds. */
 const LOAD_TIMEOUT_MS = 30_000;
@@ -184,19 +179,39 @@ type HoverTip = {
   subtitle?: string;
 };
 
-export default function AtlasMap() {
+type AtlasMapProps = {
+  catalogue: CatalogueDocument;
+  versionHash: string;
+};
+
+export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
+  const router = useRouter();
   const searchParams = useSearchParams();
+  const derived = useMemo(() => deriveCatalogue(catalogue), [catalogue]);
+  const {
+    sites,
+    sitesById,
+    siteIndexById,
+    sectionsById,
+    sourcesByCode,
+    siteGroups,
+    groupByEntryId,
+    groupTabLabels,
+    sitesGeoJson,
+  } = derived;
+
   const siteId = searchParams.get("site");
-  const selected = siteId ? (SITES_BY_ID.get(siteId) ?? null) : null;
-  const selectedGroup = selected ? (GROUP_BY_ENTRY_ID.get(selected.id) ?? null) : null;
+  const selected = siteId ? (sitesById.get(siteId) ?? null) : null;
+  const selectedGroup = selected ? (groupByEntryId.get(selected.id) ?? null) : null;
+  const selectedIndex = selected ? (siteIndexById.get(selected.id) ?? 0) : -1;
 
   const siblings = useMemo<readonly CatalogueEntry[]>(() => {
     if (!selected) return [];
     if (!selectedGroup) return [selected];
     return selectedGroup.entryIds
-      .map((id) => SITES_BY_ID.get(id))
+      .map((id) => sitesById.get(id))
       .filter((item): item is CatalogueEntry => Boolean(item));
-  }, [selected, selectedGroup]);
+  }, [selected, selectedGroup, sitesById]);
 
   const groupLabel = selected ? (selectedGroup?.label ?? null) : null;
 
@@ -218,10 +233,12 @@ export default function AtlasMap() {
   const settingsTitleId = useId();
   const settingsPopoverId = useId();
   const hoveredState = useRef<number | null>(null);
-  const revealed = useRef(false);
+  // Scope map lifecycle tracking to the actual MapLibre instance so Next.js <Activity> hide/show
+  // cleanly re-initializes icons, sources, and filters when @vis.gl/react-maplibre recreates the map.
+  const revealedMapRef = useRef<MapLibreMap | null>(null);
+  const seededMapRef = useRef<MapLibreMap | null>(null);
   const loadedSources = useRef(new Set<string>());
   const registeredIcons = useRef(new Set<string>());
-  const iconsSeeded = useRef(false);
   const randomDeckRef = useRef<RandomSiteDeck | null>(null);
   const nextFocusResetZoom = useRef(false);
   const keepControlFocusRef = useRef(false);
@@ -231,6 +248,9 @@ export default function AtlasMap() {
   const selectedGroupIdRef = useRef<string>(selectedGroup?.id ?? "");
   const showModernBordersRef = useRef(showModernBorders);
   const activePopoverRef = useRef(activePopover);
+  const sitesGeoJsonRef = useRef(sitesGeoJson);
+  const siteCountRef = useRef(sites.length);
+  const versionHashRef = useRef(versionHash);
   useEffect(() => {
     selectedRef.current = selected;
     selectedGroupIdRef.current = selectedGroup?.id ?? "";
@@ -242,6 +262,16 @@ export default function AtlasMap() {
     activePopoverRef.current = activePopover;
     if (activePopover === "settings") settingsCloseRef.current?.focus();
   }, [activePopover]);
+  useEffect(() => {
+    sitesGeoJsonRef.current = sitesGeoJson;
+    siteCountRef.current = sites.length;
+  }, [sitesGeoJson, sites.length]);
+  useEffect(() => {
+    versionHashRef.current = versionHash;
+  }, [versionHash]);
+  useEffect(() => {
+    randomDeckRef.current = new RandomSiteDeck(siteGroups);
+  }, [siteGroups]);
 
   const [failure, setFailure] = useState<MapFailureReason | null>(() =>
     webglAvailable() ? null : "webgl",
@@ -249,11 +279,72 @@ export default function AtlasMap() {
 
   useEffect(() => {
     if (failure) return;
+    // Reset per-instance lifecycle tracking on mount / Activity reactivation so a newly created
+    // MapLibre instance never inherits stale readiness from a previously destroyed instance.
+    revealedMapRef.current = null;
+    seededMapRef.current = null;
+    loadedSources.current = new Set<string>();
     const timer = window.setTimeout(() => {
-      if (!revealed.current) setFailure("load");
+      if (!revealedMapRef.current) setFailure("load");
     }, LOAD_TIMEOUT_MS);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      revealedMapRef.current = null;
+      seededMapRef.current = null;
+      loadedSources.current = new Set<string>();
+    };
   }, [failure]);
+
+  // Stay in sync when the historian publishes updates in another tab or returns from /admin
+  // (including same-tab Next.js Link / Activity reactivation).
+  useEffect(() => {
+    let active = true;
+    let channel: BroadcastChannel | null = null;
+    if (typeof BroadcastChannel !== "undefined") {
+      channel = new BroadcastChannel("in-map-catalogue");
+      channel.onmessage = (event) => {
+        if (event.data?.type === "published") {
+          router.refresh();
+        }
+      };
+    }
+
+    const checkVersion = async () => {
+      if (!active || document.visibilityState !== "visible") return;
+      mapRef.current?.getMap()?.resize();
+      try {
+        const res = await fetch("/api/catalogue-version", { cache: "no-store" });
+        if (!res.ok || !active) return;
+        const data = (await res.json()) as { versionHash?: string; degraded?: boolean };
+        if (!active || data.degraded) return;
+        if (data.versionHash && data.versionHash !== versionHashRef.current) {
+          router.refresh();
+        }
+      } catch {
+        // ignore transient network failures
+      }
+    };
+
+    // Immediate freshness check when mounting or reactivating from hidden Activity state.
+    try {
+      const lastPublished = window.sessionStorage.getItem("in-map:last-published");
+      if (lastPublished) {
+        window.sessionStorage.removeItem("in-map:last-published");
+        router.refresh();
+      } else {
+        void checkVersion();
+      }
+    } catch {
+      void checkVersion();
+    }
+
+    document.addEventListener("visibilitychange", checkVersion);
+    return () => {
+      active = false;
+      channel?.close();
+      document.removeEventListener("visibilitychange", checkVersion);
+    };
+  }, [router]);
 
   const onMapError = useCallback((event: ErrorEvent) => {
     console.error("[atlas] map error:", event.error);
@@ -295,27 +386,27 @@ export default function AtlasMap() {
   }, []);
 
   const openRandomSite = useCallback(() => {
-    if (!randomDeckRef.current) randomDeckRef.current = new RandomSiteDeck();
+    if (!randomDeckRef.current) randomDeckRef.current = new RandomSiteDeck(siteGroups);
     const nextId = randomDeckRef.current.nextEntryId(selectedGroupIdRef.current || null);
     if (!nextId) return;
-    const entry = SITES_BY_ID.get(nextId);
+    const entry = sitesById.get(nextId);
     setActivePopover(null);
     nextFocusResetZoom.current = true;
     keepControlFocusRef.current = true;
     if (entry) setLiveStatus(`Opened random site: ${entry.name}`);
     select(nextId);
-  }, [select]);
+  }, [select, siteGroups, sitesById]);
 
   const stepEntry = useCallback(
     (delta: -1 | 1) => {
-      if (SITES.length === 0) return;
+      if (sites.length === 0) return;
       const current = selectedRef.current;
-      const currentIndex = current ? (SITE_INDEX_BY_ID.get(current.id) ?? 0) : 0;
-      const nextIndex = (currentIndex + delta + SITES.length) % SITES.length;
-      const nextEntry = SITES[nextIndex];
+      const currentIndex = current ? (siteIndexById.get(current.id) ?? 0) : 0;
+      const nextIndex = (currentIndex + delta + sites.length) % sites.length;
+      const nextEntry = sites[nextIndex];
       if (nextEntry) select(nextEntry.id);
     },
-    [select],
+    [select, siteIndexById, sites],
   );
 
   const onPrevEntry = useCallback(() => stepEntry(-1), [stepEntry]);
@@ -364,6 +455,27 @@ export default function AtlasMap() {
       hoveredState.current = null;
     }
   }, []);
+
+  // Push live catalogue GeoJSON into MapLibre whenever the source is ready or data changes.
+  const applySitesGeoJson = useCallback((geoJson: typeof sitesGeoJson) => {
+    const map = mapRef.current?.getMap();
+    if (!map) return;
+    const source = map.getSource(SITES_SOURCE) as GeoJSONSource | undefined;
+    source?.setData(geoJson);
+  }, []);
+
+  useEffect(() => {
+    applySitesGeoJson(sitesGeoJson);
+  }, [sitesGeoJson, applySitesGeoJson]);
+
+  // Clear `?site=` if a previously open site was deleted in a live update.
+  useEffect(() => {
+    if (siteId && !sitesById.has(siteId)) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("site");
+      window.history.replaceState(null, "", url);
+    }
+  }, [siteId, sitesById]);
 
   useEffect(() => {
     applySelectionFilter(selectedGroup?.id ?? "");
@@ -439,12 +551,13 @@ export default function AtlasMap() {
   }, []);
 
   // Register crisp 2× canvas icons for cluster counts (`count-light-<n>`) and Ajanta site
-  // category badges (`site-<category>-<gupta|regional|selected>-<count>`) before first paint,
+  // category badges (`site-<category>-<gupta|regional|selected>-<count>`) per MapLibre instance,
   // then re-render once Anek Latin loads so embedded numerals use the webfont.
   const ensureMapIcons = useCallback(() => {
     const map = mapRef.current?.getMap();
-    if (!map || iconsSeeded.current) return;
-    iconsSeeded.current = true;
+    if (!map || seededMapRef.current === map) return;
+    seededMapRef.current = map;
+    registeredIcons.current = new Set<string>();
 
     const addMapIcon = (id: string) => {
       const countMatch = id.match(/^count-(light|dark)-(.+)$/);
@@ -471,7 +584,8 @@ export default function AtlasMap() {
       }
     };
 
-    for (let n = 2; n <= 129; n++) addMapIcon(`count-light-${n}`);
+    const maxPreseed = Math.max(129, siteCountRef.current);
+    for (let n = 2; n <= maxPreseed; n++) addMapIcon(`count-light-${n}`);
     for (const { id: category } of SITE_CATEGORIES) {
       for (const variant of MARKER_VARIANTS) {
         for (const count of PRESEED_ENTRY_COUNTS) {
@@ -485,16 +599,23 @@ export default function AtlasMap() {
     });
 
     document.fonts.ready.then(() => {
+      if (seededMapRef.current !== map || mapRef.current?.getMap() !== map) return;
       for (const id of registeredIcons.current) addMapIcon(id);
       syncLabelContrast();
     });
   }, [syncLabelContrast]);
 
   const onMapLoad = useCallback(() => {
+    const map = mapRef.current?.getMap();
+    if (map && revealedMapRef.current !== map) {
+      loadedSources.current = new Set<string>();
+    }
     ensureMapIcons();
+    applySitesGeoJson(sitesGeoJsonRef.current);
     applyModernBorderVisibility(showModernBordersRef.current);
     applySelectionFilter(selectedGroupIdRef.current);
-  }, [ensureMapIcons, applyModernBorderVisibility, applySelectionFilter]);
+    map?.resize();
+  }, [ensureMapIcons, applySitesGeoJson, applyModernBorderVisibility, applySelectionFilter]);
 
   const onMove = useCallback(
     (event: ViewStateChangeEvent) => {
@@ -509,19 +630,28 @@ export default function AtlasMap() {
   const onSourceData = useCallback(
     (event: MapSourceDataEvent) => {
       if (event.isSourceLoaded && SURFACE_SOURCES.includes(event.sourceId)) syncLabelContrast();
-      if (revealed.current || !event.isSourceLoaded || !STARTUP_SOURCES.includes(event.sourceId)) return;
+      const map = event.target;
+      if (revealedMapRef.current === map || !event.isSourceLoaded || !STARTUP_SOURCES.includes(event.sourceId)) return;
       loadedSources.current.add(event.sourceId);
       if (loadedSources.current.size < STARTUP_SOURCES.length) return;
-      revealed.current = true;
-      const map = event.target;
+      revealedMapRef.current = map;
 
       syncZoom(map.getZoom());
       syncScale(map.getCenter().lat, map.getZoom());
+      applySitesGeoJson(sitesGeoJsonRef.current);
       applyModernBorderVisibility(showModernBordersRef.current);
       applySelectionFilter(selectedGroupIdRef.current);
       if (selectedRef.current?.coordinates) focusSite(selectedRef.current);
     },
-    [syncZoom, syncScale, focusSite, syncLabelContrast, applyModernBorderVisibility, applySelectionFilter],
+    [
+      syncZoom,
+      syncScale,
+      focusSite,
+      syncLabelContrast,
+      applySitesGeoJson,
+      applyModernBorderVisibility,
+      applySelectionFilter,
+    ],
   );
 
   const setHover = useCallback((event: MapEvent, id: number | null) => {
@@ -830,6 +960,10 @@ export default function AtlasMap() {
                     <span className={styles.switchThumb} />
                   </span>
                 </button>
+                <a href="/admin" className={styles.settingLink}>
+                  <span>Curator studio</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
               </div>
             </div>
           ) : null}
@@ -865,6 +999,11 @@ export default function AtlasMap() {
         entry={selected}
         siblings={siblings}
         groupLabel={groupLabel}
+        currentIndex={selectedIndex}
+        totalSites={sites.length}
+        sectionsById={sectionsById}
+        sourcesByCode={sourcesByCode}
+        groupTabLabels={groupTabLabels}
         preserveFocusRef={keepControlFocusRef}
         onSelectEntry={select}
         onPrevEntry={onPrevEntry}

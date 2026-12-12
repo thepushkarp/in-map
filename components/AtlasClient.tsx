@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { Suspense } from "react";
+import type { CatalogueDocument } from "@/lib/catalogue";
 
 function MapLoading() {
   return (
@@ -15,11 +16,16 @@ function MapLoading() {
 // initial page. `ssr: false` is only allowed in a Client Component, hence this wrapper.
 const AtlasMap = dynamic(() => import("./AtlasMap"), { ssr: false, loading: MapLoading });
 
-export default function AtlasClient() {
+type Props = {
+  initialCatalogue: CatalogueDocument;
+  versionHash: string;
+};
+
+export default function AtlasClient({ initialCatalogue, versionHash }: Props) {
   // AtlasMap reads the URL (`?site=`); during prerender that suspends up to this boundary.
   return (
     <Suspense fallback={<MapLoading />}>
-      <AtlasMap />
+      <AtlasMap catalogue={initialCatalogue} versionHash={versionHash} />
     </Suspense>
   );
 }

@@ -11,6 +11,7 @@ import {
   hasDisclaimer,
 } from "../data/sites";
 import { SOURCES, SOURCES_BY_CODE } from "../data/sources";
+import { extractSiteImageFilename } from "../lib/catalogue-validation";
 import { REGION_BOUNDS } from "../lib/camera";
 import { RandomSiteDeck } from "../lib/random-site";
 import {
@@ -115,8 +116,9 @@ describe("Gupta catalogue data", () => {
 
     for (const entry of withImages) {
       const img = entry.image!;
-      expect(img.src).toBe(`/sites/${entry.id}.jpg`);
-      expect(existsSync(join(PUBLIC_SITES_DIR, `${entry.id}.jpg`))).toBe(true);
+      const filename = extractSiteImageFilename(img.src);
+      expect(filename, `${entry.id}: unsafe image path "${img.src}"`).not.toBeNull();
+      expect(existsSync(join(PUBLIC_SITES_DIR, filename!))).toBe(true);
       expect(img.credit.length).toBeGreaterThan(0);
       expect(img.licence.length).toBeGreaterThan(0);
       expect(img.licence).not.toMatch(/\b(NC|ND)\b/);
@@ -228,7 +230,7 @@ describe("Gupta catalogue data", () => {
     };
 
     for (const group of SITE_GROUPS) {
-      const cat = categoryForGroup(group.entryIds[0]);
+      const cat = categoryForGroup(group);
       expect(validIds.has(cat)).toBe(true);
       counts[cat]++;
     }
@@ -259,14 +261,14 @@ describe("Gupta catalogue data", () => {
     expect(geoCounts).toEqual(counts);
 
     for (const entry of SITES) {
-      expect(hasExplicitEntryCategory(entry.id), `missing explicit category for #${entry.id}`).toBe(true);
-      expect(validIds.has(categoryForEntry(entry.id))).toBe(true);
+      expect(hasExplicitEntryCategory(entry), `missing explicit category for #${entry.id}`).toBe(true);
+      expect(validIds.has(categoryForEntry(entry))).toBe(true);
     }
-    expect(categoryForEntry("001")).toBe("temple");
-    expect(categoryForEntry("023")).toBe("cave");
-    expect(categoryForEntry("026")).toBe("pillar");
-    expect(categoryForEntry("030")).toBe("pillar");
-    expect(categoryForEntry("092")).toBe("temple");
-    expect(categoryForEntry("120")).toBe("inscription");
+    expect(categoryForEntry(SITES_BY_ID.get("001")!)).toBe("temple");
+    expect(categoryForEntry(SITES_BY_ID.get("023")!)).toBe("cave");
+    expect(categoryForEntry(SITES_BY_ID.get("026")!)).toBe("pillar");
+    expect(categoryForEntry(SITES_BY_ID.get("030")!)).toBe("pillar");
+    expect(categoryForEntry(SITES_BY_ID.get("092")!)).toBe("temple");
+    expect(categoryForEntry(SITES_BY_ID.get("120")!)).toBe("inscription");
   });
 });

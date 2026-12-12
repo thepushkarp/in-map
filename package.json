@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "bun scripts/copy-maplibre-worker.ts",
+    "predev": "bun scripts/copy-maplibre-worker.ts && bun scripts/manifest-media.ts",
     "dev": "next dev",
-    "prebuild": "bun scripts/copy-maplibre-worker.ts",
+    "prebuild": "bun scripts/copy-maplibre-worker.ts && bun scripts/manifest-media.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

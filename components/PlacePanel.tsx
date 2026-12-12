@@ -12,13 +12,11 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import {
-  GROUP_TAB_LABELS,
-  SECTIONS_BY_ID,
-  SITES,
   hasDisclaimer,
   type CatalogueEntry,
-} from "@/data/sites";
-import { SOURCES_BY_CODE } from "@/data/sources";
+  type SectionInfo,
+  type SourceReference,
+} from "@/lib/catalogue";
 import { isDesktopWidth } from "@/lib/camera";
 import {
   DEFAULT_SHEET_PERCENT,
@@ -51,6 +49,13 @@ type Props = {
   siblings: readonly CatalogueEntry[];
   /** Label for the shared complex when `siblings.length > 1`. */
   groupLabel: string | null;
+  /** Zero-based position of `entry` in the live catalogue array. */
+  currentIndex: number;
+  /** Total number of entries in the live catalogue. */
+  totalSites: number;
+  sectionsById: ReadonlyMap<number, SectionInfo>;
+  sourcesByCode: ReadonlyMap<string, SourceReference>;
+  groupTabLabels: Readonly<Record<string, string>>;
   /** When true on entry change (e.g. rolling Visit a random site), keep keyboard focus on the trigger button. */
   preserveFocusRef?: MutableRefObject<boolean>;
   onSelectEntry: (id: string) => void;
@@ -92,6 +97,11 @@ export default function PlacePanel({
   entry,
   siblings,
   groupLabel,
+  currentIndex,
+  totalSites,
+  sectionsById,
+  sourcesByCode,
+  groupTabLabels,
   preserveFocusRef,
   onSelectEntry,
   onPrevEntry,
@@ -109,13 +119,21 @@ export default function PlacePanel({
   const [shown, setShown] = useState(entry);
   const [shownSiblings, setShownSiblings] = useState(siblings);
   const [shownGroupLabel, setShownGroupLabel] = useState(groupLabel);
+  const [shownIndex, setShownIndex] = useState(currentIndex);
   const [wasOpen, setWasOpen] = useState(entry !== null);
   const [sheetPercent, setSheetPercent] = useState(DEFAULT_SHEET_PERCENT);
 
-  if (entry && entry !== shown) {
+  if (
+    entry &&
+    (entry !== shown ||
+      siblings !== shownSiblings ||
+      groupLabel !== shownGroupLabel ||
+      currentIndex !== shownIndex)
+  ) {
     setShown(entry);
     setShownSiblings(siblings);
     setShownGroupLabel(groupLabel);
+    setShownIndex(currentIndex);
   }
   if (entry !== null && !wasOpen) {
     setWasOpen(true);
@@ -323,7 +341,7 @@ export default function PlacePanel({
     }
   }, [entry, preserveFocusRef]);
 
-  const section = shown ? SECTIONS_BY_ID.get(shown.section) : null;
+  const section = shown ? sectionsById.get(shown.section) : null;
   const showDisclaimer = shown ? hasDisclaimer(shown) : false;
   const tone = shown ? disclaimerTone(shown) : "minor";
 
@@ -340,8 +358,9 @@ export default function PlacePanel({
   const mapsUrl = shown?.coordinates
     ? `https://www.google.com/maps/search/?api=1&query=${shown.coordinates[1]},${shown.coordinates[0]}`
     : null;
-  const entryCategory = shown ? categoryForEntry(shown.id) : null;
+  const entryCategory = shown ? categoryForEntry(shown) : null;
   const entryVariant = shown?.factCheck.commissionLabel ? "regional" : "gupta";
+  const displayOrdinal = shownIndex >= 0 ? shownIndex + 1 : 1;
 
   return (
     <section
@@ -379,7 +398,9 @@ export default function PlacePanel({
               <button type="button" className={styles.iconButton} onClick={onPrevEntry} aria-label="Previous site">
                 <span aria-hidden="true">←</span>
               </button>
-              <span className={styles.position}>{shown.id} / {SITES.length}</span>
+              <span className={styles.position}>
+                {String(displayOrdinal).padStart(3, "0")} / {totalSites}
+              </span>
               <button type="button" className={styles.iconButton} onClick={onNextEntry} aria-label="Next site">
                 <span aria-hidden="true">→</span>
               </button>
@@ -462,7 +483,7 @@ export default function PlacePanel({
                         aria-current={sib.id === shown.id ? "true" : undefined}
                         onClick={() => onSelectEntry(sib.id)}
                       >
-                        {GROUP_TAB_LABELS[sib.id] ?? sib.name}
+                        {groupTabLabels[sib.id] ?? sib.name}
                       </button>
                     </li>
                   ))}
@@ -479,6 +500,9 @@ export default function PlacePanel({
                   height={shown.image.height}
                   sizes="(max-width: 859px) 100vw, 340px"
                   loading="eager"
+                  unoptimized={
+                    shown.image.src.startsWith("/api/media/") || shown.image.src.startsWith("blob:")
+                  }
                   className={styles.photo}
                 />
                 <figcaption className={styles.figcaption}>
@@ -526,6 +550,12 @@ export default function PlacePanel({
                 <dt>Patron or builder</dt>
                 <dd>{shown.patron}</dd>
               </div>
+              {shown.motive?.trim() ? (
+                <div>
+                  <dt>Motive</dt>
+                  <dd>{shown.motive}</dd>
+                </div>
+              ) : null}
             </dl>
 
             <p className={styles.body}>{shown.description}</p>
@@ -552,7 +582,7 @@ export default function PlacePanel({
               </div>
               <ul className={styles.sourceList}>
                 {shown.sources.map((src, idx) => {
-                  const ref = SOURCES_BY_CODE.get(src.code);
+                  const ref = sourcesByCode.get(src.code);
                   // Keep the footprint citation readable while using Google Maps for map links.
                   const citationUrl = ref?.url?.startsWith("https://www.openstreetmap.org/") ? null : ref?.url;
                   return (

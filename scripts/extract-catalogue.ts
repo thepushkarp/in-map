@@ -941,6 +941,17 @@ function shortTabLabel(entry: RawEntry, groupLabel: string): string {
 }
 
 function main() {
+  console.error(
+    "scripts/extract-catalogue.ts is retired as a direct writer.\n" +
+      "Curated sites, sources, motifs, and uploaded photos now live in data/catalogue.json and public/sites/,\n" +
+      "and data/sites.ts / data/sources.ts are thin adapters over data/catalogue.json.\n" +
+      "Use /admin (Curator Studio) for edits instead of overwriting the canonical catalogue from the legacy PDF.",
+  );
+  process.exit(1);
+}
+
+// Legacy extraction body retained for historical provenance reference only.
+export function _legacyExtractFromPdf(): void {
   console.log("Extracting hyperlinks via qpdf...");
   const linksByPage = extractLinksByPage();
 
