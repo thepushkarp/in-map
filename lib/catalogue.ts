@@ -139,6 +139,8 @@ export type SiteGroup = {
   category: SiteCategory;
   /** True when every entry at this point is flagged as a non-Gupta commission. */
   isNonGupta: boolean;
+  /** Number of entries at this point flagged as regional / later commissions. */
+  regionalCount: number;
   /** True when every entry at this point marks an approximate locality. */
   isApproximate: boolean;
   hasError: boolean;
@@ -151,6 +153,7 @@ export type SitePointProperties = {
   label: string;
   category: SiteCategory;
   entryCount: number;
+  regionalCount: number;
   isNonGupta: boolean;
   isApproximate: boolean;
   hasError: boolean;
@@ -212,6 +215,7 @@ export function buildSitesGeoJson(
         label: group.label,
         category: group.category,
         entryCount: group.entryIds.length,
+        regionalCount: group.regionalCount,
         isNonGupta: group.isNonGupta,
         isApproximate: group.isApproximate,
         hasError: group.hasError,
@@ -261,6 +265,7 @@ export function deriveCatalogue(doc: CatalogueDocument): DerivedCatalogue {
       entryIds: items.map((i) => i.id),
       category,
       isNonGupta: items.every((i) => Boolean(i.factCheck.commissionLabel)),
+      regionalCount: items.filter((i) => Boolean(i.factCheck.commissionLabel)).length,
       isApproximate: items.every((i) => Boolean(i.approximateLocation)),
       hasError: items.some((i) => i.factCheck.verdict === "error"),
       isUnesco: items.some((i) => i.section === 1),

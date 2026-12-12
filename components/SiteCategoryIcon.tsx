@@ -22,10 +22,10 @@ export default function SiteCategoryIcon({
 }: Props) {
   const glyph = CATEGORY_GLYPH_PATHS[category];
   const isHollow = category === "inscription";
-  const accent = variant === "regional" ? "var(--lapis-river)" : "var(--geru)";
-  const discFill = isHollow ? "var(--kaolin)" : accent;
-  const discStroke = isHollow ? accent : "var(--kaolin)";
-  const glyphColor = isHollow ? accent : "var(--kaolin)";
+  const accent = variant === "regional" ? "var(--regional)" : "var(--geru)";
+  const discFill = isHollow ? "var(--paper)" : accent;
+  const discStroke = isHollow ? accent : "var(--paper)";
+  const glyphColor = isHollow ? accent : "var(--paper)";
   const label = CATEGORY_LABEL[category];
 
   return (
@@ -47,7 +47,17 @@ export default function SiteCategoryIcon({
         stroke={discStroke}
         strokeWidth={isHollow ? "1.8" : "1.15"}
       />
-      <g transform="translate(4.56 4.56) scale(0.62)">
+      {variant === "regional" && !isHollow ? (
+        <path
+          d="M 5.6 18.2 A 9 9 0 0 0 18.4 18.2"
+          fill="none"
+          stroke="var(--paper)"
+          strokeOpacity="0.78"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />
+      ) : null}
+      <g transform="translate(3.84 3.84) scale(0.68)">
         {glyph.fillPaths.map((d, idx) => (
           <path key={`f-${idx}`} d={d} fill={glyphColor} />
         ))}

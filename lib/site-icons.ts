@@ -38,37 +38,37 @@ export const CATEGORY_GLYPH_PATHS: Readonly<
   // Stepped shikhara temple over a sanctuary base with a centered portal cutout
   temple: {
     fillPaths: [
-      "M12 3.5 L15.5 7.5 H14.3 L16.8 11 H15.5 L18 14.2 V19.2 H6 V14.2 L8.5 11 H7.2 L9.7 7.5 H8.5 Z",
-      "M4.5 19.2 H19.5 V20.8 H4.5 Z",
+      "M12 3.2 L15.7 7.4 H14.4 L17 11 H15.6 L18.2 14.3 V19.4 H5.8 V14.3 L8.4 11 H7 L9.6 7.4 H8.3 Z",
+      "M4.2 19.4 H19.8 V21 H4.2 Z",
     ],
-    cutoutPaths: ["M10.2 19.2 V15.1 C10.2 14.1 11 13.4 12 13.4 C13 13.4 13.8 14.1 13.8 15.1 V19.2 Z"],
+    cutoutPaths: ["M10.1 19.4 V15.1 C10.1 14 10.95 13.3 12 13.3 C13.05 13.3 13.9 14 13.9 15.1 V19.4 Z"],
   },
   // Rock-cut cliff arch with horseshoe chaitya cave portal cut out
   cave: {
     fillPaths: [
-      "M4.5 19.6 V13.2 C4.5 7.6 7.8 4.4 12 4.4 C16.2 4.4 19.5 7.6 19.5 13.2 V19.6 Z",
+      "M4.2 19.8 V13 C4.2 7.2 7.6 4 12 4 C16.4 4 19.8 7.2 19.8 13 V19.8 Z",
     ],
     cutoutPaths: [
-      "M8.4 19.6 V14.4 C8.4 11.4 9.9 9.2 12 9.2 C14.1 9.2 15.6 11.4 15.6 14.4 V19.6 Z",
+      "M8.2 19.8 V14.3 C8.2 11.2 9.8 9 12 9 C14.2 9 15.8 11.2 15.8 14.3 V19.8 Z",
     ],
   },
-  // Inscribed stone/copperplate tablet (drawn as stroked frame + script lines on ivory ground)
+  // Inscribed stone/copperplate tablet (stroked frame + script lines on warm paper ground)
   inscription: {
     fillPaths: [],
     strokePaths: [
-      "M6.4 5.2 H17.6 V18.8 H6.4 Z",
-      "M9 9.2 H15",
-      "M9 12.2 H15",
-      "M9 15.2 H13.2",
+      "M6.1 4.9 H17.9 V19.1 H6.1 Z",
+      "M8.8 9 H15.2",
+      "M8.8 12.1 H15.2",
+      "M8.8 15.2 H13.4",
     ],
   },
   // Excavated mound / stepped stupa-terrace silhouette covering stupas, monasteries, pillars, and urban ruins
   archaeological_site: {
     fillPaths: [
-      "M11.3 4.2 H12.7 V7.4 H11.3 Z",
-      "M9.4 7.2 H14.6 V9.3 H9.4 Z",
-      "M5.6 17.6 C5.6 12.6 8.3 9.2 12 9.2 C15.7 9.2 18.4 12.6 18.4 17.6 Z",
-      "M4.2 17.6 H19.8 V19.8 H4.2 Z",
+      "M11.2 3.8 H12.8 V7.2 H11.2 Z",
+      "M9.1 7 H14.9 V9.2 H9.1 Z",
+      "M5.2 17.8 C5.2 12.4 8.1 9 12 9 C15.9 9 18.8 12.4 18.8 17.8 Z",
+      "M3.8 17.8 H20.2 V20 H3.8 Z",
     ],
   },
 };
@@ -87,10 +87,11 @@ function resolveCanvasUiFont(): string {
 export type MarkerVariant = "gupta" | "regional" | "selected_gupta" | "selected_regional";
 
 /**
- * Renders a 2× Retina cartographic site marker onto an offscreen canvas for MapLibre.
- * - Compact disc with crisp silhouette for Temple, Cave, Archaeological site; hollow ivory disc for Inscription.
- * - Selected state preserves the site silhouette and colour inside a thin halo in muted red.
- * - Multi-entry complexes (`entryCount > 1`) wear a compact top-right count badge.
+ * Renders a 2× Retina engraved-pigment site impression onto an offscreen canvas for MapLibre.
+ * - Gupta-period: burnt vermilion `#9F3C24` disc with warm paper `#FCF7EA` silhouette.
+ * - Regional / later: deep mineral slate `#40566B` disc with a subtle lower brass/paper rim cue.
+ * - Inscription: hollow paper disc with coloured tablet silhouette and 1.8px rim.
+ * - Selected state: crisp static `#A33E42` madder-red ring separated by a 3px paper gap.
  */
 export function createSiteMarkerImage(
   category: SiteCategory,
@@ -104,7 +105,7 @@ export function createSiteMarkerImage(
   const isComplex = entryCount > 1;
   const isHollow = category === "inscription";
 
-  const cssSize = 38;
+  const cssSize = 44;
   const scale = 2;
   const px = cssSize * scale;
   const canvas = document.createElement("canvas");
@@ -117,31 +118,31 @@ export function createSiteMarkerImage(
 
   const cx = cssSize / 2;
   const cy = cssSize / 2;
-  const radius = isSelected ? 10.6 : isComplex ? 10.2 : 9.0;
+  const radius = isSelected ? 11.2 : isComplex ? 10.8 : 9.8;
 
-  const accent = isRegional ? PALETTE.lapisRiver : PALETTE.geru;
-  const discFill = isHollow ? PALETTE.kaolin : accent;
-  const discStroke = isHollow ? accent : PALETTE.kaolin;
-  const glyphColor = isHollow ? accent : PALETTE.kaolin;
+  const accent = isRegional ? PALETTE.regional : PALETTE.geru;
+  const discFill = isHollow ? PALETTE.paper : accent;
+  const discStroke = isHollow ? accent : PALETTE.paper;
+  const glyphColor = isHollow ? accent : PALETTE.paper;
 
-  // Soft ground shadow
+  // Quiet paper-impression ground shadow (ink at 12%)
   ctx.save();
   ctx.beginPath();
-  ctx.arc(cx, cy + 0.5, radius + 1.0, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(30, 27, 24, 0.2)";
+  ctx.arc(cx, cy + 0.75, radius + 1.0, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(40, 36, 31, 0.14)";
   ctx.fill();
   ctx.restore();
 
-  // Thin halo in muted red for the selected site so it stands out without losing its silhouette
+  // Static muted madder-red selection ring separated from the disc by a crisp 3px paper gap
   if (isSelected) {
     ctx.save();
     ctx.beginPath();
-    ctx.arc(cx, cy, radius + 4.2, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(168, 66, 54, 0.16)";
+    ctx.arc(cx, cy, radius + 4.0, 0, Math.PI * 2);
+    ctx.fillStyle = PALETTE.paper;
     ctx.fill();
 
     ctx.beginPath();
-    ctx.arc(cx, cy, radius + 3.8, 0, Math.PI * 2);
+    ctx.arc(cx, cy, radius + 4.4, 0, Math.PI * 2);
     ctx.lineWidth = 1.9;
     ctx.strokeStyle = PALETTE.selectionHalo;
     ctx.stroke();
@@ -157,8 +158,20 @@ export function createSiteMarkerImage(
   ctx.strokeStyle = discStroke;
   ctx.stroke();
 
-  // Silhouette glyph
-  const glyphBox = isSelected ? 13.4 : isComplex ? 12.8 : 11.6;
+  // Non-colour supplementary arc cue on regional markers so Gupta vs. regional survives colour-vision differences
+  if (isRegional && !isHollow) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius - 1.5, Math.PI * 0.22, Math.PI * 0.78);
+    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = "rgba(252, 247, 234, 0.78)";
+    ctx.lineCap = "round";
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Optically enlarged silhouette glyph (+14%)
+  const glyphBox = isSelected ? 15.2 : isComplex ? 14.6 : 13.4;
   const glyphScale = glyphBox / 24;
   const glyph = CATEGORY_GLYPH_PATHS[category];
 
@@ -180,7 +193,7 @@ export function createSiteMarkerImage(
   }
   if (glyph.strokePaths && glyph.strokePaths.length > 0) {
     ctx.strokeStyle = glyphColor;
-    ctx.lineWidth = 2.1;
+    ctx.lineWidth = 2.15;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     for (const d of glyph.strokePaths) {
@@ -189,25 +202,25 @@ export function createSiteMarkerImage(
   }
   ctx.restore();
 
-  // Multi-entry complex count pill
+  // Legible multi-entry complex count pill (12–14px diameter, 9.5–10px semibold numeral)
   if (isComplex) {
-    const bx = cx + radius * 0.74;
-    const by = cy - radius * 0.74;
-    const br = 4.8;
+    const bx = cx + radius * 0.76;
+    const by = cy - radius * 0.76;
+    const br = 6.2;
 
     ctx.beginPath();
     ctx.arc(bx, by, br, 0, Math.PI * 2);
-    ctx.fillStyle = isSelected ? PALETTE.selectionHalo : PALETTE.kaolin;
+    ctx.fillStyle = isSelected ? PALETTE.selectionHalo : PALETTE.paper;
     ctx.fill();
-    ctx.lineWidth = 1.2;
-    ctx.strokeStyle = isSelected ? PALETTE.kaolin : PALETTE.lampBlack;
+    ctx.lineWidth = 1.25;
+    ctx.strokeStyle = isSelected ? PALETTE.paper : PALETTE.ink;
     ctx.stroke();
 
     const badgeText = entryCount > 99 ? "99" : String(entryCount);
-    ctx.font = `700 ${badgeText.length >= 2 ? 6.8 : 7.8}px ${resolveCanvasUiFont()}`;
+    ctx.font = `600 ${badgeText.length >= 2 ? 8.5 : 9.8}px ${resolveCanvasUiFont()}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = isSelected ? PALETTE.kaolin : PALETTE.lampBlack;
+    ctx.fillStyle = isSelected ? PALETTE.paper : PALETTE.ink;
     ctx.fillText(badgeText, bx, by + 0.4);
   }
 
@@ -228,18 +241,18 @@ export function createCountLabelImage(
   tone: "light" | "dark" = "light",
 ): { width: number; height: number; data: Uint8Array } | null {
   if (typeof document === "undefined") return null;
-  const size = 48; // 24 CSS px at pixelRatio 2
+  const size = 52; // 26 CSS px at pixelRatio 2
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
 
-  const fontSize = text.length >= 3 ? 19 : 22;
+  const fontSize = text.length >= 3 ? 22 : 25;
   ctx.font = `600 ${fontSize}px ${resolveCanvasUiFont()}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = tone === "light" ? PALETTE.kaolin : PALETTE.lampBlack;
+  ctx.fillStyle = tone === "light" ? PALETTE.paper : PALETTE.ink;
   ctx.fillText(text, size / 2, size / 2 + 1);
 
   const imageData = ctx.getImageData(0, 0, size, size);

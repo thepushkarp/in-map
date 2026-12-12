@@ -1,71 +1,151 @@
-/* A restrained lapis title plate flush with the corner: legible over any land or sea behind it. */
-.title {
+/* Freestanding engraved paper atlas cartouche inset from the corner. */
+.cartouche {
   position: fixed;
-  top: 0;
-  left: 0;
+  top: 20px;
+  left: 20px;
   z-index: 5;
-  max-width: min(410px, calc(100vw - 104px));
-  padding: 0.6rem 1.15rem 0.65rem;
-  background: var(--lapis);
-  color: var(--kaolin);
+  width: min(372px, calc(100vw - 120px));
+  padding: 4px;
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  color: var(--ink);
   pointer-events: none;
-  box-shadow: 0 2px 10px rgba(30, 27, 24, 0.16);
+  box-shadow: 0 3px 14px rgba(53, 39, 17, 0.11);
 }
 
-.title h1 {
+.cartoucheInner {
+  position: relative;
+  padding: 0.68rem 1rem 0.65rem;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  text-align: center;
+}
+
+/* Engraved corner ticks on the inner cartouche frame */
+.cartoucheInner::before,
+.cartoucheInner::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--brass), var(--brass)) top left / 7px 1.5px no-repeat,
+    linear-gradient(var(--brass), var(--brass)) top left / 1.5px 7px no-repeat,
+    linear-gradient(var(--brass), var(--brass)) top right / 7px 1.5px no-repeat,
+    linear-gradient(var(--brass), var(--brass)) top right / 1.5px 7px no-repeat,
+    linear-gradient(var(--brass), var(--brass)) bottom left / 7px 1.5px no-repeat,
+    linear-gradient(var(--brass), var(--brass)) bottom left / 1.5px 7px no-repeat,
+    linear-gradient(var(--brass), var(--brass)) bottom right / 7px 1.5px no-repeat,
+    linear-gradient(var(--brass), var(--brass)) bottom right / 1.5px 7px no-repeat;
+}
+
+.cartoucheInner::after {
+  display: none;
+}
+
+.cartouche h1 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.32rem, 2.0vw, 1.74rem);
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  line-height: 1.12;
+  font-size: clamp(1.5rem, 2.05vw, 1.88rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: var(--ink);
   text-wrap: balance;
 }
 
-.brahmiRow {
-  margin: 0.24rem 0 0;
+.brahmiBanner {
+  margin: 0.34rem 0 0.22rem;
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.42rem;
-  line-height: 1.25;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  line-height: 1.15;
+}
+
+.brassRule {
+  flex: 0 1 38px;
+  height: 1px;
+  background: var(--brass);
+  opacity: 0.72;
 }
 
 .brahmi {
   font-family: var(--font-brahmi), "Noto Sans Brahmi", sans-serif;
-  font-size: 0.86rem;
+  font-size: 1.15rem;
   letter-spacing: 0;
-  color: color-mix(in srgb, var(--hartal) 62%, var(--kaolin));
+  color: var(--geru);
 }
 
 .brahmiCaption {
+  margin: 0;
   font-family: var(--font-ui);
-  font-size: 0.69rem;
-  font-weight: 400;
+  font-size: 0.76rem;
+  font-weight: 500;
   letter-spacing: 0.01em;
-  color: color-mix(in srgb, var(--kaolin) 78%, transparent);
+  color: var(--ink-secondary);
+  line-height: 1.3;
+}
+
+/* Restrained brass lozenge interrupting the bottom engraved border */
+.cartoucheDiamond {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  background: var(--brass);
+  outline: 2px solid var(--paper);
+  transform: translateX(-50%) rotate(45deg);
 }
 
 @media (max-width: 859px) {
-  .title {
-    padding: 0.45rem 0.72rem 0.5rem;
+  .cartouche {
+    top: 12px;
+    left: 12px;
+    width: auto;
     max-width: calc(100vw - 72px);
+    padding: 0;
+    border-radius: 3px;
+    box-shadow: 0 2px 10px rgba(53, 39, 17, 0.11);
   }
 
-  .title h1 {
-    font-size: clamp(1.02rem, 4.2vw, 1.24rem);
+  .cartoucheInner {
+    padding: 0.45rem 0.7rem 0.48rem;
+    border: 0;
+    text-align: left;
   }
 
-  .brahmiRow {
-    margin-top: 0.16rem;
-    gap: 0.25rem 0.35rem;
+  .cartoucheInner::before,
+  .cartoucheDiamond {
+    display: none;
+  }
+
+  .cartouche h1 {
+    font-size: clamp(1.12rem, 4.5vw, 1.32rem);
+    letter-spacing: -0.02em;
+  }
+
+  .brahmiBanner {
+    justify-content: flex-start;
+    margin: 0.18rem 0 0.1rem;
+    gap: 0.4rem;
+  }
+
+  .brassRule {
+    flex: 0 0 18px;
+  }
+
+  .brassRule:first-child {
+    display: none;
   }
 
   .brahmi {
-    font-size: 0.74rem;
+    font-size: 0.9rem;
   }
 
   .brahmiCaption {
-    font-size: 0.63rem;
+    font-size: 0.69rem;
   }
 }

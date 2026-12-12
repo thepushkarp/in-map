@@ -1,21 +1,42 @@
-/* Cartographic palette grounded in warm ivory, pale blue-grey waters, and Ajanta earth pigments.
-   Mirrors lib/palette.ts, which feeds the map style. */
+/* Engraved historical atlas palette: warm paper, pale mineral water, ink, and vermilion pigment.
+   Mirrors lib/palette.ts, which feeds MapLibre paint properties. */
 :root {
+  /* Cartographic surfaces & hydrography */
+  --land: #f4ebd6;
+  --sea: #bbd2d9;
+  --sea-shelf: #ddebed;
+  --coastline: #456978;
+  --river-major: #34728e;
+  --river-principal: #496f84;
+  --river-minor: #5b7987;
+  --river-label: #284f63;
+  --boundary: #766b58;
+
+  /* Paper, ink & rules */
+  --paper: #fcf7ea;
+  --paper-inset: #f3e9d5;
+  --ink: #28241f;
+  --ink-secondary: #555044;
+  --rule: #d3c5a9;
+  --rule-strong: #a99570;
+
+  /* Pigments */
+  --geru: #9f3c24;
+  --regional: #40566b;
+  --selection-halo: #a33e42;
+  --brass: #a67a32;
   --lapis: #1f3a5f;
-  --lapis-river: #4f6f8c;
-  --river-major: #5f809c;
-  --river-minor: #8ca6bc;
-  --kaolin: #f5f0e6;
-  --geru: #8e3b26;
-  --selection-halo: #a84236;
-  --hartal: #c9973a;
   --green-earth: #7d8b5f;
-  --lamp-black: #1e1b18;
-  /* Darker olive-slate for secondary metadata: clears AA contrast on warm ivory. */
-  --moss: #484f36;
+
+  /* Shared semantic aliases (keeps Curator Studio and shared components cohesive) */
+  --kaolin: var(--paper);
+  --lamp-black: var(--ink);
+  --lapis-river: var(--regional);
+  --hartal: var(--brass);
+  --moss: var(--ink-secondary);
 
   /* --font-spectral and --font-source-sans are set on <html> by next/font and hold its self-hosted
-     family names. Wrapping them here keeps those hashed names intact with restrained fallbacks. */
+     family names. Wrapping them here preserves those hashed names with restrained fallbacks. */
   --font-display: var(--font-spectral), Georgia, serif;
   --font-ui: var(--font-source-sans), system-ui, sans-serif;
 
@@ -38,9 +59,9 @@ body {
 }
 
 body {
-  /* Matches the map's sea so the page never flashes white before the map paints. */
-  background: var(--lapis);
-  color: var(--lamp-black);
+  /* Matches the atlas's pale mineral sea so the page never flashes dark or white before paint. */
+  background: var(--sea);
+  color: var(--ink);
   font-family: var(--font-ui);
   font-size: 16px;
   line-height: 1.5;
@@ -53,12 +74,12 @@ button {
   color: inherit;
 }
 
-/* Lapis clears 3:1 against kaolin and every state wash (hartal reaches only about 1.5 to 2.1).
-   The kaolin ring in the offset gap keeps the outline visible over the lapis sea as well. */
+/* Lapis clears 7.29:1 against the pale sea and 11+:1 against paper; the paper ring keeps it crisp
+   across every map surface. */
 :focus-visible {
   outline: 2px solid var(--lapis);
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--kaolin);
+  box-shadow: 0 0 0 2px var(--paper);
 }
 
 .map-loading {
@@ -66,7 +87,7 @@ button {
   inset: 0;
   display: grid;
   place-items: center;
-  color: var(--kaolin);
+  color: var(--ink);
   font-family: var(--font-display);
   font-size: 1.25rem;
 }

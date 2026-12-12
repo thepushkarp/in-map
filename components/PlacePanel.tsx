@@ -466,66 +466,12 @@ export default function PlacePanel({
       {shown ? (
         // Keyed by entry id so each selection resets scroll position to the top.
         <div key={shown.id} className={styles.scroll}>
-          <article>
-            {/* 1. Lead with one strong photograph establishing the monument and setting */}
-            {shown.image ? (
-              <figure className={styles.heroFigure}>
-                <button
-                  type="button"
-                  className={styles.photoTrigger}
-                  aria-label={`Zoom photograph: ${shown.image.caption || shown.name}`}
-                  onClick={(e) => openLightbox("main", e.currentTarget)}
-                >
-                  <Image
-                    src={shown.image.src}
-                    alt={shown.image.caption || shown.name}
-                    width={shown.image.width}
-                    height={shown.image.height}
-                    sizes="(max-width: 859px) 100vw, 380px"
-                    loading="eager"
-                    unoptimized={
-                      shown.image.src.startsWith("/api/media/") || shown.image.src.startsWith("blob:")
-                    }
-                    className={styles.photo}
-                  />
-                  <span className={styles.zoomCue} aria-hidden="true">
-                    Zoom ↗
-                  </span>
-                </button>
-                <figcaption className={styles.figcaption}>
-                  {shown.image.caption ? (
-                    <span className={styles.caption}>
-                      {shown.image.caption}
-                      {shown.image.date ? <span className={styles.photoDate}> ({shown.image.date})</span> : null}
-                    </span>
-                  ) : shown.image.date ? (
-                    <span className={styles.photoDate}>{shown.image.date}</span>
-                  ) : null}
-                  <span className={styles.credit}>
-                    {shown.image.creditUrl ? (
-                      <a href={shown.image.creditUrl} target="_blank" rel="noopener noreferrer">
-                        {shown.image.credit}
-                      </a>
-                    ) : (
-                      shown.image.credit
-                    )}
-                    {" · "}
-                    {shown.image.licenceUrl ? (
-                      <a href={shown.image.licenceUrl} target="_blank" rel="noopener noreferrer">
-                        {shown.image.licence}
-                      </a>
-                    ) : (
-                      shown.image.licence
-                    )}
-                  </span>
-                </figcaption>
-              </figure>
-            ) : null}
-
-            {/* 2. Monument name, date, and present-day locality */}
+          <article className={styles.article}>
+            {/* 1. Collection metadata, monument name, dating, and locality */}
             <div className={styles.eyebrow}>
-              <span className={styles.entryNo}>#{shown.id}</span>
-              {section ? <span>· {section.shortLabel}</span> : null}
+              <span className={styles.entryNo}>№ {shown.id}</span>
+              {section ? <span className={styles.eyebrowSep} aria-hidden="true">·</span> : null}
+              {section ? <span className={styles.sectionTag}>{section.shortLabel}</span> : null}
               {shown.factCheck.commissionLabel ? (
                 <span className={styles.commissionBadge}>{shown.factCheck.commissionLabel}</span>
               ) : null}
@@ -536,7 +482,7 @@ export default function PlacePanel({
                 <SiteCategoryIcon
                   category={entryCategory}
                   variant={entryVariant}
-                  size={28}
+                  size={30}
                   className={styles.titleIcon}
                   decorative={false}
                 />
@@ -546,39 +492,22 @@ export default function PlacePanel({
               </h2>
             </div>
 
-            <dl className={styles.leadFacts}>
-              <div>
-                <dt>Date</dt>
-                <dd>{shown.dating}</dd>
-              </div>
-              <div>
-                <dt>Present-day locality</dt>
-                <dd>
-                  {shown.location}
-                  {shown.approximateLocation ? (
-                    <span className={styles.approximate}>Approximate locality</span>
-                  ) : null}
-                  {mapsUrl ? (
-                    <span className={styles.inlineMapLink}>
-                      {" · "}
-                      <a href={mapsUrl} target="_blank" rel="noopener noreferrer">
-                        Google Maps ↗
-                      </a>
-                    </span>
-                  ) : null}
-                </dd>
-              </div>
-              <div>
-                <dt>Patron or builder</dt>
-                <dd>{shown.patron}</dd>
-              </div>
-              {shown.motive?.trim() ? (
-                <div>
-                  <dt>Historical motive</dt>
-                  <dd>{shown.motive}</dd>
-                </div>
+            <p className={styles.dating}>{shown.dating}</p>
+
+            <p className={styles.locality}>
+              {shown.location}
+              {shown.approximateLocation ? (
+                <span className={styles.approximate}>Approximate locality</span>
               ) : null}
-            </dl>
+              {mapsUrl ? (
+                <span className={styles.inlineMapLink}>
+                  {" · "}
+                  <a href={mapsUrl} target="_blank" rel="noopener noreferrer">
+                    Google Maps ↗
+                  </a>
+                </span>
+              ) : null}
+            </p>
 
             {shownSiblings.length > 1 ? (
               <details className={styles.complexDisclosure}>
@@ -599,7 +528,63 @@ export default function PlacePanel({
               </details>
             ) : null}
 
-            {!shown.image && shown.illustrationDoc ? (
+            {/* 2. Mounted archival hero photograph */}
+            {shown.image ? (
+              <figure className={styles.heroFigure}>
+                <div className={styles.plateMount}>
+                  <button
+                    type="button"
+                    className={styles.photoTrigger}
+                    aria-label={`Zoom photograph: ${shown.image.caption || shown.name}`}
+                    onClick={(e) => openLightbox("main", e.currentTarget)}
+                  >
+                    <Image
+                      src={shown.image.src}
+                      alt={shown.image.caption || shown.name}
+                      width={shown.image.width}
+                      height={shown.image.height}
+                      sizes="(max-width: 859px) 100vw, 350px"
+                      loading="eager"
+                      unoptimized={
+                        shown.image.src.startsWith("/api/media/") || shown.image.src.startsWith("blob:")
+                      }
+                      className={styles.photo}
+                    />
+                    <span className={styles.zoomCue} aria-hidden="true">
+                      Zoom ↗
+                    </span>
+                  </button>
+                </div>
+                <figcaption className={styles.figcaption}>
+                  {shown.image.caption ? (
+                    <span className={styles.caption}>{shown.image.caption}</span>
+                  ) : null}
+                  <span className={styles.credit}>
+                    {shown.image.date ? (
+                      <>
+                        <span className={styles.photoDate}>{shown.image.date}</span>
+                        {" · "}
+                      </>
+                    ) : null}
+                    {shown.image.creditUrl ? (
+                      <a href={shown.image.creditUrl} target="_blank" rel="noopener noreferrer">
+                        {shown.image.credit}
+                      </a>
+                    ) : (
+                      shown.image.credit
+                    )}
+                    {" · "}
+                    {shown.image.licenceUrl ? (
+                      <a href={shown.image.licenceUrl} target="_blank" rel="noopener noreferrer">
+                        {shown.image.licence}
+                      </a>
+                    ) : (
+                      shown.image.licence
+                    )}
+                  </span>
+                </figcaption>
+              </figure>
+            ) : shown.illustrationDoc ? (
               <p className={styles.docNote}>
                 <strong>Documentation: </strong>
                 {shown.illustrationDoc.url ? (
@@ -610,48 +595,67 @@ export default function PlacePanel({
                   shown.illustrationDoc.label
                 )}
               </p>
-            ) : !shown.image && shown.excludedImageNotice ? (
+            ) : shown.excludedImageNotice ? (
               <p className={styles.docNote}>{shown.excludedImageNotice}</p>
             ) : null}
 
-            {/* 3. Why this site matters */}
+            {/* 3. Patronage and historical motive */}
+            <dl className={styles.leadFacts}>
+              <div>
+                <dt>Patron or builder</dt>
+                <dd>{shown.patron}</dd>
+              </div>
+              {shown.motive?.trim() ? (
+                <div>
+                  <dt>Historical motive</dt>
+                  <dd>{shown.motive}</dd>
+                </div>
+              ) : null}
+            </dl>
+
+            {/* 4. Catalogue narrative in Spectral */}
             <p className={styles.body}>{shown.description}</p>
 
-            {/* 4. Optional zoomable detail photograph of sculpture or inscription */}
+            {/* 5. Optional zoomable detail photograph (contained, never cropped) */}
             {shown.detailImage ? (
               <section className={styles.detailBlock} aria-label="Sculpture or inscription detail">
                 <h3 className={styles.sectionLabel}>Detail · Sculpture / Inscription</h3>
                 <figure className={styles.detailFigure}>
-                  <button
-                    type="button"
-                    className={styles.detailPhotoTrigger}
-                    aria-label={`Zoom detail photograph: ${shown.detailImage.caption || shown.name}`}
-                    onClick={(e) => openLightbox("detail", e.currentTarget)}
-                  >
-                    <Image
-                      src={shown.detailImage.src}
-                      alt={shown.detailImage.caption || `${shown.name} detail`}
-                      width={shown.detailImage.width}
-                      height={shown.detailImage.height}
-                      sizes="(max-width: 859px) 100vw, 170px"
-                      unoptimized={
-                        shown.detailImage.src.startsWith("/api/media/") ||
-                        shown.detailImage.src.startsWith("blob:")
-                      }
-                      className={styles.detailPhoto}
-                    />
-                    <span className={styles.zoomCue} aria-hidden="true">
-                      Zoom ↗
-                    </span>
-                  </button>
+                  <div className={styles.detailMount}>
+                    <button
+                      type="button"
+                      className={styles.detailPhotoTrigger}
+                      aria-label={`Zoom detail photograph: ${shown.detailImage.caption || shown.name}`}
+                      onClick={(e) => openLightbox("detail", e.currentTarget)}
+                    >
+                      <Image
+                        src={shown.detailImage.src}
+                        alt={shown.detailImage.caption || `${shown.name} detail`}
+                        width={shown.detailImage.width}
+                        height={shown.detailImage.height}
+                        sizes="(max-width: 859px) 100vw, 170px"
+                        unoptimized={
+                          shown.detailImage.src.startsWith("/api/media/") ||
+                          shown.detailImage.src.startsWith("blob:")
+                        }
+                        className={styles.detailPhoto}
+                      />
+                      <span className={styles.zoomCue} aria-hidden="true">
+                        Zoom ↗
+                      </span>
+                    </button>
+                  </div>
                   <figcaption className={styles.detailCaption}>
                     {shown.detailImage.caption ? (
                       <span className={styles.caption}>{shown.detailImage.caption}</span>
                     ) : null}
-                    {shown.detailImage.date ? (
-                      <span className={styles.photoDate}>Date: {shown.detailImage.date}</span>
-                    ) : null}
                     <span className={styles.credit}>
+                      {shown.detailImage.date ? (
+                        <>
+                          <span className={styles.photoDate}>{shown.detailImage.date}</span>
+                          {" · "}
+                        </>
+                      ) : null}
                       {shown.detailImage.creditUrl ? (
                         <a href={shown.detailImage.creditUrl} target="_blank" rel="noopener noreferrer">
                           {shown.detailImage.credit}
@@ -673,9 +677,14 @@ export default function PlacePanel({
               </section>
             ) : null}
 
-            {/* 5. Optional paired inscription original text & translation */}
+            {/* 6. Optional paired inscription original text & translation plate */}
             {shown.inscription ? (
               <section className={styles.inscriptionBlock} aria-label="Inscription text and translation">
+                <div className={styles.inscriptionOrnament} aria-hidden="true">
+                  <span className={styles.ornamentRule} />
+                  <span className={styles.ornamentDiamond} />
+                  <span className={styles.ornamentRule} />
+                </div>
                 <div className={styles.inscriptionHeader}>
                   <h3 className={styles.sectionLabel}>Inscription</h3>
                   {(shown.inscription.script || shown.inscription.date) ? (

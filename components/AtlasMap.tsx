@@ -80,18 +80,24 @@ type RiverLabel = {
   coordinates: [number, number];
   minZoom: number;
   rotate?: number;
+  tier: "primary" | "principal";
 };
 
 /** Major river orientation labels anchored directly on the bundled rivers.geojson mid-courses. */
 const RIVER_LABELS: readonly RiverLabel[] = [
-  { name: "Ganga", coordinates: [80.814, 26.03], minZoom: 3.5, rotate: 8 },
-  { name: "Yamuna", coordinates: [78.306, 27.125], minZoom: 3.6, rotate: 16 },
-  { name: "Narmada", coordinates: [77.639, 22.732], minZoom: 3.5, rotate: -30 },
-  { name: "Indus", coordinates: [69.016, 27.984], minZoom: 3.5, rotate: -44 },
-  { name: "Brahmaputra", coordinates: [92.508, 26.516], minZoom: 3.6, rotate: -22 },
-  { name: "Godavari", coordinates: [78.378, 18.99], minZoom: 4.0, rotate: 10 },
-  { name: "Krishna", coordinates: [75.568, 16.429], minZoom: 4.1, rotate: 15 },
-  { name: "Mahanadi", coordinates: [81.697, 21.63], minZoom: 4.1, rotate: -53 },
+  { name: "Ganga", coordinates: [80.814, 26.03], minZoom: 3.4, rotate: 8, tier: "primary" },
+  { name: "Yamuna", coordinates: [78.306, 27.125], minZoom: 3.6, rotate: 16, tier: "primary" },
+  { name: "Narmada", coordinates: [77.639, 22.732], minZoom: 3.4, rotate: -30, tier: "primary" },
+  { name: "Indus", coordinates: [69.016, 27.984], minZoom: 3.6, rotate: -44, tier: "principal" },
+  { name: "Brahmaputra", coordinates: [92.508, 26.516], minZoom: 3.7, rotate: -22, tier: "principal" },
+  { name: "Godavari", coordinates: [78.378, 18.99], minZoom: 4.1, rotate: 10, tier: "principal" },
+  { name: "Krishna", coordinates: [75.568, 16.429], minZoom: 4.2, rotate: 15, tier: "principal" },
+  { name: "Mahanadi", coordinates: [81.697, 21.63], minZoom: 4.2, rotate: -53, tier: "principal" },
+];
+
+const WATERBODY_LABELS: readonly { name: string; coordinates: [number, number] }[] = [
+  { name: "Arabian Sea", coordinates: [65.8, 15.2] },
+  { name: "Bay of Bengal", coordinates: [88.4, 15.0] },
 ];
 
 type PeriodFilter = "all" | "gupta" | "regional";
@@ -109,8 +115,6 @@ const MAX_VISIBLE_SITE_LABELS = 40;
 /** How long the map may take to start before it is declared failed; slow connections need several seconds. */
 const LOAD_TIMEOUT_MS = 30_000;
 const STARTUP_SOURCES = [STATES_SOURCE, COUNTRIES_SOURCE];
-const SURFACE_SOURCES = [...STARTUP_SOURCES, "land", "ocean"];
-const SURFACE_LAYERS = [STATES_FILL_LAYER, "countries-fill", "countries-base", "land", "ocean"];
 const PIN_LAYERS = [SITES_SELECTED_LAYER, SITES_POINTS_LAYER, SITES_CLUSTERS_LAYER];
 const PIN_HIT_RADIUS_PX = 10;
 const INTERACTIVE_LAYERS = [...PIN_LAYERS, STATES_FILL_LAYER];
@@ -292,6 +296,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         label: matchingEntries.length > 1 ? group.label : first.name,
         category: keepGroupCategory ? group.category : first.category,
         isNonGupta: matchingEntries.every((item) => Boolean(item.factCheck.commissionLabel)),
+        regionalCount: matchingEntries.filter((item) => Boolean(item.factCheck.commissionLabel)).length,
         isApproximate: matchingEntries.every((item) => Boolean(item.approximateLocation)),
         hasError: matchingEntries.some((item) => item.factCheck.verdict === "error"),
         isUnesco: matchingEntries.some((item) => item.section === 1),
@@ -437,6 +442,25 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       loadedSources.current = new Set<string>();
     };
   }, [failure]);
+
+  // Keep the top-left filter strip cleanly aligned directly beneath the freestanding cartouche.
+  useEffect(() => {
+    const root = rootRef.current;
+    const header = document.querySelector("header");
+    if (!root || !header) return;
+    const syncHeaderOffset = () => {
+      const rect = header.getBoundingClientRect();
+      root.style.setProperty("--header-bottom", `${Math.ceil(rect.bottom)}px`);
+    };
+    syncHeaderOffset();
+    const ro = new ResizeObserver(syncHeaderOffset);
+    ro.observe(header);
+    window.addEventListener("resize", syncHeaderOffset);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", syncHeaderOffset);
+    };
+  }, []);
 
   // Stay in sync when the historian publishes updates in another tab or returns from /admin
   // (including same-tab Next.js Link / Activity reactivation).
@@ -753,10 +777,10 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       if (!group) continue;
       const pt = map.project(group.coordinates);
       markerBoxes.push({
-        left: pt.x - 13,
-        right: pt.x + 13,
-        top: pt.y - 13,
-        bottom: pt.y + 13,
+        left: pt.x - 16,
+        right: pt.x + 16,
+        top: pt.y - 16,
+        bottom: pt.y + 16,
         ownerId: group.id,
       });
       if (zoom < SITE_LABEL_MIN_ZOOM && group.id !== selGroupId) continue;
@@ -770,10 +794,10 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         if (cluster.geometry.type !== "Point") continue;
         const pt = map.project(cluster.geometry.coordinates as [number, number]);
         markerBoxes.push({
-          left: pt.x - 18,
-          right: pt.x + 18,
-          top: pt.y - 18,
-          bottom: pt.y + 18,
+          left: pt.x - 22,
+          right: pt.x + 22,
+          top: pt.y - 22,
+          bottom: pt.y + 22,
           ownerId: "__cluster__",
         });
       }
@@ -803,26 +827,31 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     for (const g of candidates) {
       if (next.length >= MAX_VISIBLE_SITE_LABELS) break;
       const pt = map.project(g.coordinates);
-      const displayLabel = g.label.length > 30 ? `${g.label.slice(0, 29)}…` : g.label;
-      const approxWidth = Math.min(displayLabel.length * 6.3 + 14, 185);
+      const isSelected = g.id === selGroupId;
+      // Preserve the full monument name for the selected site (wraps up to 2 lines cleanly).
+      const displayLabel = !isSelected && g.label.length > 30 ? `${g.label.slice(0, 29)}…` : g.label;
+      const approxWidth = isSelected
+        ? Math.min(displayLabel.length * 7.2 + 18, 220)
+        : Math.min(displayLabel.length * 6.4 + 14, 185);
+      const approxHeight = isSelected && displayLabel.length > 26 ? 40 : 24;
       const halfW = approxWidth / 2;
       const box = {
         left: pt.x - halfW - 4,
         right: pt.x + halfW + 4,
-        top: pt.y + 12,
-        bottom: pt.y + 34,
+        top: pt.y + 14,
+        bottom: pt.y + 14 + approxHeight,
       };
       const overlapsLabel = placedBoxes.some((b) => boxesOverlap(box, b));
       const overlapsOtherPin = markerBoxes.some(
         (m) => m.ownerId !== g.id && boxesOverlap(box, m),
       );
-      if ((overlapsLabel || overlapsOtherPin) && g.id !== selGroupId) continue;
+      if ((overlapsLabel || overlapsOtherPin) && !isSelected) continue;
       placedBoxes.push(box);
       next.push({
         id: g.id,
         label: displayLabel,
         coordinates: g.coordinates,
-        isSelected: g.id === selGroupId,
+        isSelected,
       });
     }
 
@@ -849,35 +878,6 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     const raf = window.requestAnimationFrame(() => syncSiteLabels());
     return () => window.cancelAnimationFrame(raf);
   }, [filteredSiteGroups, selectedGroup, syncSiteLabels]);
-
-  const syncLabelContrast = useCallback(() => {
-    const map = mapRef.current;
-    const root = rootRef.current;
-    if (!map || !root || !map.getLayer("ocean")) return;
-    const viewport = root.getBoundingClientRect();
-    for (const label of root.querySelectorAll<HTMLElement>("[data-map-label]")) {
-      const rect = label.getBoundingClientRect();
-      if (
-        !rect.width ||
-        rect.bottom < viewport.top ||
-        rect.top > viewport.bottom ||
-        rect.right < viewport.left ||
-        rect.left > viewport.right
-      ) {
-        continue;
-      }
-      let water = 0;
-      for (const fraction of [0.2, 0.5, 0.8]) {
-        const point: [number, number] = [
-          rect.left + rect.width * fraction - viewport.left,
-          rect.top + rect.height / 2 - viewport.top,
-        ];
-        const surface = map.queryRenderedFeatures(point, { layers: SURFACE_LAYERS })[0]?.layer.id;
-        if (!surface || surface === "ocean") water++;
-      }
-      label.dataset.surface = water >= 2 ? "dark" : "light";
-    }
-  }, []);
 
   // Register crisp 2× canvas icons for cluster counts (`count-light-<n>`) and site
   // category badges (`site-<category>-<gupta|regional|selected_gupta|selected_regional>-<count>`)
@@ -930,9 +930,8 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     document.fonts.ready.then(() => {
       if (seededMapRef.current !== map || mapRef.current?.getMap() !== map) return;
       for (const id of registeredIcons.current) addMapIcon(id);
-      syncLabelContrast();
     });
-  }, [syncLabelContrast]);
+  }, []);
 
   const onMapLoad = useCallback(() => {
     const map = mapRef.current?.getMap();
@@ -958,7 +957,6 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
 
   const onSourceData = useCallback(
     (event: MapSourceDataEvent) => {
-      if (event.isSourceLoaded && SURFACE_SOURCES.includes(event.sourceId)) syncLabelContrast();
       const map = event.target;
       if (revealedMapRef.current === map || !event.isSourceLoaded || !STARTUP_SOURCES.includes(event.sourceId)) return;
       loadedSources.current.add(event.sourceId);
@@ -977,7 +975,6 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       syncZoom,
       syncScale,
       focusSite,
-      syncLabelContrast,
       syncSiteLabels,
       applySitesGeoJson,
       applyModernBorderVisibility,
@@ -1164,10 +1161,12 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           longitude={river.coordinates[0]}
           latitude={river.coordinates[1]}
           anchor="center"
+          offset={[0, -9]}
           style={{ pointerEvents: "none" }}
         >
           <span
             className={styles.riverLabel}
+            data-tier={river.tier}
             aria-hidden="true"
             style={
               {
@@ -1183,10 +1182,27 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     [],
   );
 
+  const waterbodyLabels = useMemo(
+    () =>
+      WATERBODY_LABELS.map((body) => (
+        <Marker
+          key={body.name}
+          longitude={body.coordinates[0]}
+          latitude={body.coordinates[1]}
+          anchor="center"
+          style={{ pointerEvents: "none" }}
+        >
+          <span className={styles.waterbodyLabel} aria-hidden="true">
+            {body.name}
+          </span>
+        </Marker>
+      )),
+    [],
+  );
+
   const onMoveEnd = useCallback(() => {
-    syncLabelContrast();
     syncSiteLabels();
-  }, [syncLabelContrast, syncSiteLabels]);
+  }, [syncSiteLabels]);
 
   const settingsOpen = activePopover === "settings";
   const creditsOpen = activePopover === "credits";
@@ -1228,6 +1244,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       >
         {showModernBorders ? stateLabels : null}
         {showModernBorders ? countryLabels : null}
+        {waterbodyLabels}
         {riverLabels}
         {visibleSiteLabels.map((item) => (
           <Marker
@@ -1235,7 +1252,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
             longitude={item.coordinates[0]}
             latitude={item.coordinates[1]}
             anchor="top"
-            offset={[0, 14]}
+            offset={[0, 16]}
             style={{ pointerEvents: "none" }}
           >
             <span
@@ -1295,10 +1312,15 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
                   <SiteCategoryIcon
                     category={id}
                     variant={periodFilter === "regional" ? "regional" : "gupta"}
-                    size={16}
+                    size={18}
                     className={styles.filterChipIcon}
                   />
                   <span>{FILTER_SHORT_LABELS[id]}</span>
+                  {active ? (
+                    <span className={styles.filterCheck} aria-hidden="true">
+                      ✓
+                    </span>
+                  ) : null}
                 </button>
               );
             })}
@@ -1377,7 +1399,13 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           aria-label="Visit a random site"
           title="Visit a random site"
         >
-          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+          <svg
+            className={styles.randomDice}
+            viewBox="0 0 20 20"
+            width="18"
+            height="18"
+            aria-hidden="true"
+          >
             <rect
               x="2.25"
               y="2.25"
@@ -1422,7 +1450,13 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
                   aria-label="Close map settings"
                   title="Close map settings"
                 >
-                  <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                  <svg
+            className={styles.randomDice}
+            viewBox="0 0 20 20"
+            width="18"
+            height="18"
+            aria-hidden="true"
+          >
                     <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" fill="none" />
                   </svg>
                 </button>

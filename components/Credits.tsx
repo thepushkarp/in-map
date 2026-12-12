@@ -76,23 +76,24 @@ export default function Credits({ open: controlledOpen, onOpenChange }: Props = 
             </span>
             <span>
               <svg className={styles.keySwatch} viewBox="0 0 18 18" width="16" height="16" aria-hidden="true">
-                <circle cx="9" cy="9" r="5" fill="var(--lapis-river)" />
+                <circle cx="9" cy="9" r="5" fill="var(--regional)" />
+                <path d="M5.6 11.4 A4.2 4.2 0 0 0 12.4 11.4" fill="none" stroke="var(--paper)" strokeWidth="1" strokeLinecap="round" />
               </svg>
               Regional / later
             </span>
             <span>
               <svg className={styles.keySwatch} viewBox="0 0 18 18" width="16" height="16" aria-hidden="true">
-                <circle cx="9" cy="9" r="7.2" fill="var(--selection-halo)" fillOpacity="0.14" stroke="var(--selection-halo)" strokeWidth="1.4" />
-                <circle cx="9" cy="9" r="4.3" fill="var(--geru)" stroke="var(--kaolin)" strokeWidth="1.1" />
+                <circle cx="9" cy="9" r="7.2" fill="var(--paper)" stroke="var(--selection-halo)" strokeWidth="1.5" />
+                <circle cx="9" cy="9" r="4.3" fill="var(--geru)" stroke="var(--paper)" strokeWidth="1.1" />
               </svg>
               Selected site
             </span>
             <span>
               <svg className={styles.keySwatch} viewBox="0 0 18 18" width="16" height="16" aria-hidden="true">
-                <circle cx="9" cy="9" r="7.4" fill="none" stroke="var(--geru)" strokeWidth="1.4" strokeOpacity="0.48" />
-                <circle cx="9" cy="9" r="4.8" fill="var(--geru)" stroke="var(--kaolin)" strokeWidth="1.2" />
+                <circle cx="9" cy="9" r="7.4" fill="none" stroke="var(--ink)" strokeWidth="1.15" strokeOpacity="0.65" />
+                <circle cx="9" cy="9" r="4.8" fill="var(--ink)" stroke="var(--paper)" strokeWidth="1.2" />
               </svg>
-              Cluster (zoom)
+              Mixed cluster
             </span>
             <span>
               <svg className={styles.keySwatch} viewBox="0 0 18 18" width="16" height="16" aria-hidden="true">
@@ -100,13 +101,12 @@ export default function Credits({ open: controlledOpen, onOpenChange }: Props = 
                   cx="9"
                   cy="9"
                   r="7.4"
-                  fill="var(--hartal)"
-                  fillOpacity="0.28"
-                  stroke="var(--geru)"
+                  fill="var(--brass)"
+                  fillOpacity="0.22"
+                  stroke="var(--brass)"
                   strokeWidth="1.1"
-                  strokeOpacity="0.58"
                 />
-                <circle cx="9" cy="9" r="3.8" fill="var(--geru)" stroke="var(--kaolin)" strokeWidth="1.1" />
+                <circle cx="9" cy="9" r="3.8" fill="var(--geru)" stroke="var(--paper)" strokeWidth="1.1" />
               </svg>
               Approx. locality
             </span>

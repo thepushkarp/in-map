@@ -11,11 +11,12 @@
 
 .dialog {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-columns: minmax(0, 1fr) 310px;
   width: min(1160px, 100%);
   height: min(86dvh, 780px);
-  border: 1px solid var(--lamp-black);
-  background: var(--kaolin);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--paper);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
   overflow: hidden;
 }
@@ -136,10 +137,10 @@
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
-  padding: 1.15rem 1.2rem;
-  border-left: 1px solid color-mix(in srgb, var(--lamp-black) 16%, transparent);
-  background: var(--kaolin);
-  color: var(--lamp-black);
+  padding: 1.25rem 1.3rem;
+  border-left: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink);
   overflow-y: auto;
 }
 
@@ -162,9 +163,11 @@
 
 .caption {
   margin: 0;
-  font-size: 0.92rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.96rem;
   line-height: 1.5;
-  color: var(--lamp-black);
+  color: var(--ink);
 }
 
 .metaList {

@@ -1,4 +1,4 @@
-/* The drawer and bottom sheet stay visible long enough to finish the exit transition. */
+/* Museum-catalogue side drawer on desktop and draggable sheet on mobile. */
 .panel {
   --panel-motion: 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
   position: fixed;
@@ -9,8 +9,9 @@
   display: flex;
   flex-direction: column;
   width: var(--panel-width);
-  border-left: 1px solid var(--lamp-black);
-  background: var(--kaolin);
+  border-left: 1px solid var(--rule);
+  background: var(--paper);
+  box-shadow: -6px 0 24px rgba(53, 39, 17, 0.09);
   transform: translateX(100%);
   visibility: hidden;
   transition:
@@ -29,7 +30,11 @@
   flex: 1;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 1rem 1.25rem 2.5rem;
+  padding: 1.35rem 1.625rem 2.75rem;
+}
+
+.article {
+  color: var(--ink);
 }
 
 .sheetTop {
@@ -44,8 +49,9 @@
   display: flex;
   flex: none;
   justify-content: space-between;
-  padding: 4px 0.65rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--lamp-black) 16%, transparent);
+  padding: 5px 0.85rem;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
 }
 
 .navigation,
@@ -55,9 +61,10 @@
 }
 
 .position {
-  padding-inline: 0.25rem;
-  color: var(--moss);
-  font-size: 0.8rem;
+  padding-inline: 0.35rem;
+  color: var(--ink-secondary);
+  font-size: 0.82rem;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -69,14 +76,15 @@
   height: 40px;
   padding: 0;
   border: 0;
+  border-radius: 4px;
   background: none;
-  color: var(--lamp-black);
-  font-size: 1.2rem;
+  color: var(--ink);
+  font-size: 1.15rem;
   cursor: pointer;
 }
 
 .iconButton:hover {
-  background: color-mix(in srgb, var(--hartal) 22%, var(--kaolin));
+  background: var(--paper-inset);
 }
 
 .expand {
@@ -92,9 +100,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin: 0 0 0.45rem;
-  font-size: 0.78rem;
-  color: var(--moss);
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
 }
 
 .entryNo {
@@ -103,91 +111,100 @@
   color: var(--geru);
 }
 
+.eyebrowSep {
+  color: var(--rule-strong);
+}
+
+.sectionTag {
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--ink-secondary);
+}
+
 .commissionBadge {
   display: inline-block;
   padding: 1px 7px;
-  border: 1px solid var(--lapis-river);
-  color: var(--lapis);
-  font-size: 0.72rem;
-  font-weight: 500;
+  border: 1px solid color-mix(in srgb, var(--regional) 45%, transparent);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--regional) 8%, var(--paper));
+  color: var(--regional);
+  font-size: 0.74rem;
+  font-weight: 600;
   line-height: 1.4;
 }
 
 .titleRow {
   display: flex;
   align-items: flex-start;
-  gap: 0.55rem;
+  gap: 0.6rem;
 }
 
 .titleIcon {
   flex: none;
   display: block;
-  margin-top: 2px;
+  margin-top: 3px;
 }
 
 .name {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.48rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  line-height: 1.18;
+  font-size: 1.72rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.13;
+  color: var(--ink);
 }
 
 .name:focus {
   outline: none;
 }
 
-.leadFacts {
-  display: grid;
-  gap: 0.45rem;
-  margin: 0.7rem 0 0.95rem;
-  padding: 0.65rem 0;
-  border-top: 1px solid color-mix(in srgb, var(--lamp-black) 14%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--lamp-black) 14%, transparent);
-  font-size: 0.87rem;
-  line-height: 1.42;
+.dating {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.02rem;
+  line-height: 1.4;
+  color: var(--ink);
 }
 
-.leadFacts dt {
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--geru);
-}
-
-.leadFacts dd {
-  margin: 0.08rem 0 0;
-  color: var(--lamp-black);
+.locality {
+  margin: 0.3rem 0 1rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--ink-secondary);
 }
 
 .approximate {
   display: inline-block;
   margin-left: 0.4rem;
-  padding: 0 5px;
-  border: 1px solid color-mix(in srgb, var(--hartal) 70%, transparent);
-  background: color-mix(in srgb, var(--hartal) 16%, var(--kaolin));
-  font-size: 0.72rem;
-  color: var(--lamp-black);
+  padding: 0 6px;
+  border: 1px solid color-mix(in srgb, var(--brass) 55%, transparent);
+  border-radius: 3px;
+  background: var(--paper-inset);
+  font-size: 0.74rem;
+  color: var(--ink);
 }
 
 .inlineMapLink a {
   color: var(--lapis);
-  font-size: 0.82rem;
+  font-size: 0.84rem;
+  font-weight: 500;
   text-underline-offset: 2px;
   white-space: nowrap;
 }
 
 .complexDisclosure {
-  margin: 0 0 0.85rem;
-  border-block: 1px solid color-mix(in srgb, var(--lamp-black) 15%, transparent);
-  font-size: 0.85rem;
+  margin: 0 0 1.1rem;
+  border-block: 1px solid var(--rule);
+  font-size: 0.88rem;
 }
 
 .complexDisclosure summary {
-  padding: 0.4rem 0.15rem;
+  padding: 0.48rem 0.1rem;
   font-weight: 600;
+  color: var(--ink);
   cursor: pointer;
 }
 
@@ -196,14 +213,14 @@
 }
 
 .complexList {
-  margin: 0 0 0.35rem;
+  margin: 0 0 0.4rem;
   padding: 0;
   list-style: none;
 }
 
 .complexList button {
   width: 100%;
-  padding: 0.4rem 0.55rem;
+  padding: 0.42rem 0.6rem;
   border: 0;
   border-inline-start: 2px solid transparent;
   background: none;
@@ -213,18 +230,25 @@
 }
 
 .complexList button:hover {
-  background: color-mix(in srgb, var(--hartal) 22%, var(--kaolin));
+  background: var(--paper-inset);
 }
 
 .complexList button[aria-current="true"] {
   border-inline-start-color: var(--geru);
-  background: color-mix(in srgb, var(--geru) 7%, var(--kaolin));
+  background: color-mix(in srgb, var(--geru) 7%, var(--paper));
+  font-weight: 600;
 }
 
+/* Archival photographic plate mount */
 .heroFigure {
-  margin: 0 0 0.95rem;
-  border: 1px solid color-mix(in srgb, var(--lamp-black) 16%, transparent);
-  background: color-mix(in srgb, var(--lamp-black) 5%, var(--kaolin));
+  margin: 0 0 1.35rem;
+}
+
+.plateMount {
+  padding: 6px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--paper-inset);
 }
 
 .photoTrigger,
@@ -233,8 +257,8 @@
   display: block;
   width: 100%;
   padding: 0;
-  border: 0;
-  background: color-mix(in srgb, var(--lamp-black) 6%, var(--kaolin));
+  border: 1px solid color-mix(in srgb, var(--rule) 75%, transparent);
+  background: var(--paper);
   cursor: zoom-in;
   overflow: hidden;
 }
@@ -243,7 +267,7 @@
   display: block;
   width: 100%;
   height: auto;
-  max-height: 250px;
+  max-height: 270px;
   object-fit: contain;
   transition: transform 220ms ease;
 }
@@ -257,32 +281,41 @@
   position: absolute;
   right: 8px;
   bottom: 8px;
-  padding: 2px 7px;
-  background: rgba(24, 26, 30, 0.78);
-  color: var(--kaolin);
-  font-size: 0.72rem;
+  padding: 3px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  color: var(--ink);
+  font-size: 0.74rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   pointer-events: none;
+  box-shadow: 0 1px 4px rgba(53, 39, 17, 0.14);
 }
 
 .figcaption {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 0.45rem 0.65rem;
-  font-size: 0.76rem;
-  line-height: 1.38;
-  color: color-mix(in srgb, var(--lamp-black) 78%, transparent);
+  gap: 3px;
+  padding: 0.55rem 0.15rem 0;
+  line-height: 1.4;
 }
 
 .caption {
-  color: var(--lamp-black);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.credit {
+  font-size: 0.79rem;
+  color: var(--ink-secondary);
 }
 
 .photoDate {
-  color: var(--moss);
-  font-weight: 500;
+  font-weight: 600;
+  color: var(--ink-secondary);
 }
 
 .credit a {
@@ -290,37 +323,92 @@
   text-underline-offset: 2px;
 }
 
+.docNote {
+  margin: 0 0 1.2rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 2px solid var(--rule-strong);
+  background: var(--paper-inset);
+  font-size: 0.85rem;
+  line-height: 1.48;
+  color: var(--ink-secondary);
+}
+
+.docNote a {
+  color: var(--lapis);
+  text-underline-offset: 2px;
+}
+
+/* Patron & motive fact rows separated by fine horizontal rules */
+.leadFacts {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0 0 1.35rem;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.93rem;
+  line-height: 1.48;
+}
+
+.leadFacts dt {
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-secondary);
+}
+
+.leadFacts dd {
+  margin: 0.1rem 0 0;
+  color: var(--ink);
+}
+
+/* Substantial catalogue narrative set in Spectral 17/27.5 */
+.body {
+  max-width: 62ch;
+  margin: 0 0 1.45rem;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 1.62;
+  color: var(--ink);
+}
+
 .sectionLabel {
-  margin: 0 0 0.5rem;
-  font-size: 0.73rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  margin: 0 0 0.55rem;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
   color: var(--geru);
 }
 
 .detailBlock {
-  margin: 0 0 1.15rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid color-mix(in srgb, var(--lamp-black) 14%, transparent);
+  margin: 0 0 1.45rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
 }
 
 .detailFigure {
   margin: 0;
   display: grid;
-  grid-template-columns: 144px minmax(0, 1fr);
-  gap: 0.7rem;
+  grid-template-columns: 152px minmax(0, 1fr);
+  gap: 0.85rem;
   align-items: start;
-  padding: 0.55rem;
-  border: 1px solid color-mix(in srgb, var(--lamp-black) 16%, transparent);
-  background: color-mix(in srgb, var(--lamp-black) 4%, var(--kaolin));
 }
 
+.detailMount {
+  padding: 5px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--paper-inset);
+}
+
+/* Preserve full sculpture/inscription detail with object-fit: contain (never cropped). */
 .detailPhoto {
   display: block;
   width: 100%;
-  height: 112px;
-  object-fit: cover;
+  height: 124px;
+  object-fit: contain;
   transition: transform 220ms ease;
 }
 
@@ -328,18 +416,40 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 0.78rem;
-  line-height: 1.4;
-  color: color-mix(in srgb, var(--lamp-black) 78%, transparent);
+  padding-top: 2px;
+  line-height: 1.42;
 }
 
+/* Inscription plate on warm inset paper with fine top/bottom rules and brass diamond ornament */
 .inscriptionBlock {
   container-type: inline-size;
-  margin: 0 0 1.15rem;
-  padding: 0.8rem 0.85rem;
-  border: 1px solid color-mix(in srgb, var(--lamp-black) 18%, transparent);
-  border-left: 3px solid var(--lapis-river);
-  background: color-mix(in srgb, var(--lapis-river) 5%, var(--kaolin));
+  margin: 0 0 1.45rem;
+  padding: 1rem 1.05rem 1.05rem;
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule-strong);
+  background: var(--paper-inset);
+}
+
+.inscriptionOrnament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 0.65rem;
+}
+
+.ornamentRule {
+  width: 34px;
+  height: 1px;
+  background: var(--brass);
+  opacity: 0.7;
+}
+
+.ornamentDiamond {
+  width: 5px;
+  height: 5px;
+  background: var(--brass);
+  transform: rotate(45deg);
 }
 
 .inscriptionHeader {
@@ -348,29 +458,29 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 6px;
-  margin-bottom: 0.55rem;
+  margin-bottom: 0.65rem;
 }
 
 .inscriptionHeader .sectionLabel {
   margin: 0;
-  color: var(--lapis);
+  color: var(--ink);
 }
 
 .inscriptionMeta {
-  font-size: 0.75rem;
-  color: var(--moss);
+  font-size: 0.79rem;
+  color: var(--ink-secondary);
 }
 
 .inscriptionGrid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 0.7rem;
+  gap: 0.85rem;
 }
 
 @container (min-width: 460px) {
   .inscriptionGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.85rem;
+    gap: 1rem;
   }
 }
 
@@ -379,100 +489,68 @@
 }
 
 .inscriptionColLabel {
-  margin: 0 0 0.22rem;
-  font-size: 0.72rem;
+  margin: 0 0 0.25rem;
+  font-size: 0.74rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--moss);
+  letter-spacing: 0.02em;
+  color: var(--ink-secondary);
 }
 
 .inscriptionText {
   margin: 0;
   font-family: var(--font-brahmi), "Noto Sans Brahmi", var(--font-display);
   font-style: normal;
-  font-size: 0.92rem;
-  line-height: 1.6;
+  font-size: 1.18rem;
+  line-height: 1.65;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  color: var(--lamp-black);
+  color: var(--ink);
 }
 
 .inscriptionTranslation {
   margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.55;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1.58;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  color: var(--lamp-black);
+  color: var(--ink);
 }
 
 .inscriptionSource {
-  margin: 0.6rem 0 0;
-  padding-top: 0.45rem;
-  border-top: 1px solid color-mix(in srgb, var(--lamp-black) 12%, transparent);
-  font-size: 0.75rem;
-  color: var(--moss);
-}
-
-@media (max-width: 480px) {
-  .detailFigure {
-    grid-template-columns: 1fr;
-  }
-
-  .detailPhoto {
-    height: 160px;
-  }
-}
-
-.docNote {
-  margin: 0 0 0.95rem;
-  padding: 0.5rem 0.7rem;
-  border-left: 2px solid color-mix(in srgb, var(--lamp-black) 30%, transparent);
-  background: color-mix(in srgb, var(--lamp-black) 4%, var(--kaolin));
-  font-size: 0.82rem;
-  line-height: 1.45;
-  color: color-mix(in srgb, var(--lamp-black) 82%, transparent);
-}
-
-.docNote a {
-  color: var(--lapis);
-  text-underline-offset: 2px;
-}
-
-.body {
-  max-width: 62ch;
-  margin: 0 0 1.1rem;
-  font-size: 0.98rem;
-  line-height: 1.62;
+  margin: 0.7rem 0 0;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.79rem;
+  color: var(--ink-secondary);
 }
 
 .sources {
-  margin: 0 0 1.15rem;
-  padding: 0.55rem 0;
-  border-top: 1px solid color-mix(in srgb, var(--lamp-black) 15%, transparent);
-  font-size: 0.83rem;
+  margin: 0 0 1.25rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--rule);
+  font-size: 0.85rem;
 }
 
 .sources summary {
   cursor: pointer;
   font-weight: 600;
-  color: var(--lamp-black);
+  color: var(--ink);
 }
 
 .sourceCodes {
   font-weight: 400;
-  color: var(--moss);
+  color: var(--ink-secondary);
 }
 
 .coords {
   display: grid;
   justify-items: start;
-  gap: 0.15rem;
-  margin-top: 0.6rem;
+  gap: 0.18rem;
+  margin-top: 0.65rem;
   font-variant-numeric: tabular-nums;
-  color: var(--moss);
-  line-height: 1.4;
+  color: var(--ink-secondary);
+  line-height: 1.45;
 }
 
 .coords a {
@@ -481,11 +559,11 @@
 }
 
 .sourceList {
-  margin: 0.6rem 0 0;
-  padding-left: 1.1rem;
+  margin: 0.65rem 0 0;
+  padding-left: 1.15rem;
   display: grid;
-  gap: 0.45rem;
-  line-height: 1.45;
+  gap: 0.48rem;
+  line-height: 1.48;
 }
 
 .sourceCode {
@@ -494,11 +572,11 @@
 }
 
 .sourceDetail {
-  color: var(--lamp-black);
+  color: var(--ink);
 }
 
 .sourceCitation {
-  color: color-mix(in srgb, var(--lamp-black) 78%, transparent);
+  color: var(--ink-secondary);
 }
 
 .sourceCitation a {
@@ -508,30 +586,29 @@
 
 .disclaimer {
   margin-top: 1rem;
-  padding: 0.75rem 0.85rem;
-  border-left: 3px solid var(--hartal);
-  background: color-mix(in srgb, var(--hartal) 13%, var(--kaolin));
-  font-size: 0.82rem;
-  line-height: 1.5;
+  padding: 0.85rem 0.95rem;
+  border-left: 3px solid var(--brass);
+  background: var(--paper-inset);
+  font-size: 0.84rem;
+  line-height: 1.52;
 }
 
 .disclaimer[data-tone="error"] {
   border-left-color: var(--geru);
-  background: color-mix(in srgb, var(--geru) 10%, var(--kaolin));
+  background: color-mix(in srgb, var(--geru) 7%, var(--paper));
 }
 
 .disclaimer[data-tone="questionable"] {
-  border-left-color: var(--lapis-river);
-  background: color-mix(in srgb, var(--lapis-river) 10%, var(--kaolin));
+  border-left-color: var(--regional);
+  background: color-mix(in srgb, var(--regional) 7%, var(--paper));
 }
 
 .disclaimerHeading {
   margin: 0 0 0.4rem;
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--lamp-black);
+  letter-spacing: 0.02em;
+  color: var(--ink);
 }
 
 .disclaimer[data-tone="error"] .disclaimerHeading {
@@ -539,16 +616,26 @@
 }
 
 .disclaimer[data-tone="questionable"] .disclaimerHeading {
-  color: var(--lapis);
+  color: var(--regional);
 }
 
 .disclaimerText {
   margin: 0.35rem 0 0;
-  color: var(--lamp-black);
+  color: var(--ink);
 }
 
 .disclaimerText:first-of-type {
   margin-top: 0;
+}
+
+@media (max-width: 480px) {
+  .detailFigure {
+    grid-template-columns: 1fr;
+  }
+
+  .detailPhoto {
+    height: 168px;
+  }
 }
 
 @media (max-width: 859px) {
@@ -558,8 +645,9 @@
     width: 100%;
     height: var(--sheet-live-height, var(--sheet-height));
     padding-bottom: env(safe-area-inset-bottom, 0px);
-    border-top: 1px solid var(--lamp-black);
+    border-top: 1px solid var(--rule-strong);
     border-left: 0;
+    box-shadow: 0 -4px 20px rgba(53, 39, 17, 0.12);
     transform: translateY(100%);
   }
 
@@ -578,6 +666,14 @@
   .panel[data-fullscreen="true"] {
     padding-top: env(safe-area-inset-top, 0px);
     border-top-color: transparent;
+  }
+
+  .scroll {
+    padding: 0.95rem 1.25rem 2.25rem;
+  }
+
+  .name {
+    font-size: 1.48rem;
   }
 
   .sheetTop {
@@ -605,7 +701,7 @@
     width: 40px;
     height: 4px;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--lamp-black) 28%, transparent);
+    background: var(--rule-strong);
     transition:
       background-color 140ms ease,
       width 140ms ease;
@@ -619,7 +715,7 @@
   }
 
   .panelHeader {
-    padding: 0 0.65rem 4px;
+    padding: 0 0.7rem 4px;
   }
 
   .iconButton {
@@ -632,12 +728,7 @@
     display: grid;
   }
 
-  /* Keep monument title & date immediately visible in the initial 42dvh mobile peek. */
-  .panel:not([data-expanded="true"]) .photo {
-    max-height: 148px;
-  }
-
-  .panel:not([data-expanded="true"]) .heroFigure {
-    margin-bottom: 0.65rem;
+  .photo {
+    max-height: 210px;
   }
 }
