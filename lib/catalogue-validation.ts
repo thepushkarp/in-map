@@ -4,8 +4,75 @@ import {
   type CatalogueDocument,
   type CatalogueEntry,
   type SectionInfo,
+  type SiteCategory,
+  type SiteImage,
   type SourceReference,
 } from "./catalogue";
+
+const LEGACY_CATEGORY_MAP: Readonly<Record<string, SiteCategory>> = {
+  stupa_monastery: "archaeological_site",
+  pillar: "archaeological_site",
+  urban_fort: "archaeological_site",
+};
+
+/**
+ * Narrow read-boundary migration for persisted historical catalogue revisions that still store
+ * retired 6-category IDs (`stupa_monastery`, `pillar`, `urban_fort`). Never used on raw incoming
+ * admin save payloads so newly authored documents strictly conform to the 4-category schema.
+ */
+export function migrateLegacyCatalogueDocument(input: unknown): unknown {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return input;
+  const doc = input as Record<string, unknown>;
+  const mapCat = (val: unknown): unknown =>
+    typeof val === "string" && Object.prototype.hasOwnProperty.call(LEGACY_CATEGORY_MAP, val)
+      ? LEGACY_CATEGORY_MAP[val]
+      : val;
+
+  let changed = false;
+  let nextSites = doc.sites;
+  if (Array.isArray(doc.sites)) {
+    nextSites = doc.sites.map((site) => {
+      if (!site || typeof site !== "object" || Array.isArray(site)) return site;
+      const s = site as Record<string, unknown>;
+      const mapped = mapCat(s.category);
+      if (mapped !== s.category) {
+        changed = true;
+        return { ...s, category: mapped };
+      }
+      return site;
+    });
+  }
+
+  let nextOverrides = doc.groupOverrides;
+  if (doc.groupOverrides && typeof doc.groupOverrides === "object" && !Array.isArray(doc.groupOverrides)) {
+    const entries = Object.entries(doc.groupOverrides as Record<string, unknown>);
+    let overridesChanged = false;
+    const rebuilt: Record<string, unknown> = {};
+    for (const [key, val] of entries) {
+      if (val && typeof val === "object" && !Array.isArray(val)) {
+        const ov = val as Record<string, unknown>;
+        const mapped = mapCat(ov.category);
+        if (mapped !== ov.category) {
+          overridesChanged = true;
+          rebuilt[key] = { ...ov, category: mapped };
+          continue;
+        }
+      }
+      rebuilt[key] = val;
+    }
+    if (overridesChanged) {
+      changed = true;
+      nextOverrides = rebuilt;
+    }
+  }
+
+  if (!changed) return input;
+  return {
+    ...doc,
+    sites: nextSites,
+    groupOverrides: nextOverrides,
+  };
+}
 
 export type ValidationIssue = {
   path: string;
@@ -124,6 +191,45 @@ function validateSource(
   checkUrl(source.url, `${base}.url`, issues, false);
 }
 
+function validateSiteImage(
+  img: SiteImage,
+  basePath: string,
+  issues: ValidationIssue[],
+): void {
+  if (!img || typeof img !== "object" || Array.isArray(img)) {
+    issues.push({ path: basePath, message: "Image metadata must be an object." });
+    return;
+  }
+  if (typeof img.src !== "string" || !SAFE_SITE_IMAGE_SRC_RE.test(img.src)) {
+    issues.push({
+      path: `${basePath}.src`,
+      message: "Image path must be a safe /sites/<filename>.(jpg|jpeg|png|webp) path.",
+    });
+  }
+  checkOptionalString(img.caption, `${basePath}.caption`, "Image caption", 500, issues);
+  checkOptionalString(img.date, `${basePath}.date`, "Image date", 120, issues);
+  checkNonEmptyString(img.credit, `${basePath}.credit`, "Image credit", 300, issues);
+  checkUrl(img.creditUrl, `${basePath}.creditUrl`, issues, false);
+  checkNonEmptyString(img.licence, `${basePath}.licence`, "Image licence", 200, issues);
+  checkUrl(img.licenceUrl, `${basePath}.licenceUrl`, issues, false);
+  if (
+    typeof img.width !== "number" ||
+    !Number.isInteger(img.width) ||
+    img.width < 1 ||
+    img.width > MAX_IMAGE_DIM
+  ) {
+    issues.push({ path: `${basePath}.width`, message: `Image width must be 1–${MAX_IMAGE_DIM}px.` });
+  }
+  if (
+    typeof img.height !== "number" ||
+    !Number.isInteger(img.height) ||
+    img.height < 1 ||
+    img.height > MAX_IMAGE_DIM
+  ) {
+    issues.push({ path: `${basePath}.height`, message: `Image height must be 1–${MAX_IMAGE_DIM}px.` });
+  }
+}
+
 export function validateSiteEntry(
   site: CatalogueEntry,
   index: number,
@@ -220,33 +326,35 @@ export function validateSiteEntry(
   checkOptionalString(site.excludedImageNotice, `${base}.excludedImageNotice`, "Excluded image notice", 1000, issues);
 
   if (site.image !== undefined) {
-    const img = site.image;
-    if (typeof img.src !== "string" || !SAFE_SITE_IMAGE_SRC_RE.test(img.src)) {
-      issues.push({
-        path: `${base}.image.src`,
-        message: "Image path must be a safe /sites/<filename>.(jpg|jpeg|png|webp) path.",
-      });
-    }
-    checkOptionalString(img.caption, `${base}.image.caption`, "Image caption", 500, issues);
-    checkNonEmptyString(img.credit, `${base}.image.credit`, "Image credit", 300, issues);
-    checkUrl(img.creditUrl, `${base}.image.creditUrl`, issues, false);
-    checkNonEmptyString(img.licence, `${base}.image.licence`, "Image licence", 200, issues);
-    checkUrl(img.licenceUrl, `${base}.image.licenceUrl`, issues, false);
-    if (
-      typeof img.width !== "number" ||
-      !Number.isInteger(img.width) ||
-      img.width < 1 ||
-      img.width > MAX_IMAGE_DIM
-    ) {
-      issues.push({ path: `${base}.image.width`, message: `Image width must be 1–${MAX_IMAGE_DIM}px.` });
-    }
-    if (
-      typeof img.height !== "number" ||
-      !Number.isInteger(img.height) ||
-      img.height < 1 ||
-      img.height > MAX_IMAGE_DIM
-    ) {
-      issues.push({ path: `${base}.image.height`, message: `Image height must be 1–${MAX_IMAGE_DIM}px.` });
+    validateSiteImage(site.image, `${base}.image`, issues);
+  }
+
+  if (site.detailImage !== undefined) {
+    validateSiteImage(site.detailImage, `${base}.detailImage`, issues);
+  }
+
+  if (site.inscription !== undefined) {
+    const insc = site.inscription;
+    if (!insc || typeof insc !== "object" || Array.isArray(insc)) {
+      issues.push({ path: `${base}.inscription`, message: "Inscription must be an object." });
+    } else {
+      checkOptionalString(insc.script, `${base}.inscription.script`, "Inscription script", 160, issues);
+      checkOptionalString(insc.date, `${base}.inscription.date`, "Inscription date", 160, issues);
+      checkNonEmptyString(
+        insc.originalText,
+        `${base}.inscription.originalText`,
+        "Original inscription text",
+        4000,
+        issues,
+      );
+      checkNonEmptyString(
+        insc.translation,
+        `${base}.inscription.translation`,
+        "Inscription translation",
+        4000,
+        issues,
+      );
+      checkOptionalString(insc.source, `${base}.inscription.source`, "Inscription source", 400, issues);
     }
   }
 
@@ -375,18 +483,39 @@ export function normalizeCatalogueDocument(doc: CatalogueDocument): CatalogueDoc
       ...(cleanOpt(fc.openQuestion) ? { openQuestion: cleanOpt(fc.openQuestion) } : {}),
     };
 
-    const normalizedImage = site.image
-      ? {
-          src: (site.image.src ?? "").trim(),
-          caption: (site.image.caption ?? "").trim(),
-          credit: (site.image.credit ?? "").trim(),
-          ...(cleanOpt(site.image.creditUrl) ? { creditUrl: cleanOpt(site.image.creditUrl) } : {}),
-          licence: (site.image.licence ?? "").trim(),
-          ...(cleanOpt(site.image.licenceUrl) ? { licenceUrl: cleanOpt(site.image.licenceUrl) } : {}),
-          width: site.image.width,
-          height: site.image.height,
-        }
-      : undefined;
+    const normalizeImage = (img?: SiteImage): SiteImage | undefined =>
+      img
+        ? {
+            src: (img.src ?? "").trim(),
+            caption: (img.caption ?? "").trim(),
+            ...(cleanOpt(img.date) ? { date: cleanOpt(img.date) } : {}),
+            credit: (img.credit ?? "").trim(),
+            ...(cleanOpt(img.creditUrl) ? { creditUrl: cleanOpt(img.creditUrl) } : {}),
+            licence: (img.licence ?? "").trim(),
+            ...(cleanOpt(img.licenceUrl) ? { licenceUrl: cleanOpt(img.licenceUrl) } : {}),
+            width: img.width,
+            height: img.height,
+          }
+        : undefined;
+
+    const normalizedImage = normalizeImage(site.image);
+    const normalizedDetailImage = normalizeImage(site.detailImage);
+
+    const normalizedInscription =
+      site.inscription &&
+      (cleanOpt(site.inscription.originalText) ||
+        cleanOpt(site.inscription.translation) ||
+        cleanOpt(site.inscription.script) ||
+        cleanOpt(site.inscription.date) ||
+        cleanOpt(site.inscription.source))
+        ? {
+            ...(cleanOpt(site.inscription.script) ? { script: cleanOpt(site.inscription.script) } : {}),
+            ...(cleanOpt(site.inscription.date) ? { date: cleanOpt(site.inscription.date) } : {}),
+            originalText: (site.inscription.originalText ?? "").trim(),
+            translation: (site.inscription.translation ?? "").trim(),
+            ...(cleanOpt(site.inscription.source) ? { source: cleanOpt(site.inscription.source) } : {}),
+          }
+        : undefined;
 
     const normalizedDoc =
       site.illustrationDoc && (site.illustrationDoc.label ?? "").trim()
@@ -417,6 +546,8 @@ export function normalizeCatalogueDocument(doc: CatalogueDocument): CatalogueDoc
       })),
       ...(normalizedDoc ? { illustrationDoc: normalizedDoc } : {}),
       ...(normalizedImage ? { image: normalizedImage } : {}),
+      ...(normalizedDetailImage ? { detailImage: normalizedDetailImage } : {}),
+      ...(normalizedInscription ? { inscription: normalizedInscription } : {}),
       ...(cleanOpt(site.excludedImageNotice) ? { excludedImageNotice: cleanOpt(site.excludedImageNotice) } : {}),
       ...(cleanOpt(site.tabLabel) ? { tabLabel: cleanOpt(site.tabLabel) } : {}),
       factCheck: normalizedFc,

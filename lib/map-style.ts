@@ -29,12 +29,30 @@ export const MODERN_OVERLAY_LAYERS = [
   "country-borders",
 ] as const;
 
-/** Quiet political washes so terrain relief, rivers and Gupta site pins lead visually. */
+/** Faint political washes so warm ivory land, pale blue-grey rivers, and site pins lead visually. */
 const STATES_WASH_OPACITY: ExpressionSpecification = [
   "case",
   ["boolean", ["feature-state", "hover"], false],
-  0.34,
-  0.2,
+  0.19,
+  0.09,
+];
+
+/** Primary orientation rivers given stronger visual weight and contrast against warm ivory land. */
+const MAJOR_RIVER_NAMES = [
+  "Ganges",
+  "Yamuna",
+  "Narmada",
+  "Indus",
+  "Brahmaputra",
+  "Godävari",
+  "Krishna",
+  "Mahäna Nadï",
+];
+
+const IS_MAJOR_RIVER: ExpressionSpecification = [
+  "in",
+  ["get", "name"],
+  ["literal", MAJOR_RIVER_NAMES],
 ];
 
 // The spread of label/output pairs is variable-length, which the spec's tuple type cannot express.
@@ -100,7 +118,7 @@ export function buildMapStyle(
         id: "countries-fill",
         type: "fill",
         source: COUNTRIES_SOURCE,
-        paint: { "fill-color": colorIndexWash, "fill-opacity": 0.2 },
+        paint: { "fill-color": colorIndexWash, "fill-opacity": 0.08 },
       },
       {
         id: STATES_FILL_LAYER,
@@ -116,10 +134,10 @@ export function buildMapStyle(
         type: "hillshade",
         source: "terrain",
         paint: {
-          "hillshade-exaggeration": 0.5,
-          "hillshade-shadow-color": "#4B5535",
+          "hillshade-exaggeration": 0.28,
+          "hillshade-shadow-color": "#7B7D6A",
           "hillshade-highlight-color": PALETTE.kaolin,
-          "hillshade-accent-color": "#6E7A52",
+          "hillshade-accent-color": "#9A9A86",
         },
       },
       {
@@ -134,27 +152,28 @@ export function buildMapStyle(
         source: "rivers",
         layout: { "line-cap": "round", "line-join": "round" },
         paint: {
-          "line-color": PALETTE.lapisRiver,
+          "line-color": ["case", IS_MAJOR_RIVER, PALETTE.riverMajor, PALETTE.riverMinor],
           "line-width": [
             "interpolate", ["linear"], ["zoom"],
-            3, ["match", ["get", "scalerank"], [1, 2, 3], 1.4, 0.6],
-            8, ["match", ["get", "scalerank"], [1, 2, 3], 3, 1.4],
+            3, ["case", IS_MAJOR_RIVER, 1.55, 0.65],
+            5.5, ["case", IS_MAJOR_RIVER, 2.25, 1.0],
+            8, ["case", IS_MAJOR_RIVER, 3.35, 1.5],
           ],
-          "line-opacity": 0.85,
+          "line-opacity": ["case", IS_MAJOR_RIVER, 0.92, 0.68],
         },
       },
       {
         id: "state-borders",
         type: "line",
         source: STATES_SOURCE,
-        paint: { "line-color": PALETTE.lampBlack, "line-opacity": 0.18, "line-width": 0.6 },
+        paint: { "line-color": PALETTE.lampBlack, "line-opacity": 0.1, "line-width": 0.55 },
       },
       {
         id: "country-borders",
         type: "line",
         source: COUNTRIES_SOURCE,
         layout: { "line-join": "round" },
-        paint: { "line-color": PALETTE.lampBlack, "line-opacity": 0.42, "line-width": 1.05 },
+        paint: { "line-color": PALETTE.lampBlack, "line-opacity": 0.25, "line-width": 0.85 },
       },
       // Outer halo ring on zoomable clusters so they read distinctly from single-ringed complex pins
       {
@@ -167,14 +186,14 @@ export function buildMapStyle(
           "circle-radius": [
             "step",
             ["get", "entryTotal"],
-            16,
-            6, 18,
-            15, 20.5,
-            30, 23,
+            14,
+            6, 16,
+            15, 18.5,
+            30, 21,
           ],
-          "circle-stroke-width": 1.6,
+          "circle-stroke-width": 1.4,
           "circle-stroke-color": PALETTE.geru,
-          "circle-stroke-opacity": 0.45,
+          "circle-stroke-opacity": 0.4,
         },
       },
       {
@@ -187,12 +206,12 @@ export function buildMapStyle(
           "circle-radius": [
             "step",
             ["get", "entryTotal"],
-            12,
-            6, 14,
-            15, 16.5,
-            30, 19,
+            10.5,
+            6, 12.5,
+            15, 14.5,
+            30, 17,
           ],
-          "circle-stroke-width": 2,
+          "circle-stroke-width": 1.8,
           "circle-stroke-color": PALETTE.kaolin,
         },
       },
@@ -203,6 +222,7 @@ export function buildMapStyle(
         filter: ["has", "point_count"],
         layout: {
           "icon-image": ["concat", "count-light-", ["to-string", ["get", "entryTotal"]]],
+          "icon-size": 0.92,
           "icon-allow-overlap": true,
           "icon-ignore-placement": true,
         },
@@ -215,14 +235,14 @@ export function buildMapStyle(
         filter: ["all", ["!", ["has", "point_count"]], ["boolean", ["get", "isApproximate"], false]],
         paint: {
           "circle-color": PALETTE.hartal,
-          "circle-opacity": 0.3,
-          "circle-radius": 15.5,
-          "circle-stroke-width": 1.35,
+          "circle-opacity": 0.26,
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 3.5, 11.5, 6, 13.5, 8, 15],
+          "circle-stroke-width": 1.2,
           "circle-stroke-color": PALETTE.geru,
-          "circle-stroke-opacity": 0.6,
+          "circle-stroke-opacity": 0.55,
         },
       },
-      // Individual site pins rendered as themed Ajanta architectural icon badges
+      // Individual site pins: compact at regional scale, crisper as the reader zooms in
       {
         id: SITES_POINTS_LAYER,
         type: "symbol",
@@ -238,11 +258,12 @@ export function buildMapStyle(
             "-",
             ["to-string", ["get", "entryCount"]],
           ],
+          "icon-size": ["interpolate", ["linear"], ["zoom"], 3.5, 0.78, 6, 0.92, 8, 1.04],
           "icon-allow-overlap": true,
           "icon-ignore-placement": true,
         },
       },
-      // Highlighted selected site icon badge (filtered dynamically by AtlasMap via setFilter)
+      // Highlighted selected site preserving its silhouette inside a thin muted-red halo
       {
         id: SITES_SELECTED_LAYER,
         type: "symbol",
@@ -253,9 +274,12 @@ export function buildMapStyle(
             "concat",
             "site-",
             ["get", "category"],
-            "-selected-",
+            "-",
+            ["case", ["boolean", ["get", "isNonGupta"], false], "selected_regional", "selected_gupta"],
+            "-",
             ["to-string", ["get", "entryCount"]],
           ],
+          "icon-size": ["interpolate", ["linear"], ["zoom"], 3.5, 0.88, 6, 1.0, 8, 1.08],
           "icon-allow-overlap": true,
           "icon-ignore-placement": true,
         },

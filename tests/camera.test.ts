@@ -9,7 +9,7 @@ describe("camera", () => {
 
   test("switches to the fixed drawer offset at the desktop breakpoint", () => {
     expect(panelOffset(859, 390)).toEqual([0, -82]);
-    expect(panelOffset(860, 390)).toEqual([-190, 0]);
-    expect(panelOffset(1200, 900)).toEqual([-190, 0]);
+    expect(panelOffset(860, 390)).toEqual([-200, 0]);
+    expect(panelOffset(1200, 900)).toEqual([-200, 0]);
   });
 });

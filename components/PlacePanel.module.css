@@ -128,8 +128,9 @@
 .name {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.55rem;
-  font-weight: 400;
+  font-size: 1.48rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   line-height: 1.18;
 }
 
@@ -137,28 +138,45 @@
   outline: none;
 }
 
-.location {
-  margin: 0.35rem 0 0.25rem;
-  font-size: 0.88rem;
-  color: var(--moss);
-  line-height: 1.4;
+.leadFacts {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.7rem 0 0.95rem;
+  padding: 0.65rem 0;
+  border-top: 1px solid color-mix(in srgb, var(--lamp-black) 14%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--lamp-black) 14%, transparent);
+  font-size: 0.87rem;
+  line-height: 1.42;
+}
+
+.leadFacts dt {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--geru);
+}
+
+.leadFacts dd {
+  margin: 0.08rem 0 0;
+  color: var(--lamp-black);
 }
 
 .approximate {
-  display: block;
-  margin-top: 0.2rem;
-  font-size: 0.76rem;
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 5px;
+  border: 1px solid color-mix(in srgb, var(--hartal) 70%, transparent);
+  background: color-mix(in srgb, var(--hartal) 16%, var(--kaolin));
+  font-size: 0.72rem;
+  color: var(--lamp-black);
 }
 
-.mapLink {
-  margin: 0 0 0.75rem;
-  font-size: 0.82rem;
-  line-height: 1.35;
-}
-
-.mapLink a {
+.inlineMapLink a {
   color: var(--lapis);
+  font-size: 0.82rem;
   text-underline-offset: 2px;
+  white-space: nowrap;
 }
 
 .complexDisclosure {
@@ -203,18 +221,49 @@
   background: color-mix(in srgb, var(--geru) 7%, var(--kaolin));
 }
 
-.figure {
-  margin: 0 0 1rem;
+.heroFigure {
+  margin: 0 0 0.95rem;
   border: 1px solid color-mix(in srgb, var(--lamp-black) 16%, transparent);
   background: color-mix(in srgb, var(--lamp-black) 5%, var(--kaolin));
+}
+
+.photoTrigger,
+.detailPhotoTrigger {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: color-mix(in srgb, var(--lamp-black) 6%, var(--kaolin));
+  cursor: zoom-in;
+  overflow: hidden;
 }
 
 .photo {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 280px;
+  max-height: 250px;
   object-fit: contain;
+  transition: transform 220ms ease;
+}
+
+.photoTrigger:hover .photo,
+.detailPhotoTrigger:hover .detailPhoto {
+  transform: scale(1.015);
+}
+
+.zoomCue {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 7px;
+  background: rgba(24, 26, 30, 0.78);
+  color: var(--kaolin);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  pointer-events: none;
 }
 
 .figcaption {
@@ -223,7 +272,7 @@
   gap: 2px;
   padding: 0.45rem 0.65rem;
   font-size: 0.76rem;
-  line-height: 1.35;
+  line-height: 1.38;
   color: color-mix(in srgb, var(--lamp-black) 78%, transparent);
 }
 
@@ -231,9 +280,149 @@
   color: var(--lamp-black);
 }
 
+.photoDate {
+  color: var(--moss);
+  font-weight: 500;
+}
+
 .credit a {
   color: var(--lapis);
   text-underline-offset: 2px;
+}
+
+.sectionLabel {
+  margin: 0 0 0.5rem;
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--geru);
+}
+
+.detailBlock {
+  margin: 0 0 1.15rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid color-mix(in srgb, var(--lamp-black) 14%, transparent);
+}
+
+.detailFigure {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 144px minmax(0, 1fr);
+  gap: 0.7rem;
+  align-items: start;
+  padding: 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--lamp-black) 16%, transparent);
+  background: color-mix(in srgb, var(--lamp-black) 4%, var(--kaolin));
+}
+
+.detailPhoto {
+  display: block;
+  width: 100%;
+  height: 112px;
+  object-fit: cover;
+  transition: transform 220ms ease;
+}
+
+.detailCaption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--lamp-black) 78%, transparent);
+}
+
+.inscriptionBlock {
+  container-type: inline-size;
+  margin: 0 0 1.15rem;
+  padding: 0.8rem 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--lamp-black) 18%, transparent);
+  border-left: 3px solid var(--lapis-river);
+  background: color-mix(in srgb, var(--lapis-river) 5%, var(--kaolin));
+}
+
+.inscriptionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 0.55rem;
+}
+
+.inscriptionHeader .sectionLabel {
+  margin: 0;
+  color: var(--lapis);
+}
+
+.inscriptionMeta {
+  font-size: 0.75rem;
+  color: var(--moss);
+}
+
+.inscriptionGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.7rem;
+}
+
+@container (min-width: 460px) {
+  .inscriptionGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+}
+
+.inscriptionCol {
+  min-width: 0;
+}
+
+.inscriptionColLabel {
+  margin: 0 0 0.22rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--moss);
+}
+
+.inscriptionText {
+  margin: 0;
+  font-family: var(--font-brahmi), "Noto Sans Brahmi", var(--font-display);
+  font-style: normal;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--lamp-black);
+}
+
+.inscriptionTranslation {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--lamp-black);
+}
+
+.inscriptionSource {
+  margin: 0.6rem 0 0;
+  padding-top: 0.45rem;
+  border-top: 1px solid color-mix(in srgb, var(--lamp-black) 12%, transparent);
+  font-size: 0.75rem;
+  color: var(--moss);
+}
+
+@media (max-width: 480px) {
+  .detailFigure {
+    grid-template-columns: 1fr;
+  }
+
+  .detailPhoto {
+    height: 160px;
+  }
 }
 
 .docNote {
@@ -251,33 +440,11 @@
   text-underline-offset: 2px;
 }
 
-.metaList {
-  display: grid;
-  gap: 0.55rem;
-  margin: 0 0 1rem;
-  padding: 0.65rem 0;
-  border-top: 1px solid color-mix(in srgb, var(--lamp-black) 15%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--lamp-black) 15%, transparent);
-  font-size: 0.86rem;
-  line-height: 1.45;
-}
-
-.metaList dt {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--geru);
-}
-
-.metaList dd {
-  margin: 0.1rem 0 0;
-  color: var(--lamp-black);
-}
-
 .body {
   max-width: 62ch;
   margin: 0 0 1.1rem;
-  font-size: 1rem;
-  line-height: 1.65;
+  font-size: 0.98rem;
+  line-height: 1.62;
 }
 
 .sources {
@@ -463,5 +630,14 @@
 
   .expand {
     display: grid;
+  }
+
+  /* Keep monument title & date immediately visible in the initial 42dvh mobile peek. */
+  .panel:not([data-expanded="true"]) .photo {
+    max-height: 148px;
+  }
+
+  .panel:not([data-expanded="true"]) .heroFigure {
+    margin-bottom: 0.65rem;
   }
 }

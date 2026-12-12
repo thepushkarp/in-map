@@ -5,12 +5,10 @@ import { PALETTE } from "./palette";
 export type { SiteCategory };
 
 export const SITE_CATEGORIES: readonly { id: SiteCategory; label: string }[] = [
-  { id: "temple", label: "Temple / Shrine" },
-  { id: "stupa_monastery", label: "Stupa & Monastery" },
-  { id: "cave", label: "Rock-cut Cave" },
-  { id: "pillar", label: "Pillar / Column" },
-  { id: "inscription", label: "Inscriptional Record" },
-  { id: "urban_fort", label: "Urban / Fort / Palace" },
+  { id: "temple", label: "Temple" },
+  { id: "cave", label: "Cave" },
+  { id: "inscription", label: "Inscription" },
+  { id: "archaeological_site", label: "Archaeological site" },
 ];
 
 export const CATEGORY_LABEL: Readonly<Record<SiteCategory, string>> = Object.fromEntries(
@@ -30,28 +28,20 @@ export function hasExplicitEntryCategory(entry: Pick<CatalogueEntry, "category">
 }
 
 /**
- * Minimalist Ajanta silhouettes on a 24×24 coordinate space.
+ * Four simple cartographic silhouettes on a 24×24 coordinate space:
+ * Temple, Cave, Inscription, and Archaeological site.
  * Shared between MapLibre Canvas markers (`Path2D`) and React `<svg>` components.
  */
 export const CATEGORY_GLYPH_PATHS: Readonly<
   Record<SiteCategory, { fillPaths: readonly string[]; strokePaths?: readonly string[]; cutoutPaths?: readonly string[] }>
 > = {
-  // Stepped shikhara temple over a flat sanctuary base with a centered portal cutout
+  // Stepped shikhara temple over a sanctuary base with a centered portal cutout
   temple: {
     fillPaths: [
       "M12 3.5 L15.5 7.5 H14.3 L16.8 11 H15.5 L18 14.2 V19.2 H6 V14.2 L8.5 11 H7.2 L9.7 7.5 H8.5 Z",
       "M4.5 19.2 H19.5 V20.8 H4.5 Z",
     ],
     cutoutPaths: ["M10.2 19.2 V15.1 C10.2 14.1 11 13.4 12 13.4 C13 13.4 13.8 14.1 13.8 15.1 V19.2 Z"],
-  },
-  // Domed Buddhist stupa with harmika box and crowning spire on a raised terrace
-  stupa_monastery: {
-    fillPaths: [
-      "M11.3 4 H12.7 V7.4 H11.3 Z",
-      "M9.4 7.2 H14.6 V9.4 H9.4 Z",
-      "M5.5 17.8 C5.5 12.6 8.3 9.2 12 9.2 C15.7 9.2 18.5 12.6 18.5 17.8 Z",
-      "M4.2 17.8 H19.8 V19.8 H4.2 Z",
-    ],
   },
   // Rock-cut cliff arch with horseshoe chaitya cave portal cut out
   cave: {
@@ -62,17 +52,7 @@ export const CATEGORY_GLYPH_PATHS: Readonly<
       "M8.4 19.6 V14.4 C8.4 11.4 9.9 9.2 12 9.2 C14.1 9.2 15.6 11.4 15.6 14.4 V19.6 Z",
     ],
   },
-  // Freestanding stambha column with crowning capital, bell abacus, shaft, and stepped base
-  pillar: {
-    fillPaths: [
-      "M9.5 4.2 H14.5 L13.8 6.4 H10.2 Z",
-      "M8.6 6.8 H15.4 V8.4 H8.6 Z",
-      "M10.4 8.4 H13.6 V17.6 H10.4 Z",
-      "M7.4 17.6 H16.6 V19.2 H7.4 Z",
-      "M5.8 19.2 H18.2 V20.7 H5.8 Z",
-    ],
-  },
-  // Inscribed stone/copperplate tablet (drawn as stroked frame + script lines on kaolin ground)
+  // Inscribed stone/copperplate tablet (drawn as stroked frame + script lines on ivory ground)
   inscription: {
     fillPaths: [],
     strokePaths: [
@@ -82,25 +62,35 @@ export const CATEGORY_GLYPH_PATHS: Readonly<
       "M9 15.2 H13.2",
     ],
   },
-  // Crenellated fortification rampart / palace gateway
-  urban_fort: {
+  // Excavated mound / stepped stupa-terrace silhouette covering stupas, monasteries, pillars, and urban ruins
+  archaeological_site: {
     fillPaths: [
-      "M5 7 H7.8 V9.5 H10.5 V7 H13.5 V9.5 H16.2 V7 H19 V19.6 H5 Z",
-    ],
-    cutoutPaths: [
-      "M9.8 19.6 V14.8 C9.8 13.5 10.8 12.6 12 12.6 C13.2 12.6 14.2 13.5 14.2 14.8 V19.6 Z",
+      "M11.3 4.2 H12.7 V7.4 H11.3 Z",
+      "M9.4 7.2 H14.6 V9.3 H9.4 Z",
+      "M5.6 17.6 C5.6 12.6 8.3 9.2 12 9.2 C15.7 9.2 18.4 12.6 18.4 17.6 Z",
+      "M4.2 17.6 H19.8 V19.8 H4.2 Z",
     ],
   },
 };
 
-export type MarkerVariant = "gupta" | "regional" | "selected";
+function resolveCanvasUiFont(): string {
+  if (typeof window !== "undefined" && typeof document !== "undefined") {
+    const family = window
+      .getComputedStyle(document.documentElement)
+      .getPropertyValue("--font-source-sans")
+      .trim();
+    if (family) return `${family}, "Source Sans 3", system-ui, sans-serif`;
+  }
+  return '"Source Sans 3", system-ui, sans-serif';
+}
+
+export type MarkerVariant = "gupta" | "regional" | "selected_gupta" | "selected_regional";
 
 /**
- * Renders a 2× Retina Ajanta-styled site icon badge onto an offscreen canvas for MapLibre.
- * - Standing sites: coloured disc (`geru` or `lapisRiver`) with `kaolin` border and `kaolin` glyph.
- * - Inscriptional records: hollow `kaolin` disc with coloured border and coloured tablet glyph.
- * - Selected state: larger `hartal` gold disc with `geru` border and `lampBlack` glyph.
- * - Multi-entry complexes (`entryCount > 1`): includes a crisp top-right count badge (`2`–`9+`).
+ * Renders a 2× Retina cartographic site marker onto an offscreen canvas for MapLibre.
+ * - Compact disc with crisp silhouette for Temple, Cave, Archaeological site; hollow ivory disc for Inscription.
+ * - Selected state preserves the site silhouette and colour inside a thin halo in muted red.
+ * - Multi-entry complexes (`entryCount > 1`) wear a compact top-right count badge.
  */
 export function createSiteMarkerImage(
   category: SiteCategory,
@@ -109,11 +99,12 @@ export function createSiteMarkerImage(
 ): { width: number; height: number; data: Uint8Array } | null {
   if (typeof document === "undefined") return null;
 
-  const isSelected = variant === "selected";
+  const isSelected = variant === "selected_gupta" || variant === "selected_regional";
+  const isRegional = variant === "regional" || variant === "selected_regional";
   const isComplex = entryCount > 1;
-  const isHollow = category === "inscription" && !isSelected;
+  const isHollow = category === "inscription";
 
-  const cssSize = 34;
+  const cssSize = 38;
   const scale = 2;
   const px = cssSize * scale;
   const canvas = document.createElement("canvas");
@@ -126,42 +117,48 @@ export function createSiteMarkerImage(
 
   const cx = cssSize / 2;
   const cy = cssSize / 2;
-  const radius = isSelected ? 12.5 : isComplex ? 11.4 : 10.2;
+  const radius = isSelected ? 10.6 : isComplex ? 10.2 : 9.0;
 
-  const accent =
-    variant === "selected"
-      ? PALETTE.hartal
-      : variant === "regional"
-        ? PALETTE.lapisRiver
-        : PALETTE.geru;
-
+  const accent = isRegional ? PALETTE.lapisRiver : PALETTE.geru;
   const discFill = isHollow ? PALETTE.kaolin : accent;
-  const discStroke = isSelected ? PALETTE.geru : isHollow ? accent : PALETTE.kaolin;
-  const glyphColor = isSelected ? PALETTE.lampBlack : isHollow ? accent : PALETTE.kaolin;
+  const discStroke = isHollow ? accent : PALETTE.kaolin;
+  const glyphColor = isHollow ? accent : PALETTE.kaolin;
 
+  // Soft ground shadow
   ctx.save();
   ctx.beginPath();
-  ctx.arc(cx, cy + 0.5, radius + 1.1, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(30, 27, 24, 0.24)";
+  ctx.arc(cx, cy + 0.5, radius + 1.0, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(30, 27, 24, 0.2)";
   ctx.fill();
   ctx.restore();
 
+  // Thin halo in muted red for the selected site so it stands out without losing its silhouette
   if (isSelected) {
+    ctx.save();
     ctx.beginPath();
-    ctx.arc(cx, cy, radius + 3.2, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(201, 151, 58, 0.34)";
+    ctx.arc(cx, cy, radius + 4.2, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(168, 66, 54, 0.16)";
     ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius + 3.8, 0, Math.PI * 2);
+    ctx.lineWidth = 1.9;
+    ctx.strokeStyle = PALETTE.selectionHalo;
+    ctx.stroke();
+    ctx.restore();
   }
 
+  // Main site badge disc
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
   ctx.fillStyle = discFill;
   ctx.fill();
-  ctx.lineWidth = isSelected ? 2 : isHollow ? 2 : 1.65;
+  ctx.lineWidth = isHollow ? 1.85 : 1.5;
   ctx.strokeStyle = discStroke;
   ctx.stroke();
 
-  const glyphBox = isSelected ? 15.2 : isComplex ? 14 : 12.8;
+  // Silhouette glyph
+  const glyphBox = isSelected ? 13.4 : isComplex ? 12.8 : 11.6;
   const glyphScale = glyphBox / 24;
   const glyph = CATEGORY_GLYPH_PATHS[category];
 
@@ -192,21 +189,22 @@ export function createSiteMarkerImage(
   }
   ctx.restore();
 
+  // Multi-entry complex count pill
   if (isComplex) {
-    const bx = cx + radius * 0.72;
-    const by = cy - radius * 0.72;
-    const br = 5.4;
+    const bx = cx + radius * 0.74;
+    const by = cy - radius * 0.74;
+    const br = 4.8;
 
     ctx.beginPath();
     ctx.arc(bx, by, br, 0, Math.PI * 2);
-    ctx.fillStyle = isSelected ? PALETTE.geru : PALETTE.kaolin;
+    ctx.fillStyle = isSelected ? PALETTE.selectionHalo : PALETTE.kaolin;
     ctx.fill();
-    ctx.lineWidth = 1.25;
+    ctx.lineWidth = 1.2;
     ctx.strokeStyle = isSelected ? PALETTE.kaolin : PALETTE.lampBlack;
     ctx.stroke();
 
     const badgeText = entryCount > 99 ? "99" : String(entryCount);
-    ctx.font = `700 ${badgeText.length >= 2 ? 7.2 : 8.5}px "Anek Latin", system-ui, sans-serif`;
+    ctx.font = `700 ${badgeText.length >= 2 ? 6.8 : 7.8}px ${resolveCanvasUiFont()}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = isSelected ? PALETTE.kaolin : PALETTE.lampBlack;
@@ -238,7 +236,7 @@ export function createCountLabelImage(
   if (!ctx) return null;
 
   const fontSize = text.length >= 3 ? 19 : 22;
-  ctx.font = `600 ${fontSize}px "Anek Latin", system-ui, sans-serif`;
+  ctx.font = `600 ${fontSize}px ${resolveCanvasUiFont()}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = tone === "light" ? PALETTE.kaolin : PALETTE.lampBlack;

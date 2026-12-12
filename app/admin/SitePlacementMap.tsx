@@ -30,7 +30,7 @@ const MAP_LIB = import("maplibre-gl").then((lib) => {
 });
 
 const VALID_CATEGORIES = new Set<string>(SITE_CATEGORIES.map((c) => c.id));
-const VARIANTS: readonly MarkerVariant[] = ["gupta", "regional", "selected"];
+const VARIANTS: readonly MarkerVariant[] = ["gupta", "regional", "selected_gupta", "selected_regional"];
 
 type Props = {
   coordinates: [number, number] | null;
@@ -97,7 +97,7 @@ function SitePlacementMapInner({ coordinates, sitesGeoJson, onChangeCoordinates 
         if (img && !map.hasImage(id)) map.addImage(id, img, { pixelRatio: 2 });
         return;
       }
-      const siteMatch = id.match(/^site-([a-z_]+)-(gupta|regional|selected)-(\d+)$/);
+      const siteMatch = id.match(/^site-([a-z_]+)-(gupta|regional|selected_gupta|selected_regional)-(\d+)$/);
       if (siteMatch && VALID_CATEGORIES.has(siteMatch[1])) {
         const img = createSiteMarkerImage(
           siteMatch[1] as SiteCategory,

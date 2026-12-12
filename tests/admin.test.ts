@@ -93,7 +93,7 @@ function makeMinimalDoc(): CatalogueDocument {
         section: 1,
         name: "Sanchi Pillar 26",
         location: "Sanchi, Raisen, Madhya Pradesh",
-        category: "pillar",
+        category: "archaeological_site",
         coordinates: [77.73965, 23.47944],
         coordinateDisplay: "23.47944, 77.73965",
         coordinateNote: "UNESCO component 1",
@@ -108,7 +108,7 @@ function makeMinimalDoc(): CatalogueDocument {
     groupOverrides: {
       "23.47944,77.73965": {
         label: "Sanchi",
-        category: "stupa_monastery",
+        category: "archaeological_site",
       },
     },
   };
@@ -123,12 +123,12 @@ describe("catalogue derivation, validation & diffing", () => {
     expect(derived.siteGroups).toHaveLength(1);
     const group = derived.siteGroups[0];
     expect(group.label).toBe("Sanchi");
-    expect(group.category).toBe("stupa_monastery");
+    expect(group.category).toBe("archaeological_site");
     expect(group.entryIds).toEqual(["001", "002"]);
     expect(group.isNonGupta).toBe(false);
     expect(derived.groupTabLabels["002"]).toBe("Pillar 26");
     expect(derived.sitesById.get("001")?.motive).toBe("Buddhist precinct devotional shrine");
-    expect(derived.sitesGeoJson.features[0].properties.category).toBe("stupa_monastery");
+    expect(derived.sitesGeoJson.features[0].properties.category).toBe("archaeological_site");
     expect(nextSiteId(doc.sites, doc.nextSiteNumber)).toBe("003");
 
     // Deleting the highest site preserves monotonic nextSiteNumber so ID 002 is never reused
@@ -755,5 +755,202 @@ describe("GitHub Git Data API integration (mocked)", () => {
     const sitesAfterRestore = await mock.client.getPublicSitesBlobMap(restored.headSha);
     const restoredBytes = await mock.client.getBlobBytes(sitesAfterRestore.get("001.png")!);
     expect(restoredBytes.equals(VALID_PNG_1X1)).toBe(true);
+  });
+
+  test("validates, stages, rewrites runtime URLs, and diffs image.date, detailImage, and inscription", async () => {
+    const baseDoc = makeMinimalDoc();
+    const withFields = structuredClone(baseDoc);
+    withFields.sites[0].image = {
+      ...withFields.sites[0].image!,
+      date: "2019",
+    };
+    withFields.sites[0].inscription = {
+      script: "Gupta Brahmi · Sanskrit",
+      date: "GE 82 (401 CE)",
+      originalText: "siddham ... śrī-candragupta-pādānudhyātasya",
+      translation: "Success! ... meditating at the feet of the illustrious Chandragupta.",
+      source: "Fleet, CII III, no. 3",
+    };
+
+    expect(validateCatalogueDocument(withFields)).toEqual([]);
+    const fieldDiff = diffCatalogues(baseDoc, withFields);
+    expect(fieldDiff.sitesModified).toHaveLength(1);
+    expect(fieldDiff.sitesModified[0].changedFields).toContain("image");
+    expect(fieldDiff.sitesModified[0].changedFields).toContain("inscription");
+
+    // Incomplete inscription (missing translation) fails validation
+    const badInsc = structuredClone(withFields);
+    badInsc.sites[0].inscription = {
+      script: "Gupta Brahmi",
+      originalText: "siddham",
+      translation: "   ",
+    };
+    const badIssues = validateCatalogueDocument(badInsc);
+    expect(badIssues.some((i) => i.path.includes("inscription.translation"))).toBe(true);
+
+    // Blank inscription normalizes cleanly to undefined
+    const blankInsc = structuredClone(baseDoc);
+    blankInsc.sites[0].inscription = { script: " ", originalText: "", translation: "" };
+    expect(normalizeCatalogueDocument(blankInsc).sites[0].inscription).toBeUndefined();
+
+    // Detail photo staging + GitHub save + runtime media URL rewriting
+    const mock = createMockGitHub(baseDoc, { "001.png": VALID_PNG_1X1 });
+    const loaded = await loadAdminCatalogue({ githubClient: mock.client });
+    const detailReceipt = await stageMediaFile(VALID_PNG_RED, "001-detail", {
+      githubClient: mock.client,
+    });
+    expect(detailReceipt.filename).toMatch(/^001-detail-[a-f0-9]{8}\.png$/);
+
+    const updated = structuredClone(loaded.catalogue);
+    updated.sites[0].detailImage = {
+      src: detailReceipt.src,
+      caption: "Sanctum doorway detail",
+      date: "2022",
+      credit: "Field Curator",
+      licence: "CC BY-SA 4.0",
+      width: detailReceipt.width,
+      height: detailReceipt.height,
+    };
+
+    // Dimension mismatch on detailImage is rejected server-side
+    const badDims = structuredClone(updated);
+    badDims.sites[0].detailImage!.width = 999;
+    await expect(
+      saveCatalogue({
+        catalogue: badDims,
+        baseSha: loaded.headSha,
+        stagingReceipts: [detailReceipt],
+        githubClient: mock.client,
+      }),
+    ).rejects.toThrow(StoreValidationError);
+
+    // Save one unified document with image.date + detailImage + inscription, reload it, overwrite, and restore!
+    updated.sites[0].image = { ...updated.sites[0].image!, date: "2019" };
+    updated.sites[0].inscription = structuredClone(withFields.sites[0].inscription);
+
+    const saved = await saveCatalogue({
+      catalogue: updated,
+      baseSha: loaded.headSha,
+      stagingReceipts: [detailReceipt],
+      githubClient: mock.client,
+    });
+    expect(saved.diff.sitesModified[0].changedFields).toContain("image");
+    expect(saved.diff.sitesModified[0].changedFields).toContain("detailImage");
+    expect(saved.diff.sitesModified[0].changedFields).toContain("inscription");
+
+    const reloaded = await loadAdminCatalogue({ githubClient: mock.client });
+    expect(reloaded.catalogue.sites[0].image?.date).toBe("2019");
+    expect(reloaded.catalogue.sites[0].detailImage?.src).toBe(detailReceipt.src);
+    expect(reloaded.catalogue.sites[0].inscription?.originalText).toContain("śrī-candragupta");
+
+    const liveTree = await mock.client.getPublicSitesBlobMap(saved.headSha);
+    expect(liveTree.has(detailReceipt.filename)).toBe(true);
+    const rewritten = resolveRuntimeMediaUrls(reloaded.catalogue, liveTree, {
+      "001.png": liveTree.get("001.png")!,
+    });
+    expect(rewritten.sites[0].image?.src).toBe("/sites/001.png");
+    expect(rewritten.sites[0].detailImage?.src).toMatch(
+      new RegExp(`^/api/media/${detailReceipt.filename}\\?v=[a-f0-9]{12}$`),
+    );
+
+    // Overwrite by removing detailImage & inscription, then restore back to `saved.headSha`
+    const stripped = structuredClone(reloaded.catalogue);
+    stripped.sites[0].detailImage = undefined;
+    stripped.sites[0].inscription = undefined;
+    const savedStripped = await saveCatalogue({
+      catalogue: stripped,
+      baseSha: saved.headSha,
+      githubClient: mock.client,
+    });
+    expect((await mock.client.getPublicSitesBlobMap(savedStripped.headSha)).has(detailReceipt.filename)).toBe(false);
+
+    const restoredDetail = await restoreRevision({
+      targetSha: saved.headSha,
+      baseSha: savedStripped.headSha,
+      githubClient: mock.client,
+    });
+    expect((await mock.client.getPublicSitesBlobMap(restoredDetail.headSha)).has(detailReceipt.filename)).toBe(true);
+    const afterRestore = await loadAdminCatalogue({ githubClient: mock.client });
+    expect(afterRestore.catalogue.sites[0].detailImage?.src).toBe(detailReceipt.src);
+    expect(afterRestore.catalogue.sites[0].inscription?.source).toBe("Fleet, CII III, no. 3");
+  });
+
+  test("migrates persisted legacy 6-category revisions on read & restore while rejecting them on new saves", async () => {
+    const legacyDoc = structuredClone(makeMinimalDoc()) as unknown as Record<string, unknown>;
+    const legacySites = legacyDoc.sites as Record<string, unknown>[];
+    legacySites[1].category = "pillar";
+    (legacyDoc.groupOverrides as Record<string, Record<string, unknown>>)["23.47944,77.73965"].category =
+      "stupa_monastery";
+
+    // Strict validator still rejects raw legacy categories for new admin submissions
+    expect(validateCatalogueDocument(legacyDoc).length).toBeGreaterThanOrEqual(2);
+
+    // 1. GitHub mode: read legacy HEAD, publish a 4-category update, preview & restore the legacy commit
+    const mock = createMockGitHub(legacyDoc as unknown as CatalogueDocument, {
+      "001.png": VALID_PNG_1X1,
+    });
+    const legacySha = mock.getHeadSha();
+    const loadedLegacy = await loadAdminCatalogue({ githubClient: mock.client });
+    expect(loadedLegacy.catalogue.sites[1].category).toBe("archaeological_site");
+    expect(loadedLegacy.catalogue.groupOverrides["23.47944,77.73965"]?.category).toBe(
+      "archaeological_site",
+    );
+
+    const edited = structuredClone(loadedLegacy.catalogue);
+    edited.sites[1].name = "Renamed Pillar 26";
+    const savedNew = await saveCatalogue({
+      catalogue: edited,
+      baseSha: legacySha,
+      githubClient: mock.client,
+    });
+
+    const revDiff = await getRevisionDiff(legacySha, { githubClient: mock.client });
+    expect(revDiff.diffFromLive.sitesModified).toHaveLength(1);
+
+    const restoredGh = await restoreRevision({
+      targetSha: legacySha,
+      baseSha: savedNew.headSha,
+      githubClient: mock.client,
+    });
+    const afterGhRestore = await loadAdminCatalogue({ githubClient: mock.client });
+    expect(restoredGh.headSha).toBe(afterGhRestore.headSha);
+    expect(afterGhRestore.catalogue.sites[1].name).toBe("Sanchi Pillar 26");
+    expect(afterGhRestore.catalogue.sites[1].category).toBe("archaeological_site");
+
+    // 2. Local mode: snapshot containing legacy 6-category JSON can be diffed & restored cleanly
+    const tmpRoot = await mkdtemp(join(tmpdir(), "in-map-legacy-"));
+    try {
+      await mkdir(join(tmpRoot, "data"), { recursive: true });
+      await mkdir(join(tmpRoot, "public/sites"), { recursive: true });
+      await writeFile(join(tmpRoot, "public/sites/001.png"), VALID_PNG_1X1);
+      await writeFile(join(tmpRoot, "data/catalogue.json"), JSON.stringify(legacyDoc, null, 2));
+
+      const localLoaded = await loadAdminCatalogue({ rootDir: tmpRoot });
+      expect(localLoaded.catalogue.sites[1].category).toBe("archaeological_site");
+
+      const localEdited = structuredClone(localLoaded.catalogue);
+      localEdited.sites[1].name = "Local Updated Pillar";
+      const localSaved = await saveCatalogue({
+        catalogue: localEdited,
+        baseSha: localLoaded.headSha,
+        rootDir: tmpRoot,
+      });
+
+      const localRevs = await listRevisions({ rootDir: tmpRoot });
+      const baselineRev = localRevs[localRevs.length - 1];
+      const localDiff = await getRevisionDiff(baselineRev.sha, { rootDir: tmpRoot });
+      expect(localDiff.diffFromLive.sitesModified).toHaveLength(1);
+
+      await restoreRevision({
+        targetSha: baselineRev.sha,
+        baseSha: localSaved.headSha,
+        rootDir: tmpRoot,
+      });
+      const localRestored = await loadAdminCatalogue({ rootDir: tmpRoot });
+      expect(localRestored.catalogue.sites[1].name).toBe("Sanchi Pillar 26");
+      expect(localRestored.catalogue.sites[1].category).toBe("archaeological_site");
+    } finally {
+      await rm(tmpRoot, { recursive: true, force: true });
+    }
   });
 });

@@ -6,27 +6,78 @@
   --label-halo: var(--kaolin);
 }
 
-/* State names fade in subtly over a third of a zoom level once the map passes their threshold. */
+/* State names fade in softly over a third of a zoom level once the map passes their threshold. */
 .stateLabel {
   display: block;
   font-family: var(--font-ui);
-  font-stretch: 85%;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   white-space: nowrap;
-  color: color-mix(in srgb, var(--moss) 78%, transparent);
+  color: color-mix(in srgb, var(--moss) 64%, transparent);
   pointer-events: none;
-  opacity: clamp(0, calc((var(--zoom) - var(--min-zoom)) * 3), 0.72);
+  opacity: clamp(0, calc((var(--zoom) - var(--min-zoom)) * 3), 0.56);
 }
 
 .countryLabel {
   display: block;
   font-family: var(--font-display);
-  font-size: clamp(0.875rem, 0.8rem + 0.45vw, 1.05rem);
-  color: color-mix(in srgb, var(--lamp-black) 70%, transparent);
+  font-size: clamp(0.84rem, 0.78rem + 0.4vw, 0.98rem);
+  color: color-mix(in srgb, var(--lamp-black) 58%, transparent);
   white-space: nowrap;
-  opacity: clamp(0, calc((5.4 - var(--zoom)) * 2), 0.78);
+  opacity: clamp(0, calc((5.4 - var(--zoom)) * 2), 0.68);
+}
+
+.riverLabel {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--lapis) 78%, var(--river-major));
+  pointer-events: none;
+  transform: rotate(calc(var(--river-rotate, 0deg) + var(--bearing, 0deg)));
+  text-shadow: 0 0 3px var(--kaolin), 0 0 3px var(--kaolin), 0 0 6px var(--kaolin);
+  /* Fade in at regional scale and fade gently out at close site zoom so labels stay anchored to courses. */
+  opacity: clamp(
+    0,
+    min(calc((var(--zoom) - var(--min-zoom, 4)) * 2.4), calc((7.6 - var(--zoom)) * 1.4)),
+    0.82
+  );
+}
+
+.siteLabel {
+  display: block;
+  max-width: 175px;
+  padding: 1px 5px;
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--lamp-black);
+  pointer-events: none;
+  text-shadow:
+    0 0 3px var(--kaolin),
+    0 0 3px var(--kaolin),
+    0 0 6px var(--kaolin),
+    0 1px 2px var(--kaolin);
+  opacity: clamp(0, calc((var(--zoom) - 5.6) * 2.2), 0.94);
+}
+
+.siteLabel[data-selected="true"] {
+  opacity: 1;
+  color: var(--lamp-black);
+  background: color-mix(in srgb, var(--kaolin) 92%, transparent);
+  border: 1px solid color-mix(in srgb, var(--selection-halo) 70%, transparent);
+  text-shadow: none;
+  box-shadow: 0 1px 4px rgba(30, 27, 24, 0.14);
 }
 
 .root [data-map-label] {
@@ -65,6 +116,117 @@
   font-size: 0.74rem;
   color: var(--moss);
   line-height: 1.25;
+}
+
+/* Compact on-map filter strip sitting cleanly beneath the header plate. */
+.filterStripWrap {
+  position: absolute;
+  top: 86px;
+  left: var(--controls-inset);
+  z-index: 4;
+  max-width: calc(100vw - 2 * var(--controls-inset) - 92px);
+  transition:
+    max-width 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 200ms ease;
+}
+
+.filterMobileTrigger {
+  display: none;
+}
+
+.filterStrip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  border: 1px solid color-mix(in srgb, var(--lamp-black) 65%, transparent);
+  background: color-mix(in srgb, var(--kaolin) 95%, transparent);
+  box-shadow: 0 2px 10px rgba(30, 27, 24, 0.12);
+}
+
+.filterGroup {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+}
+
+.filterChip,
+.filterPeriodChip,
+.filterReset {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--lamp-black);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.filterChip:hover,
+.filterPeriodChip:hover,
+.filterReset:hover {
+  background: color-mix(in srgb, var(--hartal) 20%, var(--kaolin));
+}
+
+.filterChip[aria-pressed="true"] {
+  border-color: var(--geru);
+  background: color-mix(in srgb, var(--geru) 12%, var(--kaolin));
+  color: var(--geru);
+  font-weight: 600;
+}
+
+.filterPeriodChip[aria-pressed="true"] {
+  border-color: var(--lapis);
+  background: color-mix(in srgb, var(--lapis) 12%, var(--kaolin));
+  color: var(--lapis);
+  font-weight: 600;
+}
+
+.filterChipIcon {
+  flex: none;
+  display: block;
+}
+
+.periodDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.filterDivider {
+  width: 1px;
+  height: 18px;
+  background: color-mix(in srgb, var(--lamp-black) 20%, transparent);
+  margin-inline: 2px;
+}
+
+.filterCount {
+  font-size: 0.74rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--moss);
+  padding-inline: 2px;
+}
+
+.filterReset {
+  height: 24px;
+  padding: 0 6px;
+  font-size: 0.74rem;
+  color: var(--geru);
+  border-color: color-mix(in srgb, var(--geru) 35%, transparent);
 }
 
 /* Zoom buttons and scale bar at the bottom right. */
@@ -455,11 +617,75 @@
   .root[data-panel-open="true"] .compass {
     right: calc(var(--panel-width) + var(--controls-inset));
   }
+
+  .root[data-panel-open="true"] .filterStripWrap {
+    max-width: calc(100vw - var(--panel-width) - 2 * var(--controls-inset) - 92px);
+  }
 }
 
 /* On narrow screens keep a single crisp bottom row: compact 44px north arrow at top-right,
    horizontal 3-button zoom row + scale at bottom-right, and Dice/Settings/Info at bottom-left. */
 @media (max-width: 859px) {
+  .filterStripWrap {
+    top: 66px;
+    max-width: calc(100vw - 2 * var(--controls-inset));
+  }
+
+  .filterMobileTrigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 11px;
+    border: 1px solid color-mix(in srgb, var(--lamp-black) 70%, transparent);
+    background: color-mix(in srgb, var(--kaolin) 96%, transparent);
+    color: var(--lamp-black);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(30, 27, 24, 0.12);
+  }
+
+  .filterMobileTrigger[aria-expanded="true"] {
+    border-color: var(--geru);
+    color: var(--geru);
+  }
+
+  .filterStrip {
+    display: none;
+    margin-top: 6px;
+    padding: 7px 8px;
+    max-width: min(340px, calc(100vw - 2 * var(--controls-inset)));
+    max-height: calc(100dvh - 190px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .filterStrip[data-mobile-open="true"] {
+    display: flex;
+  }
+
+  .filterDivider {
+    display: none;
+  }
+
+  .filterGroup {
+    width: 100%;
+    gap: 4px;
+  }
+
+  .filterChip,
+  .filterPeriodChip {
+    height: 32px;
+    padding: 0 9px;
+    border-color: color-mix(in srgb, var(--lamp-black) 16%, transparent);
+  }
+
+  .root[data-sheet-expanded="true"] .filterStripWrap {
+    opacity: 0;
+    pointer-events: none;
+  }
+
   .compass {
     width: 44px;
     height: 44px;

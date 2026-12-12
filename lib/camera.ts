@@ -14,7 +14,7 @@ export const CLUSTER_MAX_EXPANSION_ZOOM = 12;
 export const REGION_FIT_PADDING = { top: 80, bottom: 24, left: 24, right: 24 };
 
 /** Must match `--panel-width` in app/globals.css and the breakpoint in PlacePanel.module.css. */
-const PANEL_WIDTH = 380;
+const PANEL_WIDTH = 400;
 const DESKTOP_MIN_WIDTH = 860;
 /** Share of the viewport covered by the preview sheet. Keep in sync with `--sheet-height` in app/globals.css. */
 const SHEET_HEIGHT_SHARE = 0.42;

@@ -13,11 +13,16 @@ export default function Page() {
     <main>
       {/* First in the DOM so the page title is read before the map; its position is fixed in CSS. */}
       <header className={styles.title}>
-        {/* Guptakālaḥ ("the Gupta Age") in Unicode Brahmi script. */}
-        <p className={styles.brahmi} lang="sa-Brah" aria-hidden="true">
-          {"\u{11015}\u{1103C}\u{11027}\u{11046}\u{11022}\u{11013}\u{11038}\u{1102E}\u{11002}"}
-        </p>
         <h1>Atlas of the Gupta Age</h1>
+        {/* Sourced Gupta Brahmi excerpt: "Śrī-Candragupta" from the Udayagiri Cave 6 inscription, GE 82 (401 CE), Fleet CII III no. 3, line 2. */}
+        <p className={styles.brahmiRow}>
+          <span className={styles.brahmi} lang="sa-Brah" aria-hidden="true">
+            {"\u{11030}\u{11046}\u{1102D}\u{1103B}\u{11018}\u{11026}\u{11046}\u{11024}\u{11046}\u{1102D}\u{11015}\u{1103C}\u{11027}\u{11046}\u{11022}"}
+          </span>
+          <span className={styles.brahmiCaption}>
+            “Śrī-Candragupta” · Udayagiri Cave 6, GE 82 (401 CE)
+          </span>
+        </p>
       </header>
       <Suspense
         fallback={

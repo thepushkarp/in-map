@@ -17,9 +17,11 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import stateLabelData from "@/public/geo/state-labels.json";
 import countryLabelData from "@/public/geo/country-labels.json";
 import {
+  buildSitesGeoJson,
   deriveCatalogue,
   type CatalogueDocument,
   type CatalogueEntry,
+  type SiteGroup,
 } from "@/lib/catalogue";
 import {
   CLUSTER_MAX_EXPANSION_ZOOM,
@@ -56,6 +58,7 @@ import Credits from "./Credits";
 import MapControls from "./MapControls";
 import MapFailure, { type MapFailureReason } from "./MapFailure";
 import PlacePanel, { type SheetMetrics } from "./PlacePanel";
+import SiteCategoryIcon from "./SiteCategoryIcon";
 import styles from "./AtlasMap.module.css";
 
 type StateLabel = { name: string; label: string; coordinates: [number, number]; minZoom: number };
@@ -72,6 +75,37 @@ const COUNTRY_LABELS = (
   coordinates: COUNTRY_LABEL_OVERRIDES[country.name] ?? country.coordinates,
 }));
 
+type RiverLabel = {
+  name: string;
+  coordinates: [number, number];
+  minZoom: number;
+  rotate?: number;
+};
+
+/** Major river orientation labels anchored directly on the bundled rivers.geojson mid-courses. */
+const RIVER_LABELS: readonly RiverLabel[] = [
+  { name: "Ganga", coordinates: [80.814, 26.03], minZoom: 3.5, rotate: 8 },
+  { name: "Yamuna", coordinates: [78.306, 27.125], minZoom: 3.6, rotate: 16 },
+  { name: "Narmada", coordinates: [77.639, 22.732], minZoom: 3.5, rotate: -30 },
+  { name: "Indus", coordinates: [69.016, 27.984], minZoom: 3.5, rotate: -44 },
+  { name: "Brahmaputra", coordinates: [92.508, 26.516], minZoom: 3.6, rotate: -22 },
+  { name: "Godavari", coordinates: [78.378, 18.99], minZoom: 4.0, rotate: 10 },
+  { name: "Krishna", coordinates: [75.568, 16.429], minZoom: 4.1, rotate: 15 },
+  { name: "Mahanadi", coordinates: [81.697, 21.63], minZoom: 4.1, rotate: -53 },
+];
+
+type PeriodFilter = "all" | "gupta" | "regional";
+
+const FILTER_SHORT_LABELS: Readonly<Record<SiteCategory, string>> = {
+  temple: "Temples",
+  cave: "Caves",
+  inscription: "Inscriptions",
+  archaeological_site: "Archaeological",
+};
+
+const SITE_LABEL_MIN_ZOOM = 5.6;
+const MAX_VISIBLE_SITE_LABELS = 40;
+
 /** How long the map may take to start before it is declared failed; slow connections need several seconds. */
 const LOAD_TIMEOUT_MS = 30_000;
 const STARTUP_SOURCES = [STATES_SOURCE, COUNTRIES_SOURCE];
@@ -82,7 +116,12 @@ const PIN_HIT_RADIUS_PX = 10;
 const INTERACTIVE_LAYERS = [...PIN_LAYERS, STATES_FILL_LAYER];
 const VALID_SITE_CATEGORIES = new Set<string>(SITE_CATEGORIES.map((c) => c.id));
 const PRESEED_ENTRY_COUNTS = [1, 2, 3, 4, 6] as const;
-const MARKER_VARIANTS: readonly MarkerVariant[] = ["gupta", "regional", "selected"];
+const MARKER_VARIANTS: readonly MarkerVariant[] = [
+  "gupta",
+  "regional",
+  "selected_gupta",
+  "selected_regional",
+];
 
 type PinHit = {
   kind: "site" | "cluster";
@@ -191,27 +230,120 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   const {
     sites,
     sitesById,
-    siteIndexById,
     sectionsById,
     sourcesByCode,
     siteGroups,
     groupByEntryId,
     groupTabLabels,
-    sitesGeoJson,
   } = derived;
+
+  const [selectedCategories, setSelectedCategories] = useState<SiteCategory[]>([]);
+  const [periodFilter, setPeriodFilter] = useState<PeriodFilter>("all");
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  const hasActiveFilters = selectedCategories.length > 0 || periodFilter !== "all";
+
+  const filterMatchesEntry = useCallback(
+    (entry: CatalogueEntry, cats: readonly SiteCategory[], period: PeriodFilter): boolean => {
+      if (cats.length > 0 && !cats.includes(entry.category)) return false;
+      const isRegional = Boolean(entry.factCheck.commissionLabel);
+      if (period === "gupta" && isRegional) return false;
+      if (period === "regional" && !isRegional) return false;
+      return true;
+    },
+    [],
+  );
+
+  const filteredSites = useMemo(() => {
+    if (!hasActiveFilters) return sites;
+    return sites.filter((entry) => filterMatchesEntry(entry, selectedCategories, periodFilter));
+  }, [filterMatchesEntry, hasActiveFilters, periodFilter, selectedCategories, sites]);
+
+  const filteredSiteIdSet = useMemo(
+    () => new Set(filteredSites.map((s) => s.id)),
+    [filteredSites],
+  );
+
+  const filteredSiteGroups = useMemo<readonly SiteGroup[]>(() => {
+    if (!hasActiveFilters) return siteGroups;
+    const catSet = selectedCategories.length > 0 ? new Set(selectedCategories) : null;
+    const groups: SiteGroup[] = [];
+    for (const group of siteGroups) {
+      const matchingIds = group.entryIds.filter((id) => filteredSiteIdSet.has(id));
+      if (matchingIds.length === 0) continue;
+      if (matchingIds.length === group.entryIds.length) {
+        groups.push(group);
+        continue;
+      }
+      const matchingEntries = matchingIds
+        .map((id) => sitesById.get(id))
+        .filter((item): item is CatalogueEntry => Boolean(item));
+      const first = matchingEntries[0];
+      if (!first) continue;
+      // Preserve a complex's override category only if it is allowed by the active category filter
+      // and matches at least one remaining entry; otherwise derive from the matching entries.
+      const keepGroupCategory =
+        matchingEntries.length > 1 &&
+        (!catSet || catSet.has(group.category)) &&
+        matchingEntries.some((item) => item.category === group.category);
+      groups.push({
+        ...group,
+        entryIds: matchingIds,
+        label: matchingEntries.length > 1 ? group.label : first.name,
+        category: keepGroupCategory ? group.category : first.category,
+        isNonGupta: matchingEntries.every((item) => Boolean(item.factCheck.commissionLabel)),
+        isApproximate: matchingEntries.every((item) => Boolean(item.approximateLocation)),
+        hasError: matchingEntries.some((item) => item.factCheck.verdict === "error"),
+        isUnesco: matchingEntries.some((item) => item.section === 1),
+      });
+    }
+    return groups;
+  }, [filteredSiteIdSet, hasActiveFilters, selectedCategories, siteGroups, sitesById]);
+
+  const filteredGroupById = useMemo(
+    () => new globalThis.Map<string, SiteGroup>(filteredSiteGroups.map((g) => [g.id, g])),
+    [filteredSiteGroups],
+  );
+  const filteredGroupByEntryId = useMemo(
+    () =>
+      new globalThis.Map<string, SiteGroup>(
+        filteredSiteGroups.flatMap((g) => g.entryIds.map((entryId) => [entryId, g] as const)),
+      ),
+    [filteredSiteGroups],
+  );
+
+  const filteredSitesGeoJson = useMemo(
+    () => buildSitesGeoJson(filteredSiteGroups),
+    [filteredSiteGroups],
+  );
 
   const siteId = searchParams.get("site");
   const selected = siteId ? (sitesById.get(siteId) ?? null) : null;
-  const selectedGroup = selected ? (groupByEntryId.get(selected.id) ?? null) : null;
-  const selectedIndex = selected ? (siteIndexById.get(selected.id) ?? 0) : -1;
+  const selectedGroup = selected
+    ? (filteredGroupByEntryId.get(selected.id) ?? groupByEntryId.get(selected.id) ?? null)
+    : null;
+
+  const navSites = useMemo(() => {
+    if (!hasActiveFilters) return sites;
+    return filteredSites;
+  }, [filteredSites, hasActiveFilters, sites]);
+
+  const navSiteIndexById = useMemo(
+    () => new globalThis.Map<string, number>(navSites.map((s, idx) => [s.id, idx])),
+    [navSites],
+  );
+  const selectedIndex = selected ? (navSiteIndexById.get(selected.id) ?? 0) : -1;
 
   const siblings = useMemo<readonly CatalogueEntry[]>(() => {
     if (!selected) return [];
-    if (!selectedGroup) return [selected];
-    return selectedGroup.entryIds
+    const activeGroup = hasActiveFilters
+      ? (filteredGroupByEntryId.get(selected.id) ?? null)
+      : selectedGroup;
+    if (!activeGroup) return [selected];
+    return activeGroup.entryIds
       .map((id) => sitesById.get(id))
       .filter((item): item is CatalogueEntry => Boolean(item));
-  }, [selected, selectedGroup, sitesById]);
+  }, [filteredGroupByEntryId, hasActiveFilters, selected, selectedGroup, sitesById]);
 
   const groupLabel = selected ? (selectedGroup?.label ?? null) : null;
 
@@ -224,14 +356,19 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   const [hoverTip, setHoverTip] = useState<HoverTip | null>(null);
   const [cursor, setCursor] = useState<string>("");
   const [liveStatus, setLiveStatus] = useState<string>("");
+  const [visibleSiteLabels, setVisibleSiteLabels] = useState<
+    readonly { id: string; label: string; coordinates: [number, number]; isSelected: boolean }[]
+  >([]);
 
   const mapRef = useRef<MapRef>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const scaleLabelRef = useRef<HTMLSpanElement>(null);
   const settingsButtonRef = useRef<HTMLButtonElement>(null);
   const settingsCloseRef = useRef<HTMLButtonElement>(null);
+  const filterTriggerRef = useRef<HTMLButtonElement>(null);
   const settingsTitleId = useId();
   const settingsPopoverId = useId();
+  const filterStripId = useId();
   const hoveredState = useRef<number | null>(null);
   // Scope map lifecycle tracking to the actual MapLibre instance so Next.js <Activity> hide/show
   // cleanly re-initializes icons, sources, and filters when @vis.gl/react-maplibre recreates the map.
@@ -248,7 +385,9 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   const selectedGroupIdRef = useRef<string>(selectedGroup?.id ?? "");
   const showModernBordersRef = useRef(showModernBorders);
   const activePopoverRef = useRef(activePopover);
-  const sitesGeoJsonRef = useRef(sitesGeoJson);
+  const mobileFiltersOpenRef = useRef(mobileFiltersOpen);
+  const sitesGeoJsonRef = useRef(filteredSitesGeoJson);
+  const filteredGroupByIdRef = useRef(filteredGroupById);
   const siteCountRef = useRef(sites.length);
   const versionHashRef = useRef(versionHash);
   useEffect(() => {
@@ -263,15 +402,19 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     if (activePopover === "settings") settingsCloseRef.current?.focus();
   }, [activePopover]);
   useEffect(() => {
-    sitesGeoJsonRef.current = sitesGeoJson;
+    mobileFiltersOpenRef.current = mobileFiltersOpen;
+  }, [mobileFiltersOpen]);
+  useEffect(() => {
+    sitesGeoJsonRef.current = filteredSitesGeoJson;
+    filteredGroupByIdRef.current = filteredGroupById;
     siteCountRef.current = sites.length;
-  }, [sitesGeoJson, sites.length]);
+  }, [filteredSitesGeoJson, filteredGroupById, sites.length]);
   useEffect(() => {
     versionHashRef.current = versionHash;
   }, [versionHash]);
   useEffect(() => {
-    randomDeckRef.current = new RandomSiteDeck(siteGroups);
-  }, [siteGroups]);
+    randomDeckRef.current = new RandomSiteDeck(filteredSiteGroups);
+  }, [filteredSiteGroups]);
 
   const [failure, setFailure] = useState<MapFailureReason | null>(() =>
     webglAvailable() ? null : "webgl",
@@ -359,11 +502,60 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
 
   const select = useCallback((id: string | null) => {
     if (!id) setSheetExpanded(false);
+    else setMobileFiltersOpen(false);
     const url = new URL(window.location.href);
     if (id) url.searchParams.set("site", id);
     else url.searchParams.delete("site");
     // Next.js routes history.replaceState through its router, so useSearchParams updates.
     window.history.replaceState(null, "", url);
+  }, []);
+
+  /** Reconcile an open selection when filters change so panel, complex list, and pins stay unified. */
+  const reconcileSelectionWithFilters = useCallback(
+    (nextCats: readonly SiteCategory[], nextPeriod: PeriodFilter) => {
+      const current = selectedRef.current;
+      if (!current) return;
+      if (filterMatchesEntry(current, nextCats, nextPeriod)) return;
+      const fullGroup = groupByEntryId.get(current.id);
+      if (fullGroup) {
+        const replacement = fullGroup.entryIds
+          .map((id) => sitesById.get(id))
+          .find((entry): entry is CatalogueEntry =>
+            Boolean(entry && filterMatchesEntry(entry, nextCats, nextPeriod)),
+          );
+        if (replacement) {
+          select(replacement.id);
+          return;
+        }
+      }
+      select(null);
+    },
+    [filterMatchesEntry, groupByEntryId, select, sitesById],
+  );
+
+  const toggleCategoryFilter = useCallback(
+    (cat: SiteCategory) => {
+      const nextCats = selectedCategories.includes(cat)
+        ? selectedCategories.filter((item) => item !== cat)
+        : [...selectedCategories, cat];
+      setSelectedCategories(nextCats);
+      reconcileSelectionWithFilters(nextCats, periodFilter);
+    },
+    [periodFilter, reconcileSelectionWithFilters, selectedCategories],
+  );
+
+  const togglePeriodFilter = useCallback(
+    (period: "gupta" | "regional") => {
+      const nextPeriod: PeriodFilter = periodFilter === period ? "all" : period;
+      setPeriodFilter(nextPeriod);
+      reconcileSelectionWithFilters(selectedCategories, nextPeriod);
+    },
+    [periodFilter, reconcileSelectionWithFilters, selectedCategories],
+  );
+
+  const clearFilters = useCallback(() => {
+    setSelectedCategories([]);
+    setPeriodFilter("all");
   }, []);
 
   const showWholeRegion = useCallback(() => {
@@ -386,27 +578,28 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   }, []);
 
   const openRandomSite = useCallback(() => {
-    if (!randomDeckRef.current) randomDeckRef.current = new RandomSiteDeck(siteGroups);
+    if (!randomDeckRef.current) randomDeckRef.current = new RandomSiteDeck(filteredSiteGroups);
     const nextId = randomDeckRef.current.nextEntryId(selectedGroupIdRef.current || null);
-    if (!nextId) return;
+    if (!nextId || nextId === selectedRef.current?.id) return;
     const entry = sitesById.get(nextId);
     setActivePopover(null);
+    setMobileFiltersOpen(false);
     nextFocusResetZoom.current = true;
     keepControlFocusRef.current = true;
     if (entry) setLiveStatus(`Opened random site: ${entry.name}`);
     select(nextId);
-  }, [select, siteGroups, sitesById]);
+  }, [filteredSiteGroups, select, sitesById]);
 
   const stepEntry = useCallback(
     (delta: -1 | 1) => {
-      if (sites.length === 0) return;
+      if (navSites.length === 0) return;
       const current = selectedRef.current;
-      const currentIndex = current ? (siteIndexById.get(current.id) ?? 0) : 0;
-      const nextIndex = (currentIndex + delta + sites.length) % sites.length;
-      const nextEntry = sites[nextIndex];
+      const currentIndex = current ? (navSiteIndexById.get(current.id) ?? 0) : 0;
+      const nextIndex = (currentIndex + delta + navSites.length) % navSites.length;
+      const nextEntry = navSites[nextIndex];
       if (nextEntry) select(nextEntry.id);
     },
-    [select, siteIndexById, sites],
+    [navSiteIndexById, navSites, select],
   );
 
   const onPrevEntry = useCallback(() => stepEntry(-1), [stepEntry]);
@@ -421,7 +614,10 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         root.dataset.sheetDragging = String(dragging);
       }
       setSheetExpanded(coversControls);
-      if (coversControls) setActivePopover(null);
+      if (coversControls) {
+        setActivePopover(null);
+        setMobileFiltersOpen(false);
+      }
     },
     [],
   );
@@ -456,8 +652,8 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     }
   }, []);
 
-  // Push live catalogue GeoJSON into MapLibre whenever the source is ready or data changes.
-  const applySitesGeoJson = useCallback((geoJson: typeof sitesGeoJson) => {
+  // Push live (and filtered) catalogue GeoJSON into MapLibre whenever the source is ready or data changes.
+  const applySitesGeoJson = useCallback((geoJson: typeof filteredSitesGeoJson) => {
     const map = mapRef.current?.getMap();
     if (!map) return;
     const source = map.getSource(SITES_SOURCE) as GeoJSONSource | undefined;
@@ -465,8 +661,8 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   }, []);
 
   useEffect(() => {
-    applySitesGeoJson(sitesGeoJson);
-  }, [sitesGeoJson, applySitesGeoJson]);
+    applySitesGeoJson(filteredSitesGeoJson);
+  }, [filteredSitesGeoJson, applySitesGeoJson]);
 
   // Clear `?site=` if a previously open site was deleted in a live update.
   useEffect(() => {
@@ -505,6 +701,11 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         setActivePopover(null);
         return;
       }
+      if (mobileFiltersOpenRef.current) {
+        setMobileFiltersOpen(false);
+        filterTriggerRef.current?.focus();
+        return;
+      }
       select(null);
     };
     window.addEventListener("keydown", onKeyDown);
@@ -520,6 +721,134 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   const syncScale = useCallback((latitude: number, zoom: number) => {
     if (scaleLabelRef.current) scaleLabelRef.current.textContent = scaleLabel(latitude, zoom);
   }, []);
+
+  // Compute non-overlapping site name labels strictly for individually rendered (unclustered) pins.
+  const syncSiteLabels = useCallback(() => {
+    const map = mapRef.current?.getMap();
+    if (!map) return;
+    const zoom = map.getZoom();
+    const selGroupId = selectedGroupIdRef.current;
+
+    if (zoom < SITE_LABEL_MIN_ZOOM && !selGroupId) {
+      setVisibleSiteLabels((prev) => (prev.length === 0 ? prev : []));
+      return;
+    }
+
+    const activeUnclusteredLayers = [SITES_SELECTED_LAYER, SITES_POINTS_LAYER].filter((id) =>
+      Boolean(map.getLayer(id)),
+    );
+    if (activeUnclusteredLayers.length === 0) return;
+
+    const renderedPins = map.queryRenderedFeatures({ layers: activeUnclusteredLayers });
+    const groupLookup = filteredGroupByIdRef.current;
+    const seen = new Set<string>();
+    const candidates: SiteGroup[] = [];
+    const markerBoxes: { left: number; right: number; top: number; bottom: number; ownerId: string }[] = [];
+
+    for (const feature of renderedPins) {
+      const groupId = String(feature.properties?.groupId ?? "");
+      if (!groupId || seen.has(groupId)) continue;
+      seen.add(groupId);
+      const group = groupLookup.get(groupId);
+      if (!group) continue;
+      const pt = map.project(group.coordinates);
+      markerBoxes.push({
+        left: pt.x - 13,
+        right: pt.x + 13,
+        top: pt.y - 13,
+        bottom: pt.y + 13,
+        ownerId: group.id,
+      });
+      if (zoom < SITE_LABEL_MIN_ZOOM && group.id !== selGroupId) continue;
+      candidates.push(group);
+    }
+
+    // Also avoid placing labels directly over rendered cluster circles.
+    if (map.getLayer(SITES_CLUSTERS_LAYER)) {
+      const renderedClusters = map.queryRenderedFeatures({ layers: [SITES_CLUSTERS_LAYER] });
+      for (const cluster of renderedClusters) {
+        if (cluster.geometry.type !== "Point") continue;
+        const pt = map.project(cluster.geometry.coordinates as [number, number]);
+        markerBoxes.push({
+          left: pt.x - 18,
+          right: pt.x + 18,
+          top: pt.y - 18,
+          bottom: pt.y + 18,
+          ownerId: "__cluster__",
+        });
+      }
+    }
+
+    if (candidates.length === 0) {
+      setVisibleSiteLabels((prev) => (prev.length === 0 ? prev : []));
+      return;
+    }
+
+    candidates.sort((a, b) => {
+      if (a.id === selGroupId) return -1;
+      if (b.id === selGroupId) return 1;
+      if (a.entryIds.length !== b.entryIds.length) return b.entryIds.length - a.entryIds.length;
+      if (a.isUnesco !== b.isUnesco) return a.isUnesco ? -1 : 1;
+      return a.label.localeCompare(b.label);
+    });
+
+    const placedBoxes: { left: number; right: number; top: number; bottom: number }[] = [];
+    const next: { id: string; label: string; coordinates: [number, number]; isSelected: boolean }[] = [];
+
+    const boxesOverlap = (
+      a: { left: number; right: number; top: number; bottom: number },
+      b: { left: number; right: number; top: number; bottom: number },
+    ) => !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
+
+    for (const g of candidates) {
+      if (next.length >= MAX_VISIBLE_SITE_LABELS) break;
+      const pt = map.project(g.coordinates);
+      const displayLabel = g.label.length > 30 ? `${g.label.slice(0, 29)}…` : g.label;
+      const approxWidth = Math.min(displayLabel.length * 6.3 + 14, 185);
+      const halfW = approxWidth / 2;
+      const box = {
+        left: pt.x - halfW - 4,
+        right: pt.x + halfW + 4,
+        top: pt.y + 12,
+        bottom: pt.y + 34,
+      };
+      const overlapsLabel = placedBoxes.some((b) => boxesOverlap(box, b));
+      const overlapsOtherPin = markerBoxes.some(
+        (m) => m.ownerId !== g.id && boxesOverlap(box, m),
+      );
+      if ((overlapsLabel || overlapsOtherPin) && g.id !== selGroupId) continue;
+      placedBoxes.push(box);
+      next.push({
+        id: g.id,
+        label: displayLabel,
+        coordinates: g.coordinates,
+        isSelected: g.id === selGroupId,
+      });
+    }
+
+    setVisibleSiteLabels((prev) => {
+      if (
+        prev.length === next.length &&
+        prev.every(
+          (item, i) =>
+            item.id === next[i].id &&
+            item.isSelected === next[i].isSelected &&
+            item.label === next[i].label &&
+            item.coordinates[0] === next[i].coordinates[0] &&
+            item.coordinates[1] === next[i].coordinates[1],
+        )
+      ) {
+        return prev;
+      }
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    // Re-evaluate visible site labels when filters or selection change without calling setState synchronously.
+    const raf = window.requestAnimationFrame(() => syncSiteLabels());
+    return () => window.cancelAnimationFrame(raf);
+  }, [filteredSiteGroups, selectedGroup, syncSiteLabels]);
 
   const syncLabelContrast = useCallback(() => {
     const map = mapRef.current;
@@ -550,9 +879,9 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     }
   }, []);
 
-  // Register crisp 2× canvas icons for cluster counts (`count-light-<n>`) and Ajanta site
-  // category badges (`site-<category>-<gupta|regional|selected>-<count>`) per MapLibre instance,
-  // then re-render once Anek Latin loads so embedded numerals use the webfont.
+  // Register crisp 2× canvas icons for cluster counts (`count-light-<n>`) and site
+  // category badges (`site-<category>-<gupta|regional|selected_gupta|selected_regional>-<count>`)
+  // per MapLibre instance, then re-render once Source Sans 3 loads so embedded numerals use the webfont.
   const ensureMapIcons = useCallback(() => {
     const map = mapRef.current?.getMap();
     if (!map || seededMapRef.current === map) return;
@@ -571,7 +900,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         return;
       }
 
-      const siteMatch = id.match(/^site-([a-z_]+)-(gupta|regional|selected)-(\d+)$/);
+      const siteMatch = id.match(/^site-([a-z_]+)-(gupta|regional|selected_gupta|selected_regional)-(\d+)$/);
       if (siteMatch && VALID_SITE_CATEGORIES.has(siteMatch[1])) {
         const category = siteMatch[1] as SiteCategory;
         const variant = siteMatch[2] as MarkerVariant;
@@ -641,6 +970,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       applySitesGeoJson(sitesGeoJsonRef.current);
       applyModernBorderVisibility(showModernBordersRef.current);
       applySelectionFilter(selectedGroupIdRef.current);
+      syncSiteLabels();
       if (selectedRef.current?.coordinates) focusSite(selectedRef.current);
     },
     [
@@ -648,6 +978,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       syncScale,
       focusSite,
       syncLabelContrast,
+      syncSiteLabels,
       applySitesGeoJson,
       applyModernBorderVisibility,
       applySelectionFilter,
@@ -733,8 +1064,9 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     (event: MapLayerMouseEvent) => {
       setHoverTip(null);
       const hit = findNearestPinHit(event.target, event.point, event.features ?? []);
-      const hadPopover = activePopoverRef.current !== null;
-      if (hadPopover) setActivePopover(null);
+      const hadPopover = activePopoverRef.current !== null || mobileFiltersOpenRef.current;
+      if (activePopoverRef.current !== null) setActivePopover(null);
+      if (mobileFiltersOpenRef.current) setMobileFiltersOpen(false);
 
       if (hit?.kind === "site") {
         const entryId = String(hit.feature.properties?.primaryEntryId ?? "");
@@ -824,6 +1156,38 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     [],
   );
 
+  const riverLabels = useMemo(
+    () =>
+      RIVER_LABELS.map((river) => (
+        <Marker
+          key={river.name}
+          longitude={river.coordinates[0]}
+          latitude={river.coordinates[1]}
+          anchor="center"
+          style={{ pointerEvents: "none" }}
+        >
+          <span
+            className={styles.riverLabel}
+            aria-hidden="true"
+            style={
+              {
+                "--min-zoom": river.minZoom,
+                "--river-rotate": `${river.rotate ?? 0}deg`,
+              } as React.CSSProperties
+            }
+          >
+            {river.name}
+          </span>
+        </Marker>
+      )),
+    [],
+  );
+
+  const onMoveEnd = useCallback(() => {
+    syncLabelContrast();
+    syncSiteLabels();
+  }, [syncLabelContrast, syncSiteLabels]);
+
   const settingsOpen = activePopover === "settings";
   const creditsOpen = activePopover === "credits";
 
@@ -852,8 +1216,8 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         onLoad={onMapLoad}
         onStyleData={ensureMapIcons}
         onMove={onMove}
-        onMoveEnd={syncLabelContrast}
-        onIdle={syncLabelContrast}
+        onMoveEnd={onMoveEnd}
+        onIdle={onMoveEnd}
         onResize={onMapResize}
         onSourceData={onSourceData}
         onError={onMapError}
@@ -864,7 +1228,123 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       >
         {showModernBorders ? stateLabels : null}
         {showModernBorders ? countryLabels : null}
+        {riverLabels}
+        {visibleSiteLabels.map((item) => (
+          <Marker
+            key={item.id}
+            longitude={item.coordinates[0]}
+            latitude={item.coordinates[1]}
+            anchor="top"
+            offset={[0, 14]}
+            style={{ pointerEvents: "none" }}
+          >
+            <span
+              className={styles.siteLabel}
+              data-selected={item.isSelected || undefined}
+              aria-hidden="true"
+            >
+              {item.label}
+            </span>
+          </Marker>
+        ))}
       </Map>
+
+      {/* Compact on-map filter strip for the four monument types and period scope */}
+      <nav
+        className={styles.filterStripWrap}
+        aria-label="Filter sites"
+        inert={selected !== null && sheetExpanded}
+      >
+        <button
+          ref={filterTriggerRef}
+          type="button"
+          className={styles.filterMobileTrigger}
+          aria-expanded={mobileFiltersOpen}
+          aria-controls={mobileFiltersOpen ? filterStripId : undefined}
+          onClick={() => setMobileFiltersOpen((open) => !open)}
+        >
+          <svg viewBox="0 0 18 18" width="14" height="14" aria-hidden="true">
+            <path
+              d="M2.5 4h13l-5 5.6v4.4l-3-1.4V9.6L2.5 4Z"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span>
+            {hasActiveFilters
+              ? `Filtered · ${filteredSites.length}/${sites.length}`
+              : `Filter (${sites.length})`}
+          </span>
+        </button>
+
+        <div id={filterStripId} className={styles.filterStrip} data-mobile-open={mobileFiltersOpen}>
+          <div className={styles.filterGroup} role="group" aria-label="Site types">
+            {SITE_CATEGORIES.map(({ id, label }) => {
+              const active = selectedCategories.includes(id);
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className={styles.filterChip}
+                  aria-pressed={active}
+                  title={label}
+                  onClick={() => toggleCategoryFilter(id)}
+                >
+                  <SiteCategoryIcon
+                    category={id}
+                    variant={periodFilter === "regional" ? "regional" : "gupta"}
+                    size={16}
+                    className={styles.filterChipIcon}
+                  />
+                  <span>{FILTER_SHORT_LABELS[id]}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <span className={styles.filterDivider} aria-hidden="true" />
+
+          <div className={styles.filterGroup} role="group" aria-label="Historical period">
+            <button
+              type="button"
+              className={styles.filterPeriodChip}
+              aria-pressed={periodFilter === "gupta"}
+              onClick={() => togglePeriodFilter("gupta")}
+            >
+              <span className={styles.periodDot} style={{ background: "var(--geru)" }} aria-hidden="true" />
+              Gupta
+            </button>
+            <button
+              type="button"
+              className={styles.filterPeriodChip}
+              aria-pressed={periodFilter === "regional"}
+              onClick={() => togglePeriodFilter("regional")}
+            >
+              <span className={styles.periodDot} style={{ background: "var(--lapis-river)" }} aria-hidden="true" />
+              Regional
+            </button>
+          </div>
+
+          {hasActiveFilters ? (
+            <>
+              <span className={styles.filterDivider} aria-hidden="true" />
+              <span className={styles.filterCount}>
+                {filteredSites.length}/{sites.length}
+              </span>
+              <button
+                type="button"
+                className={styles.filterReset}
+                onClick={clearFilters}
+                aria-label="Clear site filters"
+              >
+                Reset
+              </button>
+            </>
+          ) : null}
+        </div>
+      </nav>
 
       {hoverTip ? (
         <div
@@ -892,6 +1372,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         <button
           type="button"
           className={styles.randomButton}
+          disabled={filteredSiteGroups.length === 0}
           onClick={openRandomSite}
           aria-label="Visit a random site"
           title="Visit a random site"
@@ -1000,7 +1481,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         siblings={siblings}
         groupLabel={groupLabel}
         currentIndex={selectedIndex}
-        totalSites={sites.length}
+        totalSites={navSites.length}
         sectionsById={sectionsById}
         sourcesByCode={sourcesByCode}
         groupTabLabels={groupTabLabels}

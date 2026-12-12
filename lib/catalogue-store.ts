@@ -13,6 +13,7 @@ import { pruneOrphanGroupOverrides, type CatalogueDocument } from "./catalogue";
 import { buildDefaultCommitMessage, diffCatalogues, type CatalogueDiffSummary } from "./catalogue-diff";
 import {
   extractSiteImageFilename,
+  migrateLegacyCatalogueDocument,
   normalizeCatalogueDocument,
   SAFE_SITE_IMAGE_FILENAME_RE,
   validateCatalogueDocument,
@@ -162,9 +163,11 @@ function serializeCatalogue(doc: CatalogueDocument): string {
 function collectReferencedImageFilenames(doc: CatalogueDocument): Set<string> {
   const names = new Set<string>();
   for (const site of doc.sites) {
-    if (!site.image?.src) continue;
-    const filename = extractSiteImageFilename(site.image.src);
-    if (filename) names.add(filename);
+    for (const img of [site.image, site.detailImage]) {
+      if (!img?.src) continue;
+      const filename = extractSiteImageFilename(img.src);
+      if (filename) names.add(filename);
+    }
   }
   return names;
 }
@@ -205,12 +208,15 @@ export function resolveRuntimeMediaUrls(
   return {
     ...doc,
     sites: doc.sites.map((site) => {
-      if (!site.image?.src) return site;
-      const mapped = overrides[site.image.src];
-      if (!mapped) return site;
+      const mappedMain = site.image?.src ? overrides[site.image.src] : undefined;
+      const mappedDetail = site.detailImage?.src ? overrides[site.detailImage.src] : undefined;
+      if (!mappedMain && !mappedDetail) return site;
       return {
         ...site,
-        image: { ...site.image, src: mapped },
+        ...(mappedMain && site.image ? { image: { ...site.image, src: mappedMain } } : {}),
+        ...(mappedDetail && site.detailImage
+          ? { detailImage: { ...site.detailImage, src: mappedDetail } }
+          : {}),
       };
     }),
   };
@@ -223,7 +229,7 @@ async function readLocalCatalogueFile(rootDir = process.cwd()): Promise<{
 }> {
   const filePath = join(/*turbopackIgnore: true*/ rootDir, "data/catalogue.json");
   const rawJson = await readFile(/*turbopackIgnore: true*/ filePath, "utf8");
-  const parsed = JSON.parse(rawJson) as CatalogueDocument;
+  const parsed = migrateLegacyCatalogueDocument(JSON.parse(rawJson)) as CatalogueDocument;
   const issues = validateCatalogueDocument(parsed);
   if (issues.length > 0) {
     throw new StoreValidationError("Local catalogue.json failed validation.", issues);
@@ -260,7 +266,7 @@ async function readGitHubCatalogueAtCommit(
     throw new StoreNotFoundError(`data/catalogue.json was not found at commit ${commitSha.slice(0, 7)}.`);
   }
   const rawJson = await client.getBlobUtf8(blobSha);
-  const parsed = JSON.parse(rawJson) as CatalogueDocument;
+  const parsed = migrateLegacyCatalogueDocument(JSON.parse(rawJson)) as CatalogueDocument;
   const issues = validateCatalogueDocument(parsed);
   if (issues.length > 0) {
     throw new StoreValidationError(`Catalogue at commit ${commitSha.slice(0, 7)} is invalid.`, issues);
@@ -629,18 +635,20 @@ export async function saveCatalogue(params: {
     verifiedReceiptsBySrc.set(verified.src, verified);
   }
 
-  // Ensure any site using a staged receipt matches its exact server-verified dimensions
+  // Ensure any site image or detailImage using a staged receipt matches its exact server-verified dimensions
   const usedReceipts = new Map<string, SignedStagingReceipt>();
   for (const site of normalized.sites) {
-    if (!site.image) continue;
-    const receipt = verifiedReceiptsBySrc.get(site.image.src);
-    if (receipt) {
-      if (site.image.width !== receipt.width || site.image.height !== receipt.height) {
-        throw new StoreValidationError(
-          `Image dimensions for site #${site.id} do not match the uploaded photograph.`,
-        );
+    for (const img of [site.image, site.detailImage]) {
+      if (!img) continue;
+      const receipt = verifiedReceiptsBySrc.get(img.src);
+      if (receipt) {
+        if (img.width !== receipt.width || img.height !== receipt.height) {
+          throw new StoreValidationError(
+            `Image dimensions for site #${site.id} do not match the uploaded photograph.`,
+          );
+        }
+        usedReceipts.set(receipt.filename, receipt);
       }
-      usedReceipts.set(receipt.filename, receipt);
     }
   }
 
@@ -924,7 +932,7 @@ export async function getRevisionDiff(
   } catch {
     throw new StoreNotFoundError(`Revision ${targetSha.slice(0, 7)} not found.`);
   }
-  const target = JSON.parse(targetRaw) as CatalogueDocument;
+  const target = migrateLegacyCatalogueDocument(JSON.parse(targetRaw)) as CatalogueDocument;
   const liveBlobMap = await computeLocalPublicSitesBlobMap(rootDir, live.catalogue);
   const changedImages: string[] = [];
   if (record) {
@@ -1059,7 +1067,7 @@ export async function restoreRevision(params: {
     }
 
     const targetRaw = await readFile(/*turbopackIgnore: true*/ join(revDir, `${record.sha}.json`), "utf8");
-    const targetParsed = JSON.parse(targetRaw) as CatalogueDocument;
+    const targetParsed = migrateLegacyCatalogueDocument(JSON.parse(targetRaw)) as CatalogueDocument;
     const rawIssues = validateCatalogueDocument(targetParsed);
     if (rawIssues.length > 0) {
       throw new StoreValidationError("Target revision failed validation.", rawIssues);

@@ -2,19 +2,15 @@ import type { FeatureCollection, Point } from "geojson";
 
 export type SiteCategory =
   | "temple"
-  | "stupa_monastery"
   | "cave"
-  | "pillar"
   | "inscription"
-  | "urban_fort";
+  | "archaeological_site";
 
 export const SITE_CATEGORY_IDS: readonly SiteCategory[] = [
   "temple",
-  "stupa_monastery",
   "cave",
-  "pillar",
   "inscription",
-  "urban_fort",
+  "archaeological_site",
 ];
 
 export const VALID_SITE_CATEGORY_SET: ReadonlySet<string> = new Set(SITE_CATEGORY_IDS);
@@ -56,12 +52,27 @@ export type FactCheckInfo = {
 export type SiteImage = {
   src: string;
   caption: string;
+  /** Optional date of the photograph or archival plate (e.g. "2019", "1904–05"). */
+  date?: string;
   credit: string;
   creditUrl?: string;
   licence: string;
   licenceUrl?: string;
   width: number;
   height: number;
+};
+
+export type SiteInscription = {
+  /** Script and/or language label (e.g. "Gupta Brahmi · Sanskrit"). */
+  script?: string;
+  /** Date recorded in or assigned to the inscription (e.g. "GE 82 / 401 CE"). */
+  date?: string;
+  /** Original inscription text (transliteration or original script). */
+  originalText: string;
+  /** English translation paired alongside the original text. */
+  translation: string;
+  /** Edition or translation attribution (e.g. "Fleet, CII III, no. 3"). */
+  source?: string;
 };
 
 export type SiteSourceCitation = {
@@ -92,6 +103,10 @@ export type CatalogueEntry = {
   sources: SiteSourceCitation[];
   illustrationDoc?: { label: string; url?: string };
   image?: SiteImage;
+  /** Optional zoomable close-up photograph of sculpture, relief, or inscription. */
+  detailImage?: SiteImage;
+  /** Optional paired inscription text and English translation. */
+  inscription?: SiteInscription;
   excludedImageNotice?: string;
   /** Optional short label used inside co-located complex tabs. */
   tabLabel?: string;
