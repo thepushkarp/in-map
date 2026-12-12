@@ -55,18 +55,18 @@ export default function AdminLogin({ configured, configMessage }: Props) {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className={styles.loginForm}>
-            <label className={styles.fieldLabel} htmlFor="admin-passcode">
-              Curator passcode
+            <label className={styles.fieldLabel} htmlFor="admin-password">
+              Password
             </label>
             <input
-              id="admin-passcode"
+              id="admin-password"
               type="password"
               autoComplete="current-password"
               autoFocus
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter shared passcode"
+              placeholder="Enter password"
               className={styles.input}
             />
             {error ? (

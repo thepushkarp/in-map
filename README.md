@@ -76,7 +76,7 @@ The canonical catalogue lives in `data/catalogue.json` (with photographs in `pub
 
 Copy `.env.example` to `.env.local`:
 
-- `ADMIN_PASSWORD`: shared passcode for `/admin` login.
+- `ADMIN_PASSWORD`: password for `/admin` login.
 - `ADMIN_SESSION_SECRET`: independent 32+ character signing secret for session cookies and photo staging receipts (required in production).
 - `GITHUB_TOKEN`: fine-grained GitHub Personal Access Token scoped strictly to **Contents: Read and write** on this repository (`GITHUB_OWNER`, `GITHUB_REPO`, `GITHUB_BRANCH` default to `thepushkarp/in-map` on `main`).
 - `APP_ORIGIN` (optional): canonical production origin for strict CSRF origin checking.

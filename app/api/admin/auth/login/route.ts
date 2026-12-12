@@ -51,7 +51,7 @@ export async function POST(request: Request) {
     // Brief constant delay to slow automated guessing
     await new Promise((resolve) => setTimeout(resolve, 250));
     return NextResponse.json(
-      { error: "Incorrect passcode." },
+      { error: "Incorrect password." },
       { status: 401, headers: { "Cache-Control": "no-store" } },
     );
   }
