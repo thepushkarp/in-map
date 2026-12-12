@@ -110,10 +110,25 @@ export default function SiteEditor({
   onPendingChange,
 }: Props) {
   const [search, setSearch] = useState("");
+  const [mobileView, setMobileView] = useState<"list" | "editor">("list");
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [filterSection, setFilterSection] = useState<string>("all");
   const [filterCategory, setFilterCategory] = useState<string>("all");
   const [filterVerdict, setFilterVerdict] = useState<string>("all");
   const [filterCommission, setFilterCommission] = useState<string>("all");
+  const editorScrollRef = useRef<HTMLDivElement>(null);
+
+  const activeFilterCount =
+    (filterSection !== "all" ? 1 : 0) +
+    (filterCategory !== "all" ? 1 : 0) +
+    (filterVerdict !== "all" ? 1 : 0) +
+    (filterCommission !== "all" ? 1 : 0);
+
+  const openSiteOnMobile = (id: string) => {
+    onSelectSite(id);
+    setMobileView("editor");
+    editorScrollRef.current?.scrollTo({ top: 0 });
+  };
 
   // Separate coordinate text state prevents partial/invalid typing from crashing MapLibre (H5).
   const [coordInputState, setCoordInputState] = useState<{
@@ -405,7 +420,7 @@ export default function SiteEditor({
       nextSiteNumber: Math.max(prev.nextSiteNumber ?? 0, nextNum),
       sites: [...prev.sites, blank],
     }));
-    onSelectSite(newId);
+    openSiteOnMobile(newId);
   };
 
   const handleDeleteSite = () => {
@@ -419,6 +434,7 @@ export default function SiteEditor({
       sites: prev.sites.filter((s) => s.id !== deletedId),
     }));
     setConfirmDelete(false);
+    setMobileView("list");
     if (fallback) onSelectSite(fallback);
   };
 
@@ -563,8 +579,18 @@ export default function SiteEditor({
     : null;
   const savedPrevAttribution = selectedSite ? prevAttributionBySite[selectedSite.id] : undefined;
 
+  const selectedSiteIndex = selectedSite
+    ? catalogue.sites.findIndex((s) => s.id === selectedSite.id)
+    : -1;
+  const stepSelectedSite = (delta: -1 | 1) => {
+    if (catalogue.sites.length === 0 || selectedSiteIndex < 0) return;
+    const nextIdx = (selectedSiteIndex + delta + catalogue.sites.length) % catalogue.sites.length;
+    const next = catalogue.sites[nextIdx];
+    if (next) openSiteOnMobile(next.id);
+  };
+
   return (
-    <div className={styles.splitPane}>
+    <div className={styles.splitPane} data-mobile-view={mobileView}>
       {/* Left searchable/filterable site rail */}
       <aside className={styles.sidebar} aria-label="Catalogue sites">
         <div className={styles.sidebarTop}>
@@ -576,14 +602,24 @@ export default function SiteEditor({
               + New Site
             </button>
           </div>
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search ID, name, location, motive…"
-            className={styles.input}
-          />
-          <div className={styles.filterGrid}>
+          <div className={styles.searchFilterRow}>
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search ID, name, location, motive…"
+              className={styles.input}
+            />
+            <button
+              type="button"
+              className={`${styles.ghostButton} ${styles.filterToggleBtn}`}
+              aria-expanded={mobileFiltersOpen}
+              onClick={() => setMobileFiltersOpen((v) => !v)}
+            >
+              {activeFilterCount > 0 ? `Filters (${activeFilterCount})` : "Filters"}
+            </button>
+          </div>
+          <div className={styles.filterGrid} data-mobile-open={mobileFiltersOpen}>
             <select
               aria-label="Filter by section"
               value={filterSection}
@@ -645,7 +681,7 @@ export default function SiteEditor({
                   type="button"
                   className={styles.siteListItem}
                   aria-current={site.id === selectedSite?.id ? "true" : undefined}
-                  onClick={() => onSelectSite(site.id)}
+                  onClick={() => openSiteOnMobile(site.id)}
                 >
                   <SiteCategoryIcon
                     category={site.category}
@@ -670,6 +706,39 @@ export default function SiteEditor({
 
       {/* Right full-featured site editor */}
       <section className={styles.editorPane} aria-label="Site editor">
+        {selectedSite ? (
+          <div className={styles.mobileBackBar}>
+            <button
+              type="button"
+              className={styles.ghostButton}
+              onClick={() => setMobileView("list")}
+            >
+              ← All sites
+            </button>
+            <div className={styles.mobileBackNav}>
+              <button
+                type="button"
+                className={styles.ghostButton}
+                aria-label="Previous site"
+                onClick={() => stepSelectedSite(-1)}
+              >
+                ←
+              </button>
+              <span className={styles.codeChip}>
+                #{selectedSite.id} ({selectedSiteIndex + 1}/{catalogue.sites.length})
+              </span>
+              <button
+                type="button"
+                className={styles.ghostButton}
+                aria-label="Next site"
+                onClick={() => stepSelectedSite(1)}
+              >
+                →
+              </button>
+            </div>
+          </div>
+        ) : null}
+        <div ref={editorScrollRef} className={styles.editorScrollInner}>
         {!selectedSite ? (
           <p>Select a site to begin editing.</p>
         ) : (
@@ -1657,6 +1726,7 @@ export default function SiteEditor({
             </div>
           </div>
         )}
+        </div>
       </section>
 
       {showPreview && selectedSite ? (

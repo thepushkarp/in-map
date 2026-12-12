@@ -145,8 +145,7 @@ export default function BibliographyManager({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search code, author, title…"
-              className={styles.input}
-              style={{ width: 260 }}
+              className={`${styles.input} ${styles.searchInput}`}
             />
             <button type="button" className={styles.primaryButton} onClick={openAdd}>
               + New Source
@@ -212,7 +211,7 @@ export default function BibliographyManager({
           </div>
         ) : null}
 
-        <table className={styles.table}>
+        <table className={`${styles.table} ${styles.responsiveTable}`}>
           <thead>
             <tr>
               <th style={{ width: 110 }}>Code</th>
@@ -226,10 +225,10 @@ export default function BibliographyManager({
               const usedBy = usageByCode.get(source.code) ?? [];
               return (
                 <tr key={source.code}>
-                  <td>
+                  <td data-label="Code">
                     <span className={styles.codeChip}>{source.code}</span>
                   </td>
-                  <td>
+                  <td data-label="Citation & Link">
                     <div>{source.citation}</div>
                     {source.url ? (
                       <a
@@ -243,10 +242,10 @@ export default function BibliographyManager({
                       </a>
                     ) : null}
                   </td>
-                  <td>
+                  <td data-label="Cited by">
                     {usedBy.length} {usedBy.length === 1 ? "site" : "sites"}
                   </td>
-                  <td>
+                  <td data-label="Actions">
                     <div className={styles.inlineRow} style={{ gap: 6 }}>
                       <button
                         type="button"

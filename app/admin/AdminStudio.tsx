@@ -37,6 +37,7 @@ export default function AdminStudio({ initialData }: Props) {
   const [draftGeneration, setDraftGeneration] = useState(0);
 
   const [activeTab, setActiveTab] = useState<ActiveTab>("sites");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedSiteId, setSelectedSiteId] = useState<string>(
     initialData.catalogue.sites[0]?.id ?? "",
   );
@@ -325,12 +326,101 @@ export default function AdminStudio({ initialData }: Props) {
   return (
     <div className={styles.studio}>
       <header className={styles.topBar}>
-        <div className={styles.brandGroup}>
-          <h1 className={styles.brandTitle}>Curator Studio</h1>
-          <span className={styles.modeBadge}>
-            {initialData.mode === "github" ? `GitHub · ${initialData.branch}` : "Local Workspace"}
-          </span>
+        <div className={styles.topBarMain}>
+          <div className={styles.brandGroup}>
+            <h1 className={styles.brandTitle}>Curator Studio</h1>
+            <span className={styles.modeBadge}>
+              {initialData.mode === "github" ? `GitHub · ${initialData.branch}` : "Local Workspace"}
+            </span>
+          </div>
+
+          <div className={styles.topActions}>
+            {isUploading ? <span className={styles.dirtyPill}>Uploading…</span> : null}
+            {diff.totalChanges > 0 ? (
+              <>
+                <span className={`${styles.dirtyPill} ${styles.desktopOnlyAction}`}>
+                  {diff.totalChanges} unsaved {diff.totalChanges === 1 ? "change" : "changes"}
+                </span>
+                <button
+                  type="button"
+                  className={`${styles.topBarButton} ${styles.desktopOnlyAction}`}
+                  onClick={handleDiscardAll}
+                >
+                  Discard
+                </button>
+              </>
+            ) : hasPendingSubform ? (
+              <span className={`${styles.dirtyPill} ${styles.desktopOnlyAction}`}>
+                Unapplied form draft
+              </span>
+            ) : null}
+            <button
+              type="button"
+              className={styles.primaryButton}
+              disabled={diff.totalChanges === 0 || saving || isUploading}
+              onClick={openPublishDialog}
+            >
+              {diff.totalChanges > 0 ? `Publish (${diff.totalChanges})` : "Save & Publish"}
+            </button>
+            <Link
+              href="/"
+              className={`${styles.topBarButton} ${styles.desktopOnlyAction}`}
+              onClick={handleOpenAtlas}
+            >
+              View Atlas ↗
+            </Link>
+            <button
+              type="button"
+              className={`${styles.topBarButton} ${styles.desktopOnlyAction}`}
+              disabled={signingOut}
+              onClick={() => void handleSignOut()}
+            >
+              {signingOut ? "Signing out…" : "Sign out"}
+            </button>
+            <button
+              type="button"
+              className={styles.mobileMenuToggle}
+              aria-expanded={mobileMenuOpen}
+              aria-label="Toggle studio menu"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+            >
+              {mobileMenuOpen ? "✕" : "⋯"}
+            </button>
+          </div>
         </div>
+
+        {mobileMenuOpen ? (
+          <div className={styles.mobileMenuDrawer}>
+            <span className={styles.modeBadge}>
+              {initialData.mode === "github" ? `GitHub · ${initialData.branch}` : "Local Workspace"}
+            </span>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              {diff.totalChanges > 0 ? (
+                <button
+                  type="button"
+                  className={styles.topBarButton}
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    handleDiscardAll();
+                  }}
+                >
+                  Discard ({diff.totalChanges})
+                </button>
+              ) : null}
+              <Link href="/" className={styles.topBarButton} onClick={handleOpenAtlas}>
+                View Atlas ↗
+              </Link>
+              <button
+                type="button"
+                className={styles.topBarButton}
+                disabled={signingOut}
+                onClick={() => void handleSignOut()}
+              >
+                {signingOut ? "Signing out…" : "Sign out"}
+              </button>
+            </div>
+          </div>
+        ) : null}
 
         <nav className={styles.navTabs} aria-label="Admin sections">
           {(
@@ -346,47 +436,15 @@ export default function AdminStudio({ initialData }: Props) {
               type="button"
               className={styles.navTab}
               aria-current={activeTab === id ? "page" : undefined}
-              onClick={() => setActiveTab(id)}
+              onClick={() => {
+                setActiveTab(id);
+                setMobileMenuOpen(false);
+              }}
             >
               {label}
             </button>
           ))}
         </nav>
-
-        <div className={styles.topActions}>
-          {isUploading ? <span className={styles.dirtyPill}>Uploading photo…</span> : null}
-          {diff.totalChanges > 0 ? (
-            <>
-              <span className={styles.dirtyPill}>
-                {diff.totalChanges} unsaved {diff.totalChanges === 1 ? "change" : "changes"}
-              </span>
-              <button type="button" className={styles.topBarButton} onClick={handleDiscardAll}>
-                Discard
-              </button>
-            </>
-          ) : hasPendingSubform ? (
-            <span className={styles.dirtyPill}>Unapplied form draft</span>
-          ) : null}
-          <button
-            type="button"
-            className={styles.primaryButton}
-            disabled={diff.totalChanges === 0 || saving || isUploading}
-            onClick={openPublishDialog}
-          >
-            Save &amp; Publish
-          </button>
-          <Link href="/" className={styles.topBarButton} onClick={handleOpenAtlas}>
-            View Atlas ↗
-          </Link>
-          <button
-            type="button"
-            className={styles.topBarButton}
-            disabled={signingOut}
-            onClick={() => void handleSignOut()}
-          >
-            {signingOut ? "Signing out…" : "Sign out"}
-          </button>
-        </div>
       </header>
 
       {remoteNewerSha ? (
