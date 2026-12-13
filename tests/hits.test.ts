@@ -17,6 +17,7 @@ import {
   resolveMapClick,
   resolveSheetHeightPx,
   uniqueHitGroups,
+  type LabelMeasurer,
   type ProjectedSite,
 } from "../lib/hits";
 
@@ -409,5 +410,82 @@ describe("hits", () => {
     });
     expect(mobilePlaced.map((p) => p.id)).toEqual(["group-sanchi"]);
     expect(mobilePlaced[0]?.offsetY).toBe(sanchi3DSel.labelOffsetY);
+  });
+
+  const siteAt = (id: string, label: string, x: number, y: number, isUnesco = false): ProjectedSite => ({
+    id, label, coordinates: [78.23, 24.52], x, y, entryCount: 1, isUnesco, motifCount: 1,
+  });
+  const baseLayout = {
+    zoom: 7.0,
+    pitch: 0,
+    hoveredGroupId: null as string | null,
+    viewport: { width: 1200, height: 800 },
+    safeInsets: { top: 20, right: 84, bottom: 74, left: 16 },
+  };
+
+  test("keeps long multiword names intact for selected, hovered, and ordinary sites", () => {
+    const names = [
+      "Bhitari Monolithic Pillar and Imperial Inscription of Skandagupta",
+      "Mahabodhi Temple Complex and Diamond Throne at Bodh Gaya",
+      "Dashavatara Vishnu Temple at Deogarh in Lalitpur District",
+    ];
+    const placed = layoutSiteLabels({
+      ...baseLayout,
+      sites: [siteAt("sel", names[0], 240, 260, true), siteAt("hov", names[1], 600, 260, true), siteAt("ord", names[2], 920, 260)],
+      selectedGroupId: "sel",
+      hoveredGroupId: "hov",
+    });
+    expect(placed.map((p) => p.label)).toEqual(names);
+    expect(placed.every((p) => !p.label.includes("…"))).toBe(true);
+  });
+
+  test("uses measured multi-line footprint for collisions, selected above-marker fallback, omission, and edge clamping", () => {
+    const longName = "Bhitari Monolithic Pillar and Imperial Inscription of Skandagupta";
+    const singleLine: LabelMeasurer = (_l, sel) => (sel ? { width: 220, height: 22 } : { width: 184, height: 22 });
+    const multiLine: LabelMeasurer = (_l, sel) => (sel ? { width: 220, height: 72 } : { width: 184, height: 64 });
+
+    const sites = [
+      siteAt("sel", longName, 360, 260, true),
+      siteAt("south-temple", "Second Temple", 360, 360),
+      siteAt("north-reg", "Dashavatara Vishnu Temple at Deogarh", 700, 200),
+      siteAt("south-marker", "Southern Stupa", 700, 310, true),
+    ];
+    expect(layoutSiteLabels({ ...baseLayout, sites, selectedGroupId: "sel", measureLabel: singleLine }).map((p) => p.id)).toContain("north-reg");
+
+    const placed = layoutSiteLabels({ ...baseLayout, sites, selectedGroupId: "sel", measureLabel: multiLine });
+    expect(placed.map((p) => p.id)).not.toContain("north-reg");
+    expect(placed[0]).toMatchObject({ id: "sel", label: longName, width: 220, height: 72 });
+    expect(placed[0]!.offsetY).toBeLessThan(0);
+
+    // Controls block below and header blocks above on a small phone -> omit duplicate selected map label.
+    expect(
+      layoutSiteLabels({
+        ...baseLayout,
+        sites: [siteAt("sel", longName, 160, 185)],
+        zoom: 11.5,
+        pitch: 48,
+        selectedGroupId: "sel",
+        viewport: { width: 320, height: 640 },
+        safeInsets: { top: 12, right: 12, bottom: 281, left: 12 },
+        occludedRects: [
+          { left: 4, right: 260, top: 4, bottom: 96 },
+          { left: 178, right: 316, top: 277, bottom: 367 },
+        ],
+        measureLabel: () => ({ width: 216, height: 72 }),
+      }),
+    ).toEqual([]);
+
+    // Desktop right drawer open -> selected label clamps horizontally inside safeBounds.
+    const clamped = layoutSiteLabels({
+      ...baseLayout,
+      sites: [siteAt("sel", longName, 750, 300)],
+      zoom: 11.5,
+      pitch: 48,
+      selectedGroupId: "sel",
+      safeInsets: { top: 16, right: 416, bottom: 74, left: 16 },
+      measureLabel: multiLine,
+    });
+    expect(clamped[0]?.offsetX).toBe(-76);
+    expect(750 + clamped[0]!.offsetX + clamped[0]!.width / 2).toBeLessThanOrEqual(784);
   });
 });

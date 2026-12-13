@@ -1,11 +1,9 @@
 import type { SiteGroup } from "./catalogue";
 import {
-  ZOOM_3D_FULL,
-  ZOOM_3D_START,
+  ZOOM_3D_SWITCH,
   layoutMotifs2D,
   layoutMotifs3D,
   miniatureTargetPxForZoom,
-  smoothstep,
   symbolSizeForZoom,
 } from "./atlas-scene-layout";
 import type { MotifId } from "./motifs";
@@ -14,6 +12,13 @@ export const SITE_LABEL_MIN_ZOOM = 5.6;
 export const MAX_VISIBLE_SITE_LABELS = 32;
 /** Upper bound for estimated 3D miniature screen height in CSS px at close zoom (z9+). */
 export const MAX_ESTIMATED_MODEL_HEIGHT_PX = 130;
+/** Matches `.siteLabel` max-width in components/AtlasMap.module.css. */
+export const SITE_LABEL_MAX_WIDTH_PX = 188;
+/** Matches `.siteLabel[data-selected="true"]` max-width in components/AtlasMap.module.css. */
+export const SITE_LABEL_SELECTED_MAX_WIDTH_PX = 228;
+
+/** Horizontal padding (CSS px) around a site label box during collision checks. */
+const LABEL_COLLISION_PAD_X = 4;
 
 /** Clear vertical breathing room (CSS px) between a motif/model front edge and its label below. */
 const LABEL_BREATHING_ROOM_PX = 10;
@@ -86,13 +91,23 @@ export type ProjectedSite = {
   modelHeightPx?: number;
 };
 
+export type LabelSize = {
+  width: number;
+  height: number;
+};
+
+export type LabelMeasurer = (label: string, isSelected: boolean) => LabelSize;
+
 export type PlacedSiteLabel = {
   id: string;
   label: string;
   coordinates: [number, number];
   isSelected: boolean;
   isHovered: boolean;
+  offsetX: number;
   offsetY: number;
+  width: number;
+  height: number;
 };
 
 /**
@@ -279,7 +294,7 @@ function placeholderMotifs(motifCount: number): MotifId[] {
 
 /**
  * Estimates screen-space motif/miniature size (CSS px) directly from `atlas-scene-layout`
- * across overview 2D symbols (`z < ZOOM_3D_START`) and close-up 3D miniatures (up to 130px).
+ * across overview 2D symbols (`z < ZOOM_3D_SWITCH`) and close-up 3D miniatures (up to 130px).
  */
 export function estimateModelHeightPx(
   zoom: number,
@@ -287,17 +302,15 @@ export function estimateModelHeightPx(
   isSelected: boolean,
 ): number {
   const symbolPx = symbolSizeForZoom(zoom) * (isSelected ? 1.12 : 1);
-  if (zoom < ZOOM_3D_START) {
+  if (zoom < ZOOM_3D_SWITCH) {
     return Math.round(symbolPx);
   }
-  const t3d = smoothstep(ZOOM_3D_START, ZOOM_3D_FULL, zoom);
   const meshPx = Math.min(
     MAX_ESTIMATED_MODEL_HEIGHT_PX,
     miniatureTargetPxForZoom(zoom) * (isSelected ? 1.04 : 1),
   );
-  // Multi-motif clusters keep individual miniatures compact, while height stays bounded by targetPx.
-  const blended = symbolPx + (meshPx - symbolPx) * t3d;
-  const motifFloor = motifCount > 1 ? Math.max(blended, symbolPx) : blended;
+  // Multi-motif clusters keep individual miniatures compact, while preserving conservative 2D fallback height.
+  const motifFloor = motifCount > 1 ? Math.max(meshPx, symbolPx) : meshPx;
   return Math.round(Math.min(MAX_ESTIMATED_MODEL_HEIGHT_PX, motifFloor));
 }
 
@@ -385,18 +398,16 @@ export function estimateModelFootprint(params: {
     maxHeightUnits3D * unitPx3D * sinP + backGroundUnits3D * unitPx3D * 0.55 * cosP,
   );
 
-  // 3. Transition smoothly from 2D to 3D while preserving clearance if 2D fallback renders at close zoom.
-  const t3d = hasMeasured ? 1 : smoothstep(ZOOM_3D_START, ZOOM_3D_FULL, zoom);
-  const lerp = (a: number, b: number) => a + (b - a) * t3d;
+  // 3. Switch directly at z8 while preserving measured values and conservative 2D fallback clearance.
+  const use3D = hasMeasured || zoom >= ZOOM_3D_SWITCH;
 
-  const halfWidth = t3d > 0 ? Math.max(halfWidth2D, lerp(halfWidth2D, halfWidth3D)) : halfWidth2D;
-  const heightAbove =
-    t3d > 0 ? Math.max(heightAbove2D, lerp(heightAbove2D, heightAbove3D)) : heightAbove2D;
-  const baseBelow = t3d > 0 ? Math.max(baseBelow2D, lerp(baseBelow2D, baseBelow3D)) : baseBelow2D;
+  const halfWidth = use3D ? Math.max(halfWidth2D, halfWidth3D) : halfWidth2D;
+  const heightAbove = use3D ? Math.max(heightAbove2D, heightAbove3D) : heightAbove2D;
+  const baseBelow = use3D ? Math.max(baseBelow2D, baseBelow3D) : baseBelow2D;
 
   const modelHeightPx = hasMeasured
     ? measuredHeightPx
-    : Math.round(lerp(siteSize2D, Math.min(MAX_ESTIMATED_MODEL_HEIGHT_PX, unitPx3D)));
+    : Math.round(use3D ? Math.min(MAX_ESTIMATED_MODEL_HEIGHT_PX, unitPx3D) : siteSize2D);
 
   return {
     modelHeightPx,
@@ -420,6 +431,18 @@ function rectInsideBounds(rect: Rect, bounds: Rect): boolean {
   );
 }
 
+/** Lightweight fallback used only when no DOM measurer is supplied (SSR / tests). */
+export function estimateSiteLabelSize(label: string, isSelected: boolean): LabelSize {
+  const maxWidth = isSelected ? SITE_LABEL_SELECTED_MAX_WIDTH_PX : SITE_LABEL_MAX_WIDTH_PX;
+  const chromeX = isSelected ? 22 : 10;
+  const textWidth = Math.max(1, label.trim().length) * (isSelected ? 7.6 : 6.8);
+  const lines = Math.max(1, Math.ceil(textWidth / Math.max(1, maxWidth - chromeX)));
+  return {
+    width: Math.ceil(Math.min(maxWidth, textWidth + chromeX)),
+    height: lines * (isSelected ? 19 : 17) + (isSelected ? 11 : 2),
+  };
+}
+
 /**
  * Computes collision-free site labels for visible monuments, prioritizing the selected site and
  * unambiguous hovered site while keeping labels clear of 3D miniature silhouettes (up to 130px
@@ -435,6 +458,7 @@ export function layoutSiteLabels(params: {
   safeInsets: SafeInsets;
   occludedRects?: readonly Rect[];
   maxLabels?: number;
+  measureLabel?: LabelMeasurer;
 }): PlacedSiteLabel[] {
   const {
     sites,
@@ -446,6 +470,7 @@ export function layoutSiteLabels(params: {
     safeInsets,
     occludedRects = [],
     maxLabels = MAX_VISIBLE_SITE_LABELS,
+    measureLabel,
   } = params;
 
   if (viewport.width <= 0 || viewport.height <= 0) return [];
@@ -523,48 +548,93 @@ export function layoutSiteLabels(params: {
 
     const isSelected = site.id === selectedGroupId;
     const isHovered = Boolean(hoveredGroupId && site.id === hoveredGroupId);
-    const displayLabel =
-      !isSelected && site.label.length > 30 ? `${site.label.slice(0, 29)}…` : site.label;
-    const approxWidth = isSelected
-      ? Math.min(displayLabel.length * 7.4 + 20, 224)
-      : Math.min(displayLabel.length * 6.5 + 14, 185);
-    const approxHeight = isSelected && displayLabel.length > 26 ? 42 : 24;
-    const halfW = approxWidth / 2;
+    const measured = measureLabel?.(site.label, isSelected);
+    const hasMeasuredSize =
+      measured !== undefined &&
+      Number.isFinite(measured.width) &&
+      measured.width > 0 &&
+      Number.isFinite(measured.height) &&
+      measured.height > 0;
+    const size = hasMeasuredSize ? measured : estimateSiteLabelSize(site.label, isSelected);
+    const labelWidth = Math.ceil(size.width);
+    const labelHeight = Math.ceil(size.height);
+    const halfW = labelWidth / 2;
     const footprint = footprintById.get(site.id);
-    const offsetY = footprint?.labelOffsetY ?? 20;
+    const belowOffsetY = footprint?.labelOffsetY ?? 20;
+    let offsetX = 0;
+    let offsetY = belowOffsetY;
+    let labelBox: Rect;
 
-    const labelBox: Rect = {
-      left: site.x - halfW - 4,
-      right: site.x + halfW + 4,
-      top: site.y + offsetY,
-      bottom: site.y + offsetY + approxHeight,
-    };
-
-    // Keep labels strictly inside the safe viewport so they never clip at edges or sit behind UI panels.
     if (!isSelected) {
+      labelBox = {
+        left: site.x - halfW - LABEL_COLLISION_PAD_X,
+        right: site.x + halfW + LABEL_COLLISION_PAD_X,
+        top: site.y + offsetY,
+        bottom: site.y + offsetY + labelHeight,
+      };
       if (!rectInsideBounds(labelBox, safeBounds)) continue;
       if (occludedRects.some((rect) => rectsOverlap(labelBox, rect))) continue;
       if (placedBoxes.some((box) => rectsOverlap(labelBox, box))) continue;
       if (modelBoxes.some((m) => m.ownerId !== site.id && rectsOverlap(labelBox, m))) continue;
     } else {
-      // Selected site keeps its label whenever its anchor and cleared label stay inside the visible area
-      // above an open mobile sheet / left of the desktop drawer.
-      const anchorInSafeArea =
-        site.x >= safeBounds.left &&
-        site.x <= safeBounds.right &&
-        site.y >= safeBounds.top - 16 &&
-        site.y + offsetY <= safeBounds.bottom + 48;
-      if (!anchorInSafeArea) continue;
+      if (site.x < safeBounds.left || site.x > safeBounds.right) continue;
+      const safeWidth = safeBounds.right - safeBounds.left;
+      if (labelWidth >= safeWidth) {
+        offsetX = Math.round((safeBounds.left + safeBounds.right) / 2 - site.x);
+      } else {
+        const clampedCenterX = Math.max(
+          safeBounds.left + halfW,
+          Math.min(safeBounds.right - halfW, site.x),
+        );
+        offsetX = Math.round(clampedCenterX - site.x);
+      }
+
+      const centerX = site.x + offsetX;
+      const trySelectedOffsetY = (candidateOffsetY: number): Rect | null => {
+        const top = site.y + candidateOffsetY;
+        const rendered: Rect = {
+          left: centerX - halfW,
+          right: centerX + halfW,
+          top,
+          bottom: top + labelHeight,
+        };
+        if (!rectInsideBounds(rendered, safeBounds)) return null;
+        if (occludedRects.some((rect) => rectsOverlap(rendered, rect))) return null;
+        if (modelBoxes.some((m) => m.ownerId !== site.id && rectsOverlap(rendered, m))) return null;
+        return {
+          left: rendered.left - LABEL_COLLISION_PAD_X,
+          right: rendered.right + LABEL_COLLISION_PAD_X,
+          top: rendered.top,
+          bottom: rendered.bottom,
+        };
+      };
+
+      const aboveOffsetY = -Math.ceil(
+        (footprint?.heightAbove ?? 20) + LABEL_BREATHING_ROOM_PX + labelHeight,
+      );
+      const belowBox = trySelectedOffsetY(belowOffsetY);
+      if (belowBox) {
+        offsetY = belowOffsetY;
+        labelBox = belowBox;
+      } else {
+        const aboveBox = trySelectedOffsetY(aboveOffsetY);
+        if (!aboveBox) continue;
+        offsetY = aboveOffsetY;
+        labelBox = aboveBox;
+      }
     }
 
     placedBoxes.push(labelBox);
     placed.push({
       id: site.id,
-      label: displayLabel,
+      label: site.label,
       coordinates: site.coordinates,
       isSelected,
       isHovered: !isSelected && isHovered,
+      offsetX,
       offsetY,
+      width: labelWidth,
+      height: labelHeight,
     });
   }
 

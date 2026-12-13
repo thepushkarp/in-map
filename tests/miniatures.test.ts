@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import * as THREE from "three";
-import { resolveHitIds, type HitCandidate } from "../lib/atlas-scene-layout";
+import {
+  ZOOM_3D_PRELOAD,
+  ZOOM_3D_SWITCH,
+  resolveHitIds,
+  resolveSceneRenderMode,
+  type HitCandidate,
+} from "../lib/atlas-scene-layout";
 import { createMiniature } from "../lib/miniatures";
 import { BESPOKE_MOTIF_IDS, REUSABLE_MOTIF_IDS, type MotifId } from "../lib/motifs";
 
@@ -301,5 +307,29 @@ describe("atlas-scene-layout resolveHitIds", () => {
     expect(
       resolveHitIds([precinct, { ...precinct, order: 10 }, neighbor], 444, 400, "", 12, 20),
     ).toEqual(["site-sanchi"]);
+  });
+});
+
+describe("atlas-scene-layout 2D/3D direct switch", () => {
+  test("switches directly at z8 with 2D fallback when 3D is not actively rendering", () => {
+    expect(ZOOM_3D_PRELOAD).toBe(7.4);
+    expect(ZOOM_3D_SWITCH).toBe(8);
+
+    // Strictly 2D below z8 regardless of 3D readiness.
+    expect(resolveSceneRenderMode(7.8, false)).toBe("2d");
+    expect(resolveSceneRenderMode(7.8, true)).toBe("2d");
+    expect(resolveSceneRenderMode(7.99, false)).toBe("2d");
+    expect(resolveSceneRenderMode(7.99, true)).toBe("2d");
+
+    // Direct switch to 3D at z8+ once 3D is actively rendering.
+    expect(resolveSceneRenderMode(8, true)).toBe("3d");
+    expect(resolveSceneRenderMode(8.1, true)).toBe("3d");
+    expect(resolveSceneRenderMode(12.5, true)).toBe("3d");
+
+    // Full 2D fallback at z8+ while 3D is unavailable/loading, lost, or failed.
+    expect(resolveSceneRenderMode(8, false)).toBe("2d");
+    expect(resolveSceneRenderMode(8.1, false)).toBe("2d");
+    expect(resolveSceneRenderMode(12.5, false)).toBe("2d");
+    expect(resolveSceneRenderMode(Number.NaN, true)).toBe("2d");
   });
 });

@@ -3,21 +3,29 @@ import type { MotifId } from "./motifs";
 /** Zoom at which the lazy 3D renderer chunk begins loading so it is ready by z8. */
 export const ZOOM_3D_PRELOAD = 7.4;
 
-/** Zoom band across which 2D symbols transition cleanly into 3D miniatures. */
-export const ZOOM_3D_START = 7.8;
-export const ZOOM_3D_FULL = 8.25;
+/** Shared zoom threshold for the direct 2D-to-3D switch (2D strictly below z8, 3D at z8+). */
+export const ZOOM_3D_SWITCH = 8;
+
+export type SceneRenderMode = "2d" | "3d";
+
+/**
+ * Decides the single active site layer for both rendering and hit-testing:
+ * - Below `ZOOM_3D_SWITCH` (z8): always `"2d"`.
+ * - At `ZOOM_3D_SWITCH`+ (z8+): `"3d"` only once the 3D layer has actually rendered;
+ *   otherwise `"2d"` full fallback while unavailable/loading, on WebGL loss, or on failure.
+ */
+export function resolveSceneRenderMode(
+  zoom: number,
+  is3DRenderingActive: boolean,
+): SceneRenderMode {
+  return is3DRenderingActive && zoom >= ZOOM_3D_SWITCH ? "3d" : "2d";
+}
 
 /** Minimum touch target radius in CSS px so small overview icons remain easy to tap. */
 export const MIN_TOUCH_RADIUS_PX = 20;
 
 export function clamp(value: number, min: number, max: number): number {
   return value < min ? min : value > max ? max : value;
-}
-
-export function smoothstep(edge0: number, edge1: number, x: number): number {
-  if (edge1 <= edge0) return x >= edge1 ? 1 : 0;
-  const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
-  return t * t * (3 - 2 * t);
 }
 
 /**
@@ -40,7 +48,7 @@ export function symbolSizeForZoom(zoom: number): number {
  * ~48px at z8, ~65px at z9, rising steadily to ~130px by z13.
  */
 export function miniatureTargetPxForZoom(zoom: number): number {
-  const t = clamp((zoom - 8) / 5, 0, 1);
+  const t = clamp((zoom - ZOOM_3D_SWITCH) / 5, 0, 1);
   return 48 + 82 * Math.pow(t, 0.96);
 }
 

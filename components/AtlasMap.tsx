@@ -41,10 +41,13 @@ import {
 import {
   chooserSafeInsets,
   estimateModelFootprint,
+  estimateSiteLabelSize,
   layoutSiteLabels,
   resolveMapClick,
   resolveSheetHeightPx,
   uniqueHitGroups,
+  type LabelMeasurer,
+  type LabelSize,
   type PlacedSiteLabel,
   type ProjectedSite,
   type Rect,
@@ -294,16 +297,13 @@ function layoutRiverLabels(params: {
     if (item.isHovered && !item.isSelected) continue;
     const site = projectedById.get(item.id);
     if (!site) continue;
-    const approxWidth = item.isSelected
-      ? Math.min(item.label.length * 7.4 + 20, 224)
-      : Math.min(item.label.length * 6.5 + 14, 185);
-    const approxHeight = item.isSelected && item.label.length > 26 ? 42 : 24;
-    const halfW = approxWidth / 2;
+    const centerX = site.x + item.offsetX;
+    const halfW = item.width / 2;
     obstacles.push({
-      left: site.x - halfW - 4,
-      right: site.x + halfW + 4,
+      left: centerX - halfW - 4,
+      right: centerX + halfW + 4,
       top: site.y + item.offsetY - 2,
-      bottom: site.y + item.offsetY + approxHeight + 2,
+      bottom: site.y + item.offsetY + item.height + 2,
     });
   }
 
@@ -558,8 +558,11 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   const mapRef = useRef<MapRef>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const filterWrapRef = useRef<HTMLElement>(null);
+  const bottomBarRef = useRef<HTMLDivElement>(null);
   const scaleLabelRef = useRef<HTMLSpanElement>(null);
   const filterTriggerRef = useRef<HTMLButtonElement>(null);
+  const labelMeasureRef = useRef<HTMLSpanElement>(null);
+  const labelSizeCacheRef = useRef<globalThis.Map<string, LabelSize>>(new globalThis.Map());
 
   // Scope scene & readiness tracking to the live MapLibre instance so React / Next.js Activity
   // hide/show cycles cleanly recreate and destroy the 3D scene without leaking WebGL state.
@@ -1037,7 +1040,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       : {
           top: 12,
           right: 12,
-          bottom: panelOpen ? Math.min(height - 64, sheetHeightPx + 56) : 72,
+          bottom: panelOpen ? Math.min(height - 64, sheetHeightPx + 12) : 12,
           left: 12,
         };
 
@@ -1064,6 +1067,9 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       };
       addElRect(headerEl, 6);
       addElRect(filterWrapRef.current, 6);
+      addElRect(bottomBarRef.current, 6);
+      addElRect(rootRef.current?.getElementsByClassName(styles.column)[0] ?? null, 6);
+      addElRect(rootRef.current?.getElementsByClassName(styles.compass)[0] ?? null, 6);
     }
 
     return { viewport: { width, height }, safeInsets, chooserInsets, occludedRects };
@@ -1189,6 +1195,34 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     [constrainLiveCamera, syncCameraReadouts],
   );
 
+  // Measures wrapped site labels via a single hidden offscreen probe styled identically to rendered markers.
+  const measureSiteLabel = useCallback<LabelMeasurer>((label, isSelected) => {
+    const cacheKey = `${isSelected ? "1" : "0"}:${label}`;
+    const cached = labelSizeCacheRef.current.get(cacheKey);
+    if (cached) return cached;
+
+    const probe = labelMeasureRef.current;
+    if (probe) {
+      if (isSelected) {
+        probe.dataset.selected = "true";
+      } else {
+        delete probe.dataset.selected;
+      }
+      probe.textContent = label;
+      const rect = probe.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const size: LabelSize = {
+          width: Math.ceil(rect.width),
+          height: Math.ceil(rect.height),
+        };
+        labelSizeCacheRef.current.set(cacheKey, size);
+        return size;
+      }
+    }
+
+    return estimateSiteLabelSize(label, isSelected);
+  }, []);
+
   // Compute collision-free site and river labels, keeping clear of motifs, 3D models & viewport.
   const syncSiteLabels = useCallback(
     (includeRivers = true) => {
@@ -1227,6 +1261,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         viewport,
         safeInsets,
         occludedRects,
+        measureLabel: measureSiteLabel,
       });
 
       setVisibleSiteLabels((prev) => {
@@ -1237,6 +1272,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
               item.id === next[i].id &&
               item.isSelected === next[i].isSelected &&
               item.isHovered === next[i].isHovered &&
+              item.offsetX === next[i].offsetX &&
               item.offsetY === next[i].offsetY &&
               item.label === next[i].label &&
               item.coordinates[0] === next[i].coordinates[0] &&
@@ -1281,8 +1317,26 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         });
       }
     },
-    [measureViewportLayout],
+    [measureSiteLabel, measureViewportLayout],
   );
+
+  // Invalidate cached label sizes once web fonts finish loading so Spectral metrics govern collisions.
+  useEffect(() => {
+    const fontSet = document.fonts;
+    if (!fontSet) return;
+    let active = true;
+    const handleFontsReady = () => {
+      if (!active) return;
+      labelSizeCacheRef.current.clear();
+      syncSiteLabels();
+    };
+    void fontSet.ready.then(handleFontsReady);
+    fontSet.addEventListener?.("loadingdone", handleFontsReady);
+    return () => {
+      active = false;
+      fontSet.removeEventListener?.("loadingdone", handleFontsReady);
+    };
+  }, [syncSiteLabels]);
 
   useEffect(() => {
     const raf = window.requestAnimationFrame(() => syncSiteLabels());
@@ -1315,6 +1369,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
 
   const lastPanelOffset = useRef(panelOffset(window.innerWidth, window.innerHeight));
   const onMapResize = useCallback(() => {
+    labelSizeCacheRef.current.clear();
     setSiteChooser(null);
     const map = mapRef.current?.getMap();
     if (map) {
@@ -1660,7 +1715,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
               longitude={item.coordinates[0]}
               latitude={item.coordinates[1]}
               anchor="top"
-              offset={[0, item.offsetY]}
+              offset={[item.offsetX, item.offsetY]}
               style={{ pointerEvents: "none" }}
             >
               <span
@@ -1707,7 +1762,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
 
       <Compass onReset={resetNorth} />
 
-      <div className={styles.bottomBar}>
+      <div ref={bottomBarRef} className={styles.bottomBar}>
         <button
           type="button"
           className={styles.randomButton}
@@ -1788,6 +1843,10 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       <p className={styles.srOnly} role="status" aria-live="polite">
         {liveStatus}
       </p>
+
+      <div className={styles.siteLabelMeasure} aria-hidden="true">
+        <span ref={labelMeasureRef} className={styles.siteLabel} />
+      </div>
 
       <PlacePanel
         entry={selected}

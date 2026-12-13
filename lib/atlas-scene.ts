@@ -2,12 +2,11 @@ import type { Map as MapLibreMap } from "maplibre-gl";
 import type { Scene3DController } from "./atlas-scene-3d";
 import {
   MIN_TOUCH_RADIUS_PX,
-  ZOOM_3D_FULL,
   ZOOM_3D_PRELOAD,
-  ZOOM_3D_START,
+  ZOOM_3D_SWITCH,
   layoutMotifs2D,
   resolveHitIds,
-  smoothstep,
+  resolveSceneRenderMode,
   symbolSizeForZoom,
   type HitCandidate,
   type ScreenBox,
@@ -176,11 +175,12 @@ function getOverlayDpr(map: MapLibreMap): number {
 
 /**
  * Attaches the unified site scene to a MapLibre 6.16 map:
- * - Overview to regional zoom (< ~8): DPR-scaled transparent 2D canvas overlay calling
- *   `drawMotif` for every motif at every location in a compact embossed composition.
- * - Close zoom (~8+): lazy-loads Three.js and `lib/miniatures.ts` into a shared-context
- *   MapLibre `"3d"` custom layer with terrain anchoring, warm NW lighting, contact shadows,
- *   and projected 3D shape hit-testing, keeping 2D fallback until ready or on failure.
+ * - Below z8 (`ZOOM_3D_SWITCH`): DPR-scaled transparent 2D canvas overlay calling
+ *   `drawMotif` for every motif at every location at full opacity.
+ * - Preloads Three.js and `lib/miniatures.ts` from z7.4 (`ZOOM_3D_PRELOAD`) and switches
+ *   directly at z8+ to the shared-context MapLibre `"3d"` custom layer with terrain anchoring,
+ *   warm NW lighting, contact shadows, and projected 3D shape hit-testing, keeping full 2D
+ *   fallback until 3D actually renders (or on WebGL loss/failure) with no mixed frames.
  */
 export function attachScene(map: MapLibreMap): AtlasScene {
   let destroyed = false;
@@ -262,6 +262,11 @@ export function attachScene(map: MapLibreMap): AtlasScene {
     has2DPixels = false;
   }
 
+  function activeRenderMode(zoom: number): "2d" | "3d" {
+    const is3DRenderingActive = Boolean(scene3D && !contextLost && scene3D.isRenderingActive());
+    return resolveSceneRenderMode(zoom, is3DRenderingActive);
+  }
+
   function ensure3DLayerAttached(triggerRepaintIfVisible: boolean): void {
     if (destroyed || contextLost || attachingLayer || loadState !== "ready" || !scene3DModule) {
       return;
@@ -298,7 +303,7 @@ export function attachScene(map: MapLibreMap): AtlasScene {
         map.addLayer(scene3D.layer);
         pending3DAttach = false;
         scene3D.update(points, selectedId);
-        if (triggerRepaintIfVisible && map.getZoom() >= ZOOM_3D_START) {
+        if (triggerRepaintIfVisible && map.getZoom() >= ZOOM_3D_SWITCH) {
           map.triggerRepaint();
         }
       } catch (err) {
@@ -351,7 +356,7 @@ export function attachScene(map: MapLibreMap): AtlasScene {
       });
   }
 
-  function compute2DLayoutAndDraw(shouldDraw: boolean, alpha2D: number): HitCandidate[] {
+  function compute2DLayoutAndDraw(shouldDraw: boolean): HitCandidate[] {
     const zoom = map.getZoom();
     const baseSize = symbolSizeForZoom(zoom);
     const { width, height } =
@@ -391,7 +396,7 @@ export function attachScene(map: MapLibreMap): AtlasScene {
       ctx.clearRect(0, 0, cssWidth, cssHeight);
       has2DPixels = projected.length > 0;
       ctx.save();
-      ctx.globalAlpha = alpha2D;
+      ctx.globalAlpha = 1;
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
     }
@@ -580,19 +585,7 @@ export function attachScene(map: MapLibreMap): AtlasScene {
 
     maybeStart3DLoad();
 
-    const zoom = map.getZoom();
-    const is3DActive = Boolean(scene3D && !contextLost && scene3D.isRenderingActive());
-
-    let alpha2D = 1;
-    if (is3DActive && zoom >= ZOOM_3D_START) {
-      if (zoom >= ZOOM_3D_FULL) {
-        alpha2D = 0;
-      } else {
-        alpha2D = 1 - smoothstep(ZOOM_3D_START, ZOOM_3D_FULL - 0.08, zoom);
-      }
-    }
-
-    if (alpha2D <= 0.004) {
+    if (activeRenderMode(map.getZoom()) === "3d") {
       clear2DCanvas();
       hitCandidates2DDirty = true;
       return;
@@ -603,7 +596,7 @@ export function attachScene(map: MapLibreMap): AtlasScene {
       return;
     }
 
-    hitCandidates2D = compute2DLayoutAndDraw(true, alpha2D);
+    hitCandidates2D = compute2DLayoutAndDraw(true);
     hitCandidates2DDirty = false;
   }
 
@@ -705,7 +698,7 @@ export function attachScene(map: MapLibreMap): AtlasScene {
       }
 
       const zoom = map.getZoom();
-      if (scene3D && !contextLost && scene3D.isAttached() && zoom >= ZOOM_3D_START) {
+      if (scene3D && !contextLost && scene3D.isAttached() && zoom >= ZOOM_3D_SWITCH) {
         // Trigger a single MapLibre frame so the 3D custom layer reflects the new data/selection.
         map.triggerRepaint();
       } else {
@@ -716,24 +709,21 @@ export function attachScene(map: MapLibreMap): AtlasScene {
     hits(x: number, y: number): string[] {
       if (destroyed || points.length === 0) return [];
       const zoom = map.getZoom();
-      const touchPadding = zoom < 8 ? 14 : 12;
+      const touchPadding = zoom < ZOOM_3D_SWITCH ? 14 : 12;
 
-      if (scene3D && !contextLost && scene3D.isRenderingActive() && zoom >= ZOOM_3D_START) {
-        const candidates3D = scene3D.getHitCandidates();
-        if (candidates3D.length > 0) {
-          return resolveHitIds(
-            candidates3D,
-            x,
-            y,
-            selectedId,
-            touchPadding,
-            MIN_TOUCH_RADIUS_PX,
-          );
-        }
+      if (activeRenderMode(zoom) === "3d" && scene3D) {
+        return resolveHitIds(
+          scene3D.getHitCandidates(),
+          x,
+          y,
+          selectedId,
+          touchPadding,
+          MIN_TOUCH_RADIUS_PX,
+        );
       }
 
       if (hitCandidates2DDirty) {
-        hitCandidates2D = compute2DLayoutAndDraw(false, 1);
+        hitCandidates2D = compute2DLayoutAndDraw(false);
         hitCandidates2DDirty = false;
       }
 

@@ -7,12 +7,10 @@ import {
 import * as THREE from "three";
 import type { ScenePoint } from "./atlas-scene";
 import {
-  ZOOM_3D_FULL,
-  ZOOM_3D_START,
+  ZOOM_3D_SWITCH,
   layoutMotifs3D,
   miniatureTargetPxForZoom,
   projectWorldPointToCssPx,
-  smoothstep,
   type HitCandidate,
   type ScreenBox,
 } from "./atlas-scene-layout";
@@ -547,9 +545,10 @@ export function createScene3DController(): Scene3DController {
       try {
         const map = mapRef;
         const zoom = map.getZoom();
-        if (zoom < ZOOM_3D_START || currentPoints.length === 0) {
+        if (zoom < ZOOM_3D_SWITCH || currentPoints.length === 0) {
           renderingActive = false;
           lastHitCandidates = [];
+          hitCandidatesDirty = true;
           return;
         }
 
@@ -560,6 +559,8 @@ export function createScene3DController(): Scene3DController {
         const drawingH = gl.drawingBufferHeight;
         if (drawingW <= 0 || drawingH <= 0) {
           renderingActive = false;
+          lastHitCandidates = [];
+          hitCandidatesDirty = true;
           return;
         }
 
@@ -574,6 +575,8 @@ export function createScene3DController(): Scene3DController {
             );
           }
           renderingActive = false;
+          lastHitCandidates = [];
+          hitCandidatesDirty = true;
           return;
         }
 
@@ -582,6 +585,8 @@ export function createScene3DController(): Scene3DController {
         const u = originMerc.meterInMercatorCoordinateUnits();
         if (!Number.isFinite(u) || u <= 0) {
           renderingActive = false;
+          lastHitCandidates = [];
+          hitCandidatesDirty = true;
           return;
         }
 
@@ -620,12 +625,9 @@ export function createScene3DController(): Scene3DController {
         camShift.makeTranslation(camWx, camWy, camWz);
         camera.projectionMatrix.multiplyMatrices(clipMatrix, camShift);
 
-        // Stable ~65px at z9 up to ~130px at z13.
+        // Zoom-scaled sizing (~48px at z8, ~65px at z9, rising to ~130px by z13) at natural 1:1:1 proportions.
         const targetPx = miniatureTargetPxForZoom(zoom);
         const baseWorldScale = (targetPx * mercPerPx) / u;
-        const emerge = smoothstep(ZOOM_3D_START, ZOOM_3D_FULL, zoom);
-        const xzFactor = 0.72 + 0.28 * emerge;
-        const yFactor = 0.25 + 0.75 * emerge;
 
         // Generously padded geographic bounds for lazy instantiation & visibility culling.
         const bounds = map.getBounds();
@@ -676,12 +678,10 @@ export function createScene3DController(): Scene3DController {
 
           const isSelected = point.id === currentSelectedId;
           const selFactor = isSelected ? 1.04 : 1;
-          const sx = baseWorldScale * selFactor * xzFactor;
-          const sy = baseWorldScale * selFactor * yFactor;
-          const sz = sx;
+          const siteScale = baseWorldScale * selFactor;
 
           node.root.position.set(rootX, rootY, rootZ);
-          node.root.scale.set(sx, sy, sz);
+          node.root.scale.setScalar(siteScale);
           node.selectedRing.visible = isSelected;
           node.root.visible = true;
           visibleCount++;
@@ -700,10 +700,10 @@ export function createScene3DController(): Scene3DController {
             let bMaxY = Number.NEGATIVE_INFINITY;
             let projectedCorners = 0;
 
-            const ys = [rootY + sy * obb.minY, rootY + sy * obb.maxY];
+            const ys = [rootY + siteScale * obb.minY, rootY + siteScale * obb.maxY];
             for (const [cxLocal, czLocal] of obb.cornersXZ) {
-              const wx = rootX + sx * cxLocal;
-              const wz = rootZ + sz * czLocal;
+              const wx = rootX + siteScale * cxLocal;
+              const wz = rootZ + siteScale * czLocal;
               for (let iy = 0; iy < 2; iy++) {
                 const p = projectWorldPointToCssPx(
                   clipEls,
@@ -733,10 +733,10 @@ export function createScene3DController(): Scene3DController {
 
           // Include compact base rim footprint in projected hit boxes.
           const baseCorners: readonly [number, number][] = [
-            [rootX - sx * node.radiusX, rootZ - sz * node.radiusZ],
-            [rootX + sx * node.radiusX, rootZ - sz * node.radiusZ],
-            [rootX - sx * node.radiusX, rootZ + sz * node.radiusZ],
-            [rootX + sx * node.radiusX, rootZ + sz * node.radiusZ],
+            [rootX - siteScale * node.radiusX, rootZ - siteScale * node.radiusZ],
+            [rootX + siteScale * node.radiusX, rootZ - siteScale * node.radiusZ],
+            [rootX - siteScale * node.radiusX, rootZ + siteScale * node.radiusZ],
+            [rootX + siteScale * node.radiusX, rootZ + siteScale * node.radiusZ],
           ];
           let pMinX = Number.POSITIVE_INFINITY;
           let pMinY = Number.POSITIVE_INFINITY;
@@ -777,7 +777,7 @@ export function createScene3DController(): Scene3DController {
             const centerProj = projectWorldPointToCssPx(
               clipEls,
               rootX,
-              rootY + sy * 0.35,
+              rootY + siteScale * 0.35,
               rootZ,
               viewportWidth,
               viewportHeight,
@@ -802,22 +802,24 @@ export function createScene3DController(): Scene3DController {
           return;
         }
 
+        if (visibleCount > 0) {
+          renderer.resetState();
+          renderer.setViewport(0, 0, drawingW, drawingH);
+          renderer.setScissorTest(false);
+          gl.disable(gl.STENCIL_TEST);
+          gl.disable(gl.SCISSOR_TEST);
+          renderer.render(scene, camera);
+          renderer.resetState();
+          gl.bindVertexArray(null);
+        }
+
         lastHitCandidates = nextHits;
         hitCandidatesDirty = false;
         renderingActive = true;
-
-        if (visibleCount === 0) return;
-
-        renderer.resetState();
-        renderer.setViewport(0, 0, drawingW, drawingH);
-        renderer.setScissorTest(false);
-        gl.disable(gl.STENCIL_TEST);
-        gl.disable(gl.SCISSOR_TEST);
-        renderer.render(scene, camera);
-        renderer.resetState();
-        gl.bindVertexArray(null);
       } catch (err) {
         renderingActive = false;
+        lastHitCandidates = [];
+        hitCandidatesDirty = true;
         if (!loggedRenderError) {
           loggedRenderError = true;
           console.error("[atlas-scene-3d] render failed:", err);
