@@ -1,7 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { MotifCanvas } from "@/components/MotifCanvas";
 import SiteCategoryIcon from "@/components/SiteCategoryIcon";
 import type { SignedStagingReceipt } from "@/lib/admin-auth";
 import {
@@ -18,7 +19,7 @@ import {
 } from "@/lib/catalogue";
 import { deepEqual } from "@/lib/catalogue-diff";
 import { isSafeHttpUrl, SOURCE_CODE_RE } from "@/lib/catalogue-validation";
-import { resolveMotif } from "@/lib/motifs";
+import { MOTIF_LABELS, resolveMotif } from "@/lib/motifs";
 import { SITE_CATEGORIES } from "@/lib/site-icons";
 import MotifPicker from "./MotifPicker";
 import SitePreviewModal from "./SitePreviewModal";
@@ -65,11 +66,29 @@ const LICENCE_PRESETS = [
   "GODL-India",
 ] as const;
 
-const VERDICT_OPTIONS: { value: FactCheckVerdict; label: string }[] = [
-  { value: "ok", label: "Verified (no disclaimer)" },
-  { value: "minor", label: "Minor caveat" },
-  { value: "questionable", label: "Questionable attribution / scope" },
-  { value: "error", label: "Error correction" },
+const EDITOR_SECTIONS = [
+  { id: "site-editor-identity", label: "Identity" },
+  { id: "site-editor-location", label: "Location" },
+  { id: "site-editor-history", label: "History" },
+  { id: "site-editor-photographs", label: "Photographs" },
+  { id: "site-editor-inscription", label: "Inscription" },
+  { id: "site-editor-sources", label: "Sources" },
+  { id: "site-editor-fact-check", label: "Fact-check" },
+] as const;
+
+const VERDICT_OPTIONS: {
+  value: FactCheckVerdict;
+  label: string;
+  filterLabel: string;
+}[] = [
+  { value: "ok", label: "Verified (no disclaimer)", filterLabel: "Verified" },
+  { value: "minor", label: "Minor caveat", filterLabel: "Minor caveat" },
+  {
+    value: "questionable",
+    label: "Questionable attribution / scope",
+    filterLabel: "Questionable",
+  },
+  { value: "error", label: "Error correction", filterLabel: "Correction" },
 ];
 
 type SavedPhotoAttribution = {
@@ -99,6 +118,27 @@ function wordCount(text: string): number {
   return t ? t.split(/\s+/).length : 0;
 }
 
+function SiteMiniature({ site }: { site: CatalogueEntry }) {
+  const motif = resolveMotif(site);
+  const period = site.factCheck.commissionLabel ? "regional" : "gupta";
+  const periodLabel = site.factCheck.commissionLabel
+    ? `Regional / later (${site.factCheck.commissionLabel})`
+    : "Gupta-period";
+  const label = `${MOTIF_LABELS[motif]} · ${periodLabel}`;
+
+  return (
+    <span
+      className={styles.siteListIcon}
+      data-period={period}
+      role="img"
+      aria-label={label}
+      title={label}
+    >
+      <MotifCanvas motif={motif} size={32} />
+    </span>
+  );
+}
+
 export default function SiteEditor({
   catalogue,
   baselineSitesById,
@@ -125,11 +165,19 @@ export default function SiteEditor({
     (filterCategory !== "all" ? 1 : 0) +
     (filterVerdict !== "all" ? 1 : 0) +
     (filterCommission !== "all" ? 1 : 0);
+  const hasActiveFilters = Boolean(search.trim()) || activeFilterCount > 0;
+
+  const handleClearFilters = () => {
+    setSearch("");
+    setFilterSection("all");
+    setFilterCategory("all");
+    setFilterCommission("all");
+    setFilterVerdict("all");
+  };
 
   const openSiteOnMobile = (id: string) => {
     onSelectSite(id);
     setMobileView("editor");
-    editorScrollRef.current?.scrollTo({ top: 0 });
   };
 
   // Separate coordinate text state prevents partial/invalid typing from crashing MapLibre (H5).
@@ -226,6 +274,13 @@ export default function SiteEditor({
     [catalogue.sites],
   );
   const selectedSite = sitesById.get(selectedSiteId) ?? catalogue.sites[0] ?? null;
+  const activeSiteId = selectedSite?.id ?? null;
+
+  useLayoutEffect(() => {
+    if (!activeSiteId || !editorScrollRef.current) return;
+    if (mobileView === "list" && editorScrollRef.current.scrollTop === 0) return;
+    editorScrollRef.current.scrollTop = 0;
+  }, [mobileView, activeSiteId]);
   const selectedGroup = selectedSite
     ? (mapDerived.groupByEntryId.get(selectedSite.id) ?? null)
     : null;
@@ -277,6 +332,7 @@ export default function SiteEditor({
         s.location.toLowerCase().includes(q) ||
         s.patron.toLowerCase().includes(q) ||
         s.dating.toLowerCase().includes(q) ||
+        MOTIF_LABELS[resolveMotif(s)].toLowerCase().includes(q) ||
         (s.motive ?? "").toLowerCase().includes(q)
       );
     });
@@ -642,15 +698,52 @@ export default function SiteEditor({
     if (next) openSiteOnMobile(next.id);
   };
 
+  const handleJumpToSection = (sectionId: string) => {
+    if (!sectionId) return;
+    const heading = document.getElementById(sectionId);
+    if (!heading) return;
+    heading.scrollIntoView({ block: "start" });
+    heading.focus({ preventScroll: true });
+  };
+
+  const selectedSectionOption = catalogue.sections.find(
+    (sec) => String(sec.id) === filterSection,
+  );
+  const selectedCategoryOption = SITE_CATEGORIES.find((cat) => cat.id === filterCategory);
+  const selectedVerdictOption = VERDICT_OPTIONS.find((opt) => opt.value === filterVerdict);
+  const selectedPeriodTitle =
+    filterCommission === "gupta"
+      ? "Gupta-period sites only"
+      : filterCommission === "regional"
+        ? "Regional / later commissions only"
+        : undefined;
+
+  const currentSiteSection = selectedSite
+    ? catalogue.sections.find((sec) => sec.id === selectedSite.section)
+    : undefined;
+
   return (
     <div className={styles.splitPane} data-mobile-view={mobileView}>
       {/* Left searchable/filterable site rail */}
       <aside className={styles.sidebar} aria-label="Catalogue sites">
         <div className={styles.sidebarTop}>
           <div className={styles.sidebarRow}>
-            <strong style={{ fontSize: "0.86rem" }}>
-              Sites ({filteredSites.length} / {catalogue.sites.length})
+            <strong className={styles.sidebarTitle}>
+              Sites{" "}
+              <span className={styles.siteCount}>
+                {filteredSites.length} of {catalogue.sites.length}
+              </span>
             </strong>
+            {hasActiveFilters ? (
+              <button
+                type="button"
+                className={styles.clearFilters}
+                title="Clear search and all filters"
+                onClick={handleClearFilters}
+              >
+                Clear
+              </button>
+            ) : null}
             <button type="button" className={styles.primaryButton} onClick={handleAddSite}>
               + New Site
             </button>
@@ -660,7 +753,8 @@ export default function SiteEditor({
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search ID, name, location, motive…"
+              placeholder="Search sites…"
+              aria-label="Search sites by ID, name, location, patron, dating, motif, or historical purpose"
               className={styles.input}
             />
             <button
@@ -673,87 +767,127 @@ export default function SiteEditor({
             </button>
           </div>
           <div className={styles.filterGrid} data-mobile-open={mobileFiltersOpen}>
-            <select
-              aria-label="Filter by section"
-              value={filterSection}
-              onChange={(e) => setFilterSection(e.target.value)}
-              className={styles.select}
-            >
-              <option value="all">All sections</option>
-              {catalogue.sections.map((sec) => (
-                <option key={sec.id} value={String(sec.id)}>
-                  {sec.id}. {sec.shortLabel}
+            <label className={styles.filterField} data-wide={filterSection !== "all"}>
+              <span>Section</span>
+              <select
+                value={filterSection}
+                onChange={(e) => setFilterSection(e.target.value)}
+                title={
+                  selectedSectionOption
+                    ? `${selectedSectionOption.id}. ${selectedSectionOption.label}`
+                    : undefined
+                }
+                className={styles.select}
+              >
+                <option value="all">All sections</option>
+                {catalogue.sections.map((sec) => (
+                  <option
+                    key={sec.id}
+                    value={String(sec.id)}
+                    title={`${sec.id}. ${sec.label}`}
+                  >
+                    {sec.id}. {sec.shortLabel}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={styles.filterField}>
+              <span>Category</span>
+              <select
+                value={filterCategory}
+                onChange={(e) => setFilterCategory(e.target.value)}
+                title={selectedCategoryOption?.label}
+                className={styles.select}
+              >
+                <option value="all">All categories</option>
+                {SITE_CATEGORIES.map((cat) => (
+                  <option key={cat.id} value={cat.id} title={cat.label}>
+                    {cat.id === "archaeological_site" ? "Archaeology" : cat.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={styles.filterField}>
+              <span>Period</span>
+              <select
+                value={filterCommission}
+                onChange={(e) => setFilterCommission(e.target.value)}
+                title={selectedPeriodTitle}
+                className={styles.select}
+              >
+                <option value="all">All periods</option>
+                <option value="gupta" title="Gupta-period sites only">
+                  Gupta
                 </option>
-              ))}
-            </select>
-            <select
-              aria-label="Filter by category"
-              value={filterCategory}
-              onChange={(e) => setFilterCategory(e.target.value)}
-              className={styles.select}
-            >
-              <option value="all">All categories</option>
-              {SITE_CATEGORIES.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.label}
+                <option value="regional" title="Regional / later commissions only">
+                  Regional
                 </option>
-              ))}
-            </select>
-            <select
-              aria-label="Filter by badge style"
-              value={filterCommission}
-              onChange={(e) => setFilterCommission(e.target.value)}
-              className={styles.select}
-            >
-              <option value="all">Gupta &amp; Regional</option>
-              <option value="gupta">Gupta-period only</option>
-              <option value="regional">Regional / later only</option>
-            </select>
-            <select
-              aria-label="Filter by fact-check verdict"
-              value={filterVerdict}
-              onChange={(e) => setFilterVerdict(e.target.value)}
-              className={styles.select}
-            >
-              <option value="all">All verdicts</option>
-              {VERDICT_OPTIONS.map((v) => (
-                <option key={v.value} value={v.value}>
-                  {v.label}
-                </option>
-              ))}
-            </select>
+              </select>
+            </label>
+            <label className={styles.filterField}>
+              <span>Verdict</span>
+              <select
+                value={filterVerdict}
+                onChange={(e) => setFilterVerdict(e.target.value)}
+                title={selectedVerdictOption?.label}
+                className={styles.select}
+              >
+                <option value="all">All verdicts</option>
+                {VERDICT_OPTIONS.map((v) => (
+                  <option key={v.value} value={v.value} title={v.label}>
+                    {v.filterLabel}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
         </div>
 
         <ul className={styles.siteList}>
-          {filteredSites.map((site) => {
-            const dirty = isSiteDirty(site);
-            return (
-              <li key={site.id}>
+          {filteredSites.length === 0 ? (
+            <li className={styles.emptyState}>
+              <p style={{ margin: 0 }}>
+                {catalogue.sites.length === 0
+                  ? "No sites in this catalogue yet."
+                  : "No sites match your search or active filters."}
+              </p>
+              {hasActiveFilters ? (
                 <button
                   type="button"
-                  className={styles.siteListItem}
-                  aria-current={site.id === selectedSite?.id ? "true" : undefined}
-                  onClick={() => openSiteOnMobile(site.id)}
+                  className={styles.ghostButton}
+                  onClick={handleClearFilters}
                 >
-                  <SiteCategoryIcon
-                    category={site.category}
-                    variant={site.factCheck.commissionLabel ? "regional" : "gupta"}
-                    size={26}
-                  />
-                  <span className={styles.siteListMeta}>
-                    <span className={styles.siteListName}>
-                      #{site.id} {site.name || "(Untitled site)"}
-                    </span>
-                    <span className={styles.siteListSub}>
-                      {site.location || "No location entered yet"}
-                    </span>
-                  </span>
-                  {dirty ? <span className={styles.siteDirtyDot} title="Unsaved edits" /> : null}
+                  Clear filters
                 </button>
-              </li>
-            );
-          })}
+              ) : null}
+            </li>
+          ) : (
+            filteredSites.map((site) => {
+              const dirty = isSiteDirty(site);
+              return (
+                <li key={site.id}>
+                  <button
+                    type="button"
+                    className={styles.siteListItem}
+                    aria-current={site.id === selectedSite?.id ? "true" : undefined}
+                    onClick={() => openSiteOnMobile(site.id)}
+                  >
+                    <SiteMiniature site={site} />
+                    <span className={styles.siteListMeta}>
+                      <span className={styles.siteListName}>
+                        <span className={styles.siteNumber}>#{site.id}</span>{" "}
+                        {site.name || "(Untitled site)"}
+                      </span>
+                      <span className={styles.siteListSub}>
+                        {site.location || "No location entered yet"}
+                      </span>
+                    </span>
+                    {dirty ? <span className={styles.siteDirtyDot} title="Unsaved edits" /> : null}
+                  </button>
+                </li>
+              );
+            })
+          )}
         </ul>
       </aside>
 
@@ -798,11 +932,7 @@ export default function SiteEditor({
           <div className={styles.editorContainer}>
             <div className={styles.editorHeader}>
               <div className={styles.editorHeadingGroup}>
-                <SiteCategoryIcon
-                  category={selectedSite.category}
-                  variant={isRegional ? "regional" : "gupta"}
-                  size={34}
-                />
+                <SiteMiniature site={selectedSite} />
                 <div>
                   <h2 className={styles.editorTitle}>
                     #{selectedSite.id} · {selectedSite.name || "Untitled Site"}
@@ -818,12 +948,26 @@ export default function SiteEditor({
                 </div>
               </div>
               <div className={styles.editorHeaderActions}>
+                <select
+                  className={`${styles.select} ${styles.jumpSelect}`}
+                  aria-label="Jump to editor section"
+                  value=""
+                  onChange={(e) => handleJumpToSection(e.target.value)}
+                >
+                  <option value="">Jump to…</option>
+                  {EDITOR_SECTIONS.map((sec) => (
+                    <option key={sec.id} value={sec.id}>
+                      {sec.label}
+                    </option>
+                  ))}
+                </select>
                 <button
                   type="button"
                   className={styles.secondaryButton}
+                  title="Preview site card"
                   onClick={() => setShowPreview(true)}
                 >
-                  Preview Site Card
+                  Preview
                 </button>
                 {baselineSitesById.has(selectedSite.id) && isSiteDirty(selectedSite) ? (
                   <button type="button" className={styles.ghostButton} onClick={handleResetSite}>
@@ -833,17 +977,21 @@ export default function SiteEditor({
                 <button
                   type="button"
                   className={styles.dangerButton}
+                  aria-label="Delete site"
+                  title="Delete site"
                   disabled={catalogue.sites.length <= 1}
                   onClick={() => setConfirmDelete(true)}
                 >
-                  Delete site
+                  Delete
                 </button>
               </div>
             </div>
 
             {/* 1. Identity, Category, Motif & Badge */}
             <div className={styles.card}>
-              <h3 className={styles.cardTitle}>1. Identity, Category, Motif &amp; Badge</h3>
+              <h3 id="site-editor-identity" tabIndex={-1} className={styles.cardTitle}>
+                1. Identity, Category, Motif &amp; Badge
+              </h3>
               <div className={styles.grid2}>
                 <div className={styles.field}>
                   <label className={styles.fieldLabel} htmlFor="site-name">
@@ -866,11 +1014,16 @@ export default function SiteEditor({
                     id="site-section"
                     value={selectedSite.section}
                     onChange={(e) => updateSite({ section: Number(e.target.value) })}
+                    title={
+                      currentSiteSection
+                        ? `${currentSiteSection.id}. ${currentSiteSection.label}`
+                        : undefined
+                    }
                     className={styles.select}
                   >
                     {catalogue.sections.map((sec) => (
-                      <option key={sec.id} value={sec.id}>
-                        {sec.id}. {sec.label}
+                      <option key={sec.id} value={sec.id} title={`${sec.id}. ${sec.label}`}>
+                        {sec.id}. {sec.shortLabel}
                       </option>
                     ))}
                   </select>
@@ -879,9 +1032,12 @@ export default function SiteEditor({
 
               <div className={styles.field}>
                 <span className={styles.fieldLabel}>
-                  Filter category (atlas filter &amp; site card badge)
+                  Site category
+                  <span className={styles.fieldMeta}>
+                    Sets the site card badge and default miniature.
+                  </span>
                 </span>
-                <div className={styles.motifGrid} role="group" aria-label="Filter category">
+                <div className={styles.motifGrid} role="group" aria-label="Site category">
                   {SITE_CATEGORIES.map((cat) => (
                     <button
                       key={cat.id}
@@ -910,12 +1066,10 @@ export default function SiteEditor({
 
               <div className={styles.field}>
                 <span className={styles.fieldLabel}>
-                  Commission / pin colour
-                  <span className={styles.fieldMeta}>
-                    Controls terracotta (Gupta) vs. lapis (Regional / later) badge
-                  </span>
+                  Period
+                  <span className={styles.fieldMeta}>Explore sites filter &amp; badge</span>
                 </span>
-                <div className={styles.segmented} role="group" aria-label="Commission style">
+                <div className={styles.segmented} role="group" aria-label="Period">
                   <button
                     type="button"
                     className={styles.segmentedBtn}
@@ -1010,19 +1164,20 @@ export default function SiteEditor({
                   <div className={styles.grid2}>
                     <div className={styles.field}>
                       <label className={styles.fieldLabel} htmlFor="group-label">
-                        Complex place label
+                        Place name
                       </label>
                       <input
                         id="group-label"
                         type="text"
                         value={activeGroupOverride.label ?? selectedGroup.label}
                         onChange={(e) => updateGroupOverride({ label: e.target.value })}
+                        title="Shared heading for the map label and co-located site card list"
                         className={styles.input}
                       />
                     </div>
                     <div className={styles.field}>
                       <label className={styles.fieldLabel} htmlFor="site-tab-label">
-                        This entry’s short tab label
+                        Entry label (optional)
                       </label>
                       <input
                         id="site-tab-label"
@@ -1030,6 +1185,7 @@ export default function SiteEditor({
                         value={selectedSite.tabLabel ?? ""}
                         onChange={(e) => updateSite({ tabLabel: e.target.value })}
                         placeholder={selectedSite.name}
+                        title="Optional full label for this entry in the site card’s co-located list (avoid ellipses)"
                         className={styles.input}
                       />
                     </div>
@@ -1040,7 +1196,9 @@ export default function SiteEditor({
 
             {/* 2. Placement */}
             <div className={styles.card}>
-              <h3 className={styles.cardTitle}>2. Map Placement &amp; Location</h3>
+              <h3 id="site-editor-location" tabIndex={-1} className={styles.cardTitle}>
+                2. Map Placement &amp; Location
+              </h3>
               <SitePlacementMap
                 coordinates={selectedSite.coordinates}
                 sitesGeoJson={mapDerived.sitesGeoJson}
@@ -1138,7 +1296,7 @@ export default function SiteEditor({
                     updateSite({ approximateLocation: e.target.checked ? true : undefined })
                   }
                 />
-                Approximate locality (shows soft golden halo around pin &amp; badge on card)
+                Approximate locality (shows soft golden halo on the map &amp; badge on site card)
               </label>
 
               <div className={styles.field}>
@@ -1198,7 +1356,9 @@ export default function SiteEditor({
 
             {/* 3. Historical Details & Motive */}
             <div className={styles.card}>
-              <h3 className={styles.cardTitle}>3. Historical Details &amp; Motive</h3>
+              <h3 id="site-editor-history" tabIndex={-1} className={styles.cardTitle}>
+                3. Historical Details &amp; Motive
+              </h3>
               <div className={styles.grid2}>
                 <div className={styles.field}>
                   <label className={styles.fieldLabel} htmlFor="site-dating">
@@ -1265,7 +1425,9 @@ export default function SiteEditor({
 
             {/* 4. Photographs & Documentation */}
             <div className={styles.card}>
-              <h3 className={styles.cardTitle}>4. Photographs &amp; Documentation</h3>
+              <h3 id="site-editor-photographs" tabIndex={-1} className={styles.cardTitle}>
+                4. Photographs &amp; Documentation
+              </h3>
               <p className={styles.subSectionTitle}>Lead setting / façade photograph</p>
               <div className={styles.photoPanel}>
                 <div className={styles.photoBox}>
@@ -1774,7 +1936,12 @@ export default function SiteEditor({
             {/* 5. Inscription Text & Translation (Optional) */}
             <div className={styles.card}>
               <div className={styles.sidebarRow}>
-                <h3 className={styles.cardTitle} style={{ border: 0, padding: 0 }}>
+                <h3
+                  id="site-editor-inscription"
+                  tabIndex={-1}
+                  className={styles.cardTitle}
+                  style={{ border: 0, padding: 0 }}
+                >
                   5. Inscription Text &amp; Translation (Optional)
                 </h3>
                 {selectedSite.inscription ? (
@@ -1868,7 +2035,12 @@ export default function SiteEditor({
             {/* 6. Sources & Citations */}
             <div className={styles.card}>
               <div className={styles.sidebarRow}>
-                <h3 className={styles.cardTitle} style={{ border: 0, padding: 0 }}>
+                <h3
+                  id="site-editor-sources"
+                  tabIndex={-1}
+                  className={styles.cardTitle}
+                  style={{ border: 0, padding: 0 }}
+                >
                   6. Sources &amp; Citations ({selectedSite.sources.length})
                 </h3>
                 <div className={styles.inlineRow} style={{ gap: 6 }}>
@@ -1993,7 +2165,9 @@ export default function SiteEditor({
 
             {/* 7. Fact-Check & Disclaimers */}
             <div className={styles.card}>
-              <h3 className={styles.cardTitle}>7. Fact-Check Verdict &amp; Source Disclaimers</h3>
+              <h3 id="site-editor-fact-check" tabIndex={-1} className={styles.cardTitle}>
+                7. Fact-Check Verdict &amp; Source Disclaimers
+              </h3>
               <div className={styles.grid2}>
                 <div className={styles.field}>
                   <label className={styles.fieldLabel} htmlFor="fc-verdict">

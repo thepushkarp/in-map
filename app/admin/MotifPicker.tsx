@@ -2,6 +2,7 @@
 
 import { MotifCanvas } from "@/components/MotifCanvas";
 import type { SiteCategory } from "@/lib/catalogue";
+import { familyForMotif, MOTIF_FAMILIES, type MotifFamily } from "@/lib/motif-families";
 import {
   bespokeMotifForSiteId,
   defaultMotifForCategory,
@@ -10,6 +11,10 @@ import {
   type ReusableMotifId,
 } from "@/lib/motifs";
 import styles from "./AdminStudio.module.css";
+
+const FAMILY_LABELS: Readonly<Record<MotifFamily, string>> = Object.fromEntries(
+  MOTIF_FAMILIES.map((family) => [family.id, family.label]),
+) as Record<MotifFamily, string>;
 
 type Props = {
   siteId: string;
@@ -23,42 +28,39 @@ export default function MotifPicker({ siteId, category, value, onChange }: Props
   const categoryDefault = defaultMotifForCategory(category);
 
   if (bespokeMotif) {
+    const bespokeFamily = FAMILY_LABELS[familyForMotif(bespokeMotif)];
     return (
       <div className={styles.field}>
         <span className={styles.fieldLabel}>
-          Map motif (automatic custom model)
-          <span className={styles.fieldMeta}>Active: {MOTIF_LABELS[bespokeMotif]}</span>
+          Map miniature
+          <span className={styles.fieldMeta}>Explore sites · {bespokeFamily}</span>
         </span>
         <div className={styles.bespokeNotice}>
           <MotifCanvas motif={bespokeMotif} size={36} className={styles.motifCanvas} />
           <div className={styles.bespokeNoticeText}>
-            <strong>Custom monument model: {MOTIF_LABELS[bespokeMotif]}</strong>
-            <span>
-              Site #{siteId} automatically uses its dedicated bespoke atlas symbol and cannot be
-              overridden with a standard miniature.
-            </span>
+            <strong>{MOTIF_LABELS[bespokeMotif]}</strong>
+            <span>This site has a dedicated 3D model.</span>
           </div>
         </div>
       </div>
     );
   }
 
-  const activeSummary = value
-    ? MOTIF_LABELS[value]
-    : `Category default (${MOTIF_LABELS[categoryDefault]})`;
+  const activeFamily = FAMILY_LABELS[familyForMotif(value ?? categoryDefault)];
 
   return (
     <div className={styles.field}>
       <span className={styles.fieldLabel}>
-        Map motif (optional · independent of filter category)
-        <span className={styles.fieldMeta}>Active: {activeSummary}</span>
+        Map miniature
+        <span className={styles.fieldMeta}>Explore sites · {activeFamily}</span>
       </span>
 
-      <div className={styles.motifPickerGrid} role="group" aria-label="Map motif">
+      <div className={styles.motifPickerGrid} role="group" aria-label="Map miniature">
         <button
           type="button"
           className={styles.motifCard}
           aria-pressed={value === undefined}
+          title={`Category default (${MOTIF_LABELS[categoryDefault]} · Explore sites: ${FAMILY_LABELS[familyForMotif(categoryDefault)]})`}
           onClick={() => onChange(undefined)}
         >
           <MotifCanvas motif={categoryDefault} size={30} className={styles.motifCanvas} />
@@ -72,6 +74,7 @@ export default function MotifPicker({ siteId, category, value, onChange }: Props
             type="button"
             className={styles.motifCard}
             aria-pressed={value === item.id}
+            title={`${item.label} · Explore sites: ${FAMILY_LABELS[familyForMotif(item.id)]}`}
             onClick={() => onChange(item.id)}
           >
             <MotifCanvas motif={item.id} size={30} className={styles.motifCanvas} />
