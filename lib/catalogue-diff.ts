@@ -31,6 +31,7 @@ const COMPARED_SITE_FIELDS: readonly (keyof CatalogueEntry)[] = [
   "name",
   "section",
   "category",
+  "motif",
   "location",
   "coordinates",
   "coordinateDisplay",
@@ -224,7 +225,7 @@ export function buildDefaultCommitMessage(diff: CatalogueDiffSummary): string {
     parts.push(`update ${sourceCount} bibliography source${sourceCount === 1 ? "" : "s"}`);
   }
   if (diff.sectionsChanged) parts.push("update sections");
-  if (diff.groupOverridesChanged.length > 0) parts.push("update complex labels/motifs");
+  if (diff.groupOverridesChanged.length > 0) parts.push("update complex labels");
   if (diff.imagesChanged.length > 0) parts.push(`update ${diff.imagesChanged.length} photo(s)`);
 
   if (parts.length === 0) return "admin: update catalogue";

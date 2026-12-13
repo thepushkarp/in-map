@@ -1,10 +1,9 @@
 import type { FeatureCollection, Point } from "geojson";
 import { SITE_GROUPS } from "@/data/sites";
 import { buildSitesGeoJson, type SitePointProperties } from "./catalogue";
-import { createCountLabelImage } from "./site-icons";
 
 export type { SitePointProperties };
-export { buildSitesGeoJson, createCountLabelImage };
+export { buildSitesGeoJson };
 
 /**
  * Static bundled GeoJSON feature collection derived from `data/catalogue.json`.

@@ -137,6 +137,11 @@ export default function PhotoLightbox({
                       type="button"
                       className={styles.switchBtn}
                       aria-pressed={item.id === current.id}
+                      data-tooltip={
+                        item.id === current.id
+                          ? `Showing ${item.label.toLowerCase()}`
+                          : `Switch to ${item.label.toLowerCase()} (← / →)`
+                      }
                       onClick={() => {
                         setZoomedSize(null);
                         onSelectId(item.id);
@@ -152,8 +157,18 @@ export default function PhotoLightbox({
                 type="button"
                 className={styles.toolBtn}
                 aria-pressed={zoomed}
+                data-tooltip={zoomed ? "Fit photograph to frame" : "Zoom photograph to 2× detail"}
                 onClick={toggleZoom}
               >
+                <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+                  <circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                  <path d="M10.6 10.6 14 14" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                  {zoomed ? (
+                    <path d="M5 7h4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+                  ) : (
+                    <path d="M7 5v4M5 7h4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+                  )}
+                </svg>
                 {zoomed ? "Fit (1×)" : "Zoom (2×)"}
               </button>
               <button
@@ -162,9 +177,16 @@ export default function PhotoLightbox({
                 className={styles.closeBtn}
                 onClick={onClose}
                 aria-label="Close photograph viewer"
+                data-tooltip="Close photograph viewer (Esc)"
               >
-                <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-                  <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" fill="none" />
+                <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
+                  <path
+                    d="M5 5l10 10M15 5L5 15"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
                 </svg>
               </button>
             </div>
@@ -180,6 +202,7 @@ export default function PhotoLightbox({
               height={image.height}
               className={styles.image}
               data-zoomed={zoomed || undefined}
+              data-tooltip={zoomed ? "Click to fit photograph to frame" : "Click to zoom to 2× detail"}
               style={
                 zoomedSize
                   ? { width: `${zoomedSize.width}px`, height: `${zoomedSize.height}px` }
@@ -209,7 +232,12 @@ export default function PhotoLightbox({
               <dt>Credit</dt>
               <dd>
                 {image.creditUrl ? (
-                  <a href={image.creditUrl} target="_blank" rel="noopener noreferrer">
+                  <a
+                    href={image.creditUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-tooltip="Open photograph source and attribution in a new tab"
+                  >
                     {image.credit} ↗
                   </a>
                 ) : (
@@ -221,7 +249,12 @@ export default function PhotoLightbox({
               <dt>Licence</dt>
               <dd>
                 {image.licenceUrl ? (
-                  <a href={image.licenceUrl} target="_blank" rel="noopener noreferrer">
+                  <a
+                    href={image.licenceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-tooltip={`Read ${image.licence} licence terms in a new tab`}
+                  >
                     {image.licence} ↗
                   </a>
                 ) : (
@@ -232,7 +265,9 @@ export default function PhotoLightbox({
           </dl>
 
           <p className={styles.hint}>
-            Click the photograph to toggle 2× detail zoom. Press Esc to close.
+            {photos.length > 1
+              ? "Click the photograph for 2× detail zoom. Use ← / → to switch plates, or Esc to close."
+              : "Click the photograph to toggle 2× detail zoom. Press Esc to close."}
           </p>
         </aside>
       </div>

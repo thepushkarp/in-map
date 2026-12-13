@@ -1,4 +1,4 @@
-/* Museum-catalogue side drawer on desktop and draggable sheet on mobile. */
+/* Archaeological museum folio drawer on desktop and draggable bottom sheet on mobile. */
 .panel {
   --panel-motion: 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
   position: fixed;
@@ -9,9 +9,13 @@
   display: flex;
   flex-direction: column;
   width: var(--panel-width);
-  border-left: 1px solid var(--rule);
-  background: var(--paper);
-  box-shadow: -6px 0 24px rgba(53, 39, 17, 0.09);
+  border-top: 2px solid var(--vermilion-rule);
+  border-left: 1px solid var(--rule-strong);
+  background-color: var(--paper);
+  background-image: var(--parchment-sheen);
+  box-shadow:
+    -8px 0 28px rgba(28, 21, 13, 0.14),
+    inset 1px 0 0 rgba(255, 252, 244, 0.7);
   transform: translateX(100%);
   visibility: hidden;
   transition:
@@ -30,7 +34,7 @@
   flex: 1;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 1.35rem 1.625rem 2.75rem;
+  padding: 1.35rem 1.6rem 2.9rem;
 }
 
 .article {
@@ -49,42 +53,56 @@
   display: flex;
   flex: none;
   justify-content: space-between;
-  padding: 5px 0.85rem;
+  align-items: center;
+  padding: 4px 0.85rem;
   border-bottom: 1px solid var(--rule);
-  background: var(--paper);
+  background-color: var(--paper);
+  box-shadow: inset 0 -1px 0 rgba(255, 252, 244, 0.65);
 }
 
 .navigation,
 .actions {
   display: flex;
   align-items: center;
+  gap: 2px;
 }
 
 .position {
-  padding-inline: 0.35rem;
+  padding-inline: 0.45rem;
   color: var(--ink-secondary);
-  font-size: 0.82rem;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
   white-space: nowrap;
 }
 
 .iconButton {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   padding: 0;
-  border: 0;
-  border-radius: 4px;
+  border: 1px solid transparent;
+  border-radius: 2px;
   background: none;
   color: var(--ink);
-  font-size: 1.15rem;
   cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
 }
 
 .iconButton:hover {
   background: var(--paper-inset);
+  border-color: var(--rule);
+  color: var(--geru);
+}
+
+.iconButton:active {
+  background: var(--paper-deep);
 }
 
 .expand {
@@ -95,17 +113,20 @@
   transform: rotate(180deg);
 }
 
+/* Folio entry eyebrow */
 .eyebrow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.52rem;
   font-size: 0.8rem;
   color: var(--ink-secondary);
 }
 
 .entryNo {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--geru);
@@ -113,47 +134,54 @@
 
 .eyebrowSep {
   color: var(--rule-strong);
+  font-weight: 300;
 }
 
 .sectionTag {
+  font-family: var(--font-ui);
   font-size: 0.78rem;
   font-weight: 500;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.015em;
   color: var(--ink-secondary);
 }
 
 .commissionBadge {
   display: inline-block;
+  margin-left: auto;
   padding: 1px 7px;
-  border: 1px solid color-mix(in srgb, var(--regional) 45%, transparent);
-  border-radius: 3px;
+  border: 1px solid color-mix(in srgb, var(--regional) 48%, transparent);
+  border-radius: 1px;
   background: color-mix(in srgb, var(--regional) 8%, var(--paper));
   color: var(--regional);
-  font-size: 0.74rem;
+  font-family: var(--font-display);
+  font-variant-caps: all-small-caps;
+  font-size: 0.78rem;
   font-weight: 600;
-  line-height: 1.4;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
 }
 
 .titleRow {
   display: flex;
   align-items: flex-start;
-  gap: 0.6rem;
+  gap: 0.65rem;
 }
 
 .titleIcon {
   flex: none;
   display: block;
-  margin-top: 3px;
+  margin-top: 2px;
 }
 
 .name {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.72rem;
+  font-size: 1.76rem;
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.13;
   color: var(--ink);
+  text-wrap: balance;
 }
 
 .name:focus {
@@ -161,18 +189,19 @@
 }
 
 .dating {
-  margin: 0.5rem 0 0;
+  margin: 0.52rem 0 0;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 1.02rem;
-  line-height: 1.4;
+  font-size: 1.04rem;
+  font-weight: 400;
+  line-height: 1.42;
   color: var(--ink);
 }
 
 .locality {
-  margin: 0.3rem 0 1rem;
-  font-size: 0.9rem;
-  line-height: 1.45;
+  margin: 0.28rem 0 1.05rem;
+  font-size: 0.89rem;
+  line-height: 1.48;
   color: var(--ink-secondary);
 }
 
@@ -180,10 +209,11 @@
   display: inline-block;
   margin-left: 0.4rem;
   padding: 0 6px;
-  border: 1px solid color-mix(in srgb, var(--brass) 55%, transparent);
-  border-radius: 3px;
+  border: 1px solid color-mix(in srgb, var(--brass) 58%, transparent);
+  border-radius: 1px;
   background: var(--paper-inset);
-  font-size: 0.74rem;
+  font-size: 0.73rem;
+  font-weight: 500;
   color: var(--ink);
 }
 
@@ -191,64 +221,246 @@
   color: var(--lapis);
   font-size: 0.84rem;
   font-weight: 500;
+  text-decoration-thickness: 1px;
   text-underline-offset: 2px;
   white-space: nowrap;
 }
 
-.complexDisclosure {
-  margin: 0 0 1.1rem;
-  border-block: 1px solid var(--rule);
-  font-size: 0.88rem;
-}
-
-.complexDisclosure summary {
-  padding: 0.48rem 0.1rem;
-  font-weight: 600;
-  color: var(--ink);
-  cursor: pointer;
-}
-
-.complexDisclosure summary::marker {
+.inlineMapLink a:hover {
   color: var(--geru);
 }
 
-.complexList {
-  margin: 0 0 0.4rem;
-  padding: 0;
-  list-style: none;
+/* Co-located archaeological complex disclosure list (single aligned full-width rows) */
+.complexDisclosure {
+  margin: 0 0 1.2rem;
+  border: 1px solid var(--rule);
+  border-top: 1.5px solid color-mix(in srgb, var(--vermilion-rule) 50%, var(--rule-strong));
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--paper-inset) 54%, var(--paper));
+  overflow: hidden;
 }
 
-.complexList button {
+.complexTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
   width: 100%;
-  padding: 0.42rem 0.6rem;
+  min-height: 40px;
+  padding: 0.52rem 0.78rem;
   border: 0;
-  border-inline-start: 2px solid transparent;
-  background: none;
-  line-height: 1.35;
+  background: transparent;
+  color: var(--ink);
   text-align: start;
   cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
 }
 
-.complexList button:hover {
+.complexTrigger:hover {
+  background: color-mix(in srgb, var(--paper-deep) 44%, var(--paper-inset));
+}
+
+.complexTrigger:active {
+  background: var(--paper-deep);
+}
+
+.complexTrigger[aria-expanded="true"] {
+  border-bottom: 1px solid var(--rule);
+}
+
+.complexTriggerText {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.36rem;
+  row-gap: 0.1rem;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.complexHeading {
+  font-family: var(--font-display);
+  font-size: 0.91rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.complexDot {
+  color: var(--ink-secondary);
+  opacity: 0.65;
+}
+
+.complexCount {
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.complexChevron {
+  flex: none;
+  display: block;
+  color: var(--ink-secondary);
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 140ms ease;
+}
+
+.complexTrigger:hover .complexChevron {
+  color: var(--geru);
+}
+
+.complexTrigger[aria-expanded="true"] .complexChevron {
+  transform: rotate(180deg);
+}
+
+.complexListWrap[hidden] {
+  display: none;
+}
+
+.complexList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--paper);
+}
+
+.complexList li {
+  margin: 0;
+}
+
+.complexList li + li {
+  border-top: 1px solid color-mix(in srgb, var(--rule) 72%, transparent);
+}
+
+.complexRow {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.58rem;
+  width: 100%;
+  min-height: 40px;
+  padding: 0.52rem 0.78rem 0.52rem 0.85rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.complexRow::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  background: transparent;
+  transition: background-color 140ms ease;
+}
+
+.complexRow:hover {
+  background: color-mix(in srgb, var(--paper-inset) 68%, var(--paper));
+}
+
+.complexRow:hover::before {
+  background: color-mix(in srgb, var(--rule-strong) 48%, transparent);
+}
+
+.complexRow:active {
   background: var(--paper-inset);
 }
 
-.complexList button[aria-current="true"] {
-  border-inline-start-color: var(--geru);
+.complexRow[aria-current="true"] {
   background: color-mix(in srgb, var(--geru) 7%, var(--paper));
+}
+
+.complexRow[aria-current="true"]:hover {
+  background: color-mix(in srgb, var(--geru) 10%, var(--paper));
+}
+
+.complexRow[aria-current="true"]::before {
+  background: var(--vermilion-rule);
+}
+
+.complexRowIcon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-top: -1px;
+  opacity: 0.88;
+  transition: opacity 140ms ease;
+}
+
+.complexRow:hover .complexRowIcon,
+.complexRow[aria-current="true"] .complexRowIcon {
+  opacity: 1;
+}
+
+.complexRowIcon canvas {
+  display: block;
+}
+
+.complexRowLabel {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  font-weight: 500;
+  line-height: 1.38;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+.complexRow[aria-current="true"] .complexRowLabel {
+  color: var(--geru);
   font-weight: 600;
 }
 
-/* Archival photographic plate mount */
+.complexRowCurrentMark {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin-top: 7px;
+  margin-left: 0.2rem;
+  background: var(--vermilion-rule);
+  transform: rotate(45deg);
+}
+
+.complexTrigger:focus-visible,
+.complexRow:focus-visible {
+  outline: 2px solid var(--lapis);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+/* Tipped-in museum archival photographic plate mount */
 .heroFigure {
-  margin: 0 0 1.35rem;
+  margin: 0 0 1.4rem;
 }
 
 .plateMount {
-  padding: 6px;
-  border: 1px solid var(--rule);
-  border-radius: 2px;
+  padding: 7px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 1px;
   background: var(--paper-inset);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 252, 244, 0.7),
+    0 2px 8px rgba(28, 21, 13, 0.08);
 }
 
 .photoTrigger,
@@ -257,7 +469,7 @@
   display: block;
   width: 100%;
   padding: 0;
-  border: 1px solid color-mix(in srgb, var(--rule) 75%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rule-strong) 55%, transparent);
   background: var(--paper);
   cursor: zoom-in;
   overflow: hidden;
@@ -267,9 +479,9 @@
   display: block;
   width: 100%;
   height: auto;
-  max-height: 270px;
+  max-height: 272px;
   object-fit: contain;
-  transition: transform 220ms ease;
+  transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .photoTrigger:hover .photo,
@@ -279,57 +491,81 @@
 
 .zoomCue {
   position: absolute;
-  right: 8px;
-  bottom: 8px;
+  right: 7px;
+  bottom: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 3px 8px;
   border: 1px solid var(--rule-strong);
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--paper) 95%, transparent);
   color: var(--ink);
-  font-size: 0.74rem;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.015em;
   pointer-events: none;
-  box-shadow: 0 1px 4px rgba(53, 39, 17, 0.14);
+  box-shadow: 0 1px 5px rgba(24, 18, 11, 0.22);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.photoTrigger:hover .zoomCue,
+.detailPhotoTrigger:hover .zoomCue,
+.photoTrigger:focus-visible .zoomCue,
+.detailPhotoTrigger:focus-visible .zoomCue {
+  border-color: var(--vermilion-rule);
+  color: var(--geru);
 }
 
 .figcaption {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 0.55rem 0.15rem 0;
-  line-height: 1.4;
+  gap: 4px;
+  padding: 0.58rem 0.1rem 0;
+  line-height: 1.44;
 }
 
 .caption {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   color: var(--ink);
 }
 
 .credit {
-  font-size: 0.79rem;
+  padding-top: 3px;
+  border-top: 1px solid color-mix(in srgb, var(--rule) 65%, transparent);
+  font-size: 0.77rem;
   color: var(--ink-secondary);
 }
 
 .photoDate {
   font-weight: 600;
-  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
 }
 
 .credit a {
   color: var(--lapis);
+  text-decoration-thickness: 1px;
   text-underline-offset: 2px;
 }
 
+.credit a:hover {
+  color: var(--geru);
+}
+
 .docNote {
-  margin: 0 0 1.2rem;
-  padding: 0.6rem 0.8rem;
+  margin: 0 0 1.25rem;
+  padding: 0.65rem 0.85rem;
   border-left: 2px solid var(--rule-strong);
   background: var(--paper-inset);
   font-size: 0.85rem;
-  line-height: 1.48;
+  line-height: 1.5;
   color: var(--ink-secondary);
 }
 
@@ -338,53 +574,61 @@
   text-underline-offset: 2px;
 }
 
-/* Patron & motive fact rows separated by fine horizontal rules */
+/* Carved-stone patronage & motive ledger framed with a fine vermilion top rule */
 .leadFacts {
   display: grid;
-  gap: 0.65rem;
-  margin: 0 0 1.35rem;
-  padding: 0.8rem 0;
-  border-top: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
+  gap: 0.68rem;
+  margin: 0 0 1.4rem;
+  padding: 0.82rem 0.9rem;
+  border-top: 1.5px solid color-mix(in srgb, var(--vermilion-rule) 62%, var(--rule-strong));
+  border-bottom: 1px solid var(--rule-strong);
+  background: color-mix(in srgb, var(--paper-inset) 56%, var(--paper));
   font-size: 0.93rem;
   line-height: 1.48;
 }
 
 .leadFacts dt {
-  font-size: 0.76rem;
+  font-family: var(--font-display);
+  font-variant-caps: all-small-caps;
+  font-size: 0.82rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--ink-secondary);
+  letter-spacing: 0.05em;
+  color: var(--geru);
 }
 
 .leadFacts dd {
-  margin: 0.1rem 0 0;
+  margin: 0.12rem 0 0;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
   color: var(--ink);
 }
 
-/* Substantial catalogue narrative set in Spectral 17/27.5 */
+/* Museum monograph catalogue prose in near-black Spectral */
 .body {
-  max-width: 62ch;
-  margin: 0 0 1.45rem;
+  max-width: 60ch;
+  margin: 0 0 1.55rem;
   font-family: var(--font-display);
   font-size: 1.0625rem;
   font-weight: 400;
-  line-height: 1.62;
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  line-height: 1.68;
   color: var(--ink);
+  text-wrap: pretty;
 }
 
 .sectionLabel {
-  margin: 0 0 0.55rem;
-  font-family: var(--font-ui);
-  font-size: 0.78rem;
+  margin: 0 0 0.6rem;
+  font-family: var(--font-display);
+  font-variant-caps: all-small-caps;
+  font-size: 0.88rem;
   font-weight: 600;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.05em;
   color: var(--geru);
 }
 
 .detailBlock {
-  margin: 0 0 1.45rem;
-  padding-top: 1rem;
+  margin: 0 0 1.55rem;
+  padding-top: 1.05rem;
   border-top: 1px solid var(--rule);
 }
 
@@ -392,15 +636,16 @@
   margin: 0;
   display: grid;
   grid-template-columns: 152px minmax(0, 1fr);
-  gap: 0.85rem;
+  gap: 0.88rem;
   align-items: start;
 }
 
 .detailMount {
   padding: 5px;
-  border: 1px solid var(--rule);
-  border-radius: 2px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 1px;
   background: var(--paper-inset);
+  box-shadow: inset 0 0 0 1px rgba(255, 252, 244, 0.7);
 }
 
 /* Preserve full sculpture/inscription detail with object-fit: contain (never cropped). */
@@ -409,7 +654,7 @@
   width: 100%;
   height: 124px;
   object-fit: contain;
-  transition: transform 220ms ease;
+  transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .detailCaption {
@@ -417,39 +662,33 @@
   flex-direction: column;
   gap: 4px;
   padding-top: 2px;
-  line-height: 1.42;
+  line-height: 1.44;
 }
 
-/* Inscription plate on warm inset paper with fine top/bottom rules and brass diamond ornament */
+/* Epigraphic inscription plate on recessed warm parchment with floral-vine & gold lotus rosette */
 .inscriptionBlock {
   container-type: inline-size;
-  margin: 0 0 1.45rem;
-  padding: 1rem 1.05rem 1.05rem;
-  border-top: 1px solid var(--rule-strong);
-  border-bottom: 1px solid var(--rule-strong);
+  margin: 0 0 1.55rem;
+  padding: 0.95rem 1.05rem 1.05rem;
+  border: 1px solid var(--rule);
+  border-top: 1.5px solid color-mix(in srgb, var(--vermilion-rule) 65%, var(--rule-strong));
+  border-bottom: 1.5px solid var(--rule-strong);
+  border-radius: 1px;
   background: var(--paper-inset);
+  box-shadow: inset 0 0 0 1px rgba(255, 252, 244, 0.62);
 }
 
 .inscriptionOrnament {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  margin-bottom: 0.65rem;
+  margin-bottom: 0.62rem;
 }
 
-.ornamentRule {
-  width: 34px;
-  height: 1px;
-  background: var(--brass);
-  opacity: 0.7;
-}
-
-.ornamentDiamond {
-  width: 5px;
-  height: 5px;
-  background: var(--brass);
-  transform: rotate(45deg);
+.ornamentSvg {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
 
 .inscriptionHeader {
@@ -458,7 +697,9 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 6px;
-  margin-bottom: 0.65rem;
+  margin-bottom: 0.7rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--rule-strong) 55%, transparent);
 }
 
 .inscriptionHeader .sectionLabel {
@@ -467,20 +708,22 @@
 }
 
 .inscriptionMeta {
-  font-size: 0.79rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.82rem;
   color: var(--ink-secondary);
 }
 
 .inscriptionGrid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 0.85rem;
+  gap: 0.9rem;
 }
 
 @container (min-width: 460px) {
   .inscriptionGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
+    gap: 1.1rem;
   }
 }
 
@@ -489,10 +732,12 @@
 }
 
 .inscriptionColLabel {
-  margin: 0 0 0.25rem;
-  font-size: 0.74rem;
+  margin: 0 0 0.28rem;
+  font-family: var(--font-display);
+  font-variant-caps: all-small-caps;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.05em;
   color: var(--ink-secondary);
 }
 
@@ -500,8 +745,8 @@
   margin: 0;
   font-family: var(--font-brahmi), "Noto Sans Brahmi", var(--font-display);
   font-style: normal;
-  font-size: 1.18rem;
-  line-height: 1.65;
+  font-size: 1.2rem;
+  line-height: 1.72;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   color: var(--ink);
@@ -510,64 +755,124 @@
 .inscriptionTranslation {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1rem;
-  line-height: 1.58;
+  font-size: 1.01rem;
+  line-height: 1.62;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   color: var(--ink);
 }
 
 .inscriptionSource {
-  margin: 0.7rem 0 0;
+  margin: 0.75rem 0 0;
   padding-top: 0.5rem;
   border-top: 1px solid var(--rule);
-  font-size: 0.79rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.81rem;
   color: var(--ink-secondary);
 }
 
+/* Scholarly sources & coordinate apparatus */
 .sources {
-  margin: 0 0 1.25rem;
-  padding: 0.7rem 0;
-  border-top: 1px solid var(--rule);
-  font-size: 0.85rem;
+  margin: 0 0 1.35rem;
+  padding: 0.78rem 0 0.25rem;
+  border-top: 1px solid var(--rule-strong);
+  font-size: 0.86rem;
 }
 
 .sources summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem;
   cursor: pointer;
+  list-style: none;
+  padding: 0.15rem 0;
+  color: var(--ink);
+}
+
+.sources summary::-webkit-details-marker {
+  display: none;
+}
+
+.sources summary::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 2px;
+  border-right: 1.5px solid var(--geru);
+  border-bottom: 1.5px solid var(--geru);
+  transform: translateY(-1px) rotate(-45deg);
+  transition: transform 160ms ease;
+}
+
+.sources[open] summary::before {
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.sourcesSummaryTitle {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
   font-weight: 600;
   color: var(--ink);
 }
 
 .sourceCodes {
-  font-weight: 400;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 500;
   color: var(--ink-secondary);
 }
 
 .coords {
   display: grid;
   justify-items: start;
-  gap: 0.18rem;
-  margin-top: 0.65rem;
+  gap: 0.2rem;
+  margin-top: 0.7rem;
+  padding: 0.55rem 0.75rem;
+  border-left: 2px solid var(--rule-strong);
+  background: color-mix(in srgb, var(--paper-inset) 65%, var(--paper));
+  font-size: 0.82rem;
   font-variant-numeric: tabular-nums;
   color: var(--ink-secondary);
-  line-height: 1.45;
+  line-height: 1.46;
+}
+
+.coordValue {
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .coords a {
   color: var(--lapis);
+  font-weight: 500;
+  text-decoration-thickness: 1px;
   text-underline-offset: 2px;
 }
 
+.coords a:hover {
+  color: var(--geru);
+}
+
 .sourceList {
-  margin: 0.65rem 0 0;
-  padding-left: 1.15rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
   display: grid;
-  gap: 0.48rem;
-  line-height: 1.48;
+  gap: 0.58rem;
+  line-height: 1.52;
+}
+
+.sourceList li {
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--rule);
 }
 
 .sourceCode {
+  font-family: var(--font-display);
   font-weight: 600;
+  font-size: 0.88rem;
   color: var(--geru);
 }
 
@@ -581,16 +886,24 @@
 
 .sourceCitation a {
   color: var(--lapis);
+  text-decoration-thickness: 1px;
   text-underline-offset: 2px;
 }
 
+.sourceCitation a:hover {
+  color: var(--geru);
+}
+
+/* Archival curatorial fact-check note */
 .disclaimer {
-  margin-top: 1rem;
+  margin-top: 1.05rem;
   padding: 0.85rem 0.95rem;
+  border: 1px solid var(--rule);
   border-left: 3px solid var(--brass);
+  border-radius: 1px;
   background: var(--paper-inset);
   font-size: 0.84rem;
-  line-height: 1.52;
+  line-height: 1.54;
 }
 
 .disclaimer[data-tone="error"] {
@@ -605,9 +918,11 @@
 
 .disclaimerHeading {
   margin: 0 0 0.4rem;
-  font-size: 0.78rem;
+  font-family: var(--font-display);
+  font-variant-caps: all-small-caps;
+  font-size: 0.84rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
   color: var(--ink);
 }
 
@@ -645,9 +960,9 @@
     width: 100%;
     height: var(--sheet-live-height, var(--sheet-height));
     padding-bottom: env(safe-area-inset-bottom, 0px);
-    border-top: 1px solid var(--rule-strong);
+    border-top: 2px solid var(--vermilion-rule);
     border-left: 0;
-    box-shadow: 0 -4px 20px rgba(53, 39, 17, 0.12);
+    box-shadow: 0 -6px 24px rgba(28, 21, 13, 0.16);
     transform: translateY(100%);
   }
 
@@ -669,11 +984,16 @@
   }
 
   .scroll {
-    padding: 0.95rem 1.25rem 2.25rem;
+    padding: 0.9rem 1.15rem 2.25rem;
   }
 
   .name {
-    font-size: 1.48rem;
+    font-size: 1.45rem;
+  }
+
+  .body {
+    font-size: 1.02rem;
+    line-height: 1.65;
   }
 
   .sheetTop {
@@ -692,35 +1012,55 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    height: 22px;
+    height: 20px;
     padding-top: 6px;
   }
 
+  /* Carved sandstone grip rule with tiny centered brass diamond (not a generic grey iOS pill) */
   .dragPill {
+    position: relative;
     display: block;
-    width: 40px;
-    height: 4px;
-    border-radius: 999px;
+    width: 48px;
+    height: 2px;
     background: var(--rule-strong);
     transition:
       background-color 140ms ease,
       width 140ms ease;
   }
 
+  .dragPill::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    background: var(--brass);
+    border: 1px solid var(--paper);
+    transform: translate(-50%, -50%) rotate(45deg);
+    transition: background-color 140ms ease;
+  }
+
   .dragHandle:hover .dragPill,
   .dragHandle:focus-visible .dragPill,
   .panel[data-dragging="true"] .dragPill {
-    width: 48px;
+    width: 58px;
+    background: var(--vermilion-rule);
+  }
+
+  .dragHandle:hover .dragPill::after,
+  .dragHandle:focus-visible .dragPill::after,
+  .panel[data-dragging="true"] .dragPill::after {
     background: var(--geru);
   }
 
   .panelHeader {
-    padding: 0 0.7rem 4px;
+    padding: 0 0.6rem 3px;
   }
 
   .iconButton {
-    width: 44px;
-    height: 44px;
+    width: 42px;
+    height: 42px;
     touch-action: manipulation;
   }
 
@@ -728,7 +1068,21 @@
     display: grid;
   }
 
+  .complexDisclosure {
+    margin-bottom: 1rem;
+  }
+
+  .complexTrigger {
+    min-height: 44px;
+    padding: 0.58rem 0.78rem;
+  }
+
+  .complexRow {
+    min-height: 44px;
+    padding: 0.6rem 0.78rem 0.6rem 0.88rem;
+  }
+
   .photo {
-    max-height: 210px;
+    max-height: 205px;
   }
 }

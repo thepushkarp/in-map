@@ -4,14 +4,17 @@ import Image from "next/image";
 import {
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type KeyboardEvent as ReactKeyboardEvent,
   type MutableRefObject,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { MotifCanvas } from "@/components/MotifCanvas";
 import {
   hasDisclaimer,
   type CatalogueEntry,
@@ -19,6 +22,7 @@ import {
   type SourceReference,
 } from "@/lib/catalogue";
 import { isDesktopWidth } from "@/lib/camera";
+import { resolveMotif } from "@/lib/motifs";
 import {
   DEFAULT_SHEET_PERCENT,
   MAX_SHEET_PERCENT,
@@ -79,6 +83,93 @@ type DragState = {
 
 const DRAG_ACTIVATION_PX = 4;
 const KEYBOARD_RESIZE_STEP_PERCENT = 15;
+const DESKTOP_AUTO_EXPAND_LIMIT = 4;
+const LOTUS_PETAL_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315] as const;
+const ELLIPSIS_END_RE = /(?:\u2026|\.{3})$/;
+const AWKWARD_REMAINDER_START_RE = /^(?:and|or|near|at|in|of|&)\b/i;
+
+function subscribeDesktopMedia(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  if (typeof window.matchMedia === "function") {
+    const mql = window.matchMedia("(min-width: 860px)");
+    mql.addEventListener("change", onStoreChange);
+    return () => mql.removeEventListener("change", onStoreChange);
+  }
+  window.addEventListener("resize", onStoreChange);
+  return () => window.removeEventListener("resize", onStoreChange);
+}
+
+function getDesktopSnapshot(): boolean {
+  return typeof window !== "undefined" ? isDesktopWidth(window.innerWidth) : false;
+}
+
+function getDesktopServerSnapshot(): boolean {
+  return false;
+}
+
+function capitalizeFirst(value: string): string {
+  if (!value) return value;
+  const first = value.charAt(0);
+  const upper = first.toUpperCase();
+  return first === upper ? value : `${upper}${value.slice(1)}`;
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function stripRepeatedLocationPrefix(name: string, groupLabel: string | null): string {
+  const trimmedName = name.trim();
+  const trimmedGroup = groupLabel?.trim() ?? "";
+  if (!trimmedName || !trimmedGroup) return trimmedName;
+
+  const prefixRe = new RegExp(`^${escapeRegExp(trimmedGroup)}(?:[\\s,:\\-\u2013\u2014]+)(.+)$`, "i");
+  const match = prefixRe.exec(trimmedName);
+  if (!match) return trimmedName;
+
+  const remainder = match[1].trim();
+  if (remainder.length < 3 || AWKWARD_REMAINDER_START_RE.test(remainder)) {
+    return trimmedName;
+  }
+  return capitalizeFirst(remainder);
+}
+
+/**
+ * Resolves a complete, readable label for a co-located complex entry without truncation or
+ * ellipses. Honors non-truncated custom `groupTabLabels` (e.g. from Curator Studio) unless a
+ * legacy label merely dropped a distinct sub-location prefix in a compound complex such as
+ * "Badoh–Pathari & Chhapara".
+ */
+function formatComplexEntryLabel(
+  entry: CatalogueEntry,
+  groupLabel: string | null,
+  groupTabLabels: Readonly<Record<string, string>>,
+): string {
+  const fullName = entry.name.trim();
+  const derived = stripRepeatedLocationPrefix(fullName, groupLabel);
+  const custom = groupTabLabels[entry.id]?.trim();
+
+  if (custom && !ELLIPSIS_END_RE.test(custom)) {
+    const lowerFull = fullName.toLowerCase();
+    const lowerCustom = custom.toLowerCase();
+    const isDroppedPrefixSuffix =
+      lowerFull.length > lowerCustom.length &&
+      lowerFull.endsWith(lowerCustom) &&
+      derived.toLowerCase() !== lowerCustom;
+
+    if (!isDroppedPrefixSuffix) {
+      return custom;
+    }
+  }
+
+  return derived || fullName || `Entry ${entry.id}`;
+}
+
+function formatComplexHeading(groupLabel: string | null): string {
+  const trimmed = groupLabel?.trim();
+  if (!trimmed) return "At this location";
+  return /^at\s+/i.test(trimmed) ? trimmed : `At ${trimmed}`;
+}
 
 type DisclaimerTone = "error" | "questionable" | "minor";
 
@@ -93,6 +184,49 @@ function disclaimerTitle(entry: CatalogueEntry, tone: DisclaimerTone): string {
   if (entry.factCheck.errorCorrection) return "Source disclaimer · fact-check correction";
   if (tone === "questionable") return "Source disclaimer · attribution & scope";
   return "Source disclaimer · minor caveat";
+}
+
+/** Restrained Gupta patralata (floral vine) & tiny 8-petal gold lotus rosette divider. */
+function FolioLotusOrnament() {
+  return (
+    <div className={styles.inscriptionOrnament} aria-hidden="true">
+      <svg className={styles.ornamentSvg} viewBox="0 0 180 18" width="164" height="16">
+        <line x1="6" y1="9" x2="74" y2="9" stroke="var(--rule-strong)" strokeWidth="0.85" />
+        <line x1="106" y1="9" x2="174" y2="9" stroke="var(--rule-strong)" strokeWidth="0.85" />
+        {/* Restrained symmetrical floral-vine scrolls flanking the central rosette */}
+        <path
+          d="M52 9 C57 9 60 4.8 66 5.4 C70 5.8 72 7.8 74 9 C71.5 10.6 68.5 12.6 64 12.2 C60 11.8 57.5 9 52 9 Z"
+          fill="none"
+          stroke="var(--brass)"
+          strokeWidth="0.85"
+        />
+        <path
+          d="M128 9 C123 9 120 4.8 114 5.4 C110 5.8 108 7.8 106 9 C108.5 10.6 111.5 12.6 116 12.2 C120 11.8 122.5 9 128 9 Z"
+          fill="none"
+          stroke="var(--brass)"
+          strokeWidth="0.85"
+        />
+        <circle cx="46" cy="9" r="1.2" fill="var(--vermilion-rule)" />
+        <circle cx="134" cy="9" r="1.2" fill="var(--vermilion-rule)" />
+        {/* Tiny 8-petal Gupta gold lotus / coin rosette */}
+        <circle cx="90" cy="9" r="7.2" fill="var(--paper)" stroke="var(--brass)" strokeWidth="0.8" />
+        <g>
+          {LOTUS_PETAL_ANGLES.map((angle) => (
+            <ellipse
+              key={angle}
+              cx="90"
+              cy="4.7"
+              rx="1.15"
+              ry="2.2"
+              fill="var(--gold-rosette)"
+              transform={`rotate(${angle} 90 9)`}
+            />
+          ))}
+        </g>
+        <circle cx="90" cy="9" r="2.1" fill="var(--geru)" stroke="var(--paper)" strokeWidth="0.55" />
+      </svg>
+    </div>
+  );
 }
 
 export default function PlacePanel({
@@ -125,7 +259,17 @@ export default function PlacePanel({
   const [wasOpen, setWasOpen] = useState(entry !== null);
   const [sheetPercent, setSheetPercent] = useState(DEFAULT_SHEET_PERCENT);
   const [lightboxPhotoId, setLightboxPhotoId] = useState<"main" | "detail" | null>(null);
+  const [complexOverride, setComplexOverride] = useState<{
+    key: string;
+    expanded: boolean;
+  } | null>(null);
   const lightboxTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const complexListId = useId();
+  const isDesktop = useSyncExternalStore(
+    subscribeDesktopMedia,
+    getDesktopSnapshot,
+    getDesktopServerSnapshot,
+  );
 
   if (
     entry &&
@@ -148,6 +292,7 @@ export default function PlacePanel({
   } else if (entry === null && wasOpen) {
     setWasOpen(false);
     if (lightboxPhotoId !== null) setLightboxPhotoId(null);
+    if (complexOverride !== null) setComplexOverride(null);
   }
 
   const fullScreen = isFullScreenSheet(sheetPercent);
@@ -383,6 +528,31 @@ export default function PlacePanel({
     return items;
   }, [shownDetailImage, shownMainImage]);
 
+  const complexKey = shownSiblings.length > 1 ? shownSiblings[0].id : null;
+  const defaultComplexExpanded = isDesktop && shownSiblings.length <= DESKTOP_AUTO_EXPAND_LIMIT;
+  const isComplexExpanded =
+    complexKey !== null && complexOverride?.key === complexKey
+      ? complexOverride.expanded
+      : defaultComplexExpanded;
+  const complexHeading = formatComplexHeading(shownGroupLabel);
+
+  const handleToggleComplexDisclosure = useCallback(() => {
+    if (!complexKey) return;
+    const nextExpanded = !isComplexExpanded;
+    setComplexOverride({
+      key: complexKey,
+      expanded: nextExpanded,
+    });
+    if (
+      nextExpanded &&
+      typeof window !== "undefined" &&
+      !isDesktopWidth(window.innerWidth) &&
+      !fullScreen
+    ) {
+      toggleExpanded();
+    }
+  }, [complexKey, fullScreen, isComplexExpanded, toggleExpanded]);
+
   const openLightbox = (id: "main" | "detail", trigger: HTMLButtonElement | null) => {
     lightboxTriggerRef.current = trigger;
     setLightboxPhotoId(id);
@@ -416,6 +586,7 @@ export default function PlacePanel({
             role="separator"
             aria-orientation="horizontal"
             aria-label="Drag to resize site details"
+            data-tooltip="Drag or tap to resize site details"
             aria-valuemin={MIN_SHEET_PERCENT}
             aria-valuemax={MAX_SHEET_PERCENT}
             aria-valuenow={Math.round(sheetPercent)}
@@ -426,14 +597,44 @@ export default function PlacePanel({
           </div>
           <header className={styles.panelHeader}>
             <nav className={styles.navigation} aria-label="Catalogue navigation">
-              <button type="button" className={styles.iconButton} onClick={onPrevEntry} aria-label="Previous site">
-                <span aria-hidden="true">←</span>
+              <button
+                type="button"
+                className={styles.iconButton}
+                onClick={onPrevEntry}
+                aria-label="Previous site"
+                data-tooltip="Previous site in catalogue"
+              >
+                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                  <path
+                    d="M12.5 4.8 7.3 10l5.2 5.2"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </button>
               <span className={styles.position}>
                 {String(displayOrdinal).padStart(3, "0")} / {totalSites}
               </span>
-              <button type="button" className={styles.iconButton} onClick={onNextEntry} aria-label="Next site">
-                <span aria-hidden="true">→</span>
+              <button
+                type="button"
+                className={styles.iconButton}
+                onClick={onNextEntry}
+                aria-label="Next site"
+                data-tooltip="Next site in catalogue"
+              >
+                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                  <path
+                    d="m7.5 4.8 5.2 5.2-5.2 5.2"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </button>
             </nav>
             <div className={styles.actions}>
@@ -442,10 +643,18 @@ export default function PlacePanel({
                 className={`${styles.iconButton} ${styles.expand}`}
                 aria-expanded={fullScreen}
                 aria-label={fullScreen ? "Collapse details" : "Expand details to full screen"}
+                data-tooltip={fullScreen ? "Restore sheet height" : "Expand details to full screen"}
                 onClick={toggleExpanded}
               >
-                <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-                  <path d="m5 12 5-5 5 5" stroke="currentColor" strokeWidth="1.8" fill="none" />
+                <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
+                  <path
+                    d="m5 12.2 5-5 5 5"
+                    stroke="currentColor"
+                    strokeWidth="1.65"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    fill="none"
+                  />
                 </svg>
               </button>
               <button
@@ -453,10 +662,16 @@ export default function PlacePanel({
                 className={styles.iconButton}
                 onClick={onClose}
                 aria-label={`Close ${shown.name}`}
-                title="Close site details"
+                data-tooltip="Close site details"
               >
-                <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-                  <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" fill="none" />
+                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                  <path
+                    d="M5 5l10 10M15 5L5 15"
+                    stroke="currentColor"
+                    strokeWidth="1.65"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
                 </svg>
               </button>
             </div>
@@ -467,10 +682,10 @@ export default function PlacePanel({
         // Keyed by entry id so each selection resets scroll position to the top.
         <div key={shown.id} className={styles.scroll}>
           <article className={styles.article}>
-            {/* 1. Collection metadata, monument name, dating, and locality */}
+            {/* 1. Museum folio header: catalogue number, section, symbol, monument title, dating, locality */}
             <div className={styles.eyebrow}>
               <span className={styles.entryNo}>№ {shown.id}</span>
-              {section ? <span className={styles.eyebrowSep} aria-hidden="true">·</span> : null}
+              {section ? <span className={styles.eyebrowSep} aria-hidden="true">/</span> : null}
               {section ? <span className={styles.sectionTag}>{section.shortLabel}</span> : null}
               {shown.factCheck.commissionLabel ? (
                 <span className={styles.commissionBadge}>{shown.factCheck.commissionLabel}</span>
@@ -482,7 +697,7 @@ export default function PlacePanel({
                 <SiteCategoryIcon
                   category={entryCategory}
                   variant={entryVariant}
-                  size={30}
+                  size={32}
                   className={styles.titleIcon}
                   decorative={false}
                 />
@@ -502,33 +717,110 @@ export default function PlacePanel({
               {mapsUrl ? (
                 <span className={styles.inlineMapLink}>
                   {" · "}
-                  <a href={mapsUrl} target="_blank" rel="noopener noreferrer">
+                  <a
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-tooltip="Open site coordinates in Google Maps"
+                  >
                     Google Maps ↗
                   </a>
                 </span>
               ) : null}
             </p>
 
-            {shownSiblings.length > 1 ? (
-              <details className={styles.complexDisclosure}>
-                <summary>{shownGroupLabel ?? "Same location"} · {shownSiblings.length} entries</summary>
-                <ul className={styles.complexList}>
-                  {shownSiblings.map((sib) => (
-                    <li key={sib.id}>
-                      <button
-                        type="button"
-                        aria-current={sib.id === shown.id ? "true" : undefined}
-                        onClick={() => onSelectEntry(sib.id)}
-                      >
-                        {groupTabLabels[sib.id] ?? sib.name}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </details>
+            {/* Co-located monument disclosure list for multi-entry archaeological complexes */}
+            {shownSiblings.length > 1 && complexKey ? (
+              <nav
+                className={styles.complexDisclosure}
+                aria-label={`${shownGroupLabel ?? "Co-located"} entries`}
+              >
+                <button
+                  type="button"
+                  className={styles.complexTrigger}
+                  aria-expanded={isComplexExpanded}
+                  aria-controls={complexListId}
+                  data-tooltip={
+                    isComplexExpanded
+                      ? `Collapse ${shownSiblings.length} co-located entries`
+                      : `Show all ${shownSiblings.length} co-located entries`
+                  }
+                  onClick={handleToggleComplexDisclosure}
+                >
+                  <span className={styles.complexTriggerText}>
+                    <span className={styles.complexHeading}>{complexHeading}</span>
+                    <span className={styles.complexDot} aria-hidden="true">
+                      ·
+                    </span>
+                    <span className={styles.complexCount}>
+                      {shownSiblings.length} entries
+                    </span>
+                  </span>
+                  <svg
+                    className={styles.complexChevron}
+                    viewBox="0 0 20 20"
+                    width="15"
+                    height="15"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="m5.5 7.5 4.5 4.5 4.5-4.5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.65"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+                <div
+                  id={complexListId}
+                  className={styles.complexListWrap}
+                  hidden={!isComplexExpanded}
+                >
+                  {isComplexExpanded ? (
+                    <ul className={styles.complexList}>
+                      {shownSiblings.map((sib) => {
+                        const isCurrent = sib.id === shown.id;
+                        const rowLabel = formatComplexEntryLabel(
+                          sib,
+                          shownGroupLabel,
+                          groupTabLabels,
+                        );
+                        return (
+                          <li key={sib.id}>
+                            <button
+                              type="button"
+                              className={styles.complexRow}
+                              aria-current={isCurrent ? "true" : undefined}
+                              data-tooltip={
+                                isCurrent
+                                  ? `Currently viewing: ${sib.name}`
+                                  : `View ${sib.name}`
+                              }
+                              onClick={() => onSelectEntry(sib.id)}
+                            >
+                              <span className={styles.complexRowIcon} aria-hidden="true">
+                                <MotifCanvas motif={resolveMotif(sib)} size={20} />
+                              </span>
+                              <span className={styles.complexRowLabel}>{rowLabel}</span>
+                              {isCurrent ? (
+                                <span
+                                  className={styles.complexRowCurrentMark}
+                                  aria-hidden="true"
+                                />
+                              ) : null}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : null}
+                </div>
+              </nav>
             ) : null}
 
-            {/* 2. Mounted archival hero photograph */}
+            {/* 2. Tipped-in archival hero photograph */}
             {shown.image ? (
               <figure className={styles.heroFigure}>
                 <div className={styles.plateMount}>
@@ -536,6 +828,7 @@ export default function PlacePanel({
                     type="button"
                     className={styles.photoTrigger}
                     aria-label={`Zoom photograph: ${shown.image.caption || shown.name}`}
+                    data-tooltip="Inspect photograph at full size"
                     onClick={(e) => openLightbox("main", e.currentTarget)}
                   >
                     <Image
@@ -551,7 +844,11 @@ export default function PlacePanel({
                       className={styles.photo}
                     />
                     <span className={styles.zoomCue} aria-hidden="true">
-                      Zoom ↗
+                      <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                        <circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                        <path d="M10.6 10.6 14 14" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                      </svg>
+                      Inspect
                     </span>
                   </button>
                 </div>
@@ -567,7 +864,12 @@ export default function PlacePanel({
                       </>
                     ) : null}
                     {shown.image.creditUrl ? (
-                      <a href={shown.image.creditUrl} target="_blank" rel="noopener noreferrer">
+                      <a
+                        href={shown.image.creditUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-tooltip={`Open source page for ${shown.image.credit}`}
+                      >
                         {shown.image.credit}
                       </a>
                     ) : (
@@ -575,7 +877,12 @@ export default function PlacePanel({
                     )}
                     {" · "}
                     {shown.image.licenceUrl ? (
-                      <a href={shown.image.licenceUrl} target="_blank" rel="noopener noreferrer">
+                      <a
+                        href={shown.image.licenceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-tooltip={`Read ${shown.image.licence} licence terms`}
+                      >
                         {shown.image.licence}
                       </a>
                     ) : (
@@ -588,7 +895,12 @@ export default function PlacePanel({
               <p className={styles.docNote}>
                 <strong>Documentation: </strong>
                 {shown.illustrationDoc.url ? (
-                  <a href={shown.illustrationDoc.url} target="_blank" rel="noopener noreferrer">
+                  <a
+                    href={shown.illustrationDoc.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-tooltip="Open external archaeological documentation"
+                  >
                     {shown.illustrationDoc.label} ↗
                   </a>
                 ) : (
@@ -599,7 +911,7 @@ export default function PlacePanel({
               <p className={styles.docNote}>{shown.excludedImageNotice}</p>
             ) : null}
 
-            {/* 3. Patronage and historical motive */}
+            {/* 3. Patronage and historical motive ledger */}
             <dl className={styles.leadFacts}>
               <div>
                 <dt>Patron or builder</dt>
@@ -613,19 +925,20 @@ export default function PlacePanel({
               ) : null}
             </dl>
 
-            {/* 4. Catalogue narrative in Spectral */}
+            {/* 4. Catalogue narrative in Spectral (untouched historical prose) */}
             <p className={styles.body}>{shown.description}</p>
 
             {/* 5. Optional zoomable detail photograph (contained, never cropped) */}
             {shown.detailImage ? (
               <section className={styles.detailBlock} aria-label="Sculpture or inscription detail">
-                <h3 className={styles.sectionLabel}>Detail · Sculpture / Inscription</h3>
+                <h3 className={styles.sectionLabel}>Detail plate · Sculpture &amp; epigraphy</h3>
                 <figure className={styles.detailFigure}>
                   <div className={styles.detailMount}>
                     <button
                       type="button"
                       className={styles.detailPhotoTrigger}
                       aria-label={`Zoom detail photograph: ${shown.detailImage.caption || shown.name}`}
+                      data-tooltip="Inspect detail plate at full size"
                       onClick={(e) => openLightbox("detail", e.currentTarget)}
                     >
                       <Image
@@ -641,7 +954,11 @@ export default function PlacePanel({
                         className={styles.detailPhoto}
                       />
                       <span className={styles.zoomCue} aria-hidden="true">
-                        Zoom ↗
+                        <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                          <circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                          <path d="M10.6 10.6 14 14" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                        </svg>
+                        Inspect
                       </span>
                     </button>
                   </div>
@@ -657,7 +974,12 @@ export default function PlacePanel({
                         </>
                       ) : null}
                       {shown.detailImage.creditUrl ? (
-                        <a href={shown.detailImage.creditUrl} target="_blank" rel="noopener noreferrer">
+                        <a
+                          href={shown.detailImage.creditUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-tooltip={`Open source page for ${shown.detailImage.credit}`}
+                        >
                           {shown.detailImage.credit}
                         </a>
                       ) : (
@@ -665,7 +987,12 @@ export default function PlacePanel({
                       )}
                       {" · "}
                       {shown.detailImage.licenceUrl ? (
-                        <a href={shown.detailImage.licenceUrl} target="_blank" rel="noopener noreferrer">
+                        <a
+                          href={shown.detailImage.licenceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-tooltip={`Read ${shown.detailImage.licence} licence terms`}
+                        >
                           {shown.detailImage.licence}
                         </a>
                       ) : (
@@ -680,11 +1007,7 @@ export default function PlacePanel({
             {/* 6. Optional paired inscription original text & translation plate */}
             {shown.inscription ? (
               <section className={styles.inscriptionBlock} aria-label="Inscription text and translation">
-                <div className={styles.inscriptionOrnament} aria-hidden="true">
-                  <span className={styles.ornamentRule} />
-                  <span className={styles.ornamentDiamond} />
-                  <span className={styles.ornamentRule} />
-                </div>
+                <FolioLotusOrnament />
                 <div className={styles.inscriptionHeader}>
                   <h3 className={styles.sectionLabel}>Inscription</h3>
                   {(shown.inscription.script || shown.inscription.date) ? (
@@ -709,20 +1032,37 @@ export default function PlacePanel({
               </section>
             ) : null}
 
+            {/* 7. Scholarly bibliography and coordinates */}
             <details className={styles.sources}>
-              <summary>
-                Sources ({shown.sources.length}){" "}
+              <summary data-tooltip="Show or hide scholarly sources and coordinates">
+                <span className={styles.sourcesSummaryTitle}>
+                  Sources ({shown.sources.length})
+                </span>
                 <span className={styles.sourceCodes}>
                   {shown.sources.map((s) => s.code).join(" · ")}
                 </span>
               </summary>
               <div className={styles.coords}>
                 {mapsUrl ? (
-                  <a href={mapsUrl} target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a>
+                  <a
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-tooltip="Open site coordinates in Google Maps"
+                  >
+                    Open in Google Maps ↗
+                  </a>
                 ) : null}
-                {shown.coordinateDisplay ? <span>{shown.coordinateDisplay}</span> : null}
+                {shown.coordinateDisplay ? (
+                  <span className={styles.coordValue}>{shown.coordinateDisplay}</span>
+                ) : null}
                 {shown.coordinateSourceUrl ? (
-                  <a href={shown.coordinateSourceUrl} target="_blank" rel="noopener noreferrer">
+                  <a
+                    href={shown.coordinateSourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-tooltip="Open coordinate provenance reference"
+                  >
                     {shown.coordinateNote}
                   </a>
                 ) : (
@@ -742,7 +1082,12 @@ export default function PlacePanel({
                         <span className={styles.sourceCitation}>
                           {" — "}
                           {citationUrl ? (
-                            <a href={citationUrl} target="_blank" rel="noopener noreferrer">
+                            <a
+                              href={citationUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              data-tooltip={`Open source reference (${src.code})`}
+                            >
                               {ref.citation}
                             </a>
                           ) : (

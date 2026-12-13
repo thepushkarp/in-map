@@ -70,6 +70,7 @@ function makeMinimalDoc(): CatalogueDocument {
         name: "Sanchi Temple 17",
         location: "Sanchi, Raisen, Madhya Pradesh",
         category: "temple",
+        motif: "shrine",
         coordinates: [77.73965, 23.47944],
         coordinateDisplay: "23.47944, 77.73965",
         coordinateNote: "UNESCO component 1",
@@ -94,6 +95,7 @@ function makeMinimalDoc(): CatalogueDocument {
         name: "Sanchi Pillar 26",
         location: "Sanchi, Raisen, Madhya Pradesh",
         category: "archaeological_site",
+        motif: "pillar",
         coordinates: [77.73965, 23.47944],
         coordinateDisplay: "23.47944, 77.73965",
         coordinateNote: "UNESCO component 1",
@@ -108,7 +110,6 @@ function makeMinimalDoc(): CatalogueDocument {
     groupOverrides: {
       "23.47944,77.73965": {
         label: "Sanchi",
-        category: "archaeological_site",
       },
     },
   };
@@ -123,12 +124,13 @@ describe("catalogue derivation, validation & diffing", () => {
     expect(derived.siteGroups).toHaveLength(1);
     const group = derived.siteGroups[0];
     expect(group.label).toBe("Sanchi");
-    expect(group.category).toBe("archaeological_site");
+    expect(group.category).toBe("temple");
     expect(group.entryIds).toEqual(["001", "002"]);
     expect(group.isNonGupta).toBe(false);
     expect(derived.groupTabLabels["002"]).toBe("Pillar 26");
     expect(derived.sitesById.get("001")?.motive).toBe("Buddhist precinct devotional shrine");
-    expect(derived.sitesGeoJson.features[0].properties.category).toBe("archaeological_site");
+    expect(derived.sitesGeoJson.features[0].properties.category).toBe("temple");
+    expect(derived.sitesGeoJson.features[0].properties.motif).toBe("sanchi");
     expect(nextSiteId(doc.sites, doc.nextSiteNumber)).toBe("003");
 
     // Deleting the highest site preserves monotonic nextSiteNumber so ID 002 is never reused
@@ -218,6 +220,55 @@ describe("catalogue derivation, validation & diffing", () => {
 
   test("validates bundled production catalogue cleanly", () => {
     expect(validateCatalogueDocument(BUNDLED_CATALOGUE)).toEqual([]);
+  });
+
+  test("validates, normalizes, and diffs optional per-entry motifs while rejecting bespoke choices and complex pin overrides", () => {
+    const base = makeMinimalDoc();
+    expect(validateCatalogueDocument(base)).toEqual([]);
+
+    // Optional motif omitted (legacy / category-default mode) is valid and normalized cleanly
+    const withoutMotif = structuredClone(base);
+    withoutMotif.sites[0].motif = undefined;
+    expect(validateCatalogueDocument(withoutMotif)).toEqual([]);
+    expect(normalizeCatalogueDocument(withoutMotif).sites[0].motif).toBeUndefined();
+
+    // Changing motif is tracked in diffCatalogues independently of category
+    const motifChanged = structuredClone(base);
+    motifChanged.sites[1].motif = "stupa";
+    const diff = diffCatalogues(base, motifChanged);
+    expect(diff.sitesModified).toEqual([
+      { id: "002", name: "Sanchi Pillar 26", changedFields: ["motif"] },
+    ]);
+
+    // Clearing motif back to undefined is also tracked
+    const diffCleared = diffCatalogues(base, withoutMotif);
+    expect(diffCleared.sitesModified).toEqual([
+      { id: "001", name: "Sanchi Temple 17", changedFields: ["motif"] },
+    ]);
+
+    // Rejects all bespoke motifs in input (even on their matching canonical site ID)
+    for (const bespoke of ["sanchi", "bhitargaon", "deogarh", "mehrauli", "dhamekh"]) {
+      const badBespoke = structuredClone(base) as unknown as Record<string, unknown>;
+      (badBespoke.sites as Record<string, unknown>[])[0].motif = bespoke;
+      const issues = validateCatalogueDocument(badBespoke);
+      expect(issues.some((i) => i.path === "sites[0].motif")).toBe(true);
+    }
+
+    // Rejects unknown motif string
+    const badUnknown = structuredClone(base) as unknown as Record<string, unknown>;
+    (badUnknown.sites as Record<string, unknown>[])[1].motif = "pagoda";
+    expect(validateCatalogueDocument(badUnknown).some((i) => i.path === "sites[1].motif")).toBe(true);
+
+    // Rejects removed shared complex pin category override in raw input
+    const badGroupOverride = structuredClone(base) as unknown as Record<string, unknown>;
+    (badGroupOverride.groupOverrides as Record<string, Record<string, unknown>>)[
+      "23.47944,77.73965"
+    ].category = "archaeological_site";
+    expect(
+      validateCatalogueDocument(badGroupOverride).some(
+        (i) => i.path === "groupOverrides.23.47944,77.73965.category",
+      ),
+    ).toBe(true);
   });
 });
 
@@ -432,6 +483,83 @@ describe("local storage save, concurrency lock, preflight & revision restore", (
     expect(restored.catalogue.sites[0].image?.src).toBe("/sites/001.png");
     const restoredImg = await readFile(join(tempDir, "public/sites/001.png"));
     expect(restoredImg.equals(VALID_PNG_1X1)).toBe(true);
+  });
+
+  test("saves, diffs, and restores motif changes (pillar -> stupa) on a newly added archaeological site locally", async () => {
+    const initial = await loadAdminCatalogue({ rootDir: tempDir });
+    const withNewSite = structuredClone(initial.catalogue);
+    withNewSite.nextSiteNumber = 4;
+    withNewSite.sites.push({
+      id: "003",
+      section: 2,
+      name: "Bhitari Commemorative Mound",
+      location: "Ghazipur, Uttar Pradesh",
+      category: "archaeological_site",
+      motif: "pillar",
+      coordinates: [83.28925, 25.56706],
+      coordinateDisplay: "25.56706, 83.28925",
+      coordinateNote: "Field survey point",
+      dating: "Fifth century CE",
+      patron: "Unknown",
+      description: "Excavated archaeological complex with an inscribed pillar and adjacent brick remains.",
+      sources: [{ code: "KD", detail: "p. 12" }],
+      factCheck: { verdict: "ok" },
+    });
+
+    const added = await saveCatalogue({
+      catalogue: withNewSite,
+      baseSha: initial.headSha,
+      commitMessage: "admin: add #003 with pillar motif",
+      rootDir: tempDir,
+    });
+    expect(added.diff.sitesAdded).toEqual([{ id: "003", name: "Bhitari Commemorative Mound" }]);
+
+    const loadedAfterAdd = await loadAdminCatalogue({ rootDir: tempDir });
+    const addedSite = loadedAfterAdd.catalogue.sites.find((s) => s.id === "003");
+    expect(addedSite?.category).toBe("archaeological_site");
+    expect(addedSite?.motif).toBe("pillar");
+
+    // Change motif from pillar -> stupa while keeping filter category unchanged
+    const updatedToStupa = structuredClone(loadedAfterAdd.catalogue);
+    const targetSite = updatedToStupa.sites.find((s) => s.id === "003")!;
+    targetSite.motif = "stupa";
+
+    const savedStupa = await saveCatalogue({
+      catalogue: updatedToStupa,
+      baseSha: loadedAfterAdd.headSha,
+      commitMessage: "admin: change #003 motif from pillar to stupa",
+      rootDir: tempDir,
+    });
+    expect(savedStupa.diff.sitesModified).toEqual([
+      { id: "003", name: "Bhitari Commemorative Mound", changedFields: ["motif"] },
+    ]);
+
+    const loadedStupa = await loadAdminCatalogue({ rootDir: tempDir });
+    expect(loadedStupa.catalogue.sites.find((s) => s.id === "003")?.motif).toBe("stupa");
+
+    // Revisions: [0] = stupa edit, [1] = pillar add, [2] = initial baseline
+    const revisions = await listRevisions({ rootDir: tempDir });
+    const pillarRev = revisions.find((r) => r.message === "admin: add #003 with pillar motif");
+    expect(pillarRev).toBeDefined();
+
+    const revDiff = await getRevisionDiff(pillarRev!.sha, { rootDir: tempDir });
+    expect(revDiff.diffFromLive.sitesModified).toEqual([
+      { id: "003", name: "Bhitari Commemorative Mound", changedFields: ["motif"] },
+    ]);
+
+    const restored = await restoreRevision({
+      targetSha: pillarRev!.sha,
+      baseSha: savedStupa.headSha,
+      rootDir: tempDir,
+    });
+    expect(restored.diff.sitesModified).toEqual([
+      { id: "003", name: "Bhitari Commemorative Mound", changedFields: ["motif"] },
+    ]);
+
+    const afterRestore = await loadAdminCatalogue({ rootDir: tempDir });
+    const restoredSite = afterRestore.catalogue.sites.find((s) => s.id === "003");
+    expect(restoredSite?.category).toBe("archaeological_site");
+    expect(restoredSite?.motif).toBe("pillar");
   });
 
   test("rolls back both catalogue.json and staged image if local snapshot creation fails after catalogue replacement", async () => {
@@ -885,27 +1013,48 @@ describe("GitHub Git Data API integration (mocked)", () => {
     // Strict validator still rejects raw legacy categories for new admin submissions
     expect(validateCatalogueDocument(legacyDoc).length).toBeGreaterThanOrEqual(2);
 
-    // 1. GitHub mode: read legacy HEAD, publish a 4-category update, preview & restore the legacy commit
+    // 1. GitHub mode: read legacy HEAD (with retired 6-category IDs, old groupOverrides.category, and omitted motifs),
+    // publish an updated document, preview & restore the legacy commit
+    delete legacySites[0].motif;
+    delete legacySites[1].motif;
     const mock = createMockGitHub(legacyDoc as unknown as CatalogueDocument, {
       "001.png": VALID_PNG_1X1,
     });
     const legacySha = mock.getHeadSha();
     const loadedLegacy = await loadAdminCatalogue({ githubClient: mock.client });
     expect(loadedLegacy.catalogue.sites[1].category).toBe("archaeological_site");
-    expect(loadedLegacy.catalogue.groupOverrides["23.47944,77.73965"]?.category).toBe(
-      "archaeological_site",
-    );
+    expect(loadedLegacy.catalogue.sites[1].motif).toBeUndefined();
+    expect(loadedLegacy.catalogue.groupOverrides["23.47944,77.73965"]?.label).toBe("Sanchi");
+    expect(
+      (loadedLegacy.catalogue.groupOverrides["23.47944,77.73965"] as Record<string, unknown> | undefined)
+        ?.category,
+    ).toBeUndefined();
 
     const edited = structuredClone(loadedLegacy.catalogue);
     edited.sites[1].name = "Renamed Pillar 26";
+    edited.sites[1].motif = "pillar";
+
+    // Bespoke motif choices are rejected on save
+    const badBespokeSave = structuredClone(edited) as unknown as Record<string, unknown>;
+    (badBespokeSave.sites as Record<string, unknown>[])[0].motif = "sanchi";
+    await expect(
+      saveCatalogue({
+        catalogue: badBespokeSave,
+        baseSha: legacySha,
+        githubClient: mock.client,
+      }),
+    ).rejects.toThrow(StoreValidationError);
+
     const savedNew = await saveCatalogue({
       catalogue: edited,
       baseSha: legacySha,
       githubClient: mock.client,
     });
+    expect(savedNew.diff.sitesModified[0].changedFields).toContain("motif");
 
     const revDiff = await getRevisionDiff(legacySha, { githubClient: mock.client });
     expect(revDiff.diffFromLive.sitesModified).toHaveLength(1);
+    expect(revDiff.diffFromLive.sitesModified[0].changedFields).toContain("motif");
 
     const restoredGh = await restoreRevision({
       targetSha: legacySha,
@@ -916,8 +1065,10 @@ describe("GitHub Git Data API integration (mocked)", () => {
     expect(restoredGh.headSha).toBe(afterGhRestore.headSha);
     expect(afterGhRestore.catalogue.sites[1].name).toBe("Sanchi Pillar 26");
     expect(afterGhRestore.catalogue.sites[1].category).toBe("archaeological_site");
+    expect(afterGhRestore.catalogue.sites[1].motif).toBeUndefined();
+    expect(afterGhRestore.catalogue.groupOverrides["23.47944,77.73965"]).toEqual({ label: "Sanchi" });
 
-    // 2. Local mode: snapshot containing legacy 6-category JSON can be diffed & restored cleanly
+    // 2. Local mode: snapshot containing legacy 6-category JSON & groupOverrides.category can be diffed & restored cleanly
     const tmpRoot = await mkdtemp(join(tmpdir(), "in-map-legacy-"));
     try {
       await mkdir(join(tmpRoot, "data"), { recursive: true });
@@ -927,14 +1078,17 @@ describe("GitHub Git Data API integration (mocked)", () => {
 
       const localLoaded = await loadAdminCatalogue({ rootDir: tmpRoot });
       expect(localLoaded.catalogue.sites[1].category).toBe("archaeological_site");
+      expect(localLoaded.catalogue.groupOverrides["23.47944,77.73965"]).toEqual({ label: "Sanchi" });
 
       const localEdited = structuredClone(localLoaded.catalogue);
       localEdited.sites[1].name = "Local Updated Pillar";
+      localEdited.sites[1].motif = "pillar";
       const localSaved = await saveCatalogue({
         catalogue: localEdited,
         baseSha: localLoaded.headSha,
         rootDir: tmpRoot,
       });
+      expect(localSaved.diff.sitesModified[0].changedFields).toContain("motif");
 
       const localRevs = await listRevisions({ rootDir: tmpRoot });
       const baselineRev = localRevs[localRevs.length - 1];
@@ -949,6 +1103,8 @@ describe("GitHub Git Data API integration (mocked)", () => {
       const localRestored = await loadAdminCatalogue({ rootDir: tmpRoot });
       expect(localRestored.catalogue.sites[1].name).toBe("Sanchi Pillar 26");
       expect(localRestored.catalogue.sites[1].category).toBe("archaeological_site");
+      expect(localRestored.catalogue.sites[1].motif).toBeUndefined();
+      expect(localRestored.catalogue.groupOverrides["23.47944,77.73965"]).toEqual({ label: "Sanchi" });
     } finally {
       await rm(tmpRoot, { recursive: true, force: true });
     }

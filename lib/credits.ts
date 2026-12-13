@@ -38,13 +38,7 @@ export const CREDITS: readonly Credit[] = [
     note: "CC0 Public Domain",
   },
   {
-    subject: "State boundaries",
-    source: "DataMeet",
-    href: "https://datameet.org/",
-    note: "CC BY 4.0, simplified",
-  },
-  {
-    subject: "Country boundaries, land and rivers",
+    subject: "Land, coastlines and rivers",
     source: "Natural Earth",
     href: "https://www.naturalearthdata.com/",
   },

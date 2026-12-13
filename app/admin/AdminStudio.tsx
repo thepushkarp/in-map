@@ -658,7 +658,7 @@ export default function AdminStudio({ initialData }: Props) {
                   ) : null}
                   {diff.groupOverridesChanged.length > 0 ? (
                     <div>
-                      <strong>Complex labels / motifs:</strong>{" "}
+                      <strong>Complex labels:</strong>{" "}
                       {diff.groupOverridesChanged.length} updated
                     </div>
                   ) : null}

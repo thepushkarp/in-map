@@ -1,3 +1,13 @@
+/* Museum archival print study viewer for site & detail plates. */
+@keyframes lightboxReveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .backdrop {
   position: fixed;
   inset: 0;
@@ -5,19 +15,20 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(20, 24, 30, 0.82);
-  backdrop-filter: blur(3px);
+  background: rgba(20, 16, 12, 0.88);
+  backdrop-filter: blur(4px);
+  animation: lightboxReveal 160ms ease-out;
 }
 
 .dialog {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 310px;
+  grid-template-columns: minmax(0, 1fr) 318px;
   width: min(1160px, 100%);
   height: min(86dvh, 780px);
   border: 1px solid var(--rule-strong);
-  border-radius: 4px;
+  border-radius: 2px;
   background: var(--paper);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 24px 64px rgba(10, 8, 5, 0.56);
   overflow: hidden;
 }
 
@@ -26,7 +37,7 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  background: #1a1b1e;
+  background: #1b1814;
 }
 
 .stageToolbar {
@@ -37,9 +48,16 @@
   justify-content: space-between;
   gap: 6px 8px;
   padding: 8px 12px;
-  border-bottom: 1px solid rgba(245, 240, 230, 0.14);
-  background: #141619;
+  border-bottom: 1px solid color-mix(in srgb, var(--brass) 42%, transparent);
+  background: #14120f;
   color: var(--kaolin);
+}
+
+/* Crisp warm-gold focus ring on dark gallery controls so keyboard navigation never loses focus */
+.stageToolbar button:focus-visible {
+  outline: 2px solid var(--gold-rosette);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px #14120f;
 }
 
 .switcher {
@@ -50,32 +68,44 @@
 }
 
 .viewTag {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: color-mix(in srgb, var(--kaolin) 86%, transparent);
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--kaolin) 88%, transparent);
 }
 
 .switchBtn,
 .toolBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   height: 32px;
-  padding: 0 10px;
-  border: 1px solid rgba(245, 240, 230, 0.26);
+  padding: 0 11px;
+  border: 1px solid rgba(247, 241, 227, 0.24);
+  border-radius: 1px;
   background: transparent;
   color: var(--kaolin);
-  font-size: 0.78rem;
+  font-family: var(--font-ui);
+  font-size: 0.79rem;
   font-weight: 500;
   cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
 }
 
 .switchBtn:hover,
 .toolBtn:hover {
-  background: rgba(245, 240, 230, 0.12);
+  background: rgba(247, 241, 227, 0.11);
+  border-color: rgba(247, 241, 227, 0.42);
 }
 
 .switchBtn[aria-pressed="true"],
 .toolBtn[aria-pressed="true"] {
-  border-color: var(--hartal);
-  background: color-mix(in srgb, var(--hartal) 26%, #141619);
+  border-color: var(--gold-rosette);
+  border-bottom: 2px solid var(--vermilion-rule);
+  background: color-mix(in srgb, var(--brass) 24%, #14120f);
   color: var(--kaolin);
   font-weight: 600;
 }
@@ -92,14 +122,19 @@
   width: 34px;
   height: 34px;
   padding: 0;
-  border: 1px solid rgba(245, 240, 230, 0.24);
+  border: 1px solid rgba(247, 241, 227, 0.24);
+  border-radius: 1px;
   background: transparent;
   color: var(--kaolin);
   cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
 }
 
 .closeBtn:hover {
-  background: rgba(245, 240, 230, 0.16);
+  background: rgba(247, 241, 227, 0.15);
+  border-color: var(--gold-rosette);
 }
 
 .canvasWrap {
@@ -108,7 +143,7 @@
   display: grid;
   place-items: center;
   overflow: auto;
-  padding: 16px;
+  padding: 18px;
 }
 
 .canvasWrap[data-zoomed="true"] {
@@ -123,6 +158,7 @@
   width: auto;
   height: auto;
   object-fit: contain;
+  box-shadow: 0 6px 26px rgba(0, 0, 0, 0.45);
   cursor: zoom-in;
 }
 
@@ -136,75 +172,87 @@
 .metaRail {
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
-  padding: 1.25rem 1.3rem;
-  border-left: 1px solid var(--rule);
-  background: var(--paper);
+  gap: 0.72rem;
+  padding: 1.3rem 1.35rem;
+  border-top: 2px solid var(--vermilion-rule);
+  border-left: 1px solid var(--rule-strong);
+  background-color: var(--paper);
+  background-image: var(--parchment-sheen);
   color: var(--ink);
   overflow-y: auto;
 }
 
 .siteLabel {
   margin: 0;
-  font-size: 0.76rem;
+  font-family: var(--font-display);
+  font-variant-caps: all-small-caps;
+  font-size: 0.84rem;
   font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  letter-spacing: 0.05em;
   color: var(--geru);
 }
 
 .metaHeading {
   margin: -0.35rem 0 0;
   font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 500;
+  font-size: 1.32rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   line-height: 1.2;
+  color: var(--ink);
 }
 
 .caption {
   margin: 0;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 0.96rem;
-  line-height: 1.5;
+  font-size: 0.98rem;
+  line-height: 1.56;
   color: var(--ink);
 }
 
 .metaList {
   display: grid;
-  gap: 0.55rem;
-  margin: 0.2rem 0 0;
-  padding-top: 0.75rem;
-  border-top: 1px solid color-mix(in srgb, var(--lamp-black) 15%, transparent);
-  font-size: 0.84rem;
-  line-height: 1.45;
+  gap: 0.62rem;
+  margin: 0.25rem 0 0;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--rule-strong);
+  font-size: 0.85rem;
+  line-height: 1.48;
 }
 
 .metaList dt {
-  font-size: 0.74rem;
+  font-family: var(--font-display);
+  font-variant-caps: all-small-caps;
+  font-size: 0.8rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--moss);
+  letter-spacing: 0.05em;
+  color: var(--ink-secondary);
 }
 
 .metaList dd {
   margin: 0.1rem 0 0;
+  color: var(--ink);
   word-break: break-word;
 }
 
 .metaList a {
   color: var(--lapis);
+  text-decoration-thickness: 1px;
   text-underline-offset: 2px;
+}
+
+.metaList a:hover {
+  color: var(--geru);
 }
 
 .hint {
   margin: auto 0 0;
-  padding-top: 0.75rem;
-  border-top: 1px solid color-mix(in srgb, var(--lamp-black) 12%, transparent);
-  font-size: 0.75rem;
-  color: var(--moss);
-  line-height: 1.4;
+  padding-top: 0.78rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
 }
 
 @media (max-width: 859px) {
@@ -218,12 +266,13 @@
     width: 100%;
     height: 100dvh;
     border: 0;
+    border-radius: 0;
   }
 
   .metaRail {
     max-height: 36dvh;
     border-left: 0;
-    border-top: 1px solid color-mix(in srgb, var(--lamp-black) 16%, transparent);
+    border-top: 2px solid var(--vermilion-rule);
     padding: 0.85rem 1rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
     gap: 0.45rem;
   }

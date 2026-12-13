@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Noto_Sans_Brahmi, Source_Sans_3, Spectral } from "next/font/google";
+import AtlasTooltips from "@/components/AtlasTooltips";
 import "./globals.css";
 
 const display = Spectral({
@@ -38,7 +39,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${ui.variable} ${brahmi.variable}`}>
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning>
+        {children}
+        <AtlasTooltips />
+      </body>
     </html>
   );
 }

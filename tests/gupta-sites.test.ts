@@ -238,10 +238,10 @@ describe("Gupta catalogue data", () => {
     }
 
     expect(counts).toEqual({
-      temple: 55,
+      temple: 56,
       cave: 12,
       inscription: 11,
-      archaeological_site: 34,
+      archaeological_site: 33,
     });
 
     const geoCounts: Record<SiteCategory, number> = {
