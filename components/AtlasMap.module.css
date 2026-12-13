@@ -74,6 +74,40 @@
   letter-spacing: 0.05em;
 }
 
+.cityPoint {
+  display: block;
+  position: relative;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.cityPoint::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 1px solid var(--paper);
+  border-radius: 50%;
+  background: var(--geru);
+  box-shadow: 0 0 0 1px #632819;
+}
+
+.cityLabel {
+  display: block;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font: 600 0.95rem/1.2 var(--font-display);
+  color: #68311e;
+  text-shadow: 0 0 3px var(--land), 0 0 3px var(--land), 0 1px 1px var(--paper);
+}
+
+.cityLabel small {
+  font-size: 0.86em;
+  font-weight: 400;
+  color: var(--ink-secondary);
+}
+
 /* Monument cartographic labels over sage/ochre terrain */
 .siteLabel {
   display: block;
