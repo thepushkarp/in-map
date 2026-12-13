@@ -1,4 +1,5 @@
 import type { FeatureCollection, Point } from "geojson";
+import { resolveMotif, type MotifId, type ReusableMotifId } from "./motifs";
 
 export type SiteCategory =
   | "temple"
@@ -85,8 +86,10 @@ export type CatalogueEntry = {
   section: number;
   name: string;
   location: string;
-  /** Architectural motif icon for this entry on the map and in PlacePanel. */
+  /** Filter category for this entry on the atlas and in PlacePanel. */
   category: SiteCategory;
+  /** Optional reusable monument motif for map symbol rendering (bespoke models apply automatically by ID). */
+  motif?: ReusableMotifId;
   /** [longitude, latitude] or null if unresolved. */
   coordinates: [number, number] | null;
   /** Display string (typically "lat, lng"). */
@@ -115,7 +118,6 @@ export type CatalogueEntry = {
 
 export type GroupOverride = {
   label?: string;
-  category?: SiteCategory;
 };
 
 export type CatalogueDocument = {
@@ -152,6 +154,7 @@ export type SitePointProperties = {
   primaryEntryId: string;
   label: string;
   category: SiteCategory;
+  motif?: MotifId;
   entryCount: number;
   regionalCount: number;
   isNonGupta: boolean;
@@ -199,29 +202,35 @@ export function hasDisclaimer(entry: CatalogueEntry): boolean {
 
 export function buildSitesGeoJson(
   siteGroups: readonly SiteGroup[],
+  sitesById?: ReadonlyMap<string, CatalogueEntry>,
 ): FeatureCollection<Point, SitePointProperties> {
   return {
     type: "FeatureCollection",
-    features: siteGroups.map((group) => ({
-      type: "Feature",
-      id: group.id,
-      geometry: {
-        type: "Point",
-        coordinates: group.coordinates,
-      },
-      properties: {
-        groupId: group.id,
-        primaryEntryId: group.entryIds[0],
-        label: group.label,
-        category: group.category,
-        entryCount: group.entryIds.length,
-        regionalCount: group.regionalCount,
-        isNonGupta: group.isNonGupta,
-        isApproximate: group.isApproximate,
-        hasError: group.hasError,
-        isUnesco: group.isUnesco,
-      },
-    })),
+    features: siteGroups.map((group) => {
+      const primaryEntry = sitesById?.get(group.entryIds[0]);
+      const motif = primaryEntry ? resolveMotif(primaryEntry) : undefined;
+      return {
+        type: "Feature",
+        id: group.id,
+        geometry: {
+          type: "Point",
+          coordinates: group.coordinates,
+        },
+        properties: {
+          groupId: group.id,
+          primaryEntryId: group.entryIds[0],
+          label: group.label,
+          category: group.category,
+          ...(motif ? { motif } : {}),
+          entryCount: group.entryIds.length,
+          regionalCount: group.regionalCount,
+          isNonGupta: group.isNonGupta,
+          isApproximate: group.isApproximate,
+          hasError: group.hasError,
+          isUnesco: group.isUnesco,
+        },
+      };
+    }),
   };
 }
 
@@ -255,7 +264,7 @@ export function deriveCatalogue(doc: CatalogueDocument): DerivedCatalogue {
     const primary = items[0];
     const override = overrides[key];
     const label = override?.label?.trim() || primary.name;
-    const category = override?.category ?? primary.category;
+    const category = primary.category;
 
     siteGroups.push({
       id: `group-${primary.id}`,
@@ -284,7 +293,7 @@ export function deriveCatalogue(doc: CatalogueDocument): DerivedCatalogue {
   const groupByEntryId = new Map<string, SiteGroup>(
     siteGroups.flatMap((g) => g.entryIds.map((entryId) => [entryId, g] as const)),
   );
-  const sitesGeoJson = buildSitesGeoJson(siteGroups);
+  const sitesGeoJson = buildSitesGeoJson(siteGroups, sitesById);
 
   return {
     sections,
@@ -386,11 +395,9 @@ export function pruneOrphanGroupOverrides(doc: CatalogueDocument): CatalogueDocu
   for (const [key, override] of Object.entries(doc.groupOverrides ?? {})) {
     const count = activeCoordCounts.get(key) ?? 0;
     if (count < 2) continue;
-    const cleaned: GroupOverride = {};
-    if (override.label?.trim()) cleaned.label = override.label.trim();
-    if (override.category) cleaned.category = override.category;
-    if (cleaned.label || cleaned.category) {
-      nextOverrides[key] = cleaned;
+    const label = override.label?.trim();
+    if (label) {
+      nextOverrides[key] = { label };
     }
   }
 

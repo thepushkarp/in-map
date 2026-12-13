@@ -8,6 +8,7 @@ import {
   type SiteImage,
   type SourceReference,
 } from "./catalogue";
+import { isBespokeMotifId, isReusableMotifId, type ReusableMotifId } from "./motifs";
 
 const LEGACY_CATEGORY_MAP: Readonly<Record<string, SiteCategory>> = {
   stupa_monastery: "archaeological_site",
@@ -17,8 +18,9 @@ const LEGACY_CATEGORY_MAP: Readonly<Record<string, SiteCategory>> = {
 
 /**
  * Narrow read-boundary migration for persisted historical catalogue revisions that still store
- * retired 6-category IDs (`stupa_monastery`, `pillar`, `urban_fort`). Never used on raw incoming
- * admin save payloads so newly authored documents strictly conform to the 4-category schema.
+ * retired 6-category IDs (`stupa_monastery`, `pillar`, `urban_fort`) or legacy complex-level
+ * `groupOverrides[coordKey].category` pin overrides. Never used on raw incoming admin save payloads
+ * so newly authored documents strictly conform to the current schema.
  */
 export function migrateLegacyCatalogueDocument(input: unknown): unknown {
   if (!input || typeof input !== "object" || Array.isArray(input)) return input;
@@ -51,10 +53,14 @@ export function migrateLegacyCatalogueDocument(input: unknown): unknown {
     for (const [key, val] of entries) {
       if (val && typeof val === "object" && !Array.isArray(val)) {
         const ov = val as Record<string, unknown>;
-        const mapped = mapCat(ov.category);
-        if (mapped !== ov.category) {
+        if ("category" in ov) {
           overridesChanged = true;
-          rebuilt[key] = { ...ov, category: mapped };
+          const rest = { ...ov };
+          delete rest.category;
+          const hasLabel = typeof rest.label === "string" && rest.label.trim().length > 0;
+          if (hasLabel || Object.keys(rest).length > 0) {
+            rebuilt[key] = rest;
+          }
           continue;
         }
       }
@@ -253,7 +259,20 @@ export function validateSiteEntry(
   }
 
   if (typeof site.category !== "string" || !VALID_SITE_CATEGORY_SET.has(site.category)) {
-    issues.push({ path: `${base}.category`, message: `Invalid architectural motif "${site.category}".` });
+    issues.push({ path: `${base}.category`, message: `Invalid site category "${site.category}".` });
+  }
+
+  if (site.motif !== undefined) {
+    if (typeof site.motif !== "string") {
+      issues.push({ path: `${base}.motif`, message: "Site motif must be a valid reusable motif ID." });
+    } else if (isBespokeMotifId(site.motif)) {
+      issues.push({
+        path: `${base}.motif`,
+        message: `Bespoke motif "${site.motif}" is assigned automatically by site ID and cannot be chosen manually.`,
+      });
+    } else if (!isReusableMotifId(site.motif)) {
+      issues.push({ path: `${base}.motif`, message: `Invalid architectural motif "${site.motif}".` });
+    }
   }
 
   checkNonEmptyString(site.name, `${base}.name`, "Site name", MAX_SHORT_TEXT, issues);
@@ -442,10 +461,10 @@ export function validateCatalogueDocument(input: unknown): ValidationIssue[] {
           continue;
         }
         checkOptionalString(override.label, `groupOverrides.${key}.label`, "Group label", MAX_SHORT_TEXT, issues);
-        if (override.category !== undefined && !VALID_SITE_CATEGORY_SET.has(override.category)) {
+        if ((override as Record<string, unknown>).category !== undefined) {
           issues.push({
             path: `groupOverrides.${key}.category`,
-            message: `Invalid group motif "${override.category}".`,
+            message: "Shared complex pin overrides are no longer supported; set motif per site instead.",
           });
         }
       }
@@ -525,12 +544,15 @@ export function normalizeCatalogueDocument(doc: CatalogueDocument): CatalogueDoc
           }
         : undefined;
 
+    const normalizedMotif = cleanOpt(site.motif);
+
     return {
       id: (site.id ?? "").trim(),
       section: site.section,
       name: (site.name ?? "").trim(),
       location: (site.location ?? "").trim(),
       category: site.category,
+      ...(normalizedMotif ? { motif: normalizedMotif as ReusableMotifId } : {}),
       coordinates: site.coordinates,
       coordinateDisplay: site.coordinateDisplay ? site.coordinateDisplay.trim() : null,
       ...(site.approximateLocation ? { approximateLocation: true } : {}),
@@ -569,12 +591,8 @@ export function normalizeCatalogueDocument(doc: CatalogueDocument): CatalogueDoc
   const groupOverrides: CatalogueDocument["groupOverrides"] = {};
   for (const [key, override] of Object.entries(doc.groupOverrides ?? {})) {
     const label = cleanOpt(override?.label);
-    const category = override?.category;
-    if (label || category) {
-      groupOverrides[key] = {
-        ...(label ? { label } : {}),
-        ...(category ? { category } : {}),
-      };
+    if (label) {
+      groupOverrides[key] = { label };
     }
   }
 

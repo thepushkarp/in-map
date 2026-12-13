@@ -15,7 +15,7 @@ const COPY: Record<MapFailureReason, { title: string; body: string }> = {
   },
 };
 
-/** Shown in place of the map when it cannot start or its boundary data cannot be fetched. */
+/** Shown in place of the map when WebGL cannot start or essential land data cannot be fetched. */
 export default function MapFailure({ reason }: { reason: MapFailureReason }) {
   const { title, body } = COPY[reason];
   return (

@@ -4,52 +4,46 @@
   --zoom: 4;
   --controls-inset: 20px;
   --header-bottom: 136px;
-  --label-halo: var(--land);
 }
 
-/* Modern state names: crisp secondary ink at full opacity once past zoom threshold (no double-fading). */
-.stateLabel {
-  display: block;
-  font-family: var(--font-ui);
-  font-size: 0.76rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--ink-secondary);
+/* Clipped map viewport container isolating the canvas, paper grain, and map labels below UI chrome. */
+.mapStage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.mapStage :global(.maplibregl-marker) {
+  z-index: 2;
+}
+
+/* Subtle painted-paper tooth clipped strictly over the map canvas (below markers and UI, no vignette). */
+.paperGrain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   pointer-events: none;
-  opacity: clamp(0, calc((var(--zoom) - var(--min-zoom)) * 3), 1);
+  opacity: 0.22;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.24 0 0 0 0 0.19 0 0 0 0 0.13 0.55 0 0 0 -0.18'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 160px 160px;
 }
 
-.countryLabel {
-  display: block;
-  font-family: var(--font-display);
-  font-size: clamp(0.95rem, 0.85rem + 0.45vw, 1.16rem);
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  color: var(--ink-secondary);
-  white-space: nowrap;
-  opacity: clamp(0, calc((5.4 - var(--zoom)) * 2.2), 1);
-}
-
-.root [data-map-label] {
-  text-shadow:
-    0 0 1.5px var(--label-halo),
-    0 0 2.5px var(--label-halo),
-    0 1px 1.5px var(--label-halo);
-}
-
+/* Deep slate-teal Spectral italic waterbody labels balanced against mineral blue (#86b3b7) sea. */
 .waterbodyLabel {
   display: block;
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(1rem, 0.9rem + 0.45vw, 1.25rem);
-  letter-spacing: 0.14em;
+  font-size: clamp(0.98rem, 0.88rem + 0.45vw, 1.24rem);
+  letter-spacing: 0.16em;
   white-space: nowrap;
-  color: var(--regional);
+  color: #1c3d49;
   pointer-events: none;
-  opacity: clamp(0, calc((5.8 - var(--zoom)) * 1.6), 0.78);
+  text-shadow: 0 1px 2px rgba(215, 232, 233, 0.45);
+  opacity: clamp(0, calc((5.8 - var(--zoom)) * 1.6), 0.84);
 }
 
 /* Engraved Spectral-italic hydrography labels anchored along primary rivers. */
@@ -65,8 +59,8 @@
   pointer-events: none;
   transform: rotate(calc(var(--river-rotate, 0deg) + var(--bearing, 0deg)));
   text-shadow:
-    0 0 2px var(--land),
-    0 0 2px var(--land);
+    0 0 2.5px var(--land),
+    0 0 2.5px var(--land);
   opacity: clamp(
     0,
     min(calc((var(--zoom) - var(--min-zoom, 3.6)) * 2.4), calc((8.5 - var(--zoom)) * 1.4)),
@@ -80,203 +74,76 @@
   letter-spacing: 0.05em;
 }
 
+/* Monument cartographic labels over sage/ochre terrain */
 .siteLabel {
   display: block;
-  max-width: 185px;
+  width: max-content;
+  max-width: min(188px, calc(100vw - 24px));
   padding: 1px 5px;
-  font-family: var(--font-ui);
-  font-size: 0.82rem;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.24;
   text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
   color: var(--ink);
   pointer-events: none;
   text-shadow:
-    0 0 2px var(--land),
-    0 0 2px var(--land),
+    0 0 2.5px var(--land),
+    0 0 2.5px var(--land),
     0 1px 2px var(--land);
   opacity: clamp(0, calc((var(--zoom) - 5.6) * 2.2), 1);
 }
 
 .siteLabel[data-selected="true"] {
   opacity: 1;
-  max-width: 224px;
-  padding: 3px 8px;
+  max-width: min(228px, calc(100vw - 24px));
+  padding: 4px 10px 4px;
   font-family: var(--font-display);
   font-size: 0.94rem;
   font-weight: 600;
   line-height: 1.22;
-  white-space: normal;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
   color: var(--ink);
-  background: var(--paper);
+  background-color: var(--paper);
+  background-image: var(--parchment-sheen);
   border: 1px solid var(--rule-strong);
-  border-radius: 3px;
+  border-top: 2px solid var(--vermilion-rule);
+  border-radius: 2px;
   text-shadow: none;
-  box-shadow: 0 2px 8px rgba(53, 39, 17, 0.12);
+  box-shadow: var(--shadow-plate);
 }
 
-/* Floating paper tooltip anchored above hovered site impressions and clusters. */
-.tooltip {
-  position: absolute;
-  z-index: 5;
+.siteLabelMeasure {
+  position: fixed;
+  top: -9999px;
+  left: -9999px;
+  width: max-content;
+  visibility: hidden;
   pointer-events: none;
-  transform: translate(-50%, calc(-100% - 14px));
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  max-width: 248px;
-  padding: 7px 11px;
-  border: 1px solid var(--rule-strong);
-  border-radius: 4px;
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: 0 3px 12px rgba(53, 39, 17, 0.14);
 }
 
-.tooltipTitle {
-  font-family: var(--font-display);
-  font-size: 0.92rem;
-  font-weight: 600;
-  line-height: 1.22;
-}
-
-.tooltipSubtitle {
-  font-size: 0.78rem;
-  color: var(--ink-secondary);
-  line-height: 1.25;
-}
-
-/* Printed map-key filter strip anchored directly beneath the engraved cartouche. */
+/* Anchored host container beneath the title cartouche for the ExploreSites control. */
 .filterStripWrap {
   position: absolute;
   top: calc(var(--header-bottom, 136px) + 10px);
   left: var(--controls-inset);
-  z-index: 4;
-  max-width: calc(100vw - 2 * var(--controls-inset) - 100px);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: fit-content;
+  max-width: min(372px, calc(100vw - 2 * var(--controls-inset)));
+  max-height: calc(
+    100dvh - var(--header-bottom, 136px) - var(--controls-inset) - 62px - env(safe-area-inset-bottom, 0px)
+  );
   transition:
     max-width 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
     opacity 200ms ease;
 }
 
-.filterMobileTrigger {
-  display: none;
-}
-
-.filterStrip {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 7px;
-  border: 1px solid var(--rule);
-  border-radius: 4px;
-  background: var(--paper);
-  box-shadow: 0 2px 8px rgba(53, 39, 17, 0.09);
-}
-
-.filterGroup {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px;
-}
-
-.filterChip,
-.filterPeriodChip,
-.filterReset {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 9px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 3px 3px 0 0;
-  background: transparent;
-  color: var(--ink);
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 140ms ease,
-    border-color 140ms ease,
-    color 140ms ease;
-}
-
-.filterChip:hover,
-.filterPeriodChip:hover,
-.filterReset:hover {
-  background: var(--paper-inset);
-}
-
-.filterChip[aria-pressed="true"] {
-  border-bottom-color: var(--geru);
-  background: color-mix(in srgb, var(--geru) 8%, var(--paper));
-  color: var(--geru);
-  font-weight: 600;
-}
-
-.filterPeriodChip[aria-pressed="true"] {
-  border-bottom-color: var(--regional);
-  background: color-mix(in srgb, var(--regional) 9%, var(--paper));
-  color: var(--regional);
-  font-weight: 600;
-}
-
-.filterChipIcon {
-  flex: none;
-  display: block;
-}
-
-.filterCheck {
-  font-size: 0.72rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.periodDot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  flex: none;
-}
-
-.filterDivider {
-  width: 1px;
-  height: 18px;
-  background: var(--brass);
-  opacity: 0.45;
-  margin-inline: 4px;
-}
-
-.filterCount {
-  font-size: 0.8rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-secondary);
-  padding-inline: 4px;
-}
-
-.filterReset {
-  height: 28px;
-  padding: 0 8px;
-  border-radius: 3px;
-  border-bottom: 0;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--geru);
-}
-
-/* Zoom instrument and alternating cartographic scale bar at bottom right. */
+/* Zoom instrument and Survey-of-India alternating scale bar at bottom right. */
 .column {
   position: absolute;
   bottom: calc(var(--controls-inset) + env(safe-area-inset-bottom, 0px));
@@ -285,7 +152,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 10px;
+  gap: 8px;
   width: auto;
   transition:
     right 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -301,11 +168,14 @@
 .controls {
   display: flex;
   flex-direction: column;
-  width: 44px;
-  border: 1px solid var(--rule);
-  border-radius: 4px;
-  background: var(--paper);
-  box-shadow: 0 2px 8px rgba(53, 39, 17, 0.09);
+  width: 42px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background-color: var(--paper);
+  background-image: var(--parchment-sheen);
+  box-shadow:
+    var(--shadow-plate),
+    inset 0 0 0 1px rgba(255, 252, 244, 0.72);
   overflow: hidden;
 }
 
@@ -314,51 +184,56 @@
   display: grid;
   place-items: center;
   width: 100%;
-  height: 44px;
+  height: 42px;
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--ink);
   cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
 }
 
 .controls button + button::before {
   content: "";
   position: absolute;
   top: 0;
-  left: 8px;
-  right: 8px;
+  left: 7px;
+  right: 7px;
   height: 1px;
   background: var(--rule);
 }
 
 .controls button:hover {
   background: var(--paper-inset);
+  color: var(--geru);
 }
 
 .controls button:active {
-  background: color-mix(in srgb, var(--brass) 14%, var(--paper));
+  background: var(--paper-deep);
 }
 
-/* Classic alternating 4-division scale bar on a slim warm-paper backing. */
+/* Classic alternating 4-division scale bar on a crisp engraved parchment slip. */
 .scale {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
   padding: 4px 8px 5px;
-  border: 1px solid var(--rule);
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--paper) 94%, transparent);
-  box-shadow: 0 2px 6px rgba(53, 39, 17, 0.08);
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--paper) 95%, transparent);
+  box-shadow: var(--shadow-plate);
 }
 
 .scaleLabel {
   text-align: center;
-  font-size: 0.78rem;
+  font-family: var(--font-display);
+  font-size: 0.79rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  line-height: 1.2;
+  line-height: 1.15;
   color: var(--ink);
   white-space: nowrap;
 }
@@ -374,21 +249,33 @@
   box-shadow: inset 0 0 0 6px var(--paper);
 }
 
-/* Engraved 16-tick brass-rimmed compass rose at top right. */
+/* Handcrafted Gupta museum compass rose at top right. */
 .compass {
   position: absolute;
   top: var(--controls-inset);
   right: var(--controls-inset);
   z-index: 4;
-  width: 82px;
-  height: 82px;
+  width: 88px;
+  height: 88px;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
-  filter: drop-shadow(0 2px 6px rgba(53, 39, 17, 0.14));
-  transition: right 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  filter: drop-shadow(0 3px 9px rgba(28, 21, 13, 0.2));
+  transition:
+    right 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 160ms ease;
+}
+
+.compass:hover {
+  transform: scale(1.03);
+  filter: drop-shadow(0 5px 12px rgba(28, 21, 13, 0.24));
+}
+
+.compass:active {
+  transform: scale(0.98);
 }
 
 .compassRose {
@@ -405,24 +292,24 @@
 .compassNorth,
 .compassCompactNorth {
   font-family: var(--font-display);
-  font-size: 9.5px;
+  font-size: 9.8px;
   font-weight: 600;
   fill: var(--ink);
 }
 
 .compassNorth {
-  font-size: 11px;
+  font-size: 11.4px;
   font-weight: 600;
   fill: var(--geru);
 }
 
 .compassCompactNorth {
-  font-size: 10px;
+  font-size: 9.8px;
   font-weight: 600;
   fill: var(--geru);
 }
 
-/* Bottom-left paper instrument bar: Visit a random site, Map settings, Map key & credits. */
+/* Bottom-left museum instrument bar: Random site, 3D tilt toggle, Atlas guide & credits. */
 .bottomBar {
   position: absolute;
   bottom: calc(var(--controls-inset) + env(safe-area-inset-bottom, 0px));
@@ -438,12 +325,12 @@
     opacity 200ms ease;
 }
 
-.credits,
-.popoverAnchor {
+.credits {
   position: static;
 }
 
 .creditsButton,
+.randomButton,
 .creditsClose {
   display: grid;
   place-items: center;
@@ -452,35 +339,25 @@
   cursor: pointer;
 }
 
-.creditsButton {
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--rule);
-  border-radius: 4px;
-  background: var(--paper);
-  box-shadow: 0 2px 8px rgba(53, 39, 17, 0.09);
-}
-
+.creditsButton,
 .randomButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--rule);
-  border-radius: 4px;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: 0.94rem;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  box-shadow: 0 2px 8px rgba(53, 39, 17, 0.09);
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background-color: var(--paper);
+  background-image: var(--parchment-sheen);
+  box-shadow:
+    var(--shadow-plate),
+    inset 0 0 0 1px rgba(255, 252, 244, 0.72);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
 }
 
 .randomDice {
+  display: block;
   flex: none;
   color: var(--geru);
 }
@@ -490,16 +367,22 @@
   cursor: not-allowed;
 }
 
-.creditsButton[aria-expanded="true"],
+.creditsButton[aria-expanded="true"] {
+  border-color: var(--vermilion-rule);
+  background: var(--paper-inset);
+  color: var(--geru);
+}
+
 .creditsButton:hover,
 .creditsClose:hover,
 .randomButton:hover:not(:disabled) {
   background: var(--paper-inset);
+  border-color: color-mix(in srgb, var(--vermilion-rule) 55%, var(--rule-strong));
 }
 
 .creditsButton:active,
 .randomButton:active:not(:disabled) {
-  background: color-mix(in srgb, var(--brass) 14%, var(--paper));
+  background: var(--paper-deep);
 }
 
 .srOnly {
@@ -514,185 +397,131 @@
   border: 0;
 }
 
-.creditsPopover,
-.settingsPopover {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 0;
-  border: 1px solid var(--rule-strong);
-  border-radius: 4px;
-  background: var(--paper);
-  box-shadow: 0 6px 20px rgba(53, 39, 17, 0.14);
-  max-height: calc(100dvh - 2 * var(--controls-inset) - 44px - 8px - env(safe-area-inset-bottom, 0px));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
 .creditsPopover {
-  width: min(22.5rem, calc(100vw - 2 * var(--controls-inset)));
-  padding: 0.95rem 1.15rem 1.15rem;
-}
-
-.settingsPopover {
-  width: min(17.5rem, calc(100vw - 2 * var(--controls-inset)));
-  padding: 0.9rem 1.1rem 1rem;
+  position: absolute;
+  bottom: calc(100% + 9px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(23rem, calc(100vw - 2 * var(--controls-inset)));
+  max-height: min(
+    34rem,
+    calc(100dvh - var(--header-bottom, 136px) - var(--controls-inset) - 62px - env(safe-area-inset-bottom, 0px))
+  );
+  border: 1px solid var(--rule-strong);
+  border-top: 2px solid var(--vermilion-rule);
+  border-radius: 2px;
+  background-color: var(--paper);
+  background-image: var(--parchment-sheen);
+  box-shadow:
+    var(--shadow-float),
+    inset 0 0 0 1px rgba(255, 252, 244, 0.7);
+  overflow: hidden;
 }
 
 .creditsHeader {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 0.55rem;
+  padding: 0.85rem 1.1rem 0.55rem;
+  border-bottom: 1px solid var(--rule);
 }
 
 .creditsTitle {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.2rem;
+  font-size: 1.16rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--ink);
 }
 
 .creditsClose {
-  width: 36px;
-  height: 36px;
-  margin-right: -0.45rem;
+  width: 34px;
+  height: 34px;
+  margin-right: -0.35rem;
   border: 0;
-  border-radius: 4px;
+  border-radius: 2px;
   background: none;
 }
 
-.settingsList {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.creditsBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0.72rem 1.1rem 1.05rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
-.settingRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  min-height: 44px;
-  padding: 6px 6px;
-  border: 0;
-  border-radius: 3px;
-  background: none;
-  color: var(--ink);
-  font-size: 0.9rem;
-  font-weight: 500;
-  text-align: left;
-  cursor: pointer;
-}
-
-.settingRow:hover {
-  background: var(--paper-inset);
-}
-
-.settingLabel {
-  line-height: 1.3;
-}
-
-.switchTrack {
-  position: relative;
-  flex: none;
-  width: 38px;
-  height: 22px;
-  border-radius: 999px;
-  border: 1.5px solid var(--rule-strong);
-  background: var(--paper-inset);
-  transition:
-    background-color 160ms ease,
-    border-color 160ms ease;
-}
-
-.switchThumb {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  background: var(--ink);
-  transition:
-    transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    background-color 160ms ease;
-}
-
-.settingRow[aria-checked="true"] .switchTrack {
-  border-color: var(--geru);
-  background: var(--geru);
-}
-
-.settingRow[aria-checked="true"] .switchThumb {
-  transform: translateX(16px);
-  background: var(--paper);
-}
-
-.settingLink {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 40px;
-  margin-top: 4px;
-  padding: 6px 6px;
-  border-top: 1px solid var(--rule);
-  border-radius: 0 0 3px 3px;
-  color: var(--lapis);
-  font-size: 0.88rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.settingLink:hover {
-  background: var(--paper-inset);
-}
-
-.creditsKey,
-.creditsIconKey {
+.creditsKey {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
   gap: 6px 10px;
   margin-bottom: 0.65rem;
   padding-bottom: 0.65rem;
   border-bottom: 1px solid var(--rule);
-  font-size: 0.81rem;
+  font-size: 0.82rem;
+  color: var(--ink);
 }
 
-.creditsKey span,
-.creditsIconKey span {
+.creditsKey span {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   line-height: 1.25;
 }
 
-.keyIconSwatch {
-  flex: none;
-  display: block;
+.creditsGuide {
+  margin: 0 0 0.7rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: var(--ink-secondary);
+}
+
+.creditsSectionTitle {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-display);
+  font-variant-caps: all-small-caps;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--ink);
 }
 
 .creditsList {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.84rem;
-  line-height: 1.55;
+  font-size: 0.83rem;
+  line-height: 1.52;
+  color: var(--ink-secondary);
 }
 
 .creditsList li + li {
-  margin-top: 0.4rem;
+  margin-top: 0.45rem;
+}
+
+.creditsSubject {
+  color: var(--ink);
+  font-weight: 500;
 }
 
 .creditsList a {
   color: var(--lapis);
+  text-decoration-thickness: 1px;
   text-underline-offset: 2px;
 }
 
-/* On wide screens the catalogue drawer occupies the right edge, shifting instruments left of it. */
+.creditsList a:hover {
+  color: var(--geru);
+}
+
+/* On wide screens the catalogue folio occupies the right edge, shifting instruments smoothly left of it. */
 @media (min-width: 860px) {
   .root[data-panel-open="true"] .column,
   .root[data-panel-open="true"] .compass {
@@ -700,72 +529,35 @@
   }
 
   .root[data-panel-open="true"] .filterStripWrap {
-    max-width: calc(100vw - var(--panel-width) - 2 * var(--controls-inset) - 100px);
+    max-width: min(372px, calc(100vw - var(--panel-width) - 2 * var(--controls-inset)));
   }
 }
 
-/* On mobile: compact 44px north arrow, horizontal 3-button zoom row, and collapsible 44px filter button. */
+/* Slim, map-dominant mobile layout: compact north medallion, horizontal zoom slip, collapsible explore drawer. */
 @media (max-width: 859px) {
   .root {
-    --controls-inset: 12px;
+    --controls-inset: 10px;
+  }
+
+  .siteLabel[data-selected="true"] {
+    max-width: min(216px, calc(100vw - 24px));
+    padding: 3px 8px;
+    font-size: 0.84rem;
+    line-height: 1.18;
   }
 
   .filterStripWrap {
-    top: calc(var(--header-bottom, 86px) + 8px);
+    top: calc(var(--header-bottom, 76px) + 6px);
     max-width: calc(100vw - 2 * var(--controls-inset));
+    max-height: calc(
+      100dvh - var(--header-bottom, 76px) - var(--controls-inset) - 56px - env(safe-area-inset-bottom, 0px)
+    );
   }
 
-  .filterMobileTrigger {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 44px;
-    padding: 0 13px;
-    border: 1px solid var(--rule);
-    border-radius: 4px;
-    background: var(--paper);
-    color: var(--ink);
-    font-size: 0.86rem;
-    font-weight: 600;
-    cursor: pointer;
-    box-shadow: 0 2px 8px rgba(53, 39, 17, 0.1);
-  }
-
-  .filterMobileTrigger[aria-expanded="true"] {
-    border-color: var(--geru);
-    color: var(--geru);
-  }
-
-  .filterStrip {
-    display: none;
-    margin-top: 6px;
-    padding: 8px 9px;
-    max-width: min(350px, calc(100vw - 2 * var(--controls-inset)));
-    max-height: calc(100dvh - 190px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  .filterStrip[data-mobile-open="true"] {
-    display: flex;
-  }
-
-  .filterDivider {
-    display: none;
-  }
-
-  .filterGroup {
-    width: 100%;
-    gap: 4px;
-  }
-
-  .filterChip,
-  .filterPeriodChip {
-    height: 36px;
-    padding: 0 10px;
-    border-radius: 3px;
-    border: 1px solid var(--rule);
-    border-bottom-width: 2px;
+  .root[data-panel-open="true"] .filterStripWrap {
+    max-height: calc(
+      100dvh - var(--sheet-live-height, var(--sheet-height)) - var(--header-bottom, 76px) - var(--controls-inset) - 56px
+    );
   }
 
   .root[data-sheet-expanded="true"] .filterStripWrap {
@@ -787,26 +579,39 @@
   }
 
   .column {
-    gap: 6px;
+    gap: 5px;
   }
 
   .controls {
     width: auto;
     display: grid;
-    grid-template-columns: repeat(3, 44px);
+    grid-template-columns: repeat(3, 42px);
+  }
+
+  .controls button {
+    height: 42px;
   }
 
   .controls button + button::before {
-    top: 8px;
-    bottom: 8px;
+    top: 7px;
+    bottom: 7px;
     left: 0;
     right: auto;
     width: 1px;
     height: auto;
   }
 
+  .scale {
+    padding: 3px 7px 4px;
+  }
+
+  .scaleLabel {
+    font-size: 0.74rem;
+  }
+
   .bottomBar {
-    max-width: calc(100vw - 144px - 3 * var(--controls-inset));
+    gap: 6px;
+    max-width: calc(100vw - 140px - 3 * var(--controls-inset));
   }
 
   .root[data-panel-open="true"] .column,
@@ -814,9 +619,14 @@
     bottom: calc(var(--sheet-live-height, var(--sheet-height)) + var(--controls-inset));
   }
 
-  .root[data-panel-open="true"] .creditsPopover,
-  .root[data-panel-open="true"] .settingsPopover {
-    max-height: calc(100dvh - var(--sheet-live-height, var(--sheet-height)) - 2 * var(--controls-inset) - 44px - 8px);
+  .creditsPopover {
+    max-height: calc(
+      100dvh - var(--header-bottom, 76px) - var(--controls-inset) - 56px - env(safe-area-inset-bottom, 0px)
+    );
+  }
+
+  .root[data-panel-open="true"] .creditsPopover {
+    max-height: calc(100dvh - var(--sheet-live-height, var(--sheet-height)) - 2 * var(--controls-inset) - 52px);
   }
 
   .root[data-sheet-dragging="true"] .column,
@@ -832,12 +642,14 @@
 }
 
 @media (max-width: 560px) {
-  .randomButton {
-    width: 44px;
-    padding: 0;
+  .waterbodyLabel {
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
   }
+}
 
-  .randomLabel {
+@media (max-width: 340px) {
+  .waterbodyLabel {
     display: none;
   }
 }

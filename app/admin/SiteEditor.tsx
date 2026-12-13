@@ -14,12 +14,13 @@ import {
   type CatalogueEntry,
   type FactCheckVerdict,
   type GroupOverride,
-  type SiteCategory,
   type SourceReference,
 } from "@/lib/catalogue";
 import { deepEqual } from "@/lib/catalogue-diff";
 import { isSafeHttpUrl, SOURCE_CODE_RE } from "@/lib/catalogue-validation";
+import { resolveMotif } from "@/lib/motifs";
 import { SITE_CATEGORIES } from "@/lib/site-icons";
+import MotifPicker from "./MotifPicker";
 import SitePreviewModal from "./SitePreviewModal";
 import styles from "./AdminStudio.module.css";
 
@@ -208,6 +209,7 @@ export default function SiteEditor({
           s.name,
           s.section,
           s.category,
+          s.motif ?? null,
           s.coordinates,
           Boolean(s.approximateLocation),
           s.factCheck.verdict,
@@ -231,7 +233,7 @@ export default function SiteEditor({
   const activeCoordKey = selectedSite?.coordinates ? coordKey(selectedSite.coordinates) : null;
   const activeGroupOverride: GroupOverride =
     (activeCoordKey ? catalogue.groupOverrides[activeCoordKey] : undefined) ?? {};
-  const hasGroupOverride = Boolean(activeGroupOverride.label || activeGroupOverride.category);
+  const hasGroupOverride = Boolean(activeGroupOverride.label);
 
   // Sync lat/lng text boxes when selected site or committed coordinates change externally (e.g. map click/drag).
   const currentCoordSig = selectedSite?.coordinates
@@ -318,10 +320,10 @@ export default function SiteEditor({
       const current = prev.groupOverrides[activeCoordKey] ?? {};
       const next: GroupOverride = { ...current, ...patch };
       const overrides = { ...prev.groupOverrides };
-      if (!next.label?.trim() && !next.category) {
+      if (!next.label?.trim()) {
         delete overrides[activeCoordKey];
       } else {
-        overrides[activeCoordKey] = next;
+        overrides[activeCoordKey] = { label: next.label };
       }
       return { ...prev, groupOverrides: overrides };
     });
@@ -685,12 +687,12 @@ export default function SiteEditor({
               ))}
             </select>
             <select
-              aria-label="Filter by architectural motif"
+              aria-label="Filter by category"
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
               className={styles.select}
             >
-              <option value="all">All motifs</option>
+              <option value="all">All categories</option>
               {SITE_CATEGORIES.map((cat) => (
                 <option key={cat.id} value={cat.id}>
                   {cat.label}
@@ -839,9 +841,9 @@ export default function SiteEditor({
               </div>
             </div>
 
-            {/* 1. Identity, Motif & Badge */}
+            {/* 1. Identity, Category, Motif & Badge */}
             <div className={styles.card}>
-              <h3 className={styles.cardTitle}>1. Identity, Architectural Motif &amp; Badge</h3>
+              <h3 className={styles.cardTitle}>1. Identity, Category, Motif &amp; Badge</h3>
               <div className={styles.grid2}>
                 <div className={styles.field}>
                   <label className={styles.fieldLabel} htmlFor="site-name">
@@ -877,9 +879,9 @@ export default function SiteEditor({
 
               <div className={styles.field}>
                 <span className={styles.fieldLabel}>
-                  Architectural motif (map pin &amp; site card icon)
+                  Filter category (atlas filter &amp; site card badge)
                 </span>
-                <div className={styles.motifGrid} role="group" aria-label="Architectural motif">
+                <div className={styles.motifGrid} role="group" aria-label="Filter category">
                   {SITE_CATEGORIES.map((cat) => (
                     <button
                       key={cat.id}
@@ -898,6 +900,13 @@ export default function SiteEditor({
                   ))}
                 </div>
               </div>
+
+              <MotifPicker
+                siteId={selectedSite.id}
+                category={selectedSite.category}
+                value={selectedSite.motif}
+                onChange={(motif) => updateSite({ motif })}
+              />
 
               <div className={styles.field}>
                 <span className={styles.fieldLabel}>
@@ -992,18 +1001,16 @@ export default function SiteEditor({
                       <button
                         type="button"
                         className={styles.ghostButton}
-                        onClick={() =>
-                          updateGroupOverride({ label: undefined, category: undefined })
-                        }
+                        onClick={() => updateGroupOverride({ label: undefined })}
                       >
                         Reset to default
                       </button>
                     ) : null}
                   </div>
-                  <div className={styles.grid3}>
+                  <div className={styles.grid2}>
                     <div className={styles.field}>
                       <label className={styles.fieldLabel} htmlFor="group-label">
-                        Complex pin label
+                        Complex place label
                       </label>
                       <input
                         id="group-label"
@@ -1012,25 +1019,6 @@ export default function SiteEditor({
                         onChange={(e) => updateGroupOverride({ label: e.target.value })}
                         className={styles.input}
                       />
-                    </div>
-                    <div className={styles.field}>
-                      <label className={styles.fieldLabel} htmlFor="group-motif">
-                        Complex pin motif
-                      </label>
-                      <select
-                        id="group-motif"
-                        value={activeGroupOverride.category ?? selectedGroup.category}
-                        onChange={(e) =>
-                          updateGroupOverride({ category: e.target.value as SiteCategory })
-                        }
-                        className={styles.select}
-                      >
-                        {SITE_CATEGORIES.map((cat) => (
-                          <option key={cat.id} value={cat.id}>
-                            {cat.label}
-                          </option>
-                        ))}
-                      </select>
                     </div>
                     <div className={styles.field}>
                       <label className={styles.fieldLabel} htmlFor="site-tab-label">
@@ -1056,6 +1044,7 @@ export default function SiteEditor({
               <SitePlacementMap
                 coordinates={selectedSite.coordinates}
                 sitesGeoJson={mapDerived.sitesGeoJson}
+                selectedMotif={resolveMotif(selectedSite)}
                 onChangeCoordinates={(coords) => setCoordinates(coords)}
               />
 

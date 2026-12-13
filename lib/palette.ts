@@ -1,25 +1,56 @@
 /**
  * Master cartographic palette for Atlas of the Gupta Age:
- * five material families — paper, water, earth, ink, and mineral pigment.
- * Mirrors the CSS custom properties declared in app/globals.css; keep both in step.
+ * handcrafted physical relief tones, mineral waters, paper, ink, and architectural pigments.
  */
 export const PALETTE = {
-  // Cartographic surfaces & hydrography
-  land: "#F4EBD6",
-  sea: "#BBD2D9",
-  seaShelf: "#DDEBED",
-  seaGlow: "#E8F0EC",
-  coastline: "#456978",
-  riverMajor: "#34728E",
-  riverPrincipal: "#496F84",
-  riverMinor: "#5B7987",
-  riverLabel: "#284F63",
-  reliefShadow: "#887C64",
-  reliefHighlight: "#FFF9E9",
-  reliefAccent: "#A79A7C",
-  boundary: "#766B58",
+  // Base land & richer mineral teal sea with luminous coastal shelf glow
+  land: "#C8CFA8",
+  sea: "#6E9FA8",
+  seaShelf: "#92BCC2",
+  seaGlow: "#BEDAD9",
+  coastline: "#3C626D",
 
-  // Paper, ink & ornamental pigments
+  // Narrow mineral blue river hierarchy
+  riverCasing: "#E6E0C8",
+  riverMajor: "#2A627A",
+  riverPrincipal: "#3C738B",
+  riverMinor: "#528397",
+  riverLabel: "#21495B",
+
+  // Hypsometric physical elevation ramp (muted sage greens 0–250m -> warm ochre -> straw highlands -> umber -> snow)
+  hypsoLowland: "#9EB28E",
+  hypsoCoastalSage: "#A5B893",
+  hypsoLowerPlain: "#B0C19A",
+  hypsoMidPlain: "#BCC99E",
+  hypsoUpperPlain: "#C8D0A5",
+  hypsoPlainTransition: "#D5D4AC",
+  hypsoPlateauLow: "#DFCFA0",
+  hypsoHighlandStraw: "#D7BA83",
+  hypsoUplandOchre: "#C8A16B",
+  hypsoFoothillSienna: "#B48758",
+  hypsoMidUmber: "#9C714D",
+  hypsoHighUmber: "#89654A",
+  hypsoTibetanSteppe: "#A59687",
+  hypsoHighPlateau: "#C6BEB4",
+  hypsoSnowline: "#E7E3DA",
+  hypsoSnowPeak: "#FCFBF7",
+
+  // Sculptural multidirectional hillshade (base + warm local detail) & atmospheric 3D horizon
+  reliefShadow: "#473526",
+  reliefShadowWarm: "#56412F",
+  reliefShadowDeep: "#3D2E22",
+  reliefDetailShadow: "#4A3321",
+  reliefDetailShadowWarm: "#5A3E29",
+  reliefDetailShadowDeep: "#3C291B",
+  reliefHighlight: "#FFF9E6",
+  reliefHighlightWarm: "#F7EED7",
+  reliefHighlightSoft: "#FFF3D4",
+  reliefAccent: "#8B7558",
+  sky: "#A8C5CC",
+  skyHorizon: "#E2E4D9",
+  skyFog: "#D3DDD7",
+
+  // Paper, ink & ornamental pigments (shared with UI & monument cards)
   paper: "#FCF7EA",
   paperInset: "#F3E9D5",
   ink: "#28241F",
@@ -39,6 +70,3 @@ export const PALETTE = {
   greenEarth: "#7D8B5F",
   lampBlack: "#28241F",
 } as const;
-
-/** Mineral washes for modern state fills (rendered at 6–10% opacity so geography leads). */
-export const STATE_WASHES = ["#D9987D", "#D7B665", "#99AD83", "#8FAFC0", "#B69BB1"] as const;
