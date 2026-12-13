@@ -74,7 +74,7 @@ For physical land, coastline, ocean mask, and rivers, `build:geo` reuses `.cache
 
 ## Adding & editing sites (Curator Studio)
 
-The canonical catalogue lives in `data/catalogue.json` (with photographs in `public/sites/`). Historians and editors can manage everything at **`/admin`** without editing code: sites, map placement (click/drag pin within `ATLAS_BOUNDS` or Google Maps URL paste), stored category taxonomy, Gupta vs. regional badges, historical motives, descriptions, main and detail photographs, paired inscriptions, bibliography sources, sections, and revision restores.
+The canonical catalogue lives in `data/catalogue.json` (with photographs in `public/sites/`). Historians and editors can manage everything at **`/admin`** without editing code: sites, map placement (click/drag pin within `ATLAS_BOUNDS` or Google Maps URL paste), stored category taxonomy, Gupta vs. regional badges, historical motives, descriptions, main and detail photographs, paired inscriptions, bibliography sources, sections, and revision restores. The site rail supports searching by ID, name, location, patron, dating, historical purpose, or map miniature name alongside Section, Category, Period, and Verdict filters with a one-click **Clear** reset, while the editor header provides a **Jump to** selector to navigate directly to any section.
 
 Curators manage the **4 stored catalogue categories** (Temple, Cave, Inscription, Archaeological site) alongside an **optional, separate reusable 3D miniature selector** with visual previews (while the public atlas groups sites into 7 illustrated filter families resolved automatically from each site's miniature):
 
