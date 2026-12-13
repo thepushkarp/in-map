@@ -28,6 +28,7 @@ import {
   OVERVIEW_BEARING,
   OVERVIEW_PITCH,
   REGION_BOUNDS,
+  SITE_FOCUS_PITCH,
   cameraMotionOptions,
   constrainCameraToBounds,
   isDesktopWidth,
@@ -61,6 +62,8 @@ import { RandomSiteDeck } from "@/lib/random-site";
 import { SCALE_WIDTH_PX, scaleLabel } from "@/lib/scale";
 import { transformTerrainRequest } from "@/lib/terrain-detail";
 import { webglAvailable } from "@/lib/webgl";
+import { cities } from "@/data/cities";
+import { layoutCityLabels, type CityLabel } from "@/lib/city-labels";
 import Compass from "./Compass";
 import Credits from "./Credits";
 import ExploreSites from "./ExploreSites";
@@ -93,8 +96,8 @@ type PlacedRiverLabel = {
 };
 
 const RIVER_LABEL_MAX_ZOOM = 8.6;
-const RIVER_SITE_CLEARANCE_PX = 6;
-const RIVER_MODEL_CULL_MARGIN_PX = 160;
+const LABEL_SITE_CLEARANCE_PX = 6;
+const LABEL_MODEL_CULL_MARGIN_PX = 160;
 const DEFAULT_RIVER_OFFSET: [number, number] = [0, -9];
 
 /**
@@ -223,11 +226,8 @@ function orientedBoxOverlapsRect(
   return true;
 }
 
-/**
- * Selects the first clear anchor along each river's real course (or hides the label if every
- * anchor collides with site footprints, persistent site labels, UI chrome, or another river).
- */
-function layoutRiverLabels(params: {
+function layoutLandmarks(params: {
+  measureCity: (text: string) => LabelSize;
   map: MapLibreMap;
   zoom: number;
   pitch: number;
@@ -238,7 +238,7 @@ function layoutRiverLabels(params: {
   viewport: ViewportSize;
   safeInsets: SafeInsets;
   occludedRects: readonly Rect[];
-}): PlacedRiverLabel[] {
+}) {
   const {
     map,
     zoom,
@@ -252,8 +252,8 @@ function layoutRiverLabels(params: {
     occludedRects,
   } = params;
 
-  if (viewport.width <= 0 || viewport.height <= 0 || zoom >= RIVER_LABEL_MAX_ZOOM) {
-    return [];
+  if (viewport.width <= 0 || viewport.height <= 0) {
+    return { rivers: [], cities: [] };
   }
 
   const safeBounds: Rect = {
@@ -270,10 +270,10 @@ function layoutRiverLabels(params: {
     projectedById.set(site.id, site);
     if (!Number.isFinite(site.x) || !Number.isFinite(site.y)) continue;
     if (
-      site.x < -RIVER_MODEL_CULL_MARGIN_PX ||
-      site.x > viewport.width + RIVER_MODEL_CULL_MARGIN_PX ||
-      site.y < -RIVER_MODEL_CULL_MARGIN_PX ||
-      site.y > viewport.height + RIVER_MODEL_CULL_MARGIN_PX
+      site.x < -LABEL_MODEL_CULL_MARGIN_PX ||
+      site.x > viewport.width + LABEL_MODEL_CULL_MARGIN_PX ||
+      site.y < -LABEL_MODEL_CULL_MARGIN_PX ||
+      site.y > viewport.height + LABEL_MODEL_CULL_MARGIN_PX
     ) {
       continue;
     }
@@ -286,15 +286,14 @@ function layoutRiverLabels(params: {
       measuredHeightPx: site.modelHeightPx,
     });
     obstacles.push({
-      left: site.x - footprint.halfWidth - RIVER_SITE_CLEARANCE_PX,
-      right: site.x + footprint.halfWidth + RIVER_SITE_CLEARANCE_PX,
-      top: site.y - footprint.heightAbove - RIVER_SITE_CLEARANCE_PX,
-      bottom: site.y + footprint.baseBelow + RIVER_SITE_CLEARANCE_PX,
+      left: site.x - footprint.halfWidth - LABEL_SITE_CLEARANCE_PX,
+      right: site.x + footprint.halfWidth + LABEL_SITE_CLEARANCE_PX,
+      top: site.y - footprint.heightAbove - LABEL_SITE_CLEARANCE_PX,
+      bottom: site.y + footprint.baseBelow + LABEL_SITE_CLEARANCE_PX,
     });
   }
 
   for (const item of placedSiteLabels) {
-    if (item.isHovered && !item.isSelected) continue;
     const site = projectedById.get(item.id);
     if (!site) continue;
     const centerX = site.x + item.offsetX;
@@ -307,10 +306,17 @@ function layoutRiverLabels(params: {
     });
   }
 
-  const placed: PlacedRiverLabel[] = [];
+  // Dots stay fixed even when there is no space for the associated name.
+  const points = cities.map((city) => {
+    const { x, y } = map.project(city.coordinates);
+    obstacles.push({ left: x - 5, right: x + 5, top: y - 5, bottom: y + 5 });
+    return { city, x, y };
+  });
+
+  const rivers: PlacedRiverLabel[] = [];
 
   for (const river of RIVER_LABELS) {
-    if (zoom < river.minZoom - 0.1) continue;
+    if (zoom >= RIVER_LABEL_MAX_ZOOM || zoom < river.minZoom - 0.1) continue;
 
     const charW = river.tier === "primary" ? 8.4 : 7.4;
     const hw = (river.name.length * charW + 6) / 2;
@@ -348,7 +354,7 @@ function layoutRiverLabels(params: {
         continue;
       }
 
-      placed.push({
+      rivers.push({
         name: river.name,
         coordinates: anchor.coordinates,
         minZoom: river.minZoom,
@@ -366,7 +372,10 @@ function layoutRiverLabels(params: {
     }
   }
 
-  return placed;
+  return {
+    rivers,
+    cities: layoutCityLabels(points, zoom, safeBounds, obstacles, params.measureCity),
+  };
 }
 
 const WATERBODY_LABELS: readonly { name: string; coordinates: [number, number] }[] = [
@@ -548,6 +557,8 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   const [cursor, setCursor] = useState<string>("");
   const [liveStatus, setLiveStatus] = useState<string>("");
   const [visibleSiteLabels, setVisibleSiteLabels] = useState<readonly PlacedSiteLabel[]>([]);
+  const [cityLabels, setCityLabels] = useState<CityLabel[]>([]);
+  const cityMeasureRef = useRef<HTMLSpanElement>(null);
   const [visibleRiverLabels, setVisibleRiverLabels] = useState<readonly PlacedRiverLabel[]>([]);
   const [siteChooser, setSiteChooser] = useState<ChooserState | null>(null);
   const [mapInstance, setMapInstance] = useState<{
@@ -1223,9 +1234,23 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     return estimateSiteLabelSize(label, isSelected);
   }, []);
 
-  // Compute collision-free site and river labels, keeping clear of motifs, 3D models & viewport.
+  const measureCity = useCallback((text: string): LabelSize => {
+    const key = `city:${text}`;
+    const cached = labelSizeCacheRef.current.get(key);
+    if (cached) return cached;
+    const probe = cityMeasureRef.current;
+    if (!probe) return estimateSiteLabelSize(text, false);
+    // Measure at the historical name's full weight to reserve a small
+    // margin around the lighter, smaller modern name.
+    probe.textContent = text;
+    const { width, height } = probe.getBoundingClientRect();
+    const size = { width, height };
+    labelSizeCacheRef.current.set(key, size);
+    return size;
+  }, []);
+
   const syncSiteLabels = useCallback(
-    (includeRivers = true) => {
+    () => {
       const map = mapRef.current?.getMap();
       if (!map) return;
 
@@ -1284,40 +1309,46 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         return next;
       });
 
-      if (includeRivers) {
-        const nextRivers = layoutRiverLabels({
-          map,
-          zoom,
-          pitch,
-          bearing: map.getBearing(),
-          sites: projected,
-          selectedGroupId: selGroupId,
-          placedSiteLabels: next,
-          viewport,
-          safeInsets,
-          occludedRects,
-        });
+      const { rivers: nextRivers, cities: nextCities } = layoutLandmarks({
+        measureCity,
+        map,
+        zoom,
+        pitch,
+        bearing: map.getBearing(),
+        sites: projected,
+        selectedGroupId: selGroupId,
+        placedSiteLabels: next,
+        viewport,
+        safeInsets,
+        occludedRects,
+      });
 
-        setVisibleRiverLabels((prev) => {
-          if (
-            prev.length === nextRivers.length &&
-            prev.every(
-              (item, i) =>
-                item.name === nextRivers[i].name &&
-                item.rotate === nextRivers[i].rotate &&
-                item.coordinates[0] === nextRivers[i].coordinates[0] &&
-                item.coordinates[1] === nextRivers[i].coordinates[1] &&
-                item.offset[0] === nextRivers[i].offset[0] &&
-                item.offset[1] === nextRivers[i].offset[1],
-            )
-          ) {
-            return prev;
-          }
-          return nextRivers;
-        });
-      }
+      setCityLabels((prev) =>
+        prev.length === nextCities.length && prev.every((item, i) => {
+          const next = nextCities[i];
+          return item.city === next.city && item.text === next.text &&
+            item.dx === next.dx && item.dy === next.dy;
+        }) ? prev : nextCities,
+      );
+      setVisibleRiverLabels((prev) => {
+        if (
+          prev.length === nextRivers.length &&
+          prev.every(
+            (item, i) =>
+              item.name === nextRivers[i].name &&
+              item.rotate === nextRivers[i].rotate &&
+              item.coordinates[0] === nextRivers[i].coordinates[0] &&
+              item.coordinates[1] === nextRivers[i].coordinates[1] &&
+              item.offset[0] === nextRivers[i].offset[0] &&
+              item.offset[1] === nextRivers[i].offset[1],
+          )
+        ) {
+          return prev;
+        }
+        return nextRivers;
+      });
     },
-    [measureSiteLabel, measureViewportLayout],
+    [measureCity, measureSiteLabel, measureViewportLayout],
   );
 
   // Invalidate cached label sizes once web fonts finish loading so Spectral metrics govern collisions.
@@ -1483,7 +1514,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     syncCanvasTooltip(null);
     if (hoveredGroupIdRef.current !== null) {
       hoveredGroupIdRef.current = null;
-      syncSiteLabels(false);
+      syncSiteLabels();
     }
   }, [syncCanvasTooltip, syncSiteLabels]);
 
@@ -1510,7 +1541,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       const nextHovered = hits.length === 1 ? hits[0].id : null;
       if (nextHovered !== hoveredGroupIdRef.current) {
         hoveredGroupIdRef.current = nextHovered;
-        syncSiteLabels(false);
+        syncSiteLabels();
       }
 
       let nextTooltip: string | null = null;
@@ -1547,7 +1578,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     syncCanvasTooltip(null);
     if (hoveredGroupIdRef.current !== null) {
       hoveredGroupIdRef.current = null;
-      syncSiteLabels(false);
+      syncSiteLabels();
     }
   }, [syncCanvasTooltip, syncSiteLabels]);
 
@@ -1588,6 +1619,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         map.easeTo({
           center: resolution.center,
           zoom: resolution.zoom,
+          pitch: SITE_FOCUS_PITCH,
           ...(selectedRef.current
             ? { offset: panelOffset(window.innerWidth, window.innerHeight) }
             : {}),
@@ -1709,6 +1741,27 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
               </span>
             </Marker>
           ))}
+          {cities.map((city) => {
+            const label = cityLabels.find((item) => item.city === city);
+            return (
+              <Marker
+                key={city.name}
+                longitude={city.coordinates[0]}
+                latitude={city.coordinates[1]}
+                anchor="center"
+                style={{ pointerEvents: "none" }}
+              >
+                <span className={styles.cityPoint} aria-hidden="true">
+                  {label && (
+                    <span className={styles.cityLabel} style={{ left: label.dx, top: label.dy }}>
+                      {city.name}
+                      {label.text !== city.name && <small> ({city.modern})</small>}
+                    </span>
+                  )}
+                </span>
+              </Marker>
+            );
+          })}
           {visibleSiteLabels.map((item) => (
             <Marker
               key={item.id}
@@ -1845,6 +1898,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       </p>
 
       <div className={styles.siteLabelMeasure} aria-hidden="true">
+        <span ref={cityMeasureRef} className={styles.cityLabel} />
         <span ref={labelMeasureRef} className={styles.siteLabel} />
       </div>
 

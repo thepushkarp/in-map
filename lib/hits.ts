@@ -418,11 +418,11 @@ export function estimateModelFootprint(params: {
   };
 }
 
-function rectsOverlap(a: Rect, b: Rect): boolean {
+export function rectsOverlap(a: Rect, b: Rect): boolean {
   return !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
 }
 
-function rectInsideBounds(rect: Rect, bounds: Rect): boolean {
+export function rectInsideBounds(rect: Rect, bounds: Rect): boolean {
   return (
     rect.left >= bounds.left &&
     rect.right <= bounds.right &&
