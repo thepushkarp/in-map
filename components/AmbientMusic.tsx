@@ -122,15 +122,30 @@ export default function AmbientMusic({
     }
   }, []);
 
-  const startPlayback = useCallback(async (): Promise<boolean> => {
+  const startPlayback = useCallback(async (options?: { boundedResume?: boolean }): Promise<boolean> => {
     const attempt = ++playAttemptRef.current;
     const audio = ensureAudioGraph();
     const ctx = audioCtxRef.current;
 
     try {
       if (ctx && ctx.state === "suspended") {
-        await ctx.resume();
+        if (options?.boundedResume) {
+          let timeout: number | undefined;
+          try {
+            await Promise.race([
+              ctx.resume(),
+              new Promise<void>((resolve) => {
+                timeout = window.setTimeout(resolve, 250);
+              }),
+            ]);
+          } finally {
+            window.clearTimeout(timeout);
+          }
+        } else {
+          await ctx.resume();
+        }
       }
+      if (ctx && ctx.state !== "running") return false;
       if (attempt !== playAttemptRef.current) return false;
       if (gainNodeRef.current && ctx) {
         gainNodeRef.current.gain.setValueAtTime(0.001, ctx.currentTime);
@@ -186,34 +201,32 @@ export default function AmbientMusic({
     }
   }, [pausePlayback, startPlayback]);
 
-  // ON by default once the opening clouds clear: start with a soft fade-in if allowed,
-  // otherwise unlock smoothly on the first user gesture after clouds clear.
+  // ON by default once the opening clouds clear: register first-gesture unlock listeners
+  // synchronously before attempting autoplay so a blocked/pending AudioContext.resume()
+  // never prevents ordinary clicks or keypresses from starting playback.
   useEffect(() => {
     if (!ready || mutedByUserRef.current || playingRef.current) return;
     let cancelled = false;
-
-    const onFirstGesture = (event: Event) => {
-      if (cancelled || mutedByUserRef.current || playingRef.current) {
-        cleanupListeners();
-        return;
-      }
-      if (event.target instanceof Node && buttonRef.current?.contains(event.target)) {
-        cleanupListeners();
-        return;
-      }
-      cleanupListeners();
-      void startPlayback();
-    };
 
     const cleanupListeners = () => {
       window.removeEventListener("pointerdown", onFirstGesture, true);
       window.removeEventListener("keydown", onFirstGesture, true);
     };
 
-    void startPlayback().then((started) => {
-      if (cancelled || started || mutedByUserRef.current) return;
-      window.addEventListener("pointerdown", onFirstGesture, true);
-      window.addEventListener("keydown", onFirstGesture, true);
+    const onFirstGesture = (event: Event) => {
+      cleanupListeners();
+      if (cancelled || mutedByUserRef.current || playingRef.current) return;
+      if (event.target instanceof Node && buttonRef.current?.contains(event.target)) return;
+      void startPlayback();
+    };
+
+    window.addEventListener("pointerdown", onFirstGesture, true);
+    window.addEventListener("keydown", onFirstGesture, true);
+
+    void startPlayback({ boundedResume: true }).then((started) => {
+      if (cancelled || started || mutedByUserRef.current) {
+        cleanupListeners();
+      }
     });
 
     return () => {
