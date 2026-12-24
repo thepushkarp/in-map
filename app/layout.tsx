@@ -39,6 +39,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${ui.variable} ${brahmi.variable}`}>
+      <head>
+        <link rel="preconnect" href="https://server.arcgisonline.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://services.arcgisonline.com" crossOrigin="anonymous" />
+      </head>
       <body suppressHydrationWarning>
         {children}
         <AtlasTooltips />

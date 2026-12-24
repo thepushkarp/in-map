@@ -4,52 +4,35 @@ import Image from "next/image";
 import {
   useCallback,
   useEffect,
-  useId,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
-  type KeyboardEvent as ReactKeyboardEvent,
   type MutableRefObject,
-  type PointerEvent as ReactPointerEvent,
 } from "react";
 import { MotifCanvas } from "@/components/MotifCanvas";
 import {
   hasDisclaimer,
   type CatalogueEntry,
   type SectionInfo,
+  type SiteCategory,
+  type SiteImage,
   type SourceReference,
 } from "@/lib/catalogue";
 import { isDesktopWidth } from "@/lib/camera";
 import { resolveMotif } from "@/lib/motifs";
-import {
-  DEFAULT_SHEET_PERCENT,
-  MAX_SHEET_PERCENT,
-  MIN_SHEET_PERCENT,
-  clampDragSheetHeightPx,
-  clampRestingSheetPercent,
-  isFullScreenSheet,
-  resolveSheetRelease,
-  sheetHeightCss,
-  shouldHideMapControls,
-} from "@/lib/sheet";
 import { categoryForEntry } from "@/lib/site-icons";
 import PhotoLightbox, { type LightboxPhoto } from "./PhotoLightbox";
 import SiteCategoryIcon from "./SiteCategoryIcon";
 import styles from "./PlacePanel.module.css";
 
 export type SheetMetrics = {
-  /** Live CSS height value (`px` while dragging, `dvh` when resting, or `null` for default). */
   heightCss: string | null;
-  /** True while the user is actively dragging the mobile sheet handle. */
   dragging: boolean;
-  /** True when the sheet leaves too little room above it for the floating mobile map controls. */
   coversControls: boolean;
 };
 
 type Props = {
-  /** The selected catalogue entry; the panel is closed when null. */
+  /** The selected catalogue entry; the showcase modal is closed when null. */
   entry: CatalogueEntry | null;
   /** Co-located entries at the same map coordinate (when > 1). */
   siblings: readonly CatalogueEntry[];
@@ -62,7 +45,6 @@ type Props = {
   sectionsById: ReadonlyMap<number, SectionInfo>;
   sourcesByCode: ReadonlyMap<string, SourceReference>;
   groupTabLabels: Readonly<Record<string, string>>;
-  /** When true on entry change (e.g. rolling Visit a random site), keep keyboard focus on the trigger button. */
   preserveFocusRef?: MutableRefObject<boolean>;
   onSelectEntry: (id: string) => void;
   onPrevEntry: () => void;
@@ -71,41 +53,18 @@ type Props = {
   onClose: () => void;
 };
 
-type DragState = {
-  pointerId: number;
-  startY: number;
-  startHeightPx: number;
-  viewportHeight: number;
-  currentHeightPx: number;
-  hasMoved: boolean;
-  startedOnHandle: boolean;
-};
-
-const DRAG_ACTIVATION_PX = 4;
-const KEYBOARD_RESIZE_STEP_PERCENT = 15;
-const DESKTOP_AUTO_EXPAND_LIMIT = 4;
-const LOTUS_PETAL_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315] as const;
 const ELLIPSIS_END_RE = /(?:\u2026|\.{3})$/;
 const AWKWARD_REMAINDER_START_RE = /^(?:and|or|near|at|in|of|&)\b/i;
 
-function subscribeDesktopMedia(onStoreChange: () => void): () => void {
-  if (typeof window === "undefined") return () => {};
-  if (typeof window.matchMedia === "function") {
-    const mql = window.matchMedia("(min-width: 860px)");
-    mql.addEventListener("change", onStoreChange);
-    return () => mql.removeEventListener("change", onStoreChange);
-  }
-  window.addEventListener("resize", onStoreChange);
-  return () => window.removeEventListener("resize", onStoreChange);
-}
+const CATEGORY_ACCENT: Record<SiteCategory, string> = {
+  temple: "#B44225",
+  cave: "#255E6F",
+  inscription: "#7D5411",
+  archaeological_site: "#3F6338",
+};
 
-function getDesktopSnapshot(): boolean {
-  return typeof window !== "undefined" ? isDesktopWidth(window.innerWidth) : false;
-}
-
-function getDesktopServerSnapshot(): boolean {
-  return false;
-}
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), a[href], summary, input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 function capitalizeFirst(value: string): string {
   if (!value) return value;
@@ -134,12 +93,6 @@ function stripRepeatedLocationPrefix(name: string, groupLabel: string | null): s
   return capitalizeFirst(remainder);
 }
 
-/**
- * Resolves a complete, readable label for a co-located complex entry without truncation or
- * ellipses. Honors non-truncated custom `groupTabLabels` (e.g. from Curator Studio) unless a
- * legacy label merely dropped a distinct sub-location prefix in a compound complex such as
- * "Badoh–Pathari & Chhapara".
- */
 function formatComplexEntryLabel(
   entry: CatalogueEntry,
   groupLabel: string | null,
@@ -165,12 +118,6 @@ function formatComplexEntryLabel(
   return derived || fullName || `Entry ${entry.id}`;
 }
 
-function formatComplexHeading(groupLabel: string | null): string {
-  const trimmed = groupLabel?.trim();
-  if (!trimmed) return "At this location";
-  return /^at\s+/i.test(trimmed) ? trimmed : `At ${trimmed}`;
-}
-
 type DisclaimerTone = "error" | "questionable" | "minor";
 
 function disclaimerTone(entry: CatalogueEntry): DisclaimerTone {
@@ -181,51 +128,97 @@ function disclaimerTone(entry: CatalogueEntry): DisclaimerTone {
 }
 
 function disclaimerTitle(entry: CatalogueEntry, tone: DisclaimerTone): string {
-  if (entry.factCheck.errorCorrection) return "Source disclaimer · fact-check correction";
-  if (tone === "questionable") return "Source disclaimer · attribution & scope";
-  return "Source disclaimer · minor caveat";
+  if (entry.factCheck.errorCorrection) return "Fact-check correction";
+  if (tone === "questionable") return "Attribution & period note";
+  return "Catalogue caveat";
 }
 
-/** Restrained Gupta patralata (floral vine) & tiny 8-petal gold lotus rosette divider. */
-function FolioLotusOrnament() {
+function GalleryPlate({
+  photo,
+  id,
+  siteName,
+  roleLabel,
+  sizes,
+  onInspect,
+}: {
+  photo: SiteImage;
+  id: "main" | "detail";
+  siteName: string;
+  roleLabel: string;
+  sizes: string;
+  onInspect: (id: "main" | "detail", trigger: HTMLButtonElement | null) => void;
+}) {
+  const isPortrait = photo.height > photo.width;
+
   return (
-    <div className={styles.inscriptionOrnament} aria-hidden="true">
-      <svg className={styles.ornamentSvg} viewBox="0 0 180 18" width="164" height="16">
-        <line x1="6" y1="9" x2="74" y2="9" stroke="var(--rule-strong)" strokeWidth="0.85" />
-        <line x1="106" y1="9" x2="174" y2="9" stroke="var(--rule-strong)" strokeWidth="0.85" />
-        {/* Restrained symmetrical floral-vine scrolls flanking the central rosette */}
-        <path
-          d="M52 9 C57 9 60 4.8 66 5.4 C70 5.8 72 7.8 74 9 C71.5 10.6 68.5 12.6 64 12.2 C60 11.8 57.5 9 52 9 Z"
-          fill="none"
-          stroke="var(--brass)"
-          strokeWidth="0.85"
+    <figure className={styles.plate} data-orientation={isPortrait ? "portrait" : "landscape"}>
+      <button
+        type="button"
+        className={styles.plateTrigger}
+        aria-label={`Inspect ${roleLabel.toLowerCase()}: ${photo.caption || siteName}`}
+        data-tooltip="Click to zoom full-resolution photograph"
+        onClick={(e) => onInspect(id, e.currentTarget)}
+      >
+        {isPortrait ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={photo.src}
+            alt=""
+            aria-hidden="true"
+            className={styles.plateAmbientBg}
+          />
+        ) : null}
+        <Image
+          src={photo.src}
+          alt={photo.caption || `${siteName} — ${roleLabel}`}
+          width={photo.width}
+          height={photo.height}
+          sizes={sizes}
+          loading="eager"
+          unoptimized
+          className={isPortrait ? styles.plateImagePortrait : styles.plateImage}
         />
-        <path
-          d="M128 9 C123 9 120 4.8 114 5.4 C110 5.8 108 7.8 106 9 C108.5 10.6 111.5 12.6 116 12.2 C120 11.8 122.5 9 128 9 Z"
-          fill="none"
-          stroke="var(--brass)"
-          strokeWidth="0.85"
-        />
-        <circle cx="46" cy="9" r="1.2" fill="var(--vermilion-rule)" />
-        <circle cx="134" cy="9" r="1.2" fill="var(--vermilion-rule)" />
-        {/* Tiny 8-petal Gupta gold lotus / coin rosette */}
-        <circle cx="90" cy="9" r="7.2" fill="var(--paper)" stroke="var(--brass)" strokeWidth="0.8" />
-        <g>
-          {LOTUS_PETAL_ANGLES.map((angle) => (
-            <ellipse
-              key={angle}
-              cx="90"
-              cy="4.7"
-              rx="1.15"
-              ry="2.2"
-              fill="var(--gold-rosette)"
-              transform={`rotate(${angle} 90 9)`}
-            />
-          ))}
-        </g>
-        <circle cx="90" cy="9" r="2.1" fill="var(--geru)" stroke="var(--paper)" strokeWidth="0.55" />
-      </svg>
-    </div>
+        <span className={styles.plateScrim} aria-hidden="true" />
+        <span className={styles.plateInspectBadge} aria-hidden="true">
+          <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M10.6 10.6 14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+          Zoom
+        </span>
+      </button>
+      <figcaption className={styles.plateCaptionBar}>
+        {photo.caption ? <span className={styles.plateCaption}>{photo.caption}</span> : null}
+        <span className={styles.plateCredit}>
+          {photo.date ? `${photo.date} · ` : ""}
+          {photo.creditUrl ? (
+            <a
+              href={photo.creditUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-tooltip={`Source: ${photo.credit}`}
+            >
+              {photo.credit}
+            </a>
+          ) : (
+            photo.credit
+          )}
+          {" · "}
+          {photo.licenceUrl ? (
+            <a
+              href={photo.licenceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-tooltip={`Licence: ${photo.licence}`}
+            >
+              {photo.licence}
+            </a>
+          ) : (
+            photo.licence
+          )}
+        </span>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -245,31 +238,18 @@ export default function PlacePanel({
   onSheetMetricsChange,
   onClose,
 }: Props) {
-  const panelRef = useRef<HTMLElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const previousId = useRef(entry?.id ?? null);
-  const dragRef = useRef<DragState | null>(null);
+  const pointerDownOnBackdropRef = useRef(false);
+  const lightboxTriggerRef = useRef<HTMLButtonElement | null>(null);
 
-  // Keep rendering the last entry while the panel slides out, so its content does not vanish
-  // before the drawer leaves the screen.
   const [shown, setShown] = useState(entry);
   const [shownSiblings, setShownSiblings] = useState(siblings);
   const [shownGroupLabel, setShownGroupLabel] = useState(groupLabel);
   const [shownIndex, setShownIndex] = useState(currentIndex);
-  const [wasOpen, setWasOpen] = useState(entry !== null);
-  const [sheetPercent, setSheetPercent] = useState(DEFAULT_SHEET_PERCENT);
   const [lightboxPhotoId, setLightboxPhotoId] = useState<"main" | "detail" | null>(null);
-  const [complexOverride, setComplexOverride] = useState<{
-    key: string;
-    expanded: boolean;
-  } | null>(null);
-  const lightboxTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const complexListId = useId();
-  const isDesktop = useSyncExternalStore(
-    subscribeDesktopMedia,
-    getDesktopSnapshot,
-    getDesktopServerSnapshot,
-  );
 
   if (
     entry &&
@@ -286,213 +266,89 @@ export default function PlacePanel({
       setLightboxPhotoId(null);
     }
   }
-  if (entry !== null && !wasOpen) {
-    setWasOpen(true);
-    setSheetPercent(DEFAULT_SHEET_PERCENT);
-  } else if (entry === null && wasOpen) {
-    setWasOpen(false);
-    if (lightboxPhotoId !== null) setLightboxPhotoId(null);
-    if (complexOverride !== null) setComplexOverride(null);
+  if (entry === null && lightboxPhotoId !== null) {
+    setLightboxPhotoId(null);
   }
 
-  const fullScreen = isFullScreenSheet(sheetPercent);
-
-  const applyPanelDom = useCallback((heightCss: string | null, dragging: boolean, isFull: boolean) => {
-    const panel = panelRef.current;
-    if (!panel) return;
-    if (heightCss) panel.style.setProperty("--sheet-live-height", heightCss);
-    else panel.style.removeProperty("--sheet-live-height");
-    panel.dataset.dragging = String(dragging);
-    panel.dataset.fullscreen = String(isFull);
-  }, []);
-
-  const syncRestingMetrics = useCallback(
-    (percent: number) => {
-      if (typeof window === "undefined" || isDesktopWidth(window.innerWidth)) {
-        const heightCss = sheetHeightCss(percent);
-        applyPanelDom(heightCss, false, isFullScreenSheet(percent));
-        onSheetMetricsChange?.({ heightCss: null, dragging: false, coversControls: false });
-        return;
-      }
-      const viewportHeight = window.innerHeight;
-      const clampedPercent = clampRestingSheetPercent(percent, viewportHeight);
-      const heightCss = sheetHeightCss(clampedPercent);
-      const isFull = isFullScreenSheet(clampedPercent);
-      applyPanelDom(heightCss, false, isFull);
-
-      const heightPx = (viewportHeight * clampedPercent) / 100;
-      onSheetMetricsChange?.({
-        heightCss,
-        dragging: false,
-        coversControls: shouldHideMapControls(heightPx, viewportHeight),
-      });
-    },
-    [applyPanelDom, onSheetMetricsChange],
-  );
-
-  useLayoutEffect(() => {
-    if (!entry) {
-      dragRef.current = null;
-      if (panelRef.current) panelRef.current.dataset.dragging = "false";
-      onSheetMetricsChange?.({ heightCss: null, dragging: false, coversControls: false });
-      return;
-    }
-    if (dragRef.current?.hasMoved) return;
-    syncRestingMetrics(sheetPercent);
-  }, [entry, sheetPercent, syncRestingMetrics, onSheetMetricsChange]);
-
+  // Inform AtlasMap about whether the mobile modal covers map controls.
   useEffect(() => {
-    if (!entry) return;
-    const onResize = () => {
-      if (dragRef.current?.hasMoved) return;
-      syncRestingMetrics(sheetPercent);
-    };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [entry, sheetPercent, syncRestingMetrics]);
-
-  const toggleExpanded = useCallback(() => {
-    const nextPercent = isFullScreenSheet(sheetPercent) ? DEFAULT_SHEET_PERCENT : MAX_SHEET_PERCENT;
-    setSheetPercent(nextPercent);
-    syncRestingMetrics(nextPercent);
-  }, [sheetPercent, syncRestingMetrics]);
-
-  const handleSheetPointerDown = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0 || isDesktopWidth(window.innerWidth)) return;
-    const target = event.target as HTMLElement | null;
-    if (target?.closest("button, a")) return;
-    const panel = panelRef.current;
-    if (!panel) return;
-
-    const startHeightPx = panel.getBoundingClientRect().height;
-    const viewportHeight = window.innerHeight;
-    dragRef.current = {
-      pointerId: event.pointerId,
-      startY: event.clientY,
-      startHeightPx,
-      viewportHeight,
-      currentHeightPx: startHeightPx,
-      hasMoved: false,
-      startedOnHandle: Boolean(target?.closest("[data-sheet-handle]")),
-    };
-    event.currentTarget.setPointerCapture(event.pointerId);
-  }, []);
-
-  const handleSheetPointerMove = useCallback(
-    (event: ReactPointerEvent<HTMLDivElement>) => {
-      const drag = dragRef.current;
-      if (!drag || drag.pointerId !== event.pointerId) return;
-
-      const deltaY = drag.startY - event.clientY;
-      if (!drag.hasMoved && Math.abs(deltaY) < DRAG_ACTIVATION_PX) return;
-      drag.hasMoved = true;
-
-      const nextHeightPx = clampDragSheetHeightPx(drag.startHeightPx + deltaY, drag.viewportHeight);
-      drag.currentHeightPx = nextHeightPx;
-
-      const heightCss = `${Math.round(nextHeightPx)}px`;
-      const isFull = nextHeightPx >= drag.viewportHeight - 2;
-      applyPanelDom(heightCss, true, isFull);
+    const sync = () => {
+      const mobileCover = entry !== null && typeof window !== "undefined" && !isDesktopWidth(window.innerWidth);
       onSheetMetricsChange?.({
-        heightCss,
-        dragging: true,
-        coversControls: shouldHideMapControls(nextHeightPx, drag.viewportHeight),
+        heightCss: null,
+        dragging: false,
+        coversControls: mobileCover,
       });
-    },
-    [applyPanelDom, onSheetMetricsChange],
-  );
+    };
+    sync();
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
+  }, [entry, onSheetMetricsChange]);
 
-  const handleSheetPointerEnd = useCallback(
-    (event: ReactPointerEvent<HTMLDivElement>) => {
-      const drag = dragRef.current;
-      if (!drag || drag.pointerId !== event.pointerId) return;
-      dragRef.current = null;
-
-      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-        event.currentTarget.releasePointerCapture(event.pointerId);
-      }
-
-      if (event.type === "pointercancel") {
-        syncRestingMetrics(sheetPercent);
-        return;
-      }
-
-      if (!drag.hasMoved) {
-        if (drag.startedOnHandle) toggleExpanded();
-        return;
-      }
-
-      const result = resolveSheetRelease(drag.currentHeightPx, drag.viewportHeight);
-      if (result.action === "dismiss") {
-        if (panelRef.current) panelRef.current.dataset.dragging = "false";
-        onSheetMetricsChange?.({ heightCss: null, dragging: false, coversControls: false });
-        onClose();
-        return;
-      }
-
-      setSheetPercent(result.percent);
-      syncRestingMetrics(result.percent);
-    },
-    [onClose, onSheetMetricsChange, sheetPercent, syncRestingMetrics, toggleExpanded],
-  );
-
-  const handleDragHandleKeyDown = useCallback(
-    (event: ReactKeyboardEvent<HTMLDivElement>) => {
-      if (isDesktopWidth(window.innerWidth)) return;
-      const viewportHeight = window.innerHeight;
-      if (event.key === "ArrowUp") {
-        event.preventDefault();
-        const next = clampRestingSheetPercent(
-          Math.round(sheetPercent + KEYBOARD_RESIZE_STEP_PERCENT),
-          viewportHeight,
-        );
-        setSheetPercent(next);
-        syncRestingMetrics(next);
-      } else if (event.key === "ArrowDown") {
-        event.preventDefault();
-        const next = clampRestingSheetPercent(
-          Math.round(sheetPercent - KEYBOARD_RESIZE_STEP_PERCENT),
-          viewportHeight,
-        );
-        setSheetPercent(next);
-        syncRestingMetrics(next);
-      } else if (event.key === "Home") {
-        event.preventDefault();
-        setSheetPercent(MAX_SHEET_PERCENT);
-        syncRestingMetrics(MAX_SHEET_PERCENT);
-      } else if (event.key === "End") {
-        event.preventDefault();
-        const next = clampRestingSheetPercent(DEFAULT_SHEET_PERCENT, viewportHeight);
-        setSheetPercent(next);
-        syncRestingMetrics(next);
-      } else if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        toggleExpanded();
-      }
-    },
-    [sheetPercent, syncRestingMetrics, toggleExpanded],
-  );
-
+  // Reset scroll to top and focus heading when opening or changing monument.
   useEffect(() => {
     const closedId = previousId.current;
     previousId.current = entry?.id ?? null;
     if (entry?.id === closedId) return;
 
     if (entry) {
+      if (scrollRef.current) scrollRef.current.scrollTop = 0;
       if (preserveFocusRef?.current) {
         preserveFocusRef.current = false;
-        return;
       }
       headingRef.current?.focus({ preventScroll: true });
       return;
     }
 
     const active = document.activeElement;
-    const focusIsLost = !active || active === document.body || panelRef.current?.contains(active);
+    const focusIsLost = !active || active === document.body || modalRef.current?.contains(active);
     if (focusIsLost) {
       document.querySelector<HTMLElement>(".maplibregl-canvas")?.focus();
     }
   }, [entry, preserveFocusRef]);
+
+  // Modal keyboard focus trap (Tab) and monument stepping (← / → without modifier keys).
+  useEffect(() => {
+    if (!entry || lightboxPhotoId !== null) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Tab") {
+        const dialog = modalRef.current;
+        if (!dialog) return;
+        const focusables = [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter(
+          (el) => el.offsetParent !== null,
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+        if (event.shiftKey) {
+          if (!active || active === first || !dialog.contains(active)) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (!active || active === last || !dialog.contains(active)) {
+          event.preventDefault();
+          first.focus();
+        }
+        return;
+      }
+
+      if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+        return;
+      }
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        onPrevEntry();
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        onNextEntry();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [entry, lightboxPhotoId, onNextEntry, onPrevEntry]);
 
   const section = shown ? sectionsById.get(shown.section) : null;
   const showDisclaimer = shown ? hasDisclaimer(shown) : false;
@@ -513,6 +369,7 @@ export default function PlacePanel({
     : null;
   const entryCategory = shown ? categoryForEntry(shown) : null;
   const entryVariant = shown?.factCheck.commissionLabel ? "regional" : "gupta";
+  const accentColor = entryCategory ? CATEGORY_ACCENT[entryCategory] : "#B44225";
   const displayOrdinal = shownIndex >= 0 ? shownIndex + 1 : 1;
 
   const shownMainImage = shown?.image;
@@ -520,634 +377,480 @@ export default function PlacePanel({
   const lightboxPhotos = useMemo<readonly LightboxPhoto[]>(() => {
     const items: LightboxPhoto[] = [];
     if (shownMainImage) {
-      items.push({ id: "main", label: "Setting & façade", image: shownMainImage });
+      items.push({ id: "main", label: "Monument view", image: shownMainImage });
     }
     if (shownDetailImage) {
-      items.push({ id: "detail", label: "Detail view", image: shownDetailImage });
+      items.push({ id: "detail", label: "Detail & second view", image: shownDetailImage });
     }
     return items;
   }, [shownDetailImage, shownMainImage]);
 
-  const complexKey = shownSiblings.length > 1 ? shownSiblings[0].id : null;
-  const defaultComplexExpanded = isDesktop && shownSiblings.length <= DESKTOP_AUTO_EXPAND_LIMIT;
-  const isComplexExpanded =
-    complexKey !== null && complexOverride?.key === complexKey
-      ? complexOverride.expanded
-      : defaultComplexExpanded;
-  const complexHeading = formatComplexHeading(shownGroupLabel);
+  const hasTwoPhotos = Boolean(shownMainImage && shownDetailImage);
+  const hasOnePhoto = Boolean(shownMainImage || shownDetailImage);
 
-  const handleToggleComplexDisclosure = useCallback(() => {
-    if (!complexKey) return;
-    const nextExpanded = !isComplexExpanded;
-    setComplexOverride({
-      key: complexKey,
-      expanded: nextExpanded,
-    });
-    if (
-      nextExpanded &&
-      typeof window !== "undefined" &&
-      !isDesktopWidth(window.innerWidth) &&
-      !fullScreen
-    ) {
-      toggleExpanded();
-    }
-  }, [complexKey, fullScreen, isComplexExpanded, toggleExpanded]);
-
-  const openLightbox = (id: "main" | "detail", trigger: HTMLButtonElement | null) => {
+  const openLightbox = useCallback((id: "main" | "detail", trigger: HTMLButtonElement | null) => {
     lightboxTriggerRef.current = trigger;
     setLightboxPhotoId(id);
-  };
+  }, []);
 
   const closeLightbox = useCallback(() => {
     setLightboxPhotoId(null);
     lightboxTriggerRef.current?.focus();
   }, []);
 
+  const isOpen = entry !== null;
+  const descriptionText = shown?.description ?? "";
+  const paragraphs = useMemo(
+    () =>
+      descriptionText
+        ? descriptionText
+            .split(/\n\s*\n/)
+            .map((p) => p.trim())
+            .filter(Boolean)
+        : [],
+    [descriptionText],
+  );
+
   return (
-    <section
-      ref={panelRef}
-      className={styles.panel}
-      data-open={entry !== null}
-      data-expanded={fullScreen}
-      inert={entry === null}
-      aria-label="Site details"
+    <div
+      className={styles.backdrop}
+      data-open={isOpen}
+      inert={!isOpen}
+      onPointerDown={(event) => {
+        pointerDownOnBackdropRef.current = event.target === event.currentTarget;
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget && pointerDownOnBackdropRef.current) {
+          onClose();
+        }
+        pointerDownOnBackdropRef.current = false;
+      }}
     >
-      {shown ? (
-        <div
-          className={styles.sheetTop}
-          onPointerDown={handleSheetPointerDown}
-          onPointerMove={handleSheetPointerMove}
-          onPointerUp={handleSheetPointerEnd}
-          onPointerCancel={handleSheetPointerEnd}
-        >
-          <div
-            className={styles.dragHandle}
-            data-sheet-handle=""
-            role="separator"
-            aria-orientation="horizontal"
-            aria-label="Drag to resize site details"
-            data-tooltip="Drag or tap to resize site details"
-            aria-valuemin={MIN_SHEET_PERCENT}
-            aria-valuemax={MAX_SHEET_PERCENT}
-            aria-valuenow={Math.round(sheetPercent)}
-            tabIndex={0}
-            onKeyDown={handleDragHandleKeyDown}
-          >
-            <span className={styles.dragPill} aria-hidden="true" />
-          </div>
-          <header className={styles.panelHeader}>
-            <nav className={styles.navigation} aria-label="Catalogue navigation">
-              <button
-                type="button"
-                className={styles.iconButton}
-                onClick={onPrevEntry}
-                aria-label="Previous site"
-                data-tooltip="Previous site in catalogue"
-              >
-                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
-                  <path
-                    d="M12.5 4.8 7.3 10l5.2 5.2"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </button>
-              <span className={styles.position}>
-                {String(displayOrdinal).padStart(3, "0")} / {totalSites}
-              </span>
-              <button
-                type="button"
-                className={styles.iconButton}
-                onClick={onNextEntry}
-                aria-label="Next site"
-                data-tooltip="Next site in catalogue"
-              >
-                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
-                  <path
-                    d="m7.5 4.8 5.2 5.2-5.2 5.2"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </button>
-            </nav>
-            <div className={styles.actions}>
-              <button
-                type="button"
-                className={`${styles.iconButton} ${styles.expand}`}
-                aria-expanded={fullScreen}
-                aria-label={fullScreen ? "Collapse details" : "Expand details to full screen"}
-                data-tooltip={fullScreen ? "Restore sheet height" : "Expand details to full screen"}
-                onClick={toggleExpanded}
-              >
-                <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
-                  <path
-                    d="m5 12.2 5-5 5 5"
-                    stroke="currentColor"
-                    strokeWidth="1.65"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    fill="none"
-                  />
-                </svg>
-              </button>
-              <button
-                type="button"
-                className={styles.iconButton}
-                onClick={onClose}
-                aria-label={`Close ${shown.name}`}
-                data-tooltip="Close site details"
-              >
-                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
-                  <path
-                    d="M5 5l10 10M15 5L5 15"
-                    stroke="currentColor"
-                    strokeWidth="1.65"
-                    strokeLinecap="round"
-                    fill="none"
-                  />
-                </svg>
-              </button>
-            </div>
-          </header>
-        </div>
-      ) : null}
-      {shown ? (
-        // Keyed by entry id so each selection resets scroll position to the top.
-        <div key={shown.id} className={styles.scroll}>
-          <article className={styles.article}>
-            {/* 1. Museum folio header: catalogue number, section, symbol, monument title, dating, locality */}
-            <div className={styles.eyebrow}>
-              <span className={styles.entryNo}>№ {shown.id}</span>
-              {section ? <span className={styles.eyebrowSep} aria-hidden="true">/</span> : null}
-              {section ? <span className={styles.sectionTag}>{section.shortLabel}</span> : null}
-              {shown.factCheck.commissionLabel ? (
-                <span className={styles.commissionBadge}>{shown.factCheck.commissionLabel}</span>
-              ) : null}
-            </div>
-
-            <div className={styles.titleRow}>
-              {entryCategory ? (
-                <SiteCategoryIcon
-                  category={entryCategory}
-                  variant={entryVariant}
-                  size={32}
-                  className={styles.titleIcon}
-                  decorative={false}
-                />
-              ) : null}
-              <h2 ref={headingRef} tabIndex={-1} className={styles.name}>
-                {shown.name}
-              </h2>
-            </div>
-
-            <p className={styles.dating}>{shown.dating}</p>
-
-            <p className={styles.locality}>
-              {shown.location}
-              {shown.approximateLocation ? (
-                <span className={styles.approximate}>Approximate locality</span>
-              ) : null}
-              {mapsUrl ? (
-                <span className={styles.inlineMapLink}>
-                  {" · "}
-                  <a
-                    href={mapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-tooltip="Open site coordinates in Google Maps"
-                  >
-                    Google Maps ↗
-                  </a>
-                </span>
-              ) : null}
-            </p>
-
-            {/* Co-located monument disclosure list for multi-entry archaeological complexes */}
-            {shownSiblings.length > 1 && complexKey ? (
-              <nav
-                className={styles.complexDisclosure}
-                aria-label={`${shownGroupLabel ?? "Co-located"} entries`}
-              >
+      <section
+        ref={modalRef}
+        className={styles.modal}
+        role="dialog"
+        aria-modal="true"
+        aria-label={shown ? `${shown.name} details` : "Site details"}
+        style={{ "--monument-accent": accentColor } as React.CSSProperties}
+      >
+        {shown ? (
+          <>
+            {/* Top navigation bar */}
+            <header className={styles.topBar}>
+              <nav className={styles.navGroup} aria-label="Monument navigation">
                 <button
                   type="button"
-                  className={styles.complexTrigger}
-                  aria-expanded={isComplexExpanded}
-                  aria-controls={complexListId}
-                  data-tooltip={
-                    isComplexExpanded
-                      ? `Collapse ${shownSiblings.length} co-located entries`
-                      : `Show all ${shownSiblings.length} co-located entries`
-                  }
-                  onClick={handleToggleComplexDisclosure}
+                  className={styles.navBtn}
+                  onClick={onPrevEntry}
+                  aria-label="Previous monument"
+                  data-tooltip="Previous monument (←)"
                 >
-                  <span className={styles.complexTriggerText}>
-                    <span className={styles.complexHeading}>{complexHeading}</span>
-                    <span className={styles.complexDot} aria-hidden="true">
-                      ·
-                    </span>
-                    <span className={styles.complexCount}>
-                      {shownSiblings.length} entries
-                    </span>
-                  </span>
-                  <svg
-                    className={styles.complexChevron}
-                    viewBox="0 0 20 20"
-                    width="15"
-                    height="15"
-                    aria-hidden="true"
-                  >
+                  <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
                     <path
-                      d="m5.5 7.5 4.5 4.5 4.5-4.5"
+                      d="M12.5 4.8 7.3 10l5.2 5.2"
                       fill="none"
                       stroke="currentColor"
-                      strokeWidth="1.65"
+                      strokeWidth="1.75"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
                   </svg>
                 </button>
-                <div
-                  id={complexListId}
-                  className={styles.complexListWrap}
-                  hidden={!isComplexExpanded}
+                <span className={styles.ordinal}>
+                  {String(displayOrdinal).padStart(3, "0")} / {totalSites}
+                </span>
+                <button
+                  type="button"
+                  className={styles.navBtn}
+                  onClick={onNextEntry}
+                  aria-label="Next monument"
+                  data-tooltip="Next monument (→)"
                 >
-                  {isComplexExpanded ? (
-                    <ul className={styles.complexList}>
-                      {shownSiblings.map((sib) => {
-                        const isCurrent = sib.id === shown.id;
-                        const rowLabel = formatComplexEntryLabel(
-                          sib,
-                          shownGroupLabel,
-                          groupTabLabels,
-                        );
-                        return (
-                          <li key={sib.id}>
-                            <button
-                              type="button"
-                              className={styles.complexRow}
-                              aria-current={isCurrent ? "true" : undefined}
-                              data-tooltip={
-                                isCurrent
-                                  ? `Currently viewing: ${sib.name}`
-                                  : `View ${sib.name}`
-                              }
-                              onClick={() => onSelectEntry(sib.id)}
-                            >
-                              <span className={styles.complexRowIcon} aria-hidden="true">
-                                <MotifCanvas motif={resolveMotif(sib)} size={20} />
-                              </span>
-                              <span className={styles.complexRowLabel}>{rowLabel}</span>
-                              {isCurrent ? (
-                                <span
-                                  className={styles.complexRowCurrentMark}
-                                  aria-hidden="true"
-                                />
-                              ) : null}
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  ) : null}
+                  <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                    <path
+                      d="m7.5 4.8 5.2 5.2-5.2 5.2"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+              </nav>
+
+              <div className={styles.topBadges}>
+                {section ? <span className={styles.sectionPill}>{section.shortLabel}</span> : null}
+                {shown.factCheck.commissionLabel ? (
+                  <span className={styles.regionalPill}>{shown.factCheck.commissionLabel}</span>
+                ) : (
+                  <span className={styles.guptaPill}>Gupta era</span>
+                )}
+              </div>
+
+              <button
+                type="button"
+                className={styles.closeBtn}
+                onClick={onClose}
+                aria-label={`Close ${shown.name}`}
+                data-tooltip="Close monument view (Esc)"
+              >
+                <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
+                  <path
+                    d="M5 5l10 10M15 5L5 15"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                </svg>
+              </button>
+            </header>
+
+            {/* Co-located archaeological complex quick-switcher strip */}
+            {shownSiblings.length > 1 ? (
+              <nav
+                className={styles.complexStrip}
+                aria-label={`${shownGroupLabel ?? "Co-located"} monuments`}
+              >
+                <span className={styles.complexStripLabel}>
+                  {shownGroupLabel ? `${shownGroupLabel} complex` : "At this site"}
+                </span>
+                <div className={styles.complexPills}>
+                  {shownSiblings.map((sib) => {
+                    const isCurrent = sib.id === shown.id;
+                    const label = formatComplexEntryLabel(sib, shownGroupLabel, groupTabLabels);
+                    return (
+                      <button
+                        key={sib.id}
+                        type="button"
+                        className={styles.complexPill}
+                        aria-current={isCurrent ? "true" : undefined}
+                        onClick={() => onSelectEntry(sib.id)}
+                      >
+                        <span className={styles.complexPillIcon} aria-hidden="true">
+                          <MotifCanvas motif={resolveMotif(sib)} size={18} />
+                        </span>
+                        <span>{label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </nav>
             ) : null}
 
-            {/* 2. Tipped-in archival hero photograph */}
-            {shown.image ? (
-              <figure className={styles.heroFigure}>
-                <div className={styles.plateMount}>
-                  <button
-                    type="button"
-                    className={styles.photoTrigger}
-                    aria-label={`Zoom photograph: ${shown.image.caption || shown.name}`}
-                    data-tooltip="Inspect photograph at full size"
-                    onClick={(e) => openLightbox("main", e.currentTarget)}
-                  >
-                    <Image
-                      src={shown.image.src}
-                      alt={shown.image.caption || shown.name}
-                      width={shown.image.width}
-                      height={shown.image.height}
-                      sizes="(max-width: 859px) 100vw, 350px"
-                      loading="eager"
-                      unoptimized={
-                        shown.image.src.startsWith("/api/media/") || shown.image.src.startsWith("blob:")
-                      }
-                      className={styles.photo}
-                    />
-                    <span className={styles.zoomCue} aria-hidden="true">
-                      <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-                        <circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" strokeWidth="1.4" />
-                        <path d="M10.6 10.6 14 14" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-                      </svg>
-                      Inspect
-                    </span>
-                  </button>
+            {/* Scrollable exhibition stage: 2 vivid images prominently centered first, then description */}
+            <div ref={scrollRef} key={shown.id} className={styles.scrollBody}>
+              {/* 1. Prominent Dual-Image Exhibition Gallery */}
+              {hasTwoPhotos && shownMainImage && shownDetailImage ? (
+                <div className={styles.galleryDual}>
+                  <GalleryPlate
+                    photo={shownMainImage}
+                    id="main"
+                    siteName={shown.name}
+                    roleLabel="Monument view"
+                    sizes="(max-width: 859px) 88vw, 540px"
+                    onInspect={openLightbox}
+                  />
+                  <GalleryPlate
+                    photo={shownDetailImage}
+                    id="detail"
+                    siteName={shown.name}
+                    roleLabel="Second view"
+                    sizes="(max-width: 859px) 88vw, 460px"
+                    onInspect={openLightbox}
+                  />
                 </div>
-                <figcaption className={styles.figcaption}>
-                  {shown.image.caption ? (
-                    <span className={styles.caption}>{shown.image.caption}</span>
-                  ) : null}
-                  <span className={styles.credit}>
-                    {shown.image.date ? (
-                      <>
-                        <span className={styles.photoDate}>{shown.image.date}</span>
-                        {" · "}
-                      </>
+              ) : hasOnePhoto && (shownMainImage || shownDetailImage) ? (
+                <div className={styles.gallerySingle}>
+                  <GalleryPlate
+                    photo={(shownMainImage ?? shownDetailImage)!}
+                    id={shownMainImage ? "main" : "detail"}
+                    siteName={shown.name}
+                    roleLabel="Monument view"
+                    sizes="(max-width: 859px) 94vw, 960px"
+                    onInspect={openLightbox}
+                  />
+                </div>
+              ) : (
+                <div className={styles.galleryFallback}>
+                  <div className={styles.fallbackMotif}>
+                    <MotifCanvas motif={resolveMotif(shown)} size={96} />
+                  </div>
+                  <div className={styles.fallbackCopy}>
+                    <p className={styles.fallbackLead}>
+                      {shown.excludedImageNotice
+                        ? shown.excludedImageNotice
+                        : "Archival 3D architectural representation — no freely-licensed site photograph available yet."}
+                    </p>
+                    {shown.illustrationDoc ? (
+                      <p className={styles.fallbackDoc}>
+                        Documentation:{" "}
+                        {shown.illustrationDoc.url ? (
+                          <a
+                            href={shown.illustrationDoc.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {shown.illustrationDoc.label} ↗
+                          </a>
+                        ) : (
+                          shown.illustrationDoc.label
+                        )}
+                      </p>
                     ) : null}
-                    {shown.image.creditUrl ? (
-                      <a
-                        href={shown.image.creditUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        data-tooltip={`Open source page for ${shown.image.credit}`}
-                      >
-                        {shown.image.credit}
-                      </a>
-                    ) : (
-                      shown.image.credit
-                    )}
-                    {" · "}
-                    {shown.image.licenceUrl ? (
-                      <a
-                        href={shown.image.licenceUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        data-tooltip={`Read ${shown.image.licence} licence terms`}
-                      >
-                        {shown.image.licence}
-                      </a>
-                    ) : (
-                      shown.image.licence
-                    )}
-                  </span>
-                </figcaption>
-              </figure>
-            ) : shown.illustrationDoc ? (
-              <p className={styles.docNote}>
-                <strong>Documentation: </strong>
-                {shown.illustrationDoc.url ? (
-                  <a
-                    href={shown.illustrationDoc.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-tooltip="Open external archaeological documentation"
-                  >
-                    {shown.illustrationDoc.label} ↗
-                  </a>
-                ) : (
-                  shown.illustrationDoc.label
-                )}
-              </p>
-            ) : shown.excludedImageNotice ? (
-              <p className={styles.docNote}>{shown.excludedImageNotice}</p>
-            ) : null}
-
-            {/* 3. Patronage and historical motive ledger */}
-            <dl className={styles.leadFacts}>
-              <div>
-                <dt>Patron or builder</dt>
-                <dd>{shown.patron}</dd>
-              </div>
-              {shown.motive?.trim() ? (
-                <div>
-                  <dt>Historical motive</dt>
-                  <dd>{shown.motive}</dd>
+                  </div>
                 </div>
-              ) : null}
-            </dl>
+              )}
 
-            {/* 4. Catalogue narrative in Spectral (untouched historical prose) */}
-            <p className={styles.body}>{shown.description}</p>
-
-            {/* 5. Optional zoomable detail photograph (contained, never cropped) */}
-            {shown.detailImage ? (
-              <section className={styles.detailBlock} aria-label="Sculpture or inscription detail">
-                <h3 className={styles.sectionLabel}>Detail plate · Sculpture &amp; epigraphy</h3>
-                <figure className={styles.detailFigure}>
-                  <div className={styles.detailMount}>
-                    <button
-                      type="button"
-                      className={styles.detailPhotoTrigger}
-                      aria-label={`Zoom detail photograph: ${shown.detailImage.caption || shown.name}`}
-                      data-tooltip="Inspect detail plate at full size"
-                      onClick={(e) => openLightbox("detail", e.currentTarget)}
-                    >
-                      <Image
-                        src={shown.detailImage.src}
-                        alt={shown.detailImage.caption || `${shown.name} detail`}
-                        width={shown.detailImage.width}
-                        height={shown.detailImage.height}
-                        sizes="(max-width: 859px) 100vw, 170px"
-                        unoptimized={
-                          shown.detailImage.src.startsWith("/api/media/") ||
-                          shown.detailImage.src.startsWith("blob:")
-                        }
-                        className={styles.detailPhoto}
+              {/* 2. Monument Title, Dating & Locality Header */}
+              <div className={styles.contentWrap}>
+                <div className={styles.titleBlock}>
+                  <div className={styles.titleRow}>
+                    {entryCategory ? (
+                      <SiteCategoryIcon
+                        category={entryCategory}
+                        variant={entryVariant}
+                        size={34}
+                        className={styles.titleIcon}
+                        decorative={false}
                       />
-                      <span className={styles.zoomCue} aria-hidden="true">
-                        <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-                          <circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" strokeWidth="1.4" />
-                          <path d="M10.6 10.6 14 14" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-                        </svg>
-                        Inspect
-                      </span>
-                    </button>
-                  </div>
-                  <figcaption className={styles.detailCaption}>
-                    {shown.detailImage.caption ? (
-                      <span className={styles.caption}>{shown.detailImage.caption}</span>
                     ) : null}
-                    <span className={styles.credit}>
-                      {shown.detailImage.date ? (
-                        <>
-                          <span className={styles.photoDate}>{shown.detailImage.date}</span>
-                          {" · "}
-                        </>
-                      ) : null}
-                      {shown.detailImage.creditUrl ? (
-                        <a
-                          href={shown.detailImage.creditUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          data-tooltip={`Open source page for ${shown.detailImage.credit}`}
-                        >
-                          {shown.detailImage.credit}
-                        </a>
-                      ) : (
-                        shown.detailImage.credit
-                      )}
-                      {" · "}
-                      {shown.detailImage.licenceUrl ? (
-                        <a
-                          href={shown.detailImage.licenceUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          data-tooltip={`Read ${shown.detailImage.licence} licence terms`}
-                        >
-                          {shown.detailImage.licence}
-                        </a>
-                      ) : (
-                        shown.detailImage.licence
-                      )}
-                    </span>
-                  </figcaption>
-                </figure>
-              </section>
-            ) : null}
-
-            {/* 6. Optional paired inscription original text & translation plate */}
-            {shown.inscription ? (
-              <section className={styles.inscriptionBlock} aria-label="Inscription text and translation">
-                <FolioLotusOrnament />
-                <div className={styles.inscriptionHeader}>
-                  <h3 className={styles.sectionLabel}>Inscription</h3>
-                  {(shown.inscription.script || shown.inscription.date) ? (
-                    <span className={styles.inscriptionMeta}>
-                      {[shown.inscription.script, shown.inscription.date].filter(Boolean).join(" · ")}
-                    </span>
-                  ) : null}
-                </div>
-                <div className={styles.inscriptionGrid}>
-                  <div className={styles.inscriptionCol}>
-                    <h4 className={styles.inscriptionColLabel}>Original text</h4>
-                    <p className={styles.inscriptionText}>{shown.inscription.originalText}</p>
-                  </div>
-                  <div className={styles.inscriptionCol}>
-                    <h4 className={styles.inscriptionColLabel}>Translation</h4>
-                    <p className={styles.inscriptionTranslation}>{shown.inscription.translation}</p>
-                  </div>
-                </div>
-                {shown.inscription.source ? (
-                  <p className={styles.inscriptionSource}>Edition: {shown.inscription.source}</p>
-                ) : null}
-              </section>
-            ) : null}
-
-            {/* 7. Scholarly bibliography and coordinates */}
-            <details className={styles.sources}>
-              <summary data-tooltip="Show or hide scholarly sources and coordinates">
-                <span className={styles.sourcesSummaryTitle}>
-                  Sources ({shown.sources.length})
-                </span>
-                <span className={styles.sourceCodes}>
-                  {shown.sources.map((s) => s.code).join(" · ")}
-                </span>
-              </summary>
-              <div className={styles.coords}>
-                {mapsUrl ? (
-                  <a
-                    href={mapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-tooltip="Open site coordinates in Google Maps"
-                  >
-                    Open in Google Maps ↗
-                  </a>
-                ) : null}
-                {shown.coordinateDisplay ? (
-                  <span className={styles.coordValue}>{shown.coordinateDisplay}</span>
-                ) : null}
-                {shown.coordinateSourceUrl ? (
-                  <a
-                    href={shown.coordinateSourceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-tooltip="Open coordinate provenance reference"
-                  >
-                    {shown.coordinateNote}
-                  </a>
-                ) : (
-                  <span>{shown.coordinateNote}</span>
-                )}
-              </div>
-              <ul className={styles.sourceList}>
-                {shown.sources.map((src, idx) => {
-                  const ref = sourcesByCode.get(src.code);
-                  // Keep the footprint citation readable while using Google Maps for map links.
-                  const citationUrl = ref?.url?.startsWith("https://www.openstreetmap.org/") ? null : ref?.url;
-                  return (
-                    <li key={`${src.code}-${idx}`}>
-                      <span className={styles.sourceCode}>{src.code}</span>
-                      {src.detail ? <span className={styles.sourceDetail}> {src.detail}</span> : null}
-                      {ref ? (
-                        <span className={styles.sourceCitation}>
-                          {" — "}
-                          {citationUrl ? (
-                            <a
-                              href={citationUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              data-tooltip={`Open source reference (${src.code})`}
+                    <div className={styles.titleText}>
+                      <h2 ref={headingRef} tabIndex={-1} className={styles.monumentTitle}>
+                        {shown.name}
+                      </h2>
+                      <p className={styles.datingText}>{shown.dating}</p>
+                      <p className={styles.locationRow}>
+                        {mapsUrl ? (
+                          <a
+                            href={mapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={styles.mapsLink}
+                            aria-label={`Open ${shown.name} in Google Maps`}
+                            data-tooltip="Open in Google Maps"
+                          >
+                            <svg
+                              viewBox="0 0 92.3 132.3"
+                              width="14"
+                              height="18"
+                              aria-hidden="true"
+                              className={styles.mapsLogo}
                             >
-                              {ref.citation}
-                            </a>
-                          ) : (
-                            ref.citation
-                          )}
-                        </span>
+                              <path
+                                fill="#1a73e8"
+                                d="M60.2 2.2C55.8.8 51 0 46.1 0 32 0 19.3 6.4 10.8 16.5l21.8 18.3L60.2 2.2z"
+                              />
+                              <path
+                                fill="#ea4335"
+                                d="M10.8 16.5C4.1 24.5 0 34.9 0 46.1c0 8.7 1.7 15.7 4.6 22l28-33.3-21.8-18.3z"
+                              />
+                              <path
+                                fill="#4285f4"
+                                d="M46.2 28.5c9.8 0 17.7 7.9 17.7 17.7 0 4.3-1.6 8.3-4.2 11.4 0 0 13.9-16.6 27.5-32.7-5.6-10.8-15.3-19-27-22.7L32.6 34.8c3.3-3.8 8.1-6.3 13.6-6.3"
+                              />
+                              <path
+                                fill="#fbbc04"
+                                d="M46.2 63.8c-9.8 0-17.7-7.9-17.7-17.7 0-4.3 1.5-8.3 4.1-11.3l-28 33.3c4.8 10.6 12.8 19.2 21 29.9l34.1-40.5c-3.3 3.9-8.1 6.3-13.5 6.3"
+                              />
+                              <path
+                                fill="#34a853"
+                                d="M59.1 109.2c15.4-24.1 33.3-35 33.3-63 0-7.7-1.9-14.9-5.2-21.3L25.6 98c2.6 3.4 5.3 7.3 7.9 11.3 9.4 14.5 6.8 23.1 12.8 23.1s3.4-8.7 12.8-23.2"
+                              />
+                            </svg>
+                            <span className={styles.locationText}>{shown.location}</span>
+                          </a>
+                        ) : (
+                          <span className={styles.locationText}>{shown.location}</span>
+                        )}
+                        {shown.approximateLocation ? (
+                          <span className={styles.approxTag}>Approximate locality</span>
+                        ) : null}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 3. Two-Column Editorial Narrative & Curatorial Metadata */}
+                <div className={styles.editorialGrid}>
+                  <div className={styles.narrativeCol}>
+                    <div className={styles.description}>
+                      {paragraphs.map((para, idx) => (
+                        <p key={idx}>{para}</p>
+                      ))}
+                    </div>
+
+                    {shown.inscription ? (
+                      <section
+                        className={styles.inscriptionCard}
+                        aria-label="Inscription text and translation"
+                      >
+                        <div className={styles.inscriptionTop}>
+                          <h3 className={styles.subHeading}>Inscription</h3>
+                          {(shown.inscription.script || shown.inscription.date) ? (
+                            <span className={styles.inscriptionMeta}>
+                              {[shown.inscription.script, shown.inscription.date]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </span>
+                          ) : null}
+                        </div>
+                        <div className={styles.inscriptionColumns}>
+                          <div>
+                            <h4 className={styles.inscriptionColTitle}>Original text</h4>
+                            <p className={styles.inscriptionOriginal}>
+                              {shown.inscription.originalText}
+                            </p>
+                          </div>
+                          <div>
+                            <h4 className={styles.inscriptionColTitle}>Translation</h4>
+                            <p className={styles.inscriptionTrans}>
+                              {shown.inscription.translation}
+                            </p>
+                          </div>
+                        </div>
+                        {shown.inscription.source ? (
+                          <p className={styles.inscriptionSource}>
+                            Edition: {shown.inscription.source}
+                          </p>
+                        ) : null}
+                      </section>
+                    ) : null}
+                  </div>
+
+                  <aside className={styles.factsCol} aria-label="Historical facts and sources">
+                    <dl className={styles.factsList}>
+                      <div className={styles.factItem}>
+                        <dt>Patron or builder</dt>
+                        <dd>{shown.patron}</dd>
+                      </div>
+                      {shown.motive?.trim() ? (
+                        <div className={styles.factItem}>
+                          <dt>Historical motive</dt>
+                          <dd>{shown.motive}</dd>
+                        </div>
                       ) : null}
-                    </li>
-                  );
-                })}
-              </ul>
-            </details>
+                      <div className={styles.factItem}>
+                        <dt>Catalogue entry</dt>
+                        <dd>№ {shown.id}</dd>
+                      </div>
+                    </dl>
 
-            {showDisclaimer ? (
-              <aside className={styles.disclaimer} data-tone={tone} aria-label="Source disclaimer">
-                <h3 className={styles.disclaimerHeading}>{disclaimerTitle(shown, tone)}</h3>
+                    {showDisclaimer ? (
+                      <aside
+                        className={styles.disclaimer}
+                        data-tone={tone}
+                        aria-label="Source disclaimer"
+                      >
+                        <h3 className={styles.disclaimerHeading}>
+                          {disclaimerTitle(shown, tone)}
+                        </h3>
+                        {shown.factCheck.errorCorrection ? (
+                          <p className={styles.disclaimerText}>
+                            <strong>Catalogue states:</strong>{" "}
+                            {shown.factCheck.errorCorrection.catalogueSays}.{" "}
+                            <strong>Fact-check:</strong>{" "}
+                            {shown.factCheck.errorCorrection.correction}.
+                          </p>
+                        ) : null}
+                        {shown.factCheck.datingContextNote ? (
+                          <p className={styles.disclaimerText}>
+                            {shown.factCheck.datingContextNote}
+                          </p>
+                        ) : null}
+                        {shown.factCheck.commissionNote ? (
+                          <p className={styles.disclaimerText}>{shown.factCheck.commissionNote}</p>
+                        ) : null}
+                        {shown.factCheck.extraNote ? (
+                          <p className={styles.disclaimerText}>{shown.factCheck.extraNote}</p>
+                        ) : null}
+                        {shown.factCheck.openQuestion ? (
+                          <p className={styles.disclaimerText}>
+                            <strong>Open check:</strong> {shown.factCheck.openQuestion}
+                          </p>
+                        ) : null}
+                        {!hasSpecificNotes && shown.factCheck.verdict === "minor" ? (
+                          <p className={styles.disclaimerText}>
+                            Flagged in the Gupta Sites Guide audit with minor wording, rounding, or
+                            coordinate-precision caveats.
+                          </p>
+                        ) : null}
+                        {!hasSpecificNotes && shown.factCheck.verdict === "questionable" ? (
+                          <p className={styles.disclaimerText}>
+                            Flagged in the Gupta Sites Guide audit as a questionable Gupta-period
+                            inclusion or unconfirmed attribution.
+                          </p>
+                        ) : null}
+                      </aside>
+                    ) : null}
 
-                {shown.factCheck.errorCorrection ? (
-                  <p className={styles.disclaimerText}>
-                    <strong>Catalogue states:</strong> {shown.factCheck.errorCorrection.catalogueSays}.{" "}
-                    <strong>Fact-check:</strong> {shown.factCheck.errorCorrection.correction}.
-                  </p>
-                ) : null}
-
-                {shown.factCheck.datingContextNote ? (
-                  <p className={styles.disclaimerText}>{shown.factCheck.datingContextNote}</p>
-                ) : null}
-
-                {shown.factCheck.commissionNote ? (
-                  <p className={styles.disclaimerText}>{shown.factCheck.commissionNote}</p>
-                ) : null}
-
-                {shown.factCheck.extraNote ? (
-                  <p className={styles.disclaimerText}>{shown.factCheck.extraNote}</p>
-                ) : null}
-
-                {shown.factCheck.openQuestion ? (
-                  <p className={styles.disclaimerText}>
-                    <strong>Open check:</strong> {shown.factCheck.openQuestion}
-                  </p>
-                ) : null}
-
-                {!hasSpecificNotes && shown.factCheck.verdict === "minor" ? (
-                  <p className={styles.disclaimerText}>
-                    Flagged in the Gupta Sites Guide audit with minor wording, rounding, or coordinate-precision
-                    caveats (e.g. a town-level point or a debated date stated briefly).
-                  </p>
-                ) : null}
-
-                {!hasSpecificNotes && shown.factCheck.verdict === "questionable" ? (
-                  <p className={styles.disclaimerText}>
-                    Flagged in the Gupta Sites Guide audit as a questionable Gupta-period inclusion or an
-                    attribution that could not be independently confirmed.
-                  </p>
-                ) : null}
-              </aside>
-            ) : null}
-          </article>
-        </div>
-      ) : null}
+                    <details className={styles.sourcesBox}>
+                      <summary>
+                        <span>Sources ({shown.sources.length})</span>
+                        <span className={styles.sourceCodes}>
+                          {shown.sources.map((s) => s.code).join(" · ")}
+                        </span>
+                      </summary>
+                      <div className={styles.coordsBlock}>
+                        {shown.coordinateDisplay ? (
+                          <span className={styles.coordValue}>{shown.coordinateDisplay}</span>
+                        ) : null}
+                        {shown.coordinateSourceUrl ? (
+                          <a
+                            href={shown.coordinateSourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {shown.coordinateNote}
+                          </a>
+                        ) : (
+                          <span>{shown.coordinateNote}</span>
+                        )}
+                      </div>
+                      <ul className={styles.sourceList}>
+                        {shown.sources.map((src, idx) => {
+                          const ref = sourcesByCode.get(src.code);
+                          const citationUrl = ref?.url?.startsWith(
+                            "https://www.openstreetmap.org/",
+                          )
+                            ? null
+                            : ref?.url;
+                          return (
+                            <li key={`${src.code}-${idx}`}>
+                              <span className={styles.sourceCode}>{src.code}</span>
+                              {src.detail ? (
+                                <span className={styles.sourceDetail}> {src.detail}</span>
+                              ) : null}
+                              {ref ? (
+                                <span className={styles.sourceCitation}>
+                                  {" — "}
+                                  {citationUrl ? (
+                                    <a
+                                      href={citationUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                    >
+                                      {ref.citation}
+                                    </a>
+                                  ) : (
+                                    ref.citation
+                                  )}
+                                </span>
+                              ) : null}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </details>
+                  </aside>
+                </div>
+              </div>
+            </div>
+          </>
+        ) : null}
+      </section>
 
       {shown && lightboxPhotoId && lightboxPhotos.length > 0 ? (
         <PhotoLightbox
@@ -1158,6 +861,6 @@ export default function PlacePanel({
           onClose={closeLightbox}
         />
       ) : null}
-    </section>
+    </div>
   );
 }

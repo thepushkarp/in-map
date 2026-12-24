@@ -4,7 +4,11 @@ import {
   HILLSHADE_DETAIL_LAYER,
   HILLSHADE_LAYER,
   RELIEF_DETAIL_DEM_SOURCE,
+  SATELLITE_LAYER,
+  SATELLITE_SOURCE,
   buildMapStyle,
+  computeImageryBlend,
+  satelliteOpacityExpression,
 } from "../lib/map-style";
 import { TERRAIN_PATH, terrainTiles } from "../lib/terrain";
 import {
@@ -196,4 +200,24 @@ test("terrain validation rejects an error document and a truncated tile", async 
   expect(() => validateTerrainPng(tile.subarray(0, tile.length - 12), "partial.png")).toThrow(
     "partial.png",
   );
+});
+
+test("historical satellite layer sits between base and local hillshade beneath ocean mask", () => {
+  const style = buildMapStyle();
+  expect(style.sources[SATELLITE_SOURCE]).toBeDefined();
+  const ids = style.layers.map((l) => l.id);
+  const baseIdx = ids.indexOf(HILLSHADE_LAYER);
+  const satIdx = ids.indexOf(SATELLITE_LAYER);
+  const detailIdx = ids.indexOf(HILLSHADE_DETAIL_LAYER);
+  const oceanIdx = ids.indexOf("ocean");
+  expect(satIdx).toBeGreaterThan(baseIdx);
+  expect(satIdx).toBeLessThan(detailIdx);
+  expect(satIdx).toBeLessThan(oceanIdx);
+
+  expect(computeImageryBlend()).toBe(1);
+  expect(Array.isArray(satelliteOpacityExpression())).toBe(true);
+
+  const satLayer = style.layers[satIdx] as { minzoom?: number; layout?: { visibility?: string } };
+  expect(satLayer.minzoom).toBe(0);
+  expect(satLayer.layout?.visibility).toBe("visible");
 });

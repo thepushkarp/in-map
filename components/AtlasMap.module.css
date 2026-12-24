@@ -19,13 +19,14 @@
   z-index: 2;
 }
 
-/* Subtle painted-paper tooth clipped strictly over the map canvas (below markers and UI, no vignette). */
+/* Subtle painted-paper tooth clipped strictly over the map canvas (fades down as satellite emerges). */
 .paperGrain {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.22;
+  opacity: calc(0.22 - 0.16 * var(--imagery, 0));
+  transition: opacity 220ms ease;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.24 0 0 0 0 0.19 0 0 0 0 0.13 0.55 0 0 0 -0.18'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 160px 160px;
@@ -147,6 +148,40 @@
   border-radius: 2px;
   text-shadow: none;
   box-shadow: var(--shadow-plate);
+}
+
+/* High-contrast luminous warm-ivory labels over historical-toned satellite imagery */
+.root[data-imagery="active"] .siteLabel:not([data-selected="true"]) {
+  color: #fffaf0;
+  text-shadow:
+    0 1px 3px rgba(16, 13, 9, 0.94),
+    0 0 6px rgba(16, 13, 9, 0.84),
+    0 0 2px rgba(16, 13, 9, 0.98);
+}
+
+.root[data-imagery="active"] .cityLabel {
+  color: #fff4dd;
+  text-shadow:
+    0 1px 3px rgba(16, 13, 9, 0.95),
+    0 0 6px rgba(16, 13, 9, 0.85),
+    0 0 2px rgba(16, 13, 9, 0.98);
+}
+
+.root[data-imagery="active"] .cityLabel small {
+  color: #e7d8ba;
+}
+
+.root[data-imagery="active"] .cityPoint::before {
+  border-color: #fffaf0;
+  background: #d95a38;
+  box-shadow: 0 0 0 1.5px rgba(16, 13, 9, 0.82), 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.root[data-imagery="active"] .riverLabel {
+  color: #dcf2f6;
+  text-shadow:
+    0 1px 3px rgba(10, 24, 30, 0.94),
+    0 0 5px rgba(10, 24, 30, 0.82);
 }
 
 .siteLabelMeasure {
@@ -414,6 +449,65 @@
   border-color: color-mix(in srgb, var(--vermilion-rule) 55%, var(--rule-strong));
 }
 
+/* Surface-mode toggle button (Hybrid / Satellite / Relief) with compact badge pill */
+.surfaceButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 11px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background-color: var(--paper);
+  background-image: var(--parchment-sheen);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow:
+    var(--shadow-plate),
+    inset 0 0 0 1px rgba(255, 252, 244, 0.72);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.surfaceButton[data-mode="satellite"] {
+  border-color: var(--geru);
+  color: var(--geru);
+  background: color-mix(in srgb, var(--geru) 8%, var(--paper));
+}
+
+.surfaceButton:hover {
+  background: var(--paper-inset);
+  border-color: color-mix(in srgb, var(--vermilion-rule) 55%, var(--rule-strong));
+}
+
+.surfaceButton:active {
+  background: var(--paper-deep);
+}
+
+.surfaceButtonLabel {
+  line-height: 1;
+}
+
+@media (max-width: 640px) {
+  .surfaceButton {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .surfaceButtonLabel {
+    display: none;
+  }
+}
+
 .creditsButton:active,
 .randomButton:active:not(:disabled) {
   background: var(--paper-deep);
@@ -555,15 +649,10 @@
   color: var(--geru);
 }
 
-/* On wide screens the catalogue folio occupies the right edge, shifting instruments smoothly left of it. */
+/* Centered exhibition showcase floats over the map; desktop map instruments stay anchored cleanly in their corners. */
 @media (min-width: 860px) {
-  .root[data-panel-open="true"] .column,
-  .root[data-panel-open="true"] .compass {
-    right: calc(var(--panel-width) + var(--controls-inset));
-  }
-
   .root[data-panel-open="true"] .filterStripWrap {
-    max-width: min(372px, calc(100vw - var(--panel-width) - 2 * var(--controls-inset)));
+    max-width: min(372px, calc(100vw - 2 * var(--controls-inset)));
   }
 }
 
@@ -644,8 +733,14 @@
   }
 
   .bottomBar {
-    gap: 6px;
-    max-width: calc(100vw - 140px - 3 * var(--controls-inset));
+    gap: 5px;
+    max-width: calc(100vw - 134px - 2 * var(--controls-inset));
+  }
+
+  .creditsButton,
+  .randomButton {
+    width: 38px;
+    height: 38px;
   }
 
   .root[data-panel-open="true"] .column,

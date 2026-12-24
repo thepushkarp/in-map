@@ -7,17 +7,23 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: "security",
   },
-  // Exclude static site photos, terrain tiles, and local dev caches from serverless function bundles.
+  // Exclude static site photos, terrain tiles, audio tracks, and local dev caches from serverless function bundles.
   outputFileTracingExcludes: {
-    "/*": ["./public/sites/**", "./public/terrain/**", "./.cache/**"],
+    "/*": ["./public/sites/**", "./public/terrain/**", "./public/audio/**", "./.cache/**"],
   },
   // The dev-only route badge would sit on top of the credits button; every corner is in use.
   devIndicators: false,
   headers() {
-    return [{
-      source: `${TERRAIN_PATH}/:path*`,
-      headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
-    }];
+    return [
+      {
+        source: `${TERRAIN_PATH}/:path*`,
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/audio/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
+    ];
   },
 };
 

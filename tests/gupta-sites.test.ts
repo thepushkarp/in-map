@@ -107,12 +107,13 @@ describe("Gupta catalogue data", () => {
     ]);
   });
 
-  test("bundles exactly 112 freely-licensed photos and excludes entry 101 (CC BY-NC-ND)", () => {
+  test("bundles verified freely-licensed primary and detail photos and excludes entry 101 (CC BY-NC-ND)", () => {
     const files = readdirSync(PUBLIC_SITES_DIR).filter((f) => f.endsWith(".jpg"));
-    expect(files).toHaveLength(112);
-
     const withImages = SITES.filter((s) => Boolean(s.image));
-    expect(withImages).toHaveLength(112);
+    const withDetails = SITES.filter((s) => Boolean(s.detailImage));
+    expect(withImages.length).toBeGreaterThanOrEqual(112);
+    expect(withDetails.length).toBeGreaterThanOrEqual(80);
+    expect(files).toHaveLength(withImages.length + withDetails.length);
 
     for (const entry of SITES) {
       for (const img of [entry.image, entry.detailImage]) {

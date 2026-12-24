@@ -37,6 +37,7 @@ import {
   overviewFitPadding,
   overviewResetCamera,
   panelOffset,
+  prefersReducedMotion,
   siteFocusCamera,
 } from "@/lib/camera";
 import {
@@ -55,7 +56,13 @@ import {
   type SafeInsets,
   type ViewportSize,
 } from "@/lib/hits";
-import { STARTUP_SOURCE, buildMapStyle } from "@/lib/map-style";
+import {
+  HILLSHADE_DETAIL_LAYER,
+  SATELLITE_SOURCE,
+  STARTUP_SOURCE,
+  buildMapStyle,
+  detailHillshadeExaggerationExpression,
+} from "@/lib/map-style";
 import { matchesSiteFilters, type MotifFamily, type PeriodFilter } from "@/lib/motif-families";
 import { groupMotifs } from "@/lib/motifs";
 import { RandomSiteDeck } from "@/lib/random-site";
@@ -64,6 +71,9 @@ import { transformTerrainRequest } from "@/lib/terrain-detail";
 import { webglAvailable } from "@/lib/webgl";
 import { cities } from "@/data/cities";
 import { layoutCityLabels, type CityLabel } from "@/lib/city-labels";
+import { playMonumentChimeSfx } from "@/lib/intro-sfx";
+import AmbientMusic from "./AmbientMusic";
+import CloudIntro from "./CloudIntro";
 import Compass from "./Compass";
 import Credits from "./Credits";
 import ExploreSites from "./ExploreSites";
@@ -96,6 +106,8 @@ type PlacedRiverLabel = {
 };
 
 const RIVER_LABEL_MAX_ZOOM = 8.6;
+/** Minimum map zoom before clicking a monument opens its showcase; below this, clicking zooms in first. */
+const SITE_OPEN_MIN_ZOOM = 9.0;
 const LABEL_SITE_CLEARANCE_PX = 6;
 const LABEL_MODEL_CULL_MARGIN_PX = 160;
 const DEFAULT_RIVER_OFFSET: [number, number] = [0, -9];
@@ -549,6 +561,12 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   const groupLabel = selected ? (selectedGroup?.label ?? null) : null;
 
   const [creditsOpen, setCreditsOpen] = useState(false);
+  const [mapReady, setMapReady] = useState(false);
+  const [satelliteReady, setSatelliteReady] = useState(false);
+  const [skipIntro] = useState(() => Boolean(siteId) || prefersReducedMotion());
+  const [introDone, setIntroDone] = useState(skipIntro);
+  const pendingIntroGlideRef = useRef(false);
+  const sfxEnabledRef = useRef(false);
   const [sheetExpanded, setSheetExpanded] = useState(false);
   if (!selected && sheetExpanded) {
     setSheetExpanded(false);
@@ -631,15 +649,24 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
 
   const initialViewState = useMemo(
     () =>
-      mapInstance.camera ?? {
-        bounds: REGION_BOUNDS,
-        fitBoundsOptions: {
-          padding: overviewFitPadding(typeof window !== "undefined" ? window.innerWidth : 1280),
-        },
-        pitch: OVERVIEW_PITCH,
-        bearing: OVERVIEW_BEARING,
-      },
-    [mapInstance.camera],
+      mapInstance.camera ??
+      (!skipIntro
+        ? {
+            longitude: 79.5,
+            latitude: 21.8,
+            zoom: 3.2,
+            pitch: 24,
+            bearing: -4,
+          }
+        : {
+            bounds: REGION_BOUNDS,
+            fitBoundsOptions: {
+              padding: overviewFitPadding(typeof window !== "undefined" ? window.innerWidth : 1280),
+            },
+            pitch: OVERVIEW_PITCH,
+            bearing: OVERVIEW_BEARING,
+          }),
+    [mapInstance.camera, skipIntro],
   );
 
   const [failure, setFailure] = useState<MapFailureReason | null>(() =>
@@ -861,6 +888,9 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       sheetHeightCssRef.current = null;
     } else {
       setFiltersOpen(false);
+      if (sfxEnabledRef.current) {
+        void playMonumentChimeSfx();
+      }
     }
     const url = new URL(window.location.href);
     if (id) url.searchParams.set("site", id);
@@ -979,10 +1009,12 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         nearbyCoordinates: filteredSiteGroupsRef.current.map((group) => group.coordinates),
       },
     );
-    if (!cam.animate) {
-      map.easeTo(cam);
+    // Centered monument showcase replaces the old side drawer, so frame the site dead-center.
+    const centeredCam = { ...cam, offset: [0, 0] as [number, number] };
+    if (!centeredCam.animate) {
+      map.easeTo(centeredCam);
     } else {
-      map.flyTo(cam);
+      map.flyTo(centeredCam);
     }
   }, []);
 
@@ -1044,7 +1076,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     const safeInsets: SafeInsets = desktop
       ? {
           top: 16,
-          right: panelOpen ? 416 : 84,
+          right: 84,
           bottom: 74,
           left: 16,
         }
@@ -1112,7 +1144,23 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     const root = rootRef.current;
     if (!root) return;
     root.style.setProperty("--zoom", zoom.toFixed(2));
+    root.style.setProperty("--imagery", "1");
+    root.dataset.imagery = "active";
   }, []);
+
+  const applySatelliteTuning = useCallback(
+    (map: MapLibreMap) => {
+      if (map.getLayer(HILLSHADE_DETAIL_LAYER)) {
+        map.setPaintProperty(
+          HILLSHADE_DETAIL_LAYER,
+          "hillshade-exaggeration",
+          detailHillshadeExaggerationExpression(),
+        );
+      }
+      syncZoom(map.getZoom());
+    },
+    [syncZoom],
+  );
 
   const syncScale = useCallback((latitude: number, zoom: number) => {
     if (scaleLabelRef.current) scaleLabelRef.current.textContent = scaleLabel(latitude, zoom);
@@ -1459,15 +1507,37 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       // Mark revealed before attaching the scene so any synchronous styledata/sourcedata events
       // emitted while registering the custom scene layer cannot re-enter revealIfLandReady.
       revealedMapRef.current = map;
+      setMapReady(true);
+      if (map.getSource(SATELLITE_SOURCE) && map.isSourceLoaded(SATELLITE_SOURCE)) {
+        setSatelliteReady(true);
+      }
       ensureScene(map);
       installCameraBounds(map);
+      applySatelliteTuning(map);
       syncCameraReadouts(map);
       syncSiteLabels();
       if (selectedRef.current?.coordinates) {
         focusSite(selectedRef.current);
+      } else if (pendingIntroGlideRef.current) {
+        pendingIntroGlideRef.current = false;
+        const cam = overviewResetCamera(window.innerWidth);
+        map.fitBounds(cam.bounds, {
+          padding: cam.padding,
+          pitch: OVERVIEW_PITCH,
+          bearing: OVERVIEW_BEARING,
+          duration: cam.animate ? 2300 : 0,
+          animate: cam.animate,
+        });
       }
     },
-    [ensureScene, focusSite, installCameraBounds, syncCameraReadouts, syncSiteLabels],
+    [
+      applySatelliteTuning,
+      ensureScene,
+      focusSite,
+      installCameraBounds,
+      syncCameraReadouts,
+      syncSiteLabels,
+    ],
   );
 
   const onMapLoad = useCallback(() => {
@@ -1475,11 +1545,13 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     if (!map) return;
     ensureScene(map);
     installCameraBounds(map);
+    applySatelliteTuning(map);
     syncCameraReadouts(map);
     revealIfLandReady(map);
     map.resize();
     enforceCameraBounds(map);
   }, [
+    applySatelliteTuning,
     enforceCameraBounds,
     ensureScene,
     installCameraBounds,
@@ -1495,8 +1567,19 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     [revealIfLandReady],
   );
 
+  // Never let slow/offline satellite tiles stall the cloud reveal indefinitely.
+  useEffect(() => {
+    if (!mapReady || satelliteReady) return;
+    const timer = window.setTimeout(() => setSatelliteReady(true), 950);
+    return () => window.clearTimeout(timer);
+  }, [mapReady, satelliteReady]);
+
   const onSourceData = useCallback(
     (event: MapSourceDataEvent) => {
+      if (event.sourceId === SATELLITE_SOURCE && event.isSourceLoaded) {
+        setSatelliteReady(true);
+        event.target.triggerRepaint();
+      }
       if (
         revealedMapRef.current === event.target ||
         event.sourceId !== STARTUP_SOURCE ||
@@ -1549,12 +1632,14 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         const group = hits[0];
         const recordSummary =
           group.entryIds.length > 1 ? ` · ${group.entryIds.length} records` : "";
-        const action =
-          selectedGroupIdRef.current === group.id
+        const zoomedIn = event.target.getZoom() >= SITE_OPEN_MIN_ZOOM;
+        const action = !zoomedIn
+          ? "Click to zoom in"
+          : selectedGroupIdRef.current === group.id
             ? group.entryIds.length === 1
               ? "Click to close"
               : "Click to center"
-            : "Click to inspect";
+            : "Click to open showcase";
         nextTooltip = `${group.label}${recordSummary} · ${action}`;
       } else if (hits.length > 1) {
         const map = event.target;
@@ -1585,7 +1670,9 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   const onMapClick = useCallback(
     (event: MapLayerMouseEvent) => {
       const hadOverlay =
-        creditsOpenRef.current || filtersOpenRef.current || siteChooserRef.current !== null;
+        creditsOpenRef.current ||
+        filtersOpenRef.current ||
+        siteChooserRef.current !== null;
       if (creditsOpenRef.current) setCreditsOpen(false);
       if (filtersOpenRef.current) setFiltersOpen(false);
       if (siteChooserRef.current !== null) setSiteChooser(null);
@@ -1603,6 +1690,14 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         const group = resolution.group;
         const primaryEntryId = group.entryIds[0];
         if (!primaryEntryId) return;
+        const primaryEntry = sitesById.get(primaryEntryId);
+        // When zoomed out, clicking a monument glides down into its 3D diorama first;
+        // clicking once zoomed in opens the centered monument showcase.
+        if (map.getZoom() < SITE_OPEN_MIN_ZOOM && primaryEntry?.coordinates) {
+          focusSite(primaryEntry, { resetZoom: true });
+          setLiveStatus(`Zoomed to ${group.label}. Click again to open monument details.`);
+          return;
+        }
         if (selectedGroupIdRef.current === group.id) {
           if (group.entryIds.length === 1) {
             select(null);
@@ -1643,7 +1738,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       if (hadOverlay) return;
       select(null);
     },
-    [focusSite, measureViewportLayout, select, syncCanvasTooltip],
+    [focusSite, measureViewportLayout, select, sitesById, syncCanvasTooltip],
   );
 
   const handleChooserSelect = useCallback(
@@ -1673,17 +1768,40 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     [],
   );
 
+  const handleIntroPartStart = useCallback(() => {
+    const map = mapRef.current?.getMap();
+    if (!map) {
+      pendingIntroGlideRef.current = true;
+      return;
+    }
+    if (selectedRef.current) return;
+    pendingIntroGlideRef.current = false;
+    const cam = overviewResetCamera(window.innerWidth);
+    map.fitBounds(cam.bounds, {
+      padding: cam.padding,
+      pitch: OVERVIEW_PITCH,
+      bearing: OVERVIEW_BEARING,
+      duration: cam.animate ? 2300 : 0,
+      animate: cam.animate,
+    });
+  }, []);
+
+  const handleMusicPlayingChange = useCallback((isPlaying: boolean) => {
+    sfxEnabledRef.current = isPlaying;
+  }, []);
+
   if (failure) return <MapFailure reason={failure} />;
 
   return (
     <div
       ref={rootRef}
       className={styles.root}
+      data-imagery="active"
       data-panel-open={selected !== null}
       data-sheet-expanded={selected !== null && sheetExpanded}
-      style={{ "--controls-width": `${SCALE_WIDTH_PX}px` } as React.CSSProperties}
+      style={{ "--controls-width": `${SCALE_WIDTH_PX}px`, "--imagery": "1" } as React.CSSProperties}
     >
-      <div className={styles.mapStage}>
+      <div className={styles.mapStage} inert={selected !== null}>
         <Map
           key={mapInstance.key}
           ref={mapRef}
@@ -1696,6 +1814,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           renderWorldCopies={false}
           maxZoom={MAX_ZOOM}
           maxPitch={MAX_PITCH}
+          maxTileCacheSize={256}
           cursor={cursor}
           dragRotate
           touchZoomRotate
@@ -1790,7 +1909,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         ref={filterWrapRef}
         className={styles.filterStripWrap}
         aria-label="Filter sites"
-        inert={selected !== null && sheetExpanded}
+        inert={selected !== null}
       >
         <ExploreSites
           open={filtersOpen}
@@ -1815,7 +1934,11 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
 
       <Compass onReset={resetNorth} />
 
-      <div ref={bottomBarRef} className={styles.bottomBar}>
+      <div
+        ref={bottomBarRef}
+        className={styles.bottomBar}
+        inert={selected !== null}
+      >
         <button
           type="button"
           className={styles.randomButton}
@@ -1881,6 +2004,12 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           )}
         </button>
 
+        <AmbientMusic
+          ready={introDone}
+          ducked={selected !== null}
+          onPlayingChange={handleMusicPlayingChange}
+        />
+
         <Credits
           open={creditsOpen}
           onOpenChange={(open) => {
@@ -1928,6 +2057,15 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           safeInsets={siteChooser.safeInsets}
           onSelect={handleChooserSelect}
           onClose={() => setSiteChooser(null)}
+        />
+      ) : null}
+
+      {!introDone ? (
+        <CloudIntro
+          mapReady={mapReady && satelliteReady}
+          skip={skipIntro}
+          onPartStart={handleIntroPartStart}
+          onComplete={() => setIntroDone(true)}
         />
       ) : null}
     </div>

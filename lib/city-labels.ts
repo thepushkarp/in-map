@@ -15,9 +15,11 @@ export function layoutCityLabels(
   occupied: readonly Rect[],
   measure: (text: string) => LabelSize,
 ): CityLabel[] {
-  // The 3D models grow much larger than the overview symbols. At low
-  // zoom a long offset would associate a name with the wrong settlement.
-  const gaps = zoom >= 8 ? [7, 16, 28, 40, 56, 72, 88] : [7, 16, 28];
+  // The 3D models grow much larger than the overview symbols. At overview
+  // zoom, keep gaps tight so a city label never drifts hundreds of km away
+  // from its settlement dot (e.g. Mathura drifting west into Rajasthan).
+  const gaps =
+    zoom >= 8 ? [7, 16, 28, 40, 56, 72, 88] : zoom >= 6 ? [7, 14] : [6, 11];
   const placed: CityLabel[] = [];
   const obstacles = [...occupied];
   const clear = (box: Rect) =>

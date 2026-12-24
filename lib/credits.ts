@@ -47,4 +47,16 @@ export const CREDITS: readonly Credit[] = [
     source: "Mapzen and AWS Terrain Tiles",
     href: "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
   },
+  {
+    subject: "Satellite imagery",
+    source: "Esri World Imagery",
+    href: "https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9",
+    note: "Esri, Maxar, Earthstar Geographics, and the GIS User Community",
+  },
+  {
+    subject: "Ambient music",
+    source: "Bass Bansuri (Veṇu) — Prithoo",
+    href: "https://commons.wikimedia.org/wiki/File:Bansuri_sample_E_bass.ogg",
+    note: "Unaccompanied bamboo flute · Public Domain",
+  },
 ];

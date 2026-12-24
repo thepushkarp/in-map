@@ -32,3 +32,16 @@ test("keeps names apart and omits redundant modern names", () => {
   expect(labels[1].text).toBe("Mathura");
   expect([labels[1].dx, labels[1].dy]).not.toEqual([labels[0].dx, labels[0].dy]);
 });
+
+test("omits overview city labels rather than floating them far from their dot", () => {
+  const mathura = cities.find((item) => item.name === "Mathura")!;
+  const crowded = [{ left: 82, right: 118, top: 82, bottom: 118 }];
+  const placed = layoutCityLabels(
+    [{ city: mathura, x: 100, y: 100 }],
+    4,
+    { left: 0, right: 200, top: 0, bottom: 200 },
+    crowded,
+    measure,
+  );
+  expect(placed).toEqual([]);
+});
