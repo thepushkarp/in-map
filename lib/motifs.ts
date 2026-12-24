@@ -1,21 +1,13 @@
 import type { CatalogueEntry, SiteCategory, SiteGroup } from "./catalogue";
 
 export const REUSABLE_MOTIFS = [
-  { id: "shrine", label: "Stone shrine" },
-  { id: "brick_temple", label: "Brick temple" },
-  { id: "terraced_temple", label: "Terraced temple" },
-  { id: "monastery", label: "Monastery" },
-  { id: "gateway", label: "Gateway / doorway" },
+  { id: "shrine", label: "Temple" },
+  { id: "cave", label: "Cave" },
   { id: "stupa", label: "Stupa" },
-  { id: "terraced_stupa", label: "Terraced stupa" },
-  { id: "cave", label: "Rock-cut cave" },
-  { id: "shelter", label: "Rock shelter" },
-  { id: "slab", label: "Inscribed slab" },
-  { id: "rock_inscription", label: "Rock inscription" },
+  { id: "monastery", label: "Monastery" },
   { id: "pillar", label: "Pillar" },
-  { id: "mound", label: "Mound / ruins" },
-  { id: "foundations", label: "Foundations" },
-  { id: "fort", label: "Fort / citadel" },
+  { id: "slab", label: "Inscription" },
+  { id: "mound", label: "Archaeological remains" },
 ] as const;
 
 export const BESPOKE_MOTIFS = [
@@ -30,6 +22,18 @@ export type MotifMetadata = (typeof REUSABLE_MOTIFS)[number];
 export type ReusableMotifId = MotifMetadata["id"];
 export type BespokeMotifId = (typeof BESPOKE_MOTIFS)[number]["id"];
 export type MotifId = ReusableMotifId | BespokeMotifId;
+
+/** Maps retired sub-motifs from older catalogue revisions onto their canonical family motif. */
+export const LEGACY_MOTIF_MAP: Readonly<Record<string, ReusableMotifId>> = {
+  brick_temple: "shrine",
+  terraced_temple: "shrine",
+  shelter: "cave",
+  terraced_stupa: "stupa",
+  rock_inscription: "slab",
+  gateway: "mound",
+  foundations: "mound",
+  fort: "mound",
+};
 
 export const REUSABLE_MOTIF_IDS: readonly ReusableMotifId[] = REUSABLE_MOTIFS.map((m) => m.id);
 export const BESPOKE_MOTIF_IDS: readonly BespokeMotifId[] = BESPOKE_MOTIFS.map((m) => m.id);

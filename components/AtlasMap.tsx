@@ -2153,6 +2153,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       {siteChooser ? (
         <SiteChooser
           candidates={siteChooser.candidates}
+          sitesById={sitesById}
           anchor={siteChooser.anchor}
           viewport={siteChooser.viewport}
           safeInsets={siteChooser.safeInsets}

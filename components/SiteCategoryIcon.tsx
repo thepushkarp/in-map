@@ -1,7 +1,14 @@
-import { CATEGORY_LABEL, type SiteCategory } from "@/lib/site-icons";
+import {
+  FAMILY_SINGULAR_LABEL,
+  familyForLegacyCategory,
+  type MotifFamily,
+} from "@/lib/motif-families";
+import type { SiteCategory } from "@/lib/site-icons";
 
-type Props = {
-  category: SiteCategory;
+type Props = (
+  | { family: MotifFamily; category?: never }
+  | { category: SiteCategory; family?: never }
+) & {
   variant?: "gupta" | "regional";
   size?: number;
   className?: string;
@@ -9,25 +16,31 @@ type Props = {
 };
 
 /**
- * Crisp illustrative Gupta archaeological symbols framed as carved museum medallions:
- * - Temple: stepped shikhara sanctuary with amalaka finial, cornice tiers, and sanctum portal.
- * - Cave: sculpted cliff brow pierced by a horseshoe chaitya-gavaksa arch.
- * - Inscription: parchment-faced arched prashasti stele with royal seal dot and incised lines.
- * - Archaeological site: hemispherical stupa dome with harmika, chattravali spire, and stepped terraces.
+ * Seven crisp Gupta archaeological symbols framed as carved museum medallions,
+ * aligned 1-to-1 with the 7 filter families:
+ * - temples: stepped shikhara sanctuary with amalaka finial and sanctum portal.
+ * - caves: sculpted cliff brow pierced by a horseshoe chaitya-gavaksa arch.
+ * - stupas: hemispherical stupa dome with harmika, chattravali spire, and stepped terraces.
+ * - monasteries: vihara courtyard facade with central gateway pavilion and flanking cell arches.
+ * - pillars: free-standing Gupta stambha shaft with stepped pedestal, lotus capital, and abacus.
+ * - inscriptions: parchment-faced arched prashasti stele with royal seal dot and incised lines.
+ * - remains: excavated stepped brick ruin courses and terraced archaeological mound.
  */
 export default function SiteCategoryIcon({
+  family,
   category,
   variant = "gupta",
   size = 24,
   className,
   decorative = true,
 }: Props) {
-  const isInscription = category === "inscription";
+  const resolvedFamily: MotifFamily = family ?? familyForLegacyCategory(category);
+  const isInscription = resolvedFamily === "inscriptions";
   const accent = variant === "regional" ? "var(--regional)" : "var(--geru)";
   const discFill = isInscription ? "var(--paper)" : accent;
   const discStroke = isInscription ? accent : "var(--paper)";
   const fg = isInscription ? accent : "var(--paper)";
-  const label = CATEGORY_LABEL[category];
+  const label = FAMILY_SINGULAR_LABEL[resolvedFamily];
 
   return (
     <svg
@@ -72,7 +85,7 @@ export default function SiteCategoryIcon({
         />
       ) : null}
 
-      {category === "temple" ? (
+      {resolvedFamily === "temples" ? (
         <g>
           {/* Amalaka lotus finial & kalasha crown */}
           <circle cx="12" cy="5.4" r="1.05" fill={fg} />
@@ -91,7 +104,7 @@ export default function SiteCategoryIcon({
         </g>
       ) : null}
 
-      {category === "cave" ? (
+      {resolvedFamily === "caves" ? (
         <g>
           {/* Sculpted rock-cut cliff escarpment */}
           <path
@@ -113,7 +126,68 @@ export default function SiteCategoryIcon({
         </g>
       ) : null}
 
-      {category === "inscription" ? (
+      {resolvedFamily === "stupas" ? (
+        <g>
+          {/* Tiered chattravali umbrella spire */}
+          <path
+            d="M12 4.6 V7.4 M10.3 5.4 H13.7 M10.8 6.5 H13.2"
+            fill="none"
+            stroke={fg}
+            strokeWidth="1.1"
+            strokeLinecap="round"
+          />
+          {/* Square harmika crowning pavilion */}
+          <rect x="10.2" y="7.4" width="3.6" height="1.7" rx="0.2" fill={fg} />
+          {/* Hemispherical stupa anda dome */}
+          <path
+            d="M6.9 15.5 C6.9 11.4 9.1 9.1 12 9.1 C14.9 9.1 17.1 11.4 17.1 15.5 Z"
+            fill={fg}
+          />
+          {/* Carved medhi drum frieze band */}
+          <path d="M7.2 14.1 H16.8" stroke={discFill} strokeWidth="0.9" />
+          {/* Double-stepped excavated terrace plinth */}
+          <path d="M5.7 15.5 H18.3 V16.9 H5.7 Z" fill={fg} />
+          <path d="M4.8 17.3 H19.2 V18.5 H4.8 Z" fill={fg} />
+        </g>
+      ) : null}
+
+      {resolvedFamily === "monasteries" ? (
+        <g>
+          {/* Elevated central monastic gateway pavilion + cornice */}
+          <path d="M8.6 7.4 H15.4 V8.8 H8.6 Z" fill={fg} />
+          <path d="M9.4 8.8 H14.6 V17.1 H9.4 Z" fill={fg} />
+          {/* Flanking cloister cell wings */}
+          <path d="M5.6 10.6 H18.4 V17.1 H5.6 Z" fill={fg} />
+          <path d="M5.1 10.2 H9.4 V11.2 H5.1 Z M14.6 10.2 H18.9 V11.2 H14.6 Z" fill={fg} />
+          {/* Central arched courtyard portal & flanking monastic cell openings */}
+          <path
+            d="M10.85 17.1 V13.1 C10.85 12.35 11.35 11.85 12 11.85 C12.65 11.85 13.15 12.35 13.15 13.1 V17.1 Z"
+            fill={discFill}
+          />
+          <rect x="6.7" y="13.2" width="1.9" height="3.1" rx="0.7" fill={discFill} />
+          <rect x="15.4" y="13.2" width="1.9" height="3.1" rx="0.7" fill={discFill} />
+          {/* Courtyard terrace plinth */}
+          <path d="M4.8 17.1 H19.2 V18.4 H4.8 Z" fill={fg} />
+        </g>
+      ) : null}
+
+      {resolvedFamily === "pillars" ? (
+        <g>
+          {/* Crowning finial emblem */}
+          <circle cx="12" cy="5.2" r="1.05" fill={fg} />
+          {/* Broad square sandstone abacus */}
+          <rect x="8.3" y="6.6" width="7.4" height="1.5" rx="0.25" fill={fg} />
+          {/* Flared inverted lotus-bell capital */}
+          <path d="M9.3 8.1 H14.7 L13.4 10.1 H10.6 Z" fill={fg} />
+          {/* Tapered monolithic stambha shaft */}
+          <path d="M10.95 10.1 H13.05 L13.45 15.8 H10.55 Z" fill={fg} />
+          {/* Two-tier moulded stone pedestal */}
+          <rect x="8.8" y="15.8" width="6.4" height="1.3" rx="0.2" fill={fg} />
+          <rect x="6.9" y="17.1" width="10.2" height="1.4" rx="0.2" fill={fg} />
+        </g>
+      ) : null}
+
+      {resolvedFamily === "inscriptions" ? (
         <g>
           {/* Upright arched prashasti stele / royal edict plaque */}
           <path
@@ -138,28 +212,18 @@ export default function SiteCategoryIcon({
         </g>
       ) : null}
 
-      {category === "archaeological_site" ? (
+      {resolvedFamily === "remains" ? (
         <g>
-          {/* Tiered chattravali umbrella spire */}
+          {/* Excavated archaeological mound / stepped broken brick wall courses */}
           <path
-            d="M12 4.6 V7.4 M10.3 5.4 H13.7 M10.8 6.5 H13.2"
-            fill="none"
-            stroke={fg}
-            strokeWidth="1.1"
-            strokeLinecap="round"
-          />
-          {/* Square harmika crowning pavilion */}
-          <rect x="10.2" y="7.4" width="3.6" height="1.7" rx="0.2" fill={fg} />
-          {/* Hemispherical stupa anda dome */}
-          <path
-            d="M6.9 15.5 C6.9 11.4 9.1 9.1 12 9.1 C14.9 9.1 17.1 11.4 17.1 15.5 Z"
+            d="M5.6 16.6 V11.4 H8.3 V9.2 H11.4 V11.4 H13.8 V12.9 H16.3 V14.4 H18.4 V16.6 Z"
             fill={fg}
           />
-          {/* Carved medhi drum frieze band */}
-          <path d="M7.2 14.1 H16.8" stroke={discFill} strokeWidth="0.9" />
-          {/* Double-stepped excavated terrace plinth */}
-          <path d="M5.7 15.5 H18.3 V16.9 H5.7 Z" fill={fg} />
-          <path d="M4.8 17.3 H19.2 V18.5 H4.8 Z" fill={fg} />
+          {/* Crisp excavated masonry course & doorway notch cutouts */}
+          <path d="M5.6 13.8 H13.8 M11.4 11.4 V16.6" stroke={discFill} strokeWidth="0.85" />
+          <rect x="7.5" y="14.5" width="2.2" height="2.1" fill={discFill} />
+          {/* Cleared foundation terrace plinth */}
+          <path d="M4.8 16.9 H19.2 V18.3 H4.8 Z" fill={fg} />
         </g>
       ) : null}
     </svg>

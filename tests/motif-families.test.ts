@@ -30,23 +30,19 @@ function makeEntry(overrides: Partial<CatalogueEntry>): CatalogueEntry {
 }
 
 describe("motif families & site filtering", () => {
-  test("exhaustively maps all 20 MotifIds (15 reusable + 5 bespoke) to the 7 families", () => {
+  test("exhaustively maps all 12 MotifIds (7 family + 5 bespoke) to the 7 families", () => {
     const allMotifs: readonly MotifId[] = [...REUSABLE_MOTIF_IDS, ...BESPOKE_MOTIF_IDS];
-    expect(allMotifs).toHaveLength(20);
+    expect(allMotifs).toHaveLength(12);
 
     const expectedByMotif: Record<MotifId, MotifFamily> = {
       shrine: "temples",
-      brick_temple: "temples",
-      terraced_temple: "temples",
       sanchi: "temples",
       bhitargaon: "temples",
       deogarh: "temples",
 
       cave: "caves",
-      shelter: "caves",
 
       stupa: "stupas",
-      terraced_stupa: "stupas",
       dhamekh: "stupas",
 
       monastery: "monasteries",
@@ -55,12 +51,8 @@ describe("motif families & site filtering", () => {
       mehrauli: "pillars",
 
       slab: "inscriptions",
-      rock_inscription: "inscriptions",
 
-      gateway: "remains",
       mound: "remains",
-      foundations: "remains",
-      fort: "remains",
     };
 
     const validFamilies = new Set<MotifFamily>(MOTIF_FAMILIES.map((f) => f.id));
@@ -140,17 +132,17 @@ describe("motif families & site filtering", () => {
     expect(matchesSiteFilters(templeWithPillar, ["pillars"], "all")).toBe(true);
     expect(matchesSiteFilters(templeWithPillar, ["temples"], "all")).toBe(false);
 
-    const templeWithShelter = makeEntry({ id: "902", category: "temple", motif: "shelter" });
-    expect(matchesSiteFilters(templeWithShelter, ["caves"], "all")).toBe(true);
-    expect(matchesSiteFilters(templeWithShelter, ["temples"], "all")).toBe(false);
+    const templeWithCave = makeEntry({ id: "902", category: "temple", motif: "cave" });
+    expect(matchesSiteFilters(templeWithCave, ["caves"], "all")).toBe(true);
+    expect(matchesSiteFilters(templeWithCave, ["temples"], "all")).toBe(false);
 
-    const archWithTerracedTemple = makeEntry({
+    const archWithTemple = makeEntry({
       id: "903",
       category: "archaeological_site",
-      motif: "terraced_temple",
+      motif: "shrine",
     });
-    expect(matchesSiteFilters(archWithTerracedTemple, ["temples"], "all")).toBe(true);
-    expect(matchesSiteFilters(archWithTerracedTemple, ["remains"], "all")).toBe(false);
+    expect(matchesSiteFilters(archWithTemple, ["temples"], "all")).toBe(true);
+    expect(matchesSiteFilters(archWithTemple, ["remains"], "all")).toBe(false);
 
     const inscriptionWithPillar = makeEntry({
       id: "904",

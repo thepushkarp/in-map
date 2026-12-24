@@ -352,7 +352,7 @@ describe("hits", () => {
 
     // Verify clearance against exact layoutMotifs2D bottom edge for selected Sanchi (4 motifs).
     const sanchiPlacements2D = layoutMotifs2D(
-      ["sanchi", "stupa", "gateway", "shrine"],
+      ["sanchi", "pillar", "stupa", "monastery"],
       symbolSizeForZoom(7.5) * 1.12,
     );
     const sanchiMotifBottom2D = Math.max(...sanchiPlacements2D.map((p) => p.y + p.size * 0.5));
@@ -361,7 +361,7 @@ describe("hits", () => {
     // 2D fallback at close zoom (z = 8.2): must still clear fallback 2D symbols.
     const fallback4 = estimateModelFootprint({ zoom: 8.2, pitch: 0, motifCount: 4, isSelected: true });
     const fallbackPlacements = layoutMotifs2D(
-      ["sanchi", "stupa", "gateway", "shrine"],
+      ["sanchi", "pillar", "stupa", "monastery"],
       symbolSizeForZoom(8.2) * 1.12,
     );
     const fallbackBottom = Math.max(...fallbackPlacements.map((p) => p.y + p.size * 0.5));
@@ -382,7 +382,7 @@ describe("hits", () => {
     expect(sanchi3DOverhead.labelOffsetY).toBeGreaterThan(sanchi3DSel.labelOffsetY);
 
     // Verify Sanchi 3D label clears the front-most projected miniature edge from layoutMotifs3D.
-    const sanchi3DPlacements = layoutMotifs3D(["sanchi", "stupa", "gateway", "shrine"]);
+    const sanchi3DPlacements = layoutMotifs3D(["sanchi", "pillar", "stupa", "monastery"]);
     const frontZ = Math.max(...sanchi3DPlacements.map((p) => p.z + 0.5 * p.scale));
     const frontEdgePx = frontZ * miniatureTargetPxForZoom(11.5) * 1.04 * Math.cos((48 * Math.PI) / 180);
     expect(sanchi3DSel.labelOffsetY - frontEdgePx).toBeGreaterThanOrEqual(12);

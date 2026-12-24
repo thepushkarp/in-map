@@ -1,7 +1,8 @@
 import type { MotifId } from "./motifs";
 
 /**
- * Artistic tiny isometric vector miniature illustrations for the 20 Gupta atlas motifs.
+ * Artistic tiny isometric vector miniature illustrations for the 12 Gupta atlas motifs
+ * (7 canonical filter-family motifs + 5 bespoke landmarks).
  * Drawn centered at (0, 0) within [-size / 2, +size / 2] in local px on a 100x100 canonical space.
  * Pure 2D Canvas API with no external dependencies; restores full canvas state on exit.
  */
@@ -725,81 +726,6 @@ const MOTIF_SPECS: Readonly<Record<MotifId, MotifSpec>> = {
     },
   },
 
-  /** 2. Tall curvilinear / stepped terracotta brick shikhara temple with amalaka crown. */
-  brick_temple: {
-    shadow: (ctx) => drawIsoShadow(ctx, -17, 17, -17, 17, 0, 27),
-    draw: (d) => {
-      const ox = 0;
-      const oy = 27;
-      isoBox(d, -16.8, 16.8, -16.8, 16.8, 0, 6.5, ox, oy, P.terra);
-      isoBox(d, -13.6, 13.6, -13.6, 13.6, 6.5, 22, ox, oy, P.terra);
-      leftFacePortal(d, -4.5, 4.5, 13.6, 6.5, 18.8, ox, oy, { arched: true, frame: P.terra.top });
-      rightFaceNiche(d, 13.6, -3.8, 3.8, 10.5, 18.5, ox, oy, P.terra.deep);
-
-      // Curvilinear 4-tier shikhara spire tapering smoothly upward
-      isoFrustum(d, -14.2, 14.2, -14.2, 14.2, -11.6, 11.6, -11.6, 11.6, 22, 31.5, ox, oy, P.terra);
-      isoFrustum(d, -12, 12, -12, 12, -9.2, 9.2, -9.2, 9.2, 31.5, 41, ox, oy, P.terra);
-      isoFrustum(d, -9.6, 9.6, -9.6, 9.6, -6.5, 6.5, -6.5, 6.5, 41, 49.5, ox, oy, P.terra);
-      isoFrustum(d, -6.8, 6.8, -6.8, 6.8, -4.1, 4.1, -4.1, 4.1, 49.5, 56, ox, oy, P.terra);
-
-      // Ribbed golden-sandstone amalaka & pointed kalasha finial
-      const apexY = oy - 57.5;
-      if (d.halo) {
-        d.ctx.beginPath();
-        d.ctx.ellipse(ox, apexY - 2, 6.2, 3.5, 0, 0, Math.PI * 2);
-        d.ctx.fillStyle = P.creamEdge;
-        d.ctx.fill();
-        d.ctx.strokeStyle = P.creamEdge;
-        d.ctx.lineWidth = d.m.halo;
-        d.ctx.stroke();
-        paintPoly(d, [[ox - 2.6, apexY - 4], [ox, apexY - 10.5], [ox + 2.6, apexY - 4]], P.creamEdge);
-      } else {
-        d.ctx.beginPath();
-        d.ctx.ellipse(ox, apexY - 2, 6.2, 3.4, 0, 0, Math.PI * 2);
-        d.ctx.fillStyle = P.finialLit;
-        d.ctx.fill();
-        d.ctx.beginPath();
-        d.ctx.ellipse(ox + 1.8, apexY - 1.6, 4.2, 2.7, 0, -Math.PI * 0.45, Math.PI * 0.65);
-        d.ctx.fillStyle = P.finialShade;
-        d.ctx.fill();
-        d.ctx.beginPath();
-        d.ctx.ellipse(ox, apexY - 2, 6.2, 3.4, 0, 0, Math.PI * 2);
-        d.ctx.strokeStyle = P.ink;
-        d.ctx.lineWidth = d.m.ink * 0.9;
-        d.ctx.stroke();
-
-        paintPoly(
-          d,
-          [[ox - 2.6, apexY - 4.2], [ox, apexY - 10.5], [ox + 2.6, apexY - 4.2]],
-          P.finialLit,
-          P.ink,
-          d.m.fine,
-        );
-      }
-    },
-  },
-
-  /** 3. Multi-tiered stepped ziggurat terraced temple with projecting frontal staircase. */
-  terraced_temple: {
-    shadow: (ctx) => drawIsoShadow(ctx, -21.5, 21.5, -21.5, 21.5, 0, 21),
-    draw: (d) => {
-      const ox = 0;
-      const oy = 21;
-      // Three bold diminishing square terraces with warm sandstone decks
-      isoBox(d, -21.5, 21.5, -21.5, 21.5, 0, 10.5, ox, oy, P.terra, { topFill: P.sand.top });
-      isoBox(d, -15.5, 15.5, -15.5, 15.5, 10.5, 21, ox, oy, P.terra, { topFill: P.sand.top });
-      isoBox(d, -10, 10, -10, 10, 21, 30.5, ox, oy, P.ochre, { topFill: P.sand.top });
-
-      // Small crowning sanctuary shrine atop the upper terrace
-      isoBox(d, -6.2, 6.2, -6.2, 6.2, 30.5, 41.5, ox, oy, P.sand);
-      isoBox(d, -7.4, 7.4, -7.4, 7.4, 41.5, 45, ox, oy, P.sand, { innerStroke: false });
-      leftFacePortal(d, -2.5, 2.5, 6.2, 30.5, 38.5, ox, oy);
-
-      // Central projecting staircase climbing the lower two terraces
-      frontLeftSteps(d, -4.4, 4.4, 15.5, 25.5, 0, 19.5, 4, ox, oy, P.sand);
-    },
-  },
-
   /** 4. Quadrangular Gupta vihara monastery with hollow recessed inner courtyard. */
   monastery: {
     shadow: (ctx) => drawIsoShadow(ctx, -22, 22, -22, 22, 0, 11),
@@ -852,45 +778,6 @@ const MOTIF_SPECS: Readonly<Record<MotifId, MotifSpec>> = {
     },
   },
 
-  /** 5. Free-standing carved sandstone ceremonial gateway / torana arch with open daylight center. */
-  gateway: {
-    shadow: (ctx) => {
-      drawIsoShadow(ctx, -20.5, -11.5, -5.5, 5.5, 0, 23, 3.8, 2.4);
-      drawIsoShadow(ctx, 11.5, 20.5, -5.5, 5.5, 0, 23, 3.8, 2.4);
-    },
-    draw: (d) => {
-      const ox = 0;
-      const oy = 23;
-      // Left & right stepped column bases
-      isoBox(d, -20.5, -11, -5.5, 5.5, 0, 6.2, ox, oy, P.sand);
-      isoBox(d, 11, 20.5, -5.5, 5.5, 0, 6.2, ox, oy, P.sand);
-
-      // Left & right sculpted sandstone pillars (leaving generous open central daylight arch)
-      isoBox(d, -18.2, -12.5, -3.5, 3.5, 6.2, 34, ox, oy, P.sand);
-      isoBox(d, 12.5, 18.2, -3.5, 3.5, 6.2, 34, ox, oy, P.sand);
-
-      // Capital brackets flaring gently under lintel
-      isoBox(d, -19.5, -10.5, -4.4, 4.4, 30.2, 34.4, ox, oy, P.ochre, { innerStroke: false });
-      isoBox(d, 10.5, 19.5, -4.4, 4.4, 30.2, 34.4, ox, oy, P.ochre, { innerStroke: false });
-
-      // Lower carved stone architrave beam
-      isoBox(d, -22.5, 22.5, -5, 5, 34.4, 39.8, ox, oy, P.sand);
-
-      // Short decorative spacer uprights between architraves
-      isoBox(d, -16.5, -12.5, -3.2, 3.2, 39.8, 43.2, ox, oy, P.ochre, { innerStroke: false });
-      isoBox(d, -2.1, 2.1, -3.2, 3.2, 39.8, 43.2, ox, oy, P.ochre, { innerStroke: false });
-      isoBox(d, 12.5, 16.5, -3.2, 3.2, 39.8, 43.2, ox, oy, P.ochre, { innerStroke: false });
-
-      // Upper ceremonial torana beam + crowning crest finial
-      isoBox(d, -24.5, 24.5, -4.2, 4.2, 43.2, 48, ox, oy, P.sand);
-      isoBox(d, -3.8, 3.8, -3, 3, 48, 52, ox, oy, {
-        top: P.finialLit,
-        lit: P.ochre.top,
-        shade: P.finialShade,
-      });
-    },
-  },
-
   /** 6. Classical hemispherical Buddhist stupa with harmika railing & triple umbrella spire. */
   stupa: {
     shadow: (ctx) => drawGroundShadow(ctx, 0, 23, 33, 15),
@@ -900,23 +787,6 @@ const MOTIF_SPECS: Readonly<Record<MotifId, MotifSpec>> = {
       isoCylinder(d, cx, baseY, 31, 31, 8.5, P.terra);
       isoDome(d, cx, baseY - 7.5, 26.8, 30.5, P.sand);
       stupaFinial(d, cx, baseY - 38, 1.0);
-    },
-  },
-
-  /** 7. Square stepped terracotta-terraced stupa crowned by a sandstone dome & harmika. */
-  terraced_stupa: {
-    shadow: (ctx) => drawIsoShadow(ctx, -21, 21, -21, 21, 0, 18.5),
-    draw: (d) => {
-      const ox = 0;
-      const oy = 18.5;
-      isoBox(d, -21, 21, -21, 21, 0, 9.5, ox, oy, P.terra, { topFill: P.sand.top });
-      frontLeftSteps(d, -4.5, 4.5, 21, 25.5, 0, 8.5, 2, ox, oy, P.terra);
-      isoBox(d, -14.8, 14.8, -14.8, 14.8, 9.5, 19.2, ox, oy, P.terra, { topFill: P.sand.top });
-
-      const drumY = oy - 18.8;
-      isoCylinder(d, ox, drumY, 15.8, 15.8, 4.5, P.ochre);
-      isoDome(d, ox, drumY - 4, 14.6, 18.2, P.sand);
-      stupaFinial(d, ox, drumY - 22.2, 0.72);
     },
   },
 
@@ -1036,97 +906,6 @@ const MOTIF_SPECS: Readonly<Record<MotifId, MotifSpec>> = {
     },
   },
 
-  /** 9. Asymmetric natural cantilevered overhanging rock shelter with wide cavern mouth. */
-  shelter: {
-    shadow: (ctx) => drawGroundShadow(ctx, 0, 27, 37, 11.5, 0.04),
-    draw: (d) => {
-      const { ctx, m, halo } = d;
-      const outer: Pt[] = [
-        [-38, -14],
-        [-22, -29],
-        [16, -24],
-        [37, 4],
-        [33, 29],
-        [-18, 32],
-        [-34, 23],
-        [-27, 6],
-        [-38, -2],
-      ];
-
-      if (halo) {
-        paintPoly(d, outer, P.creamEdge);
-        return;
-      }
-
-      // Warm stone floor apron inside the shelter
-      paintPoly(d, [[-34, 23], [-14, 11], [24, 19], [33, 29], [-18, 32]], P.sand.lit);
-
-      // Deep sheltered dark horizontal cavern mouth tucked beneath the rock overhang
-      const cavern: Pt[] = [
-        [-32, 22],
-        [-32, -2],
-        [14, -2],
-        [20, 26],
-        [-14, 27],
-      ];
-      paintPoly(d, cavern, P.void);
-
-      // Rear-right supporting natural boulder mass
-      const anchor: Pt[] = [
-        [10, -4],
-        [37, 4],
-        [33, 29],
-        [12, 27],
-      ];
-      paintPoly(d, anchor, P.rock.shade);
-
-      // Cantilevered sunlit upper overhang slab (iconic slanted rock brow!)
-      const browTop: Pt[] = [
-        [-38, -14],
-        [-22, -29],
-        [16, -24],
-        [37, 4],
-        [12, -3],
-        [-24, -10],
-      ];
-      paintPoly(d, browTop, P.rock.top);
-
-      // Thick sunlit front-left edge of the overhanging brow
-      const browFace: Pt[] = [
-        [-38, -14],
-        [-24, -10],
-        [12, -3],
-        [10, 8],
-        [-28, 3],
-        [-38, -2],
-      ];
-      paintPoly(d, browFace, P.ochre.lit);
-
-      // Dark shadowed underside of cantilevered overhang
-      const under: Pt[] = [
-        [-36, -1],
-        [-26, 4],
-        [10, 8],
-        [8, 13],
-        [-28, 9],
-      ];
-      paintPoly(d, under, P.rock.deep);
-
-      // Small sunlit talus stone at shelter mouth
-      paintPoly(d, [[-29, 25], [-23, 20], [-15, 24], [-18, 30]], P.rock.lit, P.ink, m.fine * 0.9);
-
-      // Crisp top-left ridge highlight
-      strokeLine(ctx, [-38, -14], [-22, -29], P.highlight, m.hi * 0.95);
-      strokeLine(ctx, [-22, -29], [16, -24], P.highlightSoft, m.hi * 0.8);
-
-      // Exterior ink contour
-      tracePoly(ctx, outer);
-      ctx.strokeStyle = P.ink;
-      ctx.lineWidth = m.ink;
-      ctx.stroke();
-    },
-  },
-
   /** 10. Dressed upright inscribed stone stele / prashasti slab with chiseled grooves. */
   slab: {
     shadow: (ctx) => drawIsoShadow(ctx, -17, 17, -9, 9, 0, 26),
@@ -1178,67 +957,6 @@ const MOTIF_SPECS: Readonly<Record<MotifId, MotifSpec>> = {
           }
         }
       }
-    },
-  },
-
-  /** 11. Natural craggy boulder outcrop with a smoothed, horizontally incised inscription panel. */
-  rock_inscription: {
-    shadow: (ctx) => drawGroundShadow(ctx, 1, 23, 37, 12.5, -0.05),
-    draw: (d) => {
-      const { ctx, m, halo } = d;
-      const outline: Pt[] = [
-        [-38, 17],
-        [-33, -8],
-        [-14, -25],
-        [14, -22],
-        [34, -5],
-        [38, 18],
-        [14, 30],
-        [-18, 29],
-      ];
-
-      if (halo) {
-        paintPoly(d, outline, P.creamEdge);
-        return;
-      }
-
-      // Faceted granite/basalt boulder planes
-      paintPoly(d, [[-33, -8], [-14, -25], [14, -22], [11, -5], [-16, -2]], P.rock.top);
-      paintPoly(d, [[-38, 17], [-33, -8], [-16, -2], [11, -5], [14, 30], [-18, 29]], P.rock.lit);
-      paintPoly(d, [[11, -5], [14, -22], [34, -5], [38, 18], [14, 30]], P.rock.shade);
-      paintPoly(d, [[24, 2], [34, -5], [38, 18], [14, 30]], P.rock.deep);
-
-      // Smoothed buff-sandstone inset inscription panel carved into front-left face
-      const panel: Pt[] = [
-        [-27, 1],
-        [4, -1],
-        [6, 22],
-        [-24, 23],
-      ];
-      paintPoly(d, panel, P.sand.top, P.ink, m.fine * 0.95);
-
-      // Chiseled horizontal epigraphic grooves (no letters)
-      const grooveYs = [6, 11.5, 17];
-      const grooveEnds = [0.5, 1, -4.5];
-      for (let i = 0; i < grooveYs.length; i += 1) {
-        strokeLine(
-          ctx,
-          [-21.5, grooveYs[i]],
-          [grooveEnds[i], grooveYs[i] - 0.8],
-          P.inkSoft,
-          m.fine * 1.1,
-        );
-      }
-
-      // Sunlit top-left boulder ridge highlight
-      strokeLine(ctx, [-33, -8], [-14, -25], P.highlight, m.hi * 0.9);
-      strokeLine(ctx, [-14, -25], [14, -22], P.highlightSoft, m.hi * 0.8);
-
-      // Crisp boulder outline
-      tracePoly(ctx, outline);
-      ctx.strokeStyle = P.ink;
-      ctx.lineWidth = m.ink;
-      ctx.stroke();
     },
   },
 
@@ -1344,72 +1062,6 @@ const MOTIF_SPECS: Readonly<Record<MotifId, MotifSpec>> = {
 
       // Exposed terracotta-brick ruin corner peeking from the front-left excavated cut
       isoBox(d, -10, 3, 2, 14, 0, 9.5, -6, 17, P.terra);
-    },
-  },
-
-  /** 14. Excavated low cutaway terracotta-brick foundation walls over cleared sandy rooms. */
-  foundations: {
-    shadow: (ctx) => drawIsoShadow(ctx, -21, 21, -21, 21, 0, 10),
-    draw: (d) => {
-      const ox = 0;
-      const oy = 10;
-      // Cleared sandy archaeological pad
-      isoBox(d, -21, 21, -21, 21, 0, 3.2, ox, oy, P.sand, { topFill: P.sand.top });
-
-      // Back-right broken brick foundation wall (stepped down toward right end)
-      isoBox(d, -20, 5, -20, -14.2, 3.2, 16, ox, oy, P.terra);
-      isoBox(d, 5, 16, -20, -14.2, 3.2, 10.5, ox, oy, P.terra);
-
-      // Back-left broken brick foundation wall (stepped down toward front)
-      isoBox(d, -20, -14.2, -14.2, 4, 3.2, 15, ox, oy, P.terra);
-      isoBox(d, -20, -14.2, 4, 14, 3.2, 9.2, ox, oy, P.terra);
-
-      // Interior dividing cross-wall revealing two distinct excavated chambers
-      isoBox(d, -14.2, 5.5, -2.5, 2.5, 3.2, 11.2, ox, oy, P.terra);
-
-      // Front-right low ruined wall
-      isoBox(d, 13.5, 19.5, -9, 6, 3.2, 11, ox, oy, P.terra);
-      isoBox(d, 13.5, 19.5, 6, 15, 3.2, 7.2, ox, oy, P.terra);
-
-      // Front-left threshold foundation sill
-      isoBox(d, -6.5, 6.5, 14.2, 19.5, 3.2, 8.2, ox, oy, P.ochre);
-    },
-  },
-
-  /** 15. Fortified citadel rampart corner with stout bastion tower, merlons & arched gate. */
-  fort: {
-    shadow: (ctx) => drawIsoShadow(ctx, -21, 16, -21, 16, 0, 17),
-    draw: (d) => {
-      const ox = 0;
-      const oy = 17;
-      // Enclosed raised inner citadel ground
-      isoBox(d, -18, 10, -18, 10, 0, 16, ox, oy, P.sand, { innerStroke: false });
-
-      // Right-front defensive stone rampart wall + 3 merlons
-      isoBox(d, 4, 13, -21, 4, 0, 29, ox, oy, P.rock);
-      for (const v0 of [-20, -11.5, -3]) {
-        isoBox(d, 5, 13, v0, v0 + 5.2, 29, 36, ox, oy, P.rock, {
-          topFill: P.sand.top,
-          innerStroke: false,
-        });
-      }
-
-      // Left-front defensive stone rampart wall + dark arched citadel gate + 3 merlons
-      isoBox(d, -21, 4, 4, 13, 0, 29, ox, oy, P.rock);
-      leftFacePortal(d, -14.5, -4.5, 13, 0, 17.5, ox, oy, { arched: true, frame: P.ochre.top });
-      for (const u0 of [-20, -11.5, -3]) {
-        isoBox(d, u0, u0 + 5.2, 5, 13, 29, 36, ox, oy, P.rock, {
-          topFill: P.sand.top,
-          innerStroke: false,
-        });
-      }
-
-      // Stout projecting forward corner bastion tower + 4 corner merlons
-      isoBox(d, 2, 16, 2, 16, 0, 34, ox, oy, P.ochre, { topFill: P.sand.top });
-      isoBox(d, 2, 7.2, 2, 7.2, 34, 41, ox, oy, P.ochre, { topFill: P.sand.top, innerStroke: false });
-      isoBox(d, 10.8, 16, 2, 7.2, 34, 41, ox, oy, P.ochre, { topFill: P.sand.top, innerStroke: false });
-      isoBox(d, 2, 7.2, 10.8, 16, 34, 41, ox, oy, P.ochre, { topFill: P.sand.top, innerStroke: false });
-      isoBox(d, 10.8, 16, 10.8, 16, 34, 41, ox, oy, P.ochre, { topFill: P.sand.top, innerStroke: false });
     },
   },
 

@@ -8,7 +8,7 @@ import {
   type SiteImage,
   type SourceReference,
 } from "./catalogue";
-import { isBespokeMotifId, isReusableMotifId, type ReusableMotifId } from "./motifs";
+import { isBespokeMotifId, isReusableMotifId, LEGACY_MOTIF_MAP, type ReusableMotifId } from "./motifs";
 
 const LEGACY_CATEGORY_MAP: Readonly<Record<string, SiteCategory>> = {
   stupa_monastery: "archaeological_site",
@@ -18,9 +18,11 @@ const LEGACY_CATEGORY_MAP: Readonly<Record<string, SiteCategory>> = {
 
 /**
  * Narrow read-boundary migration for persisted historical catalogue revisions that still store
- * retired 6-category IDs (`stupa_monastery`, `pillar`, `urban_fort`) or legacy complex-level
- * `groupOverrides[coordKey].category` pin overrides. Never used on raw incoming admin save payloads
- * so newly authored documents strictly conform to the current schema.
+ * retired 6-category IDs (`stupa_monastery`, `pillar`, `urban_fort`), retired sub-motifs
+ * (`brick_temple`, `terraced_temple`, `shelter`, `terraced_stupa`, `rock_inscription`, `gateway`,
+ * `foundations`, `fort`), or legacy complex-level `groupOverrides[coordKey].category` pin
+ * overrides. Never used on raw incoming admin save payloads so newly authored documents strictly
+ * conform to the current schema.
  */
 export function migrateLegacyCatalogueDocument(input: unknown): unknown {
   if (!input || typeof input !== "object" || Array.isArray(input)) return input;
@@ -29,6 +31,10 @@ export function migrateLegacyCatalogueDocument(input: unknown): unknown {
     typeof val === "string" && Object.prototype.hasOwnProperty.call(LEGACY_CATEGORY_MAP, val)
       ? LEGACY_CATEGORY_MAP[val]
       : val;
+  const mapMotif = (val: unknown): unknown =>
+    typeof val === "string" && Object.prototype.hasOwnProperty.call(LEGACY_MOTIF_MAP, val)
+      ? LEGACY_MOTIF_MAP[val]
+      : val;
 
   let changed = false;
   let nextSites = doc.sites;
@@ -36,10 +42,15 @@ export function migrateLegacyCatalogueDocument(input: unknown): unknown {
     nextSites = doc.sites.map((site) => {
       if (!site || typeof site !== "object" || Array.isArray(site)) return site;
       const s = site as Record<string, unknown>;
-      const mapped = mapCat(s.category);
-      if (mapped !== s.category) {
+      const mappedCat = mapCat(s.category);
+      const mappedMotif = mapMotif(s.motif);
+      if (mappedCat !== s.category || mappedMotif !== s.motif) {
         changed = true;
-        return { ...s, category: mapped };
+        return {
+          ...s,
+          ...(mappedCat !== s.category ? { category: mappedCat } : {}),
+          ...(mappedMotif !== s.motif ? { motif: mappedMotif } : {}),
+        };
       }
       return site;
     });

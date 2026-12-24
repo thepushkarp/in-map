@@ -14,13 +14,12 @@ import {
   hasDisclaimer,
   type CatalogueEntry,
   type SectionInfo,
-  type SiteCategory,
   type SiteImage,
   type SourceReference,
 } from "@/lib/catalogue";
 import { isDesktopWidth } from "@/lib/camera";
+import { familyForEntry, type MotifFamily } from "@/lib/motif-families";
 import { resolveMotif } from "@/lib/motifs";
-import { categoryForEntry } from "@/lib/site-icons";
 import PhotoLightbox, { type LightboxPhoto } from "./PhotoLightbox";
 import SiteCategoryIcon from "./SiteCategoryIcon";
 import styles from "./PlacePanel.module.css";
@@ -56,11 +55,14 @@ type Props = {
 const ELLIPSIS_END_RE = /(?:\u2026|\.{3})$/;
 const AWKWARD_REMAINDER_START_RE = /^(?:and|or|near|at|in|of|&)\b/i;
 
-const CATEGORY_ACCENT: Record<SiteCategory, string> = {
-  temple: "#B44225",
-  cave: "#255E6F",
-  inscription: "#7D5411",
-  archaeological_site: "#3F6338",
+const FAMILY_ACCENT: Record<MotifFamily, string> = {
+  temples: "#B44225",
+  caves: "#255E6F",
+  stupas: "#9A6222",
+  monasteries: "#6E4B32",
+  pillars: "#55606C",
+  inscriptions: "#7D5411",
+  remains: "#3F6338",
 };
 
 const FOCUSABLE_SELECTOR =
@@ -367,9 +369,9 @@ export default function PlacePanel({
   const mapsUrl = shown?.coordinates
     ? `https://www.google.com/maps/search/?api=1&query=${shown.coordinates[1]},${shown.coordinates[0]}`
     : null;
-  const entryCategory = shown ? categoryForEntry(shown) : null;
+  const entryFamily = shown ? familyForEntry(shown) : null;
   const entryVariant = shown?.factCheck.commissionLabel ? "regional" : "gupta";
-  const accentColor = entryCategory ? CATEGORY_ACCENT[entryCategory] : "#B44225";
+  const accentColor = entryFamily ? FAMILY_ACCENT[entryFamily] : "#B44225";
   const displayOrdinal = shownIndex >= 0 ? shownIndex + 1 : 1;
 
   const shownMainImage = shown?.image;
@@ -608,9 +610,9 @@ export default function PlacePanel({
               <div className={styles.contentWrap}>
                 <div className={styles.titleBlock}>
                   <div className={styles.titleRow}>
-                    {entryCategory ? (
+                    {entryFamily ? (
                       <SiteCategoryIcon
-                        category={entryCategory}
+                        family={entryFamily}
                         variant={entryVariant}
                         size={34}
                         className={styles.titleIcon}
