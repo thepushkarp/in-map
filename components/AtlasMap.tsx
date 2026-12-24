@@ -64,7 +64,7 @@ import {
   detailHillshadeExaggerationExpression,
 } from "@/lib/map-style";
 import { matchesSiteFilters, type MotifFamily, type PeriodFilter } from "@/lib/motif-families";
-import { groupMotifs } from "@/lib/motifs";
+import { groupMotifs, resolveMotif } from "@/lib/motifs";
 import { RandomSiteDeck } from "@/lib/random-site";
 import { SCALE_WIDTH_PX, scaleLabel } from "@/lib/scale";
 import { transformTerrainRequest } from "@/lib/terrain-detail";
@@ -79,6 +79,7 @@ import Credits from "./Credits";
 import ExploreSites from "./ExploreSites";
 import MapControls from "./MapControls";
 import MapFailure, { type MapFailureReason } from "./MapFailure";
+import { MotifCanvas } from "./MotifCanvas";
 import PlacePanel, { type SheetMetrics } from "./PlacePanel";
 import SiteChooser from "./SiteChooser";
 import styles from "./AtlasMap.module.css";
@@ -428,6 +429,19 @@ type ChooserState = {
   safeInsets: SafeInsets;
 };
 
+type HoverPreviewState = {
+  group: SiteGroup;
+  entry: CatalogueEntry;
+  photoSrc: string | null;
+  x: number;
+  y: number;
+  zoomedIn: boolean;
+  placeBelow: boolean;
+};
+
+const HOVER_CARD_WIDTH = 248;
+const HOVER_CARD_MARGIN = 14;
+
 type AtlasMapProps = {
   catalogue: CatalogueDocument;
   versionHash: string;
@@ -579,6 +593,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   const cityMeasureRef = useRef<HTMLSpanElement>(null);
   const [visibleRiverLabels, setVisibleRiverLabels] = useState<readonly PlacedRiverLabel[]>([]);
   const [siteChooser, setSiteChooser] = useState<ChooserState | null>(null);
+  const [hoverPreview, setHoverPreview] = useState<HoverPreviewState | null>(null);
   const [mapInstance, setMapInstance] = useState<{
     key: number;
     camera: RestoredCamera | null;
@@ -1469,6 +1484,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         setSiteChooser(null);
         return;
       }
+      setHoverPreview(null);
       if (creditsOpenRef.current) {
         setCreditsOpen(false);
         return;
@@ -1594,6 +1610,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
 
   const onMoveStart = useCallback(() => {
     if (siteChooserRef.current !== null) setSiteChooser(null);
+    setHoverPreview(null);
     syncCanvasTooltip(null);
     if (hoveredGroupIdRef.current !== null) {
       hoveredGroupIdRef.current = null;
@@ -1617,6 +1634,11 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
 
   const onMouseMove = useCallback(
     (event: MapLayerMouseEvent) => {
+      if (selectedRef.current !== null || siteChooserRef.current !== null) {
+        setHoverPreview(null);
+        return;
+      }
+
       const hitIds = sceneRef.current?.hits(event.point.x, event.point.y) ?? [];
       const hits = uniqueHitGroups(hitIds, filteredGroupByIdRef.current);
       setCursor(hits.length > 0 ? "pointer" : "");
@@ -1630,36 +1652,63 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       let nextTooltip: string | null = null;
       if (hits.length === 1) {
         const group = hits[0];
-        const recordSummary =
-          group.entryIds.length > 1 ? ` · ${group.entryIds.length} records` : "";
-        const zoomedIn = event.target.getZoom() >= SITE_OPEN_MIN_ZOOM;
-        const action = !zoomedIn
-          ? "Click to zoom in"
-          : selectedGroupIdRef.current === group.id
-            ? group.entryIds.length === 1
-              ? "Click to close"
-              : "Click to center"
-            : "Click to open showcase";
-        nextTooltip = `${group.label}${recordSummary} · ${action}`;
-      } else if (hits.length > 1) {
-        const map = event.target;
-        const container = map.getContainer();
-        const resolution = resolveMapClick(hits, map.getZoom(), MAX_ZOOM, {
-          width: container.clientWidth || window.innerWidth,
-          height: container.clientHeight || window.innerHeight,
-        });
-        nextTooltip =
-          resolution.action === "choose"
-            ? `${hits.length} nearby sites · Choose a site`
-            : `${hits.length} nearby sites · Zoom in to separate these sites`;
+        const primaryEntry = sitesById.get(group.entryIds[0]);
+        if (primaryEntry) {
+          const map = event.target;
+          const container = map.getContainer();
+          const vw = container.clientWidth || window.innerWidth;
+          const pt = map.project(group.coordinates);
+          const zoomedIn = map.getZoom() >= SITE_OPEN_MIN_ZOOM;
+          const photoSrc =
+            primaryEntry.image?.src ??
+            group.entryIds.map((id) => sitesById.get(id)?.image?.src).find(Boolean) ??
+            null;
+          const clampedX = Math.max(
+            HOVER_CARD_MARGIN + HOVER_CARD_WIDTH / 2,
+            Math.min(vw - HOVER_CARD_MARGIN - HOVER_CARD_WIDTH / 2, pt.x),
+          );
+          const placeBelow = pt.y < 252;
+          setHoverPreview((prev) =>
+            prev &&
+            prev.group.id === group.id &&
+            prev.zoomedIn === zoomedIn &&
+            Math.abs(prev.x - clampedX) < 1 &&
+            Math.abs(prev.y - pt.y) < 1
+              ? prev
+              : {
+                  group,
+                  entry: primaryEntry,
+                  photoSrc,
+                  x: clampedX,
+                  y: pt.y,
+                  zoomedIn,
+                  placeBelow,
+                },
+          );
+        }
+      } else {
+        setHoverPreview(null);
+        if (hits.length > 1) {
+          const map = event.target;
+          const container = map.getContainer();
+          const resolution = resolveMapClick(hits, map.getZoom(), MAX_ZOOM, {
+            width: container.clientWidth || window.innerWidth,
+            height: container.clientHeight || window.innerHeight,
+          });
+          nextTooltip =
+            resolution.action === "choose"
+              ? `${hits.length} nearby sites · Choose a site`
+              : `${hits.length} nearby sites · Zoom in to separate these sites`;
+        }
       }
       syncCanvasTooltip(nextTooltip);
     },
-    [syncCanvasTooltip, syncSiteLabels],
+    [sitesById, syncCanvasTooltip, syncSiteLabels],
   );
 
   const onMouseLeave = useCallback(() => {
     setCursor("");
+    setHoverPreview(null);
     syncCanvasTooltip(null);
     if (hoveredGroupIdRef.current !== null) {
       hoveredGroupIdRef.current = null;
@@ -1669,6 +1718,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
 
   const onMapClick = useCallback(
     (event: MapLayerMouseEvent) => {
+      setHoverPreview(null);
       const hadOverlay =
         creditsOpenRef.current ||
         filtersOpenRef.current ||
@@ -2030,6 +2080,57 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         <span ref={cityMeasureRef} className={styles.cityLabel} />
         <span ref={labelMeasureRef} className={styles.siteLabel} />
       </div>
+
+      {/* Rich stationary photo preview card when hovering an unambiguous monument on desktop. */}
+      {hoverPreview && selected === null && siteChooser === null ? (
+        <div
+          className={styles.hoverCard}
+          data-placement={hoverPreview.placeBelow ? "below" : "above"}
+          data-zoomed={hoverPreview.zoomedIn || undefined}
+          style={{
+            left: `${Math.round(hoverPreview.x)}px`,
+            top: `${Math.round(hoverPreview.y)}px`,
+          }}
+          aria-hidden="true"
+        >
+          <div className={styles.hoverCardMedia}>
+            {hoverPreview.photoSrc ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={hoverPreview.photoSrc}
+                alt=""
+                className={styles.hoverCardImg}
+              />
+            ) : (
+              <div className={styles.hoverCardFallback}>
+                <MotifCanvas motif={resolveMotif(hoverPreview.entry)} size={64} />
+              </div>
+            )}
+            {hoverPreview.group.entryIds.length > 1 ? (
+              <span className={styles.hoverCardCount}>
+                {hoverPreview.group.entryIds.length} monuments
+              </span>
+            ) : null}
+          </div>
+          <div className={styles.hoverCardBody}>
+            <p className={styles.hoverCardTitle}>{hoverPreview.group.label}</p>
+            <p className={styles.hoverCardDating}>{hoverPreview.entry.dating}</p>
+            <p className={styles.hoverCardAction}>
+              {hoverPreview.zoomedIn ? "Click to view photos" : "Click to zoom in"}
+              <svg viewBox="0 0 14 14" width="12" height="12" aria-hidden="true">
+                <path
+                  d="M3 7h8M7.5 3.5 11 7l-3.5 3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </p>
+          </div>
+        </div>
+      ) : null}
 
       <PlacePanel
         entry={selected}
