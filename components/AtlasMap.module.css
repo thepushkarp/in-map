@@ -351,11 +351,6 @@
     opacity 200ms ease;
 }
 
-.keySwatch {
-  flex: none;
-  display: block;
-}
-
 .controls {
   display: flex;
   flex-direction: column;
@@ -704,24 +699,6 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-}
-
-.creditsKey {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
-  gap: 6px 10px;
-  margin-bottom: 0.65rem;
-  padding-bottom: 0.65rem;
-  border-bottom: 1px solid var(--rule);
-  font-size: 0.82rem;
-  color: var(--ink);
-}
-
-.creditsKey span {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  line-height: 1.25;
 }
 
 .creditsGuide {
