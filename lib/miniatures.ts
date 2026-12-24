@@ -1,46 +1,22 @@
 import type * as THREE from "three";
 import type { MotifId } from "./motifs";
-import {
-  buildFort,
-  buildFoundations,
-  buildGateway,
-  buildMound,
-  buildShelter,
-} from "./miniatures/archaeology";
-import {
-  buildBrickTemple,
-  buildMonastery,
-  buildShrine,
-  buildTerracedTemple,
-} from "./miniatures/architecture";
+import { buildMound } from "./miniatures/archaeology";
+import { buildMonastery, buildShrine } from "./miniatures/architecture";
 import { buildCaveMiniature } from "./miniatures/cave";
-import { buildRockInscription, buildSlab } from "./miniatures/inscriptions";
+import { buildSlab } from "./miniatures/inscriptions";
 import { buildBhitargaon, buildDeogarh } from "./miniatures/landmarks";
-import {
-  buildDhamekh,
-  buildMehrauli,
-  buildPillar,
-  buildTerracedStupa,
-} from "./miniatures/relics";
+import { buildDhamekh, buildMehrauli, buildPillar } from "./miniatures/relics";
 import { buildSanchiMiniature } from "./miniatures/sanchi";
 import { buildStupaMiniature } from "./miniatures/stupa";
 
 const MINIATURE_BUILDERS: Readonly<Record<MotifId, () => THREE.Group>> = {
   shrine: buildShrine,
-  brick_temple: buildBrickTemple,
-  terraced_temple: buildTerracedTemple,
-  monastery: buildMonastery,
-  gateway: buildGateway,
-  stupa: buildStupaMiniature,
-  terraced_stupa: buildTerracedStupa,
   cave: buildCaveMiniature,
-  shelter: buildShelter,
-  slab: buildSlab,
-  rock_inscription: buildRockInscription,
+  stupa: buildStupaMiniature,
+  monastery: buildMonastery,
   pillar: buildPillar,
+  slab: buildSlab,
   mound: buildMound,
-  foundations: buildFoundations,
-  fort: buildFort,
   sanchi: buildSanchiMiniature,
   bhitargaon: buildBhitargaon,
   deogarh: buildDeogarh,

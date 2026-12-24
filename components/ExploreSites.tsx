@@ -80,10 +80,10 @@ export default function ExploreSites({
   const siteWord = total === 1 ? "site" : "sites";
 
   const triggerTooltip = open
-    ? "Close site explorer"
+    ? "Close site filters"
     : hasActiveFilters && summary
-      ? `Open site explorer — ${summary.full} (${count} of ${total} ${siteWord})`
-      : `Explore and filter ${total} atlas ${siteWord} by monument type or period`;
+      ? `Filter sites — ${summary.full} (${count} of ${total} ${siteWord})`
+      : `Filter ${total} atlas ${siteWord} by monument type or period`;
 
   return (
     <div className={styles.root}>
@@ -125,7 +125,7 @@ export default function ExploreSites({
                 strokeLinecap="round"
               />
             </svg>
-            <span className={styles.triggerLabel}>Explore sites</span>
+            <span className={styles.triggerLabel}>Filter sites</span>
             <span
               className={styles.triggerCount}
               data-active={hasActiveFilters}

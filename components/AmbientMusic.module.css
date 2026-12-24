@@ -1,0 +1,86 @@
+.button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background-color: var(--paper);
+  background-image: var(--parchment-sheen);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow:
+    var(--shadow-plate),
+    inset 0 0 0 1px rgba(255, 252, 244, 0.72);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.button[data-playing="true"] {
+  border-color: var(--geru);
+  color: var(--geru);
+  background: color-mix(in srgb, var(--geru) 8%, var(--paper));
+}
+
+.button:hover {
+  background: var(--paper-inset);
+  border-color: color-mix(in srgb, var(--vermilion-rule) 55%, var(--rule-strong));
+  color: var(--geru);
+}
+
+.button:active {
+  background: var(--paper-deep);
+}
+
+/* Gentle 3-bar acoustic wave indicator while playing */
+.equalizer {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  width: 15px;
+  height: 15px;
+}
+
+.equalizer span {
+  display: block;
+  width: 3px;
+  border-radius: 1px;
+  background: var(--geru);
+  animation: eqPulse 1.15s ease-in-out infinite alternate;
+}
+
+.equalizer span:nth-child(1) {
+  height: 6px;
+  animation-delay: 0s;
+}
+
+.equalizer span:nth-child(2) {
+  height: 14px;
+  animation-delay: 0.25s;
+}
+
+.equalizer span:nth-child(3) {
+  height: 9px;
+  animation-delay: 0.5s;
+}
+
+@keyframes eqPulse {
+  0% {
+    transform: scaleY(0.35);
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+}
+
+@media (max-width: 859px) {
+  .button {
+    width: 38px;
+    height: 38px;
+  }
+}

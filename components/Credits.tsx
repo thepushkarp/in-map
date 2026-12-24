@@ -66,35 +66,9 @@ export default function Credits({ open: controlledOpen, onOpenChange }: Props = 
           </div>
 
           <div className={styles.creditsBody}>
-            <div className={styles.creditsKey}>
-              <span>
-                <svg className={styles.keySwatch} viewBox="0 0 18 18" width="16" height="16" aria-hidden="true">
-                  <circle cx="9" cy="9" r="7.2" fill="var(--paper)" stroke="var(--brass)" strokeWidth="1.6" />
-                  <circle cx="9" cy="9" r="4.4" fill="var(--brass)" stroke="var(--paper)" strokeWidth="1.1" />
-                </svg>
-                Selected site
-              </span>
-              <span>
-                <svg className={styles.keySwatch} viewBox="0 0 18 18" width="16" height="16" aria-hidden="true">
-                  <circle
-                    cx="9"
-                    cy="9"
-                    r="7.4"
-                    fill="var(--brass)"
-                    fillOpacity="0.22"
-                    stroke="var(--brass)"
-                    strokeWidth="1.1"
-                    strokeDasharray="2.2 1.6"
-                  />
-                  <circle cx="9" cy="9" r="3.8" fill="var(--geru)" stroke="var(--paper)" strokeWidth="1.1" />
-                </svg>
-                Approx. locality
-              </span>
-            </div>
-
             <p className={styles.creditsGuide}>
-              Click a site to open its dossier, or zoom in for 3D monument miniatures. Drag to pan;
-              right-drag or two-finger drag to tilt and rotate.
+              Click a site to zoom in to its 3D monument miniature, then click again to open its
+              photos and history. Drag to pan; right-drag or two-finger drag to tilt and rotate.
             </p>
 
             <h3 className={styles.creditsSectionTitle}>Sources &amp; attribution</h3>

@@ -1,9 +1,13 @@
 "use client";
 
 import { useEffect, useId, useRef, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import type { SiteGroup } from "@/lib/catalogue";
+import type { CatalogueEntry, SiteGroup } from "@/lib/catalogue";
 import { clampPopoverPosition, type SafeInsets, type ViewportSize } from "@/lib/hits";
-import { CATEGORY_LABEL } from "@/lib/site-icons";
+import {
+  FAMILY_SINGULAR_LABEL,
+  familyForEntry,
+  familyForLegacyCategory,
+} from "@/lib/motif-families";
 import SiteCategoryIcon from "./SiteCategoryIcon";
 import styles from "./SiteChooser.module.css";
 
@@ -14,6 +18,7 @@ const MAX_CHOOSER_HEIGHT = 260;
 
 type Props = {
   candidates: readonly SiteGroup[];
+  sitesById: ReadonlyMap<string, CatalogueEntry>;
   anchor: { x: number; y: number };
   viewport: ViewportSize;
   safeInsets: SafeInsets;
@@ -27,6 +32,7 @@ type Props = {
  */
 export default function SiteChooser({
   candidates,
+  sitesById,
   anchor,
   viewport,
   safeInsets,
@@ -107,7 +113,11 @@ export default function SiteChooser({
 
       <ul className={styles.list}>
         {candidates.map((group, index) => {
-          const metaParts: string[] = [CATEGORY_LABEL[group.category]];
+          const primaryEntry = sitesById.get(group.entryIds[0]);
+          const groupFamily = primaryEntry
+            ? familyForEntry(primaryEntry)
+            : familyForLegacyCategory(group.category);
+          const metaParts: string[] = [FAMILY_SINGULAR_LABEL[groupFamily]];
           if (group.isNonGupta) metaParts.push("Regional / later");
           if (group.isApproximate) metaParts.push("Approx. locality");
 
@@ -128,7 +138,7 @@ export default function SiteChooser({
                 onClick={() => onSelect(group)}
               >
                 <SiteCategoryIcon
-                  category={group.category}
+                  family={groupFamily}
                   variant={group.isNonGupta ? "regional" : "gupta"}
                   size={20}
                   className={styles.icon}

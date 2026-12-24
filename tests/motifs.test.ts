@@ -6,9 +6,11 @@ import {
   type CatalogueEntry,
   type SiteGroup,
 } from "../lib/catalogue";
+import { migrateLegacyCatalogueDocument } from "../lib/catalogue-validation";
 import {
   BESPOKE_MOTIF_IDS,
   DEFAULT_MOTIF_BY_CATEGORY,
+  LEGACY_MOTIF_MAP,
   REUSABLE_MOTIF_IDS,
   groupMotifs,
   isBespokeMotifId,
@@ -37,23 +39,15 @@ function makeEntry(overrides: Partial<CatalogueEntry>): CatalogueEntry {
 }
 
 describe("motifs contract & resolution", () => {
-  test("exports the 15 reusable and 5 bespoke MotifIds as disjoint sets", () => {
+  test("exports the 7 canonical family and 5 bespoke MotifIds as disjoint sets", () => {
     expect(REUSABLE_MOTIF_IDS).toEqual([
       "shrine",
-      "brick_temple",
-      "terraced_temple",
-      "monastery",
-      "gateway",
-      "stupa",
-      "terraced_stupa",
       "cave",
-      "shelter",
-      "slab",
-      "rock_inscription",
+      "stupa",
+      "monastery",
       "pillar",
+      "slab",
       "mound",
-      "foundations",
-      "fort",
     ]);
     expect(BESPOKE_MOTIF_IDS).toEqual([
       "sanchi",
@@ -102,9 +96,9 @@ describe("motifs contract & resolution", () => {
   test("uses explicit reusable motif independently of category and falls back to category defaults for legacy entries", () => {
     // Explicit motif independent of filter category
     expect(resolveMotif(makeEntry({ id: "020", category: "temple", motif: "pillar" }))).toBe("pillar");
-    expect(resolveMotif(makeEntry({ id: "108", category: "temple", motif: "shelter" }))).toBe("shelter");
-    expect(resolveMotif(makeEntry({ id: "015", category: "archaeological_site", motif: "terraced_temple" }))).toBe(
-      "terraced_temple",
+    expect(resolveMotif(makeEntry({ id: "108", category: "temple", motif: "cave" }))).toBe("cave");
+    expect(resolveMotif(makeEntry({ id: "015", category: "archaeological_site", motif: "shrine" }))).toBe(
+      "shrine",
     );
 
     // Category defaults for legacy entries omitting motif
@@ -143,10 +137,10 @@ describe("motifs contract & resolution", () => {
     expect(groupMotifs(eran, SITES_BY_ID)).toEqual(["shrine", "pillar"]);
 
     const mansar = GROUP_BY_ID.get("group-091")!;
-    expect(groupMotifs(mansar, SITES_BY_ID)).toEqual(["foundations", "terraced_temple"]);
+    expect(groupMotifs(mansar, SITES_BY_ID)).toEqual(["mound", "shrine"]);
 
     const badoh = GROUP_BY_ID.get("group-108")!;
-    expect(groupMotifs(badoh, SITES_BY_ID)).toEqual(["shelter", "shrine"]);
+    expect(groupMotifs(badoh, SITES_BY_ID)).toEqual(["cave", "shrine"]);
 
     // Empty or unknown entryIds return []
     expect(groupMotifs({ ...sanchi, entryIds: [] }, SITES_BY_ID)).toEqual([]);
@@ -162,28 +156,28 @@ describe("motifs contract & resolution", () => {
       usedMotifs.add(entry.motif!);
     }
 
-    // All 15 reusable motifs are represented across the 129-site corpus
-    expect(usedMotifs.size).toBe(15);
+    // All 7 canonical family motifs are represented across the 129-site corpus
+    expect(usedMotifs.size).toBe(7);
     for (const id of REUSABLE_MOTIF_IDS) {
       expect(usedMotifs.has(id), `reusable motif "${id}" unused in catalogue`).toBe(true);
     }
 
-    // Spot-check evidence-based assignments across motif classes
+    // Spot-check evidence-based family assignments across motif classes
     expect(SITES_BY_ID.get("001")!.motif).toBe("shrine");
-    expect(SITES_BY_ID.get("004")!.motif).toBe("brick_temple");
+    expect(SITES_BY_ID.get("004")!.motif).toBe("shrine");
     expect(SITES_BY_ID.get("005")!.motif).toBe("shrine");
-    expect(SITES_BY_ID.get("011")!.motif).toBe("terraced_temple");
-    expect(SITES_BY_ID.get("012")!.motif).toBe("terraced_stupa");
+    expect(SITES_BY_ID.get("011")!.motif).toBe("shrine");
+    expect(SITES_BY_ID.get("012")!.motif).toBe("stupa");
     expect(SITES_BY_ID.get("020")!.motif).toBe("pillar");
-    expect(SITES_BY_ID.get("044")!.motif).toBe("foundations");
-    expect(SITES_BY_ID.get("046")!.motif).toBe("gateway");
-    expect(SITES_BY_ID.get("048")!.motif).toBe("shelter");
+    expect(SITES_BY_ID.get("044")!.motif).toBe("mound");
+    expect(SITES_BY_ID.get("046")!.motif).toBe("mound");
+    expect(SITES_BY_ID.get("048")!.motif).toBe("cave");
     expect(SITES_BY_ID.get("050")!.motif).toBe("pillar");
     expect(SITES_BY_ID.get("055")!.motif).toBe("stupa");
     expect(SITES_BY_ID.get("060")!.motif).toBe("monastery");
-    expect(SITES_BY_ID.get("073")!.motif).toBe("fort");
+    expect(SITES_BY_ID.get("073")!.motif).toBe("mound");
     expect(SITES_BY_ID.get("074")!.motif).toBe("mound");
-    expect(SITES_BY_ID.get("127")!.motif).toBe("rock_inscription");
+    expect(SITES_BY_ID.get("127")!.motif).toBe("slab");
     expect(SITES_BY_ID.get("119")!.motif).toBe("slab");
 
     // groupOverrides preserves place labels and never stores a shared complex pin category
@@ -218,5 +212,25 @@ describe("motifs contract & resolution", () => {
     // 1-argument buildSitesGeoJson stays backwards-compatible (motif omitted)
     const withoutSitesMap = buildSitesGeoJson(SITE_GROUPS);
     expect(withoutSitesMap.features[0]?.properties.motif).toBeUndefined();
+  });
+
+  test("migrates retired sub-motifs in historical catalogue revisions onto their canonical family motifs", () => {
+    const legacyDoc = {
+      version: 1,
+      sections: [],
+      sources: [],
+      groupOverrides: {},
+      sites: Object.keys(LEGACY_MOTIF_MAP).map((legacyMotif, idx) => ({
+        id: String(900 + idx),
+        category: "temple",
+        motif: legacyMotif,
+      })),
+    };
+
+    const migrated = migrateLegacyCatalogueDocument(legacyDoc) as {
+      sites: { id: string; motif: string }[];
+    };
+    const expected = Object.values(LEGACY_MOTIF_MAP);
+    expect(migrated.sites.map((s) => s.motif)).toEqual(expected);
   });
 });
