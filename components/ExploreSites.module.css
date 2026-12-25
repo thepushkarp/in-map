@@ -338,6 +338,31 @@
   font-weight: 600;
 }
 
+.motifCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper-inset) 82%, transparent);
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: var(--ink-secondary);
+}
+
+.motifCount[data-empty="true"] {
+  opacity: 0.52;
+}
+
+.motifButton[aria-pressed="true"] .motifCount {
+  background: color-mix(in srgb, var(--geru) 14%, var(--paper));
+  color: var(--geru);
+}
+
 /* Thin tapered archival divider with restrained brass lozenge */
 .divider {
   display: flex;
@@ -378,18 +403,20 @@
 }
 
 .periodButton {
+  flex: 1 1 auto;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  justify-content: center;
+  gap: 6px;
   min-height: 34px;
-  padding: 0 11px;
+  padding: 0 9px;
   border: 1px solid color-mix(in srgb, var(--rule) 90%, transparent);
   border-bottom-width: 2px;
   border-radius: 2px;
   background: color-mix(in srgb, var(--paper) 65%, transparent);
   color: var(--ink);
   font-family: var(--font-ui);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 500;
   letter-spacing: 0.005em;
   line-height: 1.1;
@@ -425,6 +452,14 @@
   font-weight: 600;
 }
 
+.periodButton[data-period="later"][aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--later) 46%, var(--rule));
+  border-bottom-color: var(--later);
+  background: color-mix(in srgb, var(--later) 11%, var(--paper));
+  color: var(--later);
+  font-weight: 600;
+}
+
 .periodSwatch {
   flex: none;
   width: 7px;
@@ -444,10 +479,79 @@
   background: var(--lapis-river);
 }
 
+.swatchLater {
+  background: var(--later);
+}
+
+.periodCount {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--ink-secondary);
+}
+
+.periodCount[data-empty="true"] {
+  opacity: 0.5;
+}
+
+.periodButton[aria-pressed="true"] .periodCount {
+  color: currentColor;
+  opacity: 0.88;
+}
+
 .periodCheck {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
   line-height: 1;
+}
+
+/* Compact cartographic symbols legend (Capital, Ancient city, Approx. locality) */
+.legendSection {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--rule) 65%, transparent);
+}
+
+.legendHeading {
+  font-family: var(--font-ui);
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  color: var(--ink-secondary);
+}
+
+.legendRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.legendGlyph {
+  flex: none;
+  display: block;
 }
 
 /* Result count & reset footer */

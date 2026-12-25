@@ -12,11 +12,22 @@ export const REUSABLE_MOTIFS = [
 
 export const BESPOKE_MOTIFS = [
   { siteId: "001", id: "sanchi", label: "Sanchi Temple 17" },
+  { siteId: "002", id: "udayagiri", label: "Udayagiri Caves" },
+  { siteId: "003", id: "nachna", label: "Nachna Parvati Temple" },
   { siteId: "004", id: "bhitargaon", label: "Bhitargaon Brick Temple" },
   { siteId: "005", id: "deogarh", label: "Deogarh Dashavatara" },
+  { siteId: "015", id: "nalanda", label: "Nalanda Temple 3" },
+  { siteId: "016", id: "mahabodhi", label: "Bodh Gaya Mahabodhi" },
+  { siteId: "029", id: "eran", label: "Eran Sanctuary & Pillar" },
   { siteId: "050", id: "mehrauli", label: "Mehrauli Iron Pillar" },
   { siteId: "055", id: "dhamekh", label: "Dhamekh Stupa" },
+  { siteId: "093", id: "ajanta", label: "Ajanta Caves" },
+  { siteId: "130", id: "allahabad_pillar", label: "Allahabad Pillar" },
 ] as const;
+
+export const GREAT_SITE_PRIMARY_IDS: ReadonlySet<string> = new Set(
+  BESPOKE_MOTIFS.map((m) => m.siteId),
+);
 
 export type MotifMetadata = (typeof REUSABLE_MOTIFS)[number];
 export type ReusableMotifId = MotifMetadata["id"];
@@ -76,9 +87,13 @@ export function defaultMotifForCategory(category: SiteCategory): ReusableMotifId
     : "shrine";
 }
 
+export function isGreatSiteGroup(group: Pick<SiteGroup, "entryIds">): boolean {
+  return group.entryIds.some((id) => GREAT_SITE_PRIMARY_IDS.has(id));
+}
+
 /**
  * Resolves the display motif for a catalogue entry:
- * 1. Automatically applies bespoke monument models to canonical IDs 001/004/005/050/055.
+ * 1. Automatically applies bespoke monument models to the 12 canonical great site IDs.
  * 2. Otherwise uses the entry's explicit reusable `motif` when valid.
  * 3. Falls back to the category default for legacy records omitting `motif`.
  */

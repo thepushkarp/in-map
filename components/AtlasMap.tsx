@@ -14,7 +14,17 @@ import {
 } from "@vis.gl/react-maplibre";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { attachScene, type ScenePoint } from "@/lib/atlas-scene";
+import {
+  attachScene,
+  type ScenePoint,
+  type TemporalState,
+} from "@/lib/atlas-scene";
+import {
+  ZOOM_CLUSTER_MAX,
+  clusterPoints2D,
+  parseClusterId,
+  symbolSizeForZoom,
+} from "@/lib/atlas-scene-layout";
 import {
   deriveCatalogue,
   type CatalogueDocument,
@@ -25,15 +35,16 @@ import {
   ATLAS_BOUNDS,
   MAX_PITCH,
   MAX_ZOOM,
+  OPENING_PITCH,
   OVERVIEW_BEARING,
   OVERVIEW_PITCH,
-  REGION_BOUNDS,
   SITE_FOCUS_PITCH,
   cameraMotionOptions,
   constrainCameraToBounds,
   isDesktopWidth,
   isTiltedPitch,
   nextTogglePitch,
+  overviewBounds,
   overviewFitPadding,
   overviewResetCamera,
   panelOffset,
@@ -57,20 +68,43 @@ import {
   type ViewportSize,
 } from "@/lib/hits";
 import {
+  EMPIRE_EDGE_BLUR_LAYER,
+  EMPIRE_EDGE_DASH_LAYER,
+  EMPIRE_FILL_LAYER,
   HILLSHADE_DETAIL_LAYER,
+  HILLSHADE_MID_LAYER,
+  RELIEF_DEM_SOURCE,
+  RIVERS_SOURCE,
+  SATELLITE_LAYER,
   SATELLITE_SOURCE,
   STARTUP_SOURCE,
   buildMapStyle,
+  buildSkySpec,
   detailHillshadeExaggerationExpression,
+  midHillshadeExaggerationExpression,
 } from "@/lib/map-style";
-import { matchesSiteFilters, type MotifFamily, type PeriodFilter } from "@/lib/motif-families";
-import { groupMotifs, resolveMotif } from "@/lib/motifs";
+import {
+  familyForEntry,
+  matchesSiteFilters,
+  periodBucketForEntry,
+  type MotifFamily,
+  type PeriodBucket,
+  type PeriodFilter,
+} from "@/lib/motif-families";
+import { groupMotifs, isGreatSiteGroup, resolveMotif } from "@/lib/motifs";
 import { RandomSiteDeck } from "@/lib/random-site";
-import { SCALE_WIDTH_PX, scaleLabel } from "@/lib/scale";
+import { SCALE_WIDTH_PX, scaleMetrics } from "@/lib/scale";
+import { evaluateSiteForReign, parseSiteDate, type SiteDateInfo } from "@/lib/site-dates";
 import { transformTerrainRequest } from "@/lib/terrain-detail";
 import { webglAvailable } from "@/lib/webgl";
-import { cities } from "@/data/cities";
-import { layoutCityLabels, type CityLabel } from "@/lib/city-labels";
+import { cities, type City } from "@/data/cities";
+import { ANCIENT_REGIONS } from "@/data/regions";
+import { NEIGHBOUR_LABELS_BY_ID, REIGNS, REIGNS_BY_ID, type ReignId } from "@/data/reigns";
+import {
+  layoutCityLabels,
+  type CityLabel,
+  type CityLabelSiteObstacle,
+} from "@/lib/city-labels";
 import { playMonumentChimeSfx } from "@/lib/intro-sfx";
 import AmbientMusic from "./AmbientMusic";
 import CloudIntro from "./CloudIntro";
@@ -81,7 +115,9 @@ import MapControls from "./MapControls";
 import MapFailure, { type MapFailureReason } from "./MapFailure";
 import { MotifCanvas } from "./MotifCanvas";
 import PlacePanel, { type SheetMetrics } from "./PlacePanel";
+import ReignTimeline from "./ReignTimeline";
 import SiteChooser from "./SiteChooser";
+import SiteSearch from "./SiteSearch";
 import styles from "./AtlasMap.module.css";
 
 type RiverAnchor = {
@@ -239,93 +275,15 @@ function orientedBoxOverlapsRect(
   return true;
 }
 
-function layoutLandmarks(params: {
-  measureCity: (text: string) => LabelSize;
+function layoutRivers(params: {
   map: MapLibreMap;
   zoom: number;
-  pitch: number;
   bearing: number;
-  sites: readonly ProjectedSite[];
-  selectedGroupId: string;
-  placedSiteLabels: readonly PlacedSiteLabel[];
-  viewport: ViewportSize;
-  safeInsets: SafeInsets;
-  occludedRects: readonly Rect[];
-}) {
-  const {
-    map,
-    zoom,
-    pitch,
-    bearing,
-    sites,
-    selectedGroupId,
-    placedSiteLabels,
-    viewport,
-    safeInsets,
-    occludedRects,
-  } = params;
-
-  if (viewport.width <= 0 || viewport.height <= 0) {
-    return { rivers: [], cities: [] };
-  }
-
-  const safeBounds: Rect = {
-    left: safeInsets.left,
-    right: Math.max(safeInsets.left, viewport.width - safeInsets.right),
-    top: safeInsets.top,
-    bottom: Math.max(safeInsets.top, viewport.height - safeInsets.bottom),
-  };
-
-  const obstacles: Rect[] = [...occludedRects];
-  const projectedById = new globalThis.Map<string, ProjectedSite>();
-
-  for (const site of sites) {
-    projectedById.set(site.id, site);
-    if (!Number.isFinite(site.x) || !Number.isFinite(site.y)) continue;
-    if (
-      site.x < -LABEL_MODEL_CULL_MARGIN_PX ||
-      site.x > viewport.width + LABEL_MODEL_CULL_MARGIN_PX ||
-      site.y < -LABEL_MODEL_CULL_MARGIN_PX ||
-      site.y > viewport.height + LABEL_MODEL_CULL_MARGIN_PX
-    ) {
-      continue;
-    }
-
-    const footprint = estimateModelFootprint({
-      zoom,
-      pitch,
-      motifCount: site.motifCount,
-      isSelected: site.id === selectedGroupId,
-      measuredHeightPx: site.modelHeightPx,
-    });
-    obstacles.push({
-      left: site.x - footprint.halfWidth - LABEL_SITE_CLEARANCE_PX,
-      right: site.x + footprint.halfWidth + LABEL_SITE_CLEARANCE_PX,
-      top: site.y - footprint.heightAbove - LABEL_SITE_CLEARANCE_PX,
-      bottom: site.y + footprint.baseBelow + LABEL_SITE_CLEARANCE_PX,
-    });
-  }
-
-  for (const item of placedSiteLabels) {
-    const site = projectedById.get(item.id);
-    if (!site) continue;
-    const centerX = site.x + item.offsetX;
-    const halfW = item.width / 2;
-    obstacles.push({
-      left: centerX - halfW - 4,
-      right: centerX + halfW + 4,
-      top: site.y + item.offsetY - 2,
-      bottom: site.y + item.offsetY + item.height + 2,
-    });
-  }
-
-  // Dots stay fixed even when there is no space for the associated name.
-  const points = cities.map((city) => {
-    const { x, y } = map.project(city.coordinates);
-    obstacles.push({ left: x - 5, right: x + 5, top: y - 5, bottom: y + 5 });
-    return { city, x, y };
-  });
-
+  safeBounds: Rect;
+  obstacles: readonly Rect[];
+}): PlacedRiverLabel[] {
+  const { map, zoom, bearing, safeBounds } = params;
+  const obstacles: Rect[] = [...params.obstacles];
   const rivers: PlacedRiverLabel[] = [];
 
   for (const river of RIVER_LABELS) {
@@ -385,10 +343,85 @@ function layoutLandmarks(params: {
     }
   }
 
-  return {
-    rivers,
-    cities: layoutCityLabels(points, zoom, safeBounds, obstacles, params.measureCity),
-  };
+  return rivers;
+}
+
+type PlacedRegionLabel = {
+  name: string;
+  coordinates: [number, number];
+  rotate: number;
+  minZoom: number;
+  maxZoom: number;
+};
+
+function layoutRegions(params: {
+  map: MapLibreMap;
+  zoom: number;
+  bearing: number;
+  safeBounds: Rect;
+  obstacles: readonly Rect[];
+}): { regions: PlacedRegionLabel[]; boxes: Rect[] } {
+  const { map, zoom, bearing, safeBounds } = params;
+  const obstacles: Rect[] = [...params.obstacles];
+  const regions: PlacedRegionLabel[] = [];
+  const boxes: Rect[] = [];
+
+  for (const region of ANCIENT_REGIONS) {
+    if (zoom < region.minZoom - 0.1 || zoom >= region.maxZoom) continue;
+    // Approximate wide-tracked uppercase region label footprint in CSS px.
+    const hw = (region.name.length * 10.4 + 8) / 2;
+    const hh = 10;
+    const anchors = region.anchors && region.anchors.length > 0 ? region.anchors : [region.coordinates];
+
+    for (const anchor of anchors) {
+      const pt = map.project(anchor);
+      if (!Number.isFinite(pt.x) || !Number.isFinite(pt.y)) continue;
+
+      const theta = ((region.rotate - bearing) * Math.PI) / 180;
+      const cos = Math.cos(theta);
+      const sin = Math.sin(theta);
+      const aabbHalfW = Math.abs(cos) * hw + Math.abs(sin) * hh;
+      const aabbHalfH = Math.abs(sin) * hw + Math.abs(cos) * hh;
+      const aabb: Rect = {
+        left: pt.x - aabbHalfW,
+        right: pt.x + aabbHalfW,
+        top: pt.y - aabbHalfH,
+        bottom: pt.y + aabbHalfH,
+      };
+
+      if (
+        aabb.left < safeBounds.left ||
+        aabb.right > safeBounds.right ||
+        aabb.top < safeBounds.top ||
+        aabb.bottom > safeBounds.bottom
+      ) {
+        continue;
+      }
+
+      if (obstacles.some((rect) => orientedBoxOverlapsRect(pt.x, pt.y, hw, hh, cos, sin, aabb, rect))) {
+        continue;
+      }
+
+      regions.push({
+        name: region.name,
+        coordinates: [anchor[0], anchor[1]],
+        rotate: region.rotate,
+        minZoom: region.minZoom,
+        maxZoom: region.maxZoom,
+      });
+      const padded: Rect = {
+        left: aabb.left - 4,
+        right: aabb.right + 4,
+        top: aabb.top - 4,
+        bottom: aabb.bottom + 4,
+      };
+      obstacles.push(padded);
+      boxes.push(padded);
+      break;
+    }
+  }
+
+  return { regions, boxes };
 }
 
 const WATERBODY_LABELS: readonly { name: string; coordinates: [number, number] }[] = [
@@ -429,18 +462,36 @@ type ChooserState = {
   safeInsets: SafeInsets;
 };
 
-type HoverPreviewState = {
-  group: SiteGroup;
-  entry: CatalogueEntry;
-  photoSrc: string | null;
-  x: number;
-  y: number;
-  zoomedIn: boolean;
-  placeBelow: boolean;
-};
+type HoverPreviewState =
+  | {
+      kind: "site";
+      group: SiteGroup;
+      entry: CatalogueEntry;
+      photoSrc: string | null;
+      x: number;
+      y: number;
+      zoomedIn: boolean;
+      placeBelow: boolean;
+    }
+  | {
+      kind: "cluster";
+      clusterId: string;
+      groups: readonly SiteGroup[];
+      x: number;
+      y: number;
+      placeBelow: boolean;
+    };
 
-const HOVER_CARD_WIDTH = 248;
+const HOVER_CARD_WIDTH = 252;
 const HOVER_CARD_MARGIN = 14;
+const EMPIRE_LABEL_COORDS: Readonly<Record<string, [number, number]>> = {
+  "gupta-chandragupta-i": [84.2, 26.7],
+  "gupta-samudragupta": [80.2, 27.3],
+  "gupta-chandragupta-ii": [73.4, 24.8],
+  "gupta-kumaragupta-i": [73.6, 25.0],
+  "gupta-skandagupta": [73.4, 24.8],
+  "gupta-later-imperial": [84.4, 26.5],
+};
 
 type AtlasMapProps = {
   catalogue: CatalogueDocument;
@@ -464,8 +515,56 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   const [selectedFamilies, setSelectedFamilies] = useState<MotifFamily[]>([]);
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>("all");
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [activeReignId, setActiveReignId] = useState<ReignId>("all");
 
   const hasActiveFilters = selectedFamilies.length > 0 || periodFilter !== "all";
+  const activeReign = useMemo(
+    () => REIGNS_BY_ID.get(activeReignId) ?? REIGNS[0],
+    [activeReignId],
+  );
+
+  const siteDateById = useMemo(() => {
+    const map = new globalThis.Map<string, SiteDateInfo>();
+    for (const entry of sites) {
+      map.set(entry.id, parseSiteDate(entry));
+    }
+    return map;
+  }, [sites]);
+
+  const greatSiteGroupIds = useMemo(
+    () => new Set(siteGroups.filter((group) => isGreatSiteGroup(group)).map((group) => group.id)),
+    [siteGroups],
+  );
+
+  const familyCounts = useMemo<Readonly<Record<MotifFamily, number>>>(() => {
+    const counts: Record<MotifFamily, number> = {
+      temples: 0,
+      caves: 0,
+      stupas: 0,
+      monasteries: 0,
+      pillars: 0,
+      inscriptions: 0,
+      remains: 0,
+    };
+    for (const entry of sites) {
+      if (!matchesSiteFilters(entry, [], periodFilter)) continue;
+      counts[familyForEntry(entry)] += 1;
+    }
+    return counts;
+  }, [periodFilter, sites]);
+
+  const periodCounts = useMemo<Readonly<Record<PeriodBucket, number>>>(() => {
+    const counts: Record<PeriodBucket, number> = {
+      gupta: 0,
+      regional: 0,
+      later: 0,
+    };
+    for (const entry of sites) {
+      if (!matchesSiteFilters(entry, selectedFamilies, "all")) continue;
+      counts[periodBucketForEntry(entry)] += 1;
+    }
+    return counts;
+  }, [selectedFamilies, sites]);
 
   const filteredSites = useMemo(() => {
     if (!hasActiveFilters) return sites;
@@ -476,6 +575,33 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     () => new Set(filteredSites.map((s) => s.id)),
     [filteredSites],
   );
+
+  const siteDatesList = useMemo(
+    () =>
+      filteredSites.map((entry) => ({
+        id: entry.id,
+        info: siteDateById.get(entry.id) ?? parseSiteDate(entry),
+      })),
+    [filteredSites, siteDateById],
+  );
+
+  const timelineCounts = useMemo(() => {
+    let exactCount = 0;
+    let rangeCount = 0;
+    if (activeReignId === "all") {
+      for (const { info } of siteDatesList) {
+        if (info.isExact) exactCount += 1;
+        else rangeCount += 1;
+      }
+      return { exactCount, rangeCount };
+    }
+    for (const { info } of siteDatesList) {
+      const status = evaluateSiteForReign(info, activeReign.startYear, activeReign.endYear);
+      if (status === "exact") exactCount += 1;
+      else if (status === "range") rangeCount += 1;
+    }
+    return { exactCount, rangeCount };
+  }, [activeReign, activeReignId, siteDatesList]);
 
   const filteredSiteGroups = useMemo<readonly SiteGroup[]>(() => {
     if (!hasActiveFilters) return siteGroups;
@@ -497,12 +623,19 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       const keepGroupCategory =
         matchingEntries.length > 1 &&
         matchingEntries.some((item) => item.category === group.category);
+      const buckets = matchingEntries.map((item) => periodBucketForEntry(item));
+      const periodBucket: PeriodBucket = buckets.includes("gupta")
+        ? "gupta"
+        : buckets.includes("regional")
+          ? "regional"
+          : "later";
       groups.push({
         ...group,
         entryIds: matchingIds,
         label: matchingEntries.length > 1 ? group.label : first.name,
         category: keepGroupCategory ? group.category : first.category,
         isNonGupta: matchingEntries.every((item) => Boolean(item.factCheck.commissionLabel)),
+        periodBucket,
         regionalCount: matchingEntries.filter((item) => Boolean(item.factCheck.commissionLabel)).length,
         isApproximate: matchingEntries.every((item) => Boolean(item.approximateLocation)),
         hasError: matchingEntries.some((item) => item.factCheck.verdict === "error"),
@@ -524,17 +657,41 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     [filteredSiteGroups],
   );
 
-  // Filter site groups first, then resolve distinct architectural motifs for the remaining entries.
+  // Filter site groups first, then resolve distinct architectural motifs & temporal reign state.
   const scenePoints = useMemo<ScenePoint[]>(
     () =>
-      filteredSiteGroups.map((group) => ({
-        id: group.id,
-        coordinates: group.coordinates,
-        motifs: groupMotifs(group, sitesById),
-        isNonGupta: group.isNonGupta,
-        isApproximate: group.isApproximate,
-      })),
-    [filteredSiteGroups, sitesById],
+      filteredSiteGroups.map((group) => {
+        let temporalState: TemporalState | undefined;
+        let exactYearLabel: string | undefined;
+        if (activeReignId !== "all") {
+          let hasExact = false;
+          let hasRange = false;
+          for (const entryId of group.entryIds) {
+            const info = siteDateById.get(entryId);
+            if (!info) continue;
+            const status = evaluateSiteForReign(info, activeReign.startYear, activeReign.endYear);
+            if (status === "exact") {
+              hasExact = true;
+              if (!exactYearLabel) exactYearLabel = info.shortLabel;
+            } else if (status === "range") {
+              hasRange = true;
+            }
+          }
+          temporalState = hasExact ? "exact" : hasRange ? "range" : "outside";
+        }
+        return {
+          id: group.id,
+          coordinates: group.coordinates,
+          motifs: groupMotifs(group, sitesById),
+          isNonGupta: group.isNonGupta,
+          periodBucket: group.periodBucket,
+          isGreatSite: greatSiteGroupIds.has(group.id),
+          isApproximate: group.isApproximate,
+          temporalState,
+          exactYearLabel,
+        };
+      }),
+    [activeReign, activeReignId, filteredSiteGroups, greatSiteGroupIds, siteDateById, sitesById],
   );
 
   const motifCountByGroupId = useMemo(
@@ -576,6 +733,9 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
 
   const [creditsOpen, setCreditsOpen] = useState(false);
   const [mapReady, setMapReady] = useState(false);
+  const [landLoaded, setLandLoaded] = useState(false);
+  const [riversLoaded, setRiversLoaded] = useState(false);
+  const [reliefLoaded, setReliefLoaded] = useState(false);
   const [satelliteReady, setSatelliteReady] = useState(false);
   const [skipIntro] = useState(() => Boolean(siteId) || prefersReducedMotion());
   const [introDone, setIntroDone] = useState(skipIntro);
@@ -585,12 +745,13 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   if (!selected && sheetExpanded) {
     setSheetExpanded(false);
   }
-  const [isTilted, setIsTilted] = useState(false);
+  const [isTilted, setIsTilted] = useState(() => isTiltedPitch(OPENING_PITCH));
   const [cursor, setCursor] = useState<string>("");
   const [liveStatus, setLiveStatus] = useState<string>("");
   const [visibleSiteLabels, setVisibleSiteLabels] = useState<readonly PlacedSiteLabel[]>([]);
   const [cityLabels, setCityLabels] = useState<CityLabel[]>([]);
   const cityMeasureRef = useRef<HTMLSpanElement>(null);
+  const [visibleRegionLabels, setVisibleRegionLabels] = useState<readonly PlacedRegionLabel[]>([]);
   const [visibleRiverLabels, setVisibleRiverLabels] = useState<readonly PlacedRiverLabel[]>([]);
   const [siteChooser, setSiteChooser] = useState<ChooserState | null>(null);
   const [hoverPreview, setHoverPreview] = useState<HoverPreviewState | null>(null);
@@ -599,11 +760,31 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     camera: RestoredCamera | null;
   }>({ key: 0, camera: null });
 
+  const { loadProgress, loadStageLabel } = useMemo(() => {
+    if (mapReady && satelliteReady) {
+      return { loadProgress: 100, loadStageLabel: "Parting the clouds…" };
+    }
+    if (mapReady) {
+      return {
+        loadProgress: reliefLoaded ? 90 : 80,
+        loadStageLabel: "Settling terrain & imagery…",
+      };
+    }
+    if (landLoaded && riversLoaded) {
+      return { loadProgress: 66, loadStageLabel: "Carving relief & hillshade…" };
+    }
+    if (landLoaded) {
+      return { loadProgress: 44, loadStageLabel: "Charting rivers & coastlines…" };
+    }
+    return { loadProgress: 18, loadStageLabel: "Charting the subcontinent…" };
+  }, [landLoaded, mapReady, reliefLoaded, riversLoaded, satelliteReady]);
+
   const mapRef = useRef<MapRef>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const filterWrapRef = useRef<HTMLElement>(null);
   const bottomBarRef = useRef<HTMLDivElement>(null);
   const scaleLabelRef = useRef<HTMLSpanElement>(null);
+  const scaleBarRef = useRef<SVGSVGElement>(null);
   const filterTriggerRef = useRef<HTMLButtonElement>(null);
   const labelMeasureRef = useRef<HTMLSpanElement>(null);
   const labelSizeCacheRef = useRef<globalThis.Map<string, LabelSize>>(new globalThis.Map());
@@ -634,6 +815,8 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   const filteredGroupByIdRef = useRef(filteredGroupById);
   const scenePointsRef = useRef<ScenePoint[]>(scenePoints);
   const motifCountByGroupIdRef = useRef(motifCountByGroupId);
+  const greatSiteGroupIdsRef = useRef(greatSiteGroupIds);
+  const activeReignIdRef = useRef<ReignId>(activeReignId);
   const versionHashRef = useRef(versionHash);
 
   useEffect(() => {
@@ -654,7 +837,11 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     filteredGroupByIdRef.current = filteredGroupById;
     scenePointsRef.current = scenePoints;
     motifCountByGroupIdRef.current = motifCountByGroupId;
-  }, [filteredSiteGroups, filteredGroupById, scenePoints, motifCountByGroupId]);
+    greatSiteGroupIdsRef.current = greatSiteGroupIds;
+  }, [filteredSiteGroups, filteredGroupById, greatSiteGroupIds, scenePoints, motifCountByGroupId]);
+  useEffect(() => {
+    activeReignIdRef.current = activeReignId;
+  }, [activeReignId]);
   useEffect(() => {
     versionHashRef.current = versionHash;
   }, [versionHash]);
@@ -674,11 +861,11 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
             bearing: -4,
           }
         : {
-            bounds: REGION_BOUNDS,
+            bounds: overviewBounds(typeof window !== "undefined" ? window.innerWidth : 1280),
             fitBoundsOptions: {
               padding: overviewFitPadding(typeof window !== "undefined" ? window.innerWidth : 1280),
             },
-            pitch: OVERVIEW_PITCH,
+            pitch: OPENING_PITCH,
             bearing: OVERVIEW_BEARING,
           }),
     [mapInstance.camera, skipIntro],
@@ -950,13 +1137,21 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   );
 
   const togglePeriodFilter = useCallback(
-    (period: "gupta" | "regional") => {
+    (period: PeriodBucket) => {
       const nextPeriod: PeriodFilter = periodFilter === period ? "all" : period;
       setPeriodFilter(nextPeriod);
       reconcileSelectionWithFilters(selectedFamilies, nextPeriod);
     },
     [periodFilter, reconcileSelectionWithFilters, selectedFamilies],
   );
+
+  const handleSelectReign = useCallback((id: ReignId) => {
+    setActiveReignId(id);
+    const reign = REIGNS_BY_ID.get(id);
+    if (reign) {
+      setLiveStatus(`Timeline set to ${reign.label} (${reign.dateRange})`);
+    }
+  }, []);
 
   const clearFilters = useCallback(() => {
     setSiteChooser(null);
@@ -1047,6 +1242,54 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     select(nextId);
   }, [filteredSiteGroups, select, sitesById]);
 
+  const handleSearchSelectSite = useCallback(
+    (id: string) => {
+      const entry = sitesById.get(id);
+      if (!entry) return;
+      if (!matchesSiteFilters(entry, selectedFamilies, periodFilter)) {
+        setSelectedFamilies([]);
+        setPeriodFilter("all");
+      }
+      if (activeReignIdRef.current !== "all") {
+        const info = siteDateById.get(id);
+        const reign = REIGNS_BY_ID.get(activeReignIdRef.current);
+        if (
+          info &&
+          reign &&
+          evaluateSiteForReign(info, reign.startYear, reign.endYear) === "outside"
+        ) {
+          setActiveReignId("all");
+        }
+      }
+      setCreditsOpen(false);
+      setFiltersOpen(false);
+      setSiteChooser(null);
+      nextFocusResetZoom.current = true;
+      setLiveStatus(`Selected ${entry.name}`);
+      select(id);
+    },
+    [periodFilter, select, selectedFamilies, siteDateById, sitesById],
+  );
+
+  const handleSearchSelectCity = useCallback(
+    (city: City) => {
+      const map = mapRef.current?.getMap();
+      if (!map) return;
+      setCreditsOpen(false);
+      setFiltersOpen(false);
+      setSiteChooser(null);
+      select(null);
+      map.flyTo({
+        center: city.coordinates,
+        zoom: 9.2,
+        pitch: 38,
+        ...cameraMotionOptions(900),
+      });
+      setLiveStatus(`Centered map on ${city.name}`);
+    },
+    [select],
+  );
+
   const stepEntry = useCallback(
     (delta: -1 | 1) => {
       if (navSites.length === 0) return;
@@ -1126,6 +1369,10 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       addElRect(headerEl, 6);
       addElRect(filterWrapRef.current, 6);
       addElRect(bottomBarRef.current, 6);
+      addElRect(
+        rootRef.current?.querySelector('section[aria-label="Reign timeline"]') ?? null,
+        6,
+      );
       addElRect(rootRef.current?.getElementsByClassName(styles.column)[0] ?? null, 6);
       addElRect(rootRef.current?.getElementsByClassName(styles.compass)[0] ?? null, 6);
     }
@@ -1163,8 +1410,44 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     root.dataset.imagery = "active";
   }, []);
 
+  const applyEmpireFilter = useCallback((map: MapLibreMap) => {
+    const reignId = activeReignIdRef.current;
+    const reign = REIGNS_BY_ID.get(reignId);
+    const activeIds: string[] = [];
+    if (reignId !== "all" && reign) {
+      if (reign.empireFeatureId) activeIds.push(reign.empireFeatureId);
+      for (const nId of reign.neighbourFeatureIds) activeIds.push(nId);
+    }
+    const filterExpr =
+      activeIds.length > 0
+        ? (["in", ["get", "id"], ["literal", activeIds]] as const)
+        : (["==", ["get", "id"], "__none__"] as const);
+    for (const layerId of [EMPIRE_FILL_LAYER, EMPIRE_EDGE_BLUR_LAYER, EMPIRE_EDGE_DASH_LAYER]) {
+      if (map.getLayer(layerId)) {
+        map.setFilter(layerId, filterExpr as never);
+      }
+    }
+  }, []);
+
   const applySatelliteTuning = useCallback(
     (map: MapLibreMap) => {
+      try {
+        map.setSky(buildSkySpec());
+      } catch {
+        // Sky may not be ready before style load completes; retried on load/styledata.
+      }
+      if (map.getLayer(SATELLITE_LAYER)) {
+        map.setPaintProperty(SATELLITE_LAYER, "raster-brightness-max", 0.98);
+        map.setPaintProperty(SATELLITE_LAYER, "raster-saturation", -0.08);
+        map.setPaintProperty(SATELLITE_LAYER, "raster-contrast", 0.06);
+      }
+      if (map.getLayer(HILLSHADE_MID_LAYER)) {
+        map.setPaintProperty(
+          HILLSHADE_MID_LAYER,
+          "hillshade-exaggeration",
+          midHillshadeExaggerationExpression(),
+        );
+      }
       if (map.getLayer(HILLSHADE_DETAIL_LAYER)) {
         map.setPaintProperty(
           HILLSHADE_DETAIL_LAYER,
@@ -1172,13 +1455,22 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           detailHillshadeExaggerationExpression(),
         );
       }
+      applyEmpireFilter(map);
       syncZoom(map.getZoom());
     },
-    [syncZoom],
+    [applyEmpireFilter, syncZoom],
   );
 
+  useEffect(() => {
+    const map = mapRef.current?.getMap();
+    if (!map) return;
+    applyEmpireFilter(map);
+  }, [activeReignId, applyEmpireFilter]);
+
   const syncScale = useCallback((latitude: number, zoom: number) => {
-    if (scaleLabelRef.current) scaleLabelRef.current.textContent = scaleLabel(latitude, zoom);
+    const metrics = scaleMetrics(latitude, zoom);
+    if (scaleLabelRef.current) scaleLabelRef.current.textContent = metrics.label;
+    if (scaleBarRef.current) scaleBarRef.current.style.width = `${metrics.widthPx}px`;
   }, []);
 
   const syncCameraReadouts = useCallback(
@@ -1325,9 +1617,18 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       const motifCounts = motifCountByGroupIdRef.current;
       const { viewport, safeInsets, occludedRects } = measureViewportLayout(map);
 
+      const safeBounds: Rect = {
+        left: safeInsets.left,
+        right: Math.max(safeInsets.left, viewport.width - safeInsets.right),
+        top: safeInsets.top,
+        bottom: Math.max(safeInsets.top, viewport.height - safeInsets.bottom),
+      };
+
       const projected: ProjectedSite[] = [];
+      const siteObstacles: CityLabelSiteObstacle[] = [];
       for (const group of groups) {
         const pt = map.project(group.coordinates);
+        const motifCount = motifCounts.get(group.id) ?? 1;
         projected.push({
           id: group.id,
           label: group.label,
@@ -1336,9 +1637,128 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           y: pt.y,
           entryCount: group.entryIds.length,
           isUnesco: group.isUnesco,
-          motifCount: motifCounts.get(group.id) ?? 1,
+          motifCount,
         });
+        if (
+          Number.isFinite(pt.x) &&
+          Number.isFinite(pt.y) &&
+          pt.x >= -LABEL_MODEL_CULL_MARGIN_PX &&
+          pt.x <= viewport.width + LABEL_MODEL_CULL_MARGIN_PX &&
+          pt.y >= -LABEL_MODEL_CULL_MARGIN_PX &&
+          pt.y <= viewport.height + LABEL_MODEL_CULL_MARGIN_PX
+        ) {
+          const footprint = estimateModelFootprint({
+            zoom,
+            pitch,
+            motifCount,
+            isSelected: group.id === selGroupId,
+          });
+          siteObstacles.push({
+            x: pt.x,
+            y: pt.y,
+            box: {
+              left: pt.x - footprint.halfWidth - LABEL_SITE_CLEARANCE_PX,
+              right: pt.x + footprint.halfWidth + LABEL_SITE_CLEARANCE_PX,
+              top: pt.y - footprint.heightAbove - LABEL_SITE_CLEARANCE_PX,
+              bottom: pt.y + footprint.baseBelow + LABEL_SITE_CLEARANCE_PX,
+            },
+          });
+        }
       }
+
+      // 1. Compute actual rendered 2D cluster/icon boxes below z6.5 so city & region labels
+      // avoid real cluster seals and unclustered icons without being crowded out by hidden sites.
+      const softIconBoxes: Rect[] = [];
+      if (zoom < ZOOM_CLUSTER_MAX) {
+        const currentScenePoints = scenePointsRef.current;
+        const pointById = new globalThis.Map<string, ScenePoint>(
+          currentScenePoints.map((p) => [p.id, p]),
+        );
+        const clusterInputs = projected
+          .filter((s) => {
+            const sp = pointById.get(s.id);
+            return !sp || sp.temporalState !== "outside" || s.id === selGroupId;
+          })
+          .map((s) => {
+            const sp = pointById.get(s.id);
+            return {
+              id: s.id,
+              x: s.x,
+              y: s.y,
+              coordinates: s.coordinates,
+              isGreatSite: Boolean(sp?.isGreatSite) || sp?.temporalState === "exact",
+              periodBucket: sp?.periodBucket,
+            };
+          });
+        const clustered = clusterPoints2D(clusterInputs, zoom, selGroupId);
+        const halfIcon = symbolSizeForZoom(zoom) * 0.54;
+        for (const node of clustered) {
+          if (node.kind === "cluster") {
+            const r = Math.min(15.5, 10.5 + Math.sqrt(node.memberIds.length) * 1.5) + 4;
+            softIconBoxes.push({
+              left: node.x - r,
+              right: node.x + r,
+              top: node.y - r,
+              bottom: node.y + r,
+            });
+          } else {
+            softIconBoxes.push({
+              left: node.x - halfIcon,
+              right: node.x + halfIcon,
+              top: node.y - halfIcon,
+              bottom: node.y + halfIcon,
+            });
+          }
+        }
+      }
+
+      // 2. Place ancient cities FIRST (capital Pataliputra first) with co-located site exclusion
+      // and soft avoidance of rendered cluster circles so labels stay crisp and never collide.
+      const cityPoints = cities
+        .map((city) => {
+          const pt = map.project(city.coordinates);
+          return { city, x: pt.x, y: pt.y };
+        })
+        .filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+
+      const cityDotBoxes: Rect[] = cityPoints.map(({ city, x, y }) => {
+        const radius = city.tier === "capital" ? 12 : 10;
+        return {
+          left: x - radius,
+          right: x + radius,
+          top: y - radius,
+          bottom: y + radius,
+        };
+      });
+
+      const nextCities = layoutCityLabels(
+        cityPoints,
+        zoom,
+        safeBounds,
+        [...occludedRects, ...cityDotBoxes],
+        measureCity,
+        zoom >= ZOOM_CLUSTER_MAX ? { siteObstacles } : { softObstacles: softIconBoxes },
+      );
+
+      // 3. Pass all city dots + placed city label boxes as hard obstacles to monument labels
+      // so Gangdhar never lands on Ujjayini's dot and Shravasti never lands on Ayodhya's.
+      const cityObstacles: Rect[] = [
+        ...cityDotBoxes,
+        ...nextCities.map((item) => item.box),
+      ];
+
+      // 4. Place ancient regions only in All-eras overview (hidden when a reign empire wash is active)
+      // checking against city labels, cluster seals, and UI chrome so regions never stack on text.
+      const { regions: nextRegions, boxes: regionBoxes } =
+        activeReignIdRef.current === "all"
+          ? layoutRegions({
+              map,
+              zoom,
+              bearing: map.getBearing(),
+              safeBounds,
+              obstacles: [...occludedRects, ...cityObstacles, ...softIconBoxes],
+            })
+          : { regions: [], boxes: [] };
 
       const next = layoutSiteLabels({
         sites: projected,
@@ -1349,6 +1769,8 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         viewport,
         safeInsets,
         occludedRects,
+        cityObstacles,
+        greatSiteIds: greatSiteGroupIdsRef.current,
         measureLabel: measureSiteLabel,
       });
 
@@ -1372,26 +1794,62 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         return next;
       });
 
-      const { rivers: nextRivers, cities: nextCities } = layoutLandmarks({
-        measureCity,
+      setVisibleRegionLabels((prev) => {
+        if (
+          prev.length === nextRegions.length &&
+          prev.every(
+            (item, i) =>
+              item.name === nextRegions[i].name &&
+              item.coordinates[0] === nextRegions[i].coordinates[0] &&
+              item.coordinates[1] === nextRegions[i].coordinates[1],
+          )
+        ) {
+          return prev;
+        }
+        return nextRegions;
+      });
+
+      // 5. Place river labels in remaining open water/plain corridors.
+      const riverObstacles: Rect[] = [
+        ...occludedRects,
+        ...(zoom < ZOOM_CLUSTER_MAX ? softIconBoxes : siteObstacles.map((o) => o.box)),
+        ...cityObstacles,
+        ...regionBoxes,
+      ];
+      for (const item of next) {
+        const pt = map.project(item.coordinates);
+        if (!Number.isFinite(pt.x) || !Number.isFinite(pt.y)) continue;
+        const left = pt.x + item.offsetX - item.width / 2;
+        const top = pt.y + item.offsetY;
+        riverObstacles.push({
+          left: left - 5,
+          right: left + item.width + 5,
+          top: top - 4,
+          bottom: top + item.height + 4,
+        });
+      }
+
+      const nextRivers = layoutRivers({
         map,
         zoom,
-        pitch,
         bearing: map.getBearing(),
-        sites: projected,
-        selectedGroupId: selGroupId,
-        placedSiteLabels: next,
-        viewport,
-        safeInsets,
-        occludedRects,
+        safeBounds,
+        obstacles: riverObstacles,
       });
 
       setCityLabels((prev) =>
-        prev.length === nextCities.length && prev.every((item, i) => {
-          const next = nextCities[i];
-          return item.city === next.city && item.text === next.text &&
-            item.dx === next.dx && item.dy === next.dy;
-        }) ? prev : nextCities,
+        prev.length === nextCities.length &&
+        prev.every((item, i) => {
+          const nextItem = nextCities[i];
+          return (
+            item.city === nextItem.city &&
+            item.text === nextItem.text &&
+            item.dx === nextItem.dx &&
+            item.dy === nextItem.dy
+          );
+        })
+          ? prev
+          : nextCities,
       );
       setVisibleRiverLabels((prev) => {
         if (
@@ -1435,7 +1893,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   useEffect(() => {
     const raf = window.requestAnimationFrame(() => syncSiteLabels());
     return () => window.cancelAnimationFrame(raf);
-  }, [filteredSiteGroups, filtersOpen, selectedSceneGroupId, syncSiteLabels]);
+  }, [activeReignId, filteredSiteGroups, filtersOpen, selectedSceneGroupId, syncSiteLabels]);
 
   const handleSheetMetricsChange = useCallback(
     ({ heightCss, dragging, coversControls }: SheetMetrics) => {
@@ -1539,8 +1997,8 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         const cam = overviewResetCamera(window.innerWidth);
         map.fitBounds(cam.bounds, {
           padding: cam.padding,
-          pitch: OVERVIEW_PITCH,
-          bearing: OVERVIEW_BEARING,
+          pitch: cam.pitch,
+          bearing: cam.bearing,
           duration: cam.animate ? 2300 : 0,
           animate: cam.animate,
         });
@@ -1592,9 +2050,14 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
 
   const onSourceData = useCallback(
     (event: MapSourceDataEvent) => {
-      if (event.sourceId === SATELLITE_SOURCE && event.isSourceLoaded) {
-        setSatelliteReady(true);
-        event.target.triggerRepaint();
+      if (event.isSourceLoaded) {
+        if (event.sourceId === STARTUP_SOURCE) setLandLoaded(true);
+        else if (event.sourceId === RIVERS_SOURCE) setRiversLoaded(true);
+        else if (event.sourceId === RELIEF_DEM_SOURCE) setReliefLoaded(true);
+        else if (event.sourceId === SATELLITE_SOURCE) {
+          setSatelliteReady(true);
+          event.target.triggerRepaint();
+        }
       }
       if (
         revealedMapRef.current === event.target ||
@@ -1640,6 +2103,48 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       }
 
       const hitIds = sceneRef.current?.hits(event.point.x, event.point.y) ?? [];
+      const clusterMemberIds = hitIds.length > 0 ? parseClusterId(hitIds[0]) : null;
+
+      if (clusterMemberIds && clusterMemberIds.length > 0) {
+        const memberGroups = clusterMemberIds
+          .map((id) => filteredGroupByIdRef.current.get(id))
+          .filter((g): g is SiteGroup => Boolean(g));
+        setCursor(memberGroups.length > 0 ? "pointer" : "");
+        if (hoveredGroupIdRef.current !== null) {
+          hoveredGroupIdRef.current = null;
+          syncSiteLabels();
+        }
+        syncCanvasTooltip(null);
+        if (memberGroups.length > 0) {
+          const map = event.target;
+          const container = map.getContainer();
+          const vw = container.clientWidth || window.innerWidth;
+          const clampedX = Math.max(
+            HOVER_CARD_MARGIN + HOVER_CARD_WIDTH / 2,
+            Math.min(vw - HOVER_CARD_MARGIN - HOVER_CARD_WIDTH / 2, event.point.x),
+          );
+          const placeBelow = event.point.y < 190;
+          setHoverPreview((prev) =>
+            prev?.kind === "cluster" &&
+            prev.clusterId === hitIds[0] &&
+            Math.abs(prev.x - clampedX) < 1 &&
+            Math.abs(prev.y - event.point.y) < 1
+              ? prev
+              : {
+                  kind: "cluster",
+                  clusterId: hitIds[0],
+                  groups: memberGroups,
+                  x: clampedX,
+                  y: event.point.y,
+                  placeBelow,
+                },
+          );
+        } else {
+          setHoverPreview(null);
+        }
+        return;
+      }
+
       const hits = uniqueHitGroups(hitIds, filteredGroupByIdRef.current);
       setCursor(hits.length > 0 ? "pointer" : "");
 
@@ -1669,13 +2174,14 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           );
           const placeBelow = pt.y < 252;
           setHoverPreview((prev) =>
-            prev &&
+            prev?.kind === "site" &&
             prev.group.id === group.id &&
             prev.zoomedIn === zoomedIn &&
             Math.abs(prev.x - clampedX) < 1 &&
             Math.abs(prev.y - pt.y) < 1
               ? prev
               : {
+                  kind: "site",
                   group,
                   entry: primaryEntry,
                   photoSrc,
@@ -1732,6 +2238,50 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       if (!map) return;
 
       const hitIds = sceneRef.current?.hits(event.point.x, event.point.y) ?? [];
+      const clusterMemberIds = hitIds.length > 0 ? parseClusterId(hitIds[0]) : null;
+      if (clusterMemberIds && clusterMemberIds.length > 0) {
+        const memberGroups = clusterMemberIds
+          .map((id) => filteredGroupByIdRef.current.get(id))
+          .filter((g): g is SiteGroup => Boolean(g));
+        if (memberGroups.length > 0) {
+          let west = Infinity;
+          let east = -Infinity;
+          let south = Infinity;
+          let north = -Infinity;
+          for (const g of memberGroups) {
+            const [lng, lat] = g.coordinates;
+            if (lng < west) west = lng;
+            if (lng > east) east = lng;
+            if (lat < south) south = lat;
+            if (lat > north) north = lat;
+          }
+          const span = Math.max(east - west, north - south);
+          if (span < 0.08) {
+            map.easeTo({
+              center: [(west + east) / 2, (south + north) / 2],
+              zoom: Math.max(map.getZoom() + 2.2, 7.6),
+              pitch: map.getPitch(),
+              ...cameraMotionOptions(600),
+            });
+          } else {
+            map.fitBounds(
+              [
+                [west, south],
+                [east, north],
+              ],
+              {
+                padding: 96,
+                maxZoom: Math.max(map.getZoom() + 2.4, 7.8),
+                pitch: map.getPitch(),
+                ...cameraMotionOptions(600),
+              },
+            );
+          }
+          setLiveStatus(`Zoomed into ${memberGroups.length} grouped sites`);
+          return;
+        }
+      }
+
       const hits = uniqueHitGroups(hitIds, filteredGroupByIdRef.current);
       const { viewport, chooserInsets } = measureViewportLayout(map);
       const resolution = resolveMapClick(hits, map.getZoom(), MAX_ZOOM, viewport);
@@ -1818,6 +2368,24 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     [],
   );
 
+  const activeEmpireLabel = useMemo(() => {
+    if (activeReignId === "all") return null;
+    const empireFeatureId = activeReign.empireFeatureId;
+    const coords = empireFeatureId ? EMPIRE_LABEL_COORDS[empireFeatureId] : null;
+    return coords ? { coords, reign: activeReign } : null;
+  }, [activeReign, activeReignId]);
+
+  const activeNeighbourLabels = useMemo(() => {
+    if (activeReignId === "all") return [];
+    return activeReign.neighbourFeatureIds
+      .map((id) => NEIGHBOUR_LABELS_BY_ID.get(id))
+      .filter((item): item is NonNullable<typeof item> => Boolean(item));
+  }, [activeReign, activeReignId]);
+
+  const handleTimelineExpandedChange = useCallback(() => {
+    window.requestAnimationFrame(() => syncSiteLabels());
+  }, [syncSiteLabels]);
+
   const handleIntroPartStart = useCallback(() => {
     const map = mapRef.current?.getMap();
     if (!map) {
@@ -1829,8 +2397,8 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     const cam = overviewResetCamera(window.innerWidth);
     map.fitBounds(cam.bounds, {
       padding: cam.padding,
-      pitch: OVERVIEW_PITCH,
-      bearing: OVERVIEW_BEARING,
+      pitch: cam.pitch,
+      bearing: cam.bearing,
       duration: cam.animate ? 2300 : 0,
       animate: cam.animate,
     });
@@ -1886,6 +2454,55 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           style={{ width: "100%", height: "100%" }}
         >
           {waterbodyLabels}
+          {visibleRegionLabels.map((region) => (
+            <Marker
+              key={region.name}
+              longitude={region.coordinates[0]}
+              latitude={region.coordinates[1]}
+              anchor="center"
+              style={{ pointerEvents: "none", zIndex: 1 }}
+            >
+              <span
+                className={styles.regionLabel}
+                aria-hidden="true"
+                style={
+                  {
+                    "--region-rotate": `${region.rotate}deg`,
+                    "--min-zoom": region.minZoom,
+                    "--max-zoom": region.maxZoom,
+                  } as React.CSSProperties
+                }
+              >
+                {region.name}
+              </span>
+            </Marker>
+          ))}
+          {activeEmpireLabel ? (
+            <Marker
+              longitude={activeEmpireLabel.coords[0]}
+              latitude={activeEmpireLabel.coords[1]}
+              anchor="center"
+              style={{ pointerEvents: "none" }}
+            >
+              <span className={styles.empireMapLabel} aria-hidden="true">
+                <strong>Gupta Empire</strong>
+                <small>approximate extent · {activeEmpireLabel.reign.dateRange}</small>
+              </span>
+            </Marker>
+          ) : null}
+          {activeNeighbourLabels.map((neighbour) => (
+            <Marker
+              key={neighbour.id}
+              longitude={neighbour.coordinates[0]}
+              latitude={neighbour.coordinates[1]}
+              anchor="center"
+              style={{ pointerEvents: "none" }}
+            >
+              <span className={styles.neighbourMapLabel} aria-hidden="true">
+                {neighbour.name}
+              </span>
+            </Marker>
+          ))}
           {visibleRiverLabels.map((river) => (
             <Marker
               key={river.name}
@@ -1920,9 +2537,17 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
                 anchor="center"
                 style={{ pointerEvents: "none" }}
               >
-                <span className={styles.cityPoint} aria-hidden="true">
+                <span
+                  className={styles.cityPoint}
+                  data-tier={city.tier}
+                  aria-hidden="true"
+                >
                   {label && (
-                    <span className={styles.cityLabel} style={{ left: label.dx, top: label.dy }}>
+                    <span
+                      className={styles.cityLabel}
+                      data-tier={city.tier}
+                      style={{ left: label.dx, top: label.dy }}
+                    >
                       {city.name}
                       {label.text !== city.name && <small> ({city.modern})</small>}
                     </span>
@@ -1954,25 +2579,36 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         <div className={styles.paperGrain} aria-hidden="true" />
       </div>
 
-      {/* Collapsible site-family and period filter drawer anchored beneath the title cartouche */}
+      {/* Instant atlas search + collapsible site-family and period filter drawer */}
       <nav
         ref={filterWrapRef}
         className={styles.filterStripWrap}
-        aria-label="Filter sites"
+        aria-label="Search and filter sites"
         inert={selected !== null}
       >
-        <ExploreSites
-          open={filtersOpen}
-          onOpenChange={handleFiltersOpenChange}
-          triggerRef={filterTriggerRef}
-          selected={selectedFamilies}
-          onToggle={toggleFamilyFilter}
-          period={periodFilter}
-          onPeriodToggle={togglePeriodFilter}
-          total={sites.length}
-          count={filteredSites.length}
-          onReset={clearFilters}
-        />
+        <div className={styles.topControlsRow}>
+          <SiteSearch
+            sites={sites}
+            cities={cities}
+            onSelectSite={handleSearchSelectSite}
+            onSelectCity={handleSearchSelectCity}
+            disabled={selected !== null}
+          />
+          <ExploreSites
+            open={filtersOpen}
+            onOpenChange={handleFiltersOpenChange}
+            triggerRef={filterTriggerRef}
+            selected={selectedFamilies}
+            onToggle={toggleFamilyFilter}
+            period={periodFilter}
+            onPeriodToggle={togglePeriodFilter}
+            familyCounts={familyCounts}
+            periodCounts={periodCounts}
+            total={sites.length}
+            count={filteredSites.length}
+            onReset={clearFilters}
+          />
+        </div>
       </nav>
 
       <MapControls
@@ -1980,9 +2616,21 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         onZoomOut={() => mapRef.current?.zoomOut(cameraMotionOptions(300))}
         onReset={showWholeRegion}
         scaleLabelRef={scaleLabelRef}
+        scaleBarRef={scaleBarRef}
       />
 
       <Compass onReset={resetNorth} />
+
+      <ReignTimeline
+        reigns={REIGNS}
+        activeReignId={activeReignId}
+        onSelectReign={handleSelectReign}
+        onExpandedChange={handleTimelineExpandedChange}
+        siteDates={siteDatesList}
+        exactCount={timelineCounts.exactCount}
+        rangeCount={timelineCounts.rangeCount}
+        disabled={selected !== null}
+      />
 
       <div
         ref={bottomBarRef}
@@ -1991,7 +2639,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       >
         <button
           type="button"
-          className={styles.randomButton}
+          className={styles.labeledBarButton}
           disabled={filteredSiteGroups.length === 0}
           onClick={openRandomSite}
           aria-label="Visit a random site"
@@ -2000,8 +2648,8 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           <svg
             className={styles.randomDice}
             viewBox="0 0 20 20"
-            width="18"
-            height="18"
+            width="16"
+            height="16"
             aria-hidden="true"
           >
             <rect
@@ -2020,38 +2668,32 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
             <circle cx="6.25" cy="13.75" r="1.25" fill="currentColor" />
             <circle cx="13.75" cy="13.75" r="1.25" fill="currentColor" />
           </svg>
+          <span className={styles.barButtonText}>Random</span>
         </button>
 
         <button
           type="button"
-          className={styles.creditsButton}
+          className={styles.labeledBarButton}
+          data-active={isTilted ? "true" : undefined}
           aria-pressed={isTilted}
-          aria-label={isTilted ? "Reset map to overhead view" : "Tilt map to 3D view"}
-          data-tooltip={isTilted ? "Reset to overhead view" : "Tilt to 3D view"}
+          aria-label={isTilted ? "Switch to flat overhead view" : "Tilt map to 3D view"}
+          data-tooltip={isTilted ? "Switch to flat overhead view" : "Tilt to 3D view"}
           onClick={toggleTilt}
-          style={
-            isTilted
-              ? {
-                  borderColor: "var(--geru)",
-                  color: "var(--geru)",
-                  background: "color-mix(in srgb, var(--geru) 8%, var(--paper))",
-                }
-              : undefined
-          }
         >
           {isTilted ? (
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <rect x="4.5" y="4.5" width="15" height="15" rx="1.5" />
               <path d="M12 4.5v3M12 16.5v3M4.5 12h3M16.5 12h3" />
               <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
             </svg>
           ) : (
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M5.5 11.5L2.5 18.5h19l-3-7h-13Z" />
               <path d="M12 4.5l3.2 4.5H8.8L12 4.5Z" />
               <path d="M12 9v5.5" />
             </svg>
           )}
+          <span className={styles.barButtonText}>{isTilted ? "Flat" : "3D"}</span>
         </button>
 
         <AmbientMusic
@@ -2081,55 +2723,107 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         <span ref={labelMeasureRef} className={styles.siteLabel} />
       </div>
 
-      {/* Rich stationary photo preview card when hovering an unambiguous monument on desktop. */}
+      {/* Warm parchment preview card when hovering a monument or overview cluster on desktop. */}
       {hoverPreview && selected === null && siteChooser === null ? (
-        <div
-          className={styles.hoverCard}
-          data-placement={hoverPreview.placeBelow ? "below" : "above"}
-          data-zoomed={hoverPreview.zoomedIn || undefined}
-          style={{
-            left: `${Math.round(hoverPreview.x)}px`,
-            top: `${Math.round(hoverPreview.y)}px`,
-          }}
-          aria-hidden="true"
-        >
-          <div className={styles.hoverCardMedia}>
-            {hoverPreview.photoSrc ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={hoverPreview.photoSrc}
-                alt=""
-                className={styles.hoverCardImg}
-              />
-            ) : (
-              <div className={styles.hoverCardFallback}>
-                <MotifCanvas motif={resolveMotif(hoverPreview.entry)} size={64} />
-              </div>
-            )}
-            {hoverPreview.group.entryIds.length > 1 ? (
-              <span className={styles.hoverCardCount}>
-                {hoverPreview.group.entryIds.length} monuments
-              </span>
-            ) : null}
-          </div>
-          <div className={styles.hoverCardBody}>
-            <p className={styles.hoverCardTitle}>{hoverPreview.group.label}</p>
-            <p className={styles.hoverCardDating}>{hoverPreview.entry.dating}</p>
-            <p className={styles.hoverCardAction}>
-              {hoverPreview.zoomedIn ? "Click to view photos" : "Click to zoom in"}
-              <svg viewBox="0 0 14 14" width="12" height="12" aria-hidden="true">
-                <path
-                  d="M3 7h8M7.5 3.5 11 7l-3.5 3.5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+        hoverPreview.kind === "site" ? (
+          <div
+            className={styles.hoverCard}
+            data-period={hoverPreview.group.periodBucket}
+            data-placement={hoverPreview.placeBelow ? "below" : "above"}
+            data-zoomed={hoverPreview.zoomedIn || undefined}
+            style={{
+              left: `${Math.round(hoverPreview.x)}px`,
+              top: `${Math.round(hoverPreview.y)}px`,
+            }}
+            aria-hidden="true"
+          >
+            <div className={styles.hoverCardMedia}>
+              {hoverPreview.photoSrc ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={hoverPreview.photoSrc}
+                  alt=""
+                  className={styles.hoverCardImg}
                 />
-              </svg>
-            </p>
+              ) : (
+                <div className={styles.hoverCardFallback}>
+                  <MotifCanvas motif={resolveMotif(hoverPreview.entry)} size={64} />
+                </div>
+              )}
+              <span
+                className={styles.hoverCardEraBadge}
+                data-period={hoverPreview.group.periodBucket}
+              >
+                {hoverPreview.group.periodBucket === "gupta"
+                  ? "Imperial Gupta"
+                  : hoverPreview.group.periodBucket === "regional"
+                    ? "Regional"
+                    : "Later"}
+              </span>
+              {hoverPreview.group.entryIds.length > 1 ? (
+                <span className={styles.hoverCardCount}>
+                  {hoverPreview.group.entryIds.length} monuments
+                </span>
+              ) : null}
+            </div>
+            <div className={styles.hoverCardBody}>
+              <p className={styles.hoverCardTitle}>{hoverPreview.group.label}</p>
+              <p className={styles.hoverCardDating}>{hoverPreview.entry.dating}</p>
+              <p className={styles.hoverCardAction}>
+                {hoverPreview.zoomedIn ? "Click to open monument" : "Click to zoom in"}
+                <svg viewBox="0 0 14 14" width="12" height="12" aria-hidden="true">
+                  <path
+                    d="M3 7h8M7.5 3.5 11 7l-3.5 3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </p>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div
+            className={`${styles.hoverCard} ${styles.hoverCardCluster}`}
+            data-placement={hoverPreview.placeBelow ? "below" : "above"}
+            style={{
+              left: `${Math.round(hoverPreview.x)}px`,
+              top: `${Math.round(hoverPreview.y)}px`,
+            }}
+            aria-hidden="true"
+          >
+            <div className={styles.hoverCardBody}>
+              <p className={styles.hoverCardClusterKicker}>
+                {hoverPreview.groups.length} grouped sites
+              </p>
+              <ul className={styles.hoverCardClusterList}>
+                {hoverPreview.groups.slice(0, 4).map((group) => (
+                  <li key={group.id}>{group.label}</li>
+                ))}
+                {hoverPreview.groups.length > 4 ? (
+                  <li className={styles.hoverCardClusterMore}>
+                    +{hoverPreview.groups.length - 4} more sites
+                  </li>
+                ) : null}
+              </ul>
+              <p className={styles.hoverCardAction}>
+                Click to zoom &amp; expand
+                <svg viewBox="0 0 14 14" width="12" height="12" aria-hidden="true">
+                  <path
+                    d="M3 7h8M7.5 3.5 11 7l-3.5 3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </p>
+            </div>
+          </div>
+        )
       ) : null}
 
       <PlacePanel
@@ -2166,6 +2860,8 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         <CloudIntro
           mapReady={mapReady && satelliteReady}
           skip={skipIntro}
+          progress={loadProgress}
+          statusLabel={loadStageLabel}
           onPartStart={handleIntroPartStart}
           onComplete={() => setIntroDone(true)}
         />

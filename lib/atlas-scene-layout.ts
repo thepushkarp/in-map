@@ -6,6 +6,12 @@ export const ZOOM_3D_PRELOAD = 7.4;
 /** Shared zoom threshold for the direct 2D-to-3D switch (2D strictly below z8, 3D at z8+). */
 export const ZOOM_3D_SWITCH = 8;
 
+/** Zoom below which dense ordinary sites cluster into 2D overview medallions. */
+export const ZOOM_CLUSTER_MAX = 6.5;
+
+/** Prefix for synthetic cluster IDs (`cluster:<id1>,<id2>,...`). */
+export const CLUSTER_ID_PREFIX = "cluster:";
+
 export type SceneRenderMode = "2d" | "3d";
 
 /**
@@ -349,4 +355,172 @@ export function projectWorldPointToCssPx(
     x: (ndcX * 0.5 + 0.5) * viewportWidth,
     y: (0.5 - ndcY * 0.5) * viewportHeight,
   };
+}
+
+export type PeriodBucket = "gupta" | "regional" | "later";
+
+export type ClusterInputPoint = {
+  id: string;
+  x: number;
+  y: number;
+  coordinates: [number, number];
+  isGreatSite?: boolean;
+  periodBucket?: PeriodBucket;
+};
+
+export type ClusterCounts = {
+  gupta: number;
+  regional: number;
+  later: number;
+};
+
+export type SiteNode2D = {
+  kind: "site";
+  id: string;
+  x: number;
+  y: number;
+  coordinates: [number, number];
+  isGreatSite?: boolean;
+  periodBucket?: PeriodBucket;
+};
+
+export type ClusterNode2D = {
+  kind: "cluster";
+  id: string;
+  x: number;
+  y: number;
+  coordinates: [number, number];
+  memberIds: string[];
+  counts: ClusterCounts;
+};
+
+export type ClusterResult2D = SiteNode2D | ClusterNode2D;
+
+/**
+ * Parses a synthetic cluster ID (`cluster:<id1>,<id2>,...`) back into its sorted member IDs,
+ * or returns null for non-cluster IDs.
+ */
+export function parseClusterId(id: string): string[] | null {
+  if (!id.startsWith(CLUSTER_ID_PREFIX)) return null;
+  const body = id.slice(CLUSTER_ID_PREFIX.length);
+  if (!body) return null;
+  const memberIds = body.split(",").filter((part) => part.length > 0);
+  return memberIds.length > 0 ? memberIds : null;
+}
+
+function toSiteNode(point: ClusterInputPoint): SiteNode2D {
+  return {
+    kind: "site",
+    id: point.id,
+    x: point.x,
+    y: point.y,
+    coordinates: point.coordinates,
+    isGreatSite: point.isGreatSite,
+    periodBucket: point.periodBucket,
+  };
+}
+
+/**
+ * Greedily clusters dense ordinary 2D sites below `ZOOM_CLUSTER_MAX` (z6.5) while keeping
+ * great sites, the currently selected site, and singletons unclustered as individual sites.
+ * At z6.5+, every point is returned unclustered.
+ */
+export function clusterPoints2D(
+  points: readonly ClusterInputPoint[],
+  zoom: number,
+  selectedId?: string | null,
+): ClusterResult2D[] {
+  if (points.length === 0) return [];
+  if (zoom >= ZOOM_CLUSTER_MAX) {
+    return points.map(toSiteNode);
+  }
+
+  const radius = zoom <= 4.5 ? 26 : Math.max(15, 26 - ((zoom - 4.5) / 2) * 11);
+  const radiusSq = radius * radius;
+
+  const pinned: SiteNode2D[] = [];
+  const clusterable: ClusterInputPoint[] = [];
+
+  for (const point of points) {
+    if (
+      point.isGreatSite === true ||
+      (selectedId != null && point.id === selectedId) ||
+      !Number.isFinite(point.x) ||
+      !Number.isFinite(point.y)
+    ) {
+      pinned.push(toSiteNode(point));
+    } else {
+      clusterable.push(point);
+    }
+  }
+
+  clusterable.sort((a, b) => {
+    if (a.y !== b.y) return a.y - b.y;
+    if (a.x !== b.x) return a.x - b.x;
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  });
+
+  const used = new Uint8Array(clusterable.length);
+  const results: ClusterResult2D[] = [];
+
+  for (let i = 0; i < clusterable.length; i++) {
+    if (used[i]) continue;
+    used[i] = 1;
+
+    const seed = clusterable[i];
+    const members: ClusterInputPoint[] = [seed];
+
+    for (let j = i + 1; j < clusterable.length; j++) {
+      if (used[j]) continue;
+      const candidate = clusterable[j];
+      const dy = candidate.y - seed.y;
+      if (dy > radius) break;
+      const dx = candidate.x - seed.x;
+      if (dx * dx + dy * dy <= radiusSq) {
+        used[j] = 1;
+        members.push(candidate);
+      }
+    }
+
+    if (members.length === 1) {
+      results.push(toSiteNode(seed));
+      continue;
+    }
+
+    const memberIds = members
+      .map((m) => m.id)
+      .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+
+    let sumX = 0;
+    let sumY = 0;
+    let sumLng = 0;
+    let sumLat = 0;
+    const counts: ClusterCounts = { gupta: 0, regional: 0, later: 0 };
+
+    for (const member of members) {
+      sumX += member.x;
+      sumY += member.y;
+      sumLng += member.coordinates[0];
+      sumLat += member.coordinates[1];
+      const bucket: PeriodBucket = member.periodBucket ?? "gupta";
+      counts[bucket] += 1;
+    }
+
+    const n = members.length;
+    results.push({
+      kind: "cluster",
+      id: `${CLUSTER_ID_PREFIX}${memberIds.join(",")}`,
+      x: sumX / n,
+      y: sumY / n,
+      coordinates: [sumLng / n, sumLat / n],
+      memberIds,
+      counts,
+    });
+  }
+
+  for (const node of pinned) {
+    results.push(node);
+  }
+
+  return results;
 }

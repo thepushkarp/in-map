@@ -3,6 +3,15 @@ import type { MotifId } from "./motifs";
 import { buildMound } from "./miniatures/archaeology";
 import { buildMonastery, buildShrine } from "./miniatures/architecture";
 import { buildCaveMiniature } from "./miniatures/cave";
+import {
+  buildAjanta,
+  buildAllahabadPillar,
+  buildEran,
+  buildMahabodhi,
+  buildNachna,
+  buildNalanda,
+  buildUdayagiri,
+} from "./miniatures/great-sites";
 import { buildSlab } from "./miniatures/inscriptions";
 import { buildBhitargaon, buildDeogarh } from "./miniatures/landmarks";
 import { buildDhamekh, buildMehrauli, buildPillar } from "./miniatures/relics";
@@ -18,10 +27,17 @@ const MINIATURE_BUILDERS: Readonly<Record<MotifId, () => THREE.Group>> = {
   slab: buildSlab,
   mound: buildMound,
   sanchi: buildSanchiMiniature,
+  udayagiri: buildUdayagiri,
+  nachna: buildNachna,
   bhitargaon: buildBhitargaon,
   deogarh: buildDeogarh,
+  nalanda: buildNalanda,
+  mahabodhi: buildMahabodhi,
+  eran: buildEran,
   mehrauli: buildMehrauli,
   dhamekh: buildDhamekh,
+  ajanta: buildAjanta,
+  allahabad_pillar: buildAllahabadPillar,
 };
 
 /**

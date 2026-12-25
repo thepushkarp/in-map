@@ -1,16 +1,34 @@
 import { expect, spyOn, test } from "bun:test";
-import type { HillshadeLayerSpecification, RasterDEMSourceSpecification } from "maplibre-gl";
+import type { FeatureCollection, MultiPolygon, Polygon } from "geojson";
+import type {
+  ColorReliefLayerSpecification,
+  FillLayerSpecification,
+  GeoJSONSourceSpecification,
+  HillshadeLayerSpecification,
+  LineLayerSpecification,
+  RasterDEMSourceSpecification,
+} from "maplibre-gl";
 import {
+  COLOR_RELIEF_LAYER,
+  EMPIRE_EDGE_BLUR_LAYER,
+  EMPIRE_EDGE_DASH_LAYER,
+  EMPIRE_FILL_LAYER,
+  EMPIRES_SOURCE,
   HILLSHADE_DETAIL_LAYER,
   HILLSHADE_LAYER,
+  HILLSHADE_MID_LAYER,
   RELIEF_DETAIL_DEM_SOURCE,
+  RELIEF_MID_DEM_SOURCE,
   SATELLITE_LAYER,
   SATELLITE_SOURCE,
+  TERRAIN_SOURCE,
   buildMapStyle,
   computeImageryBlend,
+  detailHillshadeExaggerationExpression,
+  midHillshadeExaggerationExpression,
   satelliteOpacityExpression,
 } from "../lib/map-style";
-import { TERRAIN_PATH, terrainTiles } from "../lib/terrain";
+import { TERRAIN_BOUNDS, TERRAIN_MAX_ZOOM, TERRAIN_PATH, terrainTiles } from "../lib/terrain";
 import {
   SANCHI_DETAIL_CENTER,
   TERRAIN_DETAIL_BOUNDS,
@@ -19,21 +37,31 @@ import {
   TERRAIN_DETAIL_TILE_SET,
   TERRAIN_DETAIL_ZOOM,
   TERRAIN_EMPTY_TILE_URL,
+  TERRAIN_MID_BOUNDS,
+  TERRAIN_MID_COVERAGE_BOUNDS,
+  TERRAIN_MID_MAX_ZOOM,
+  TERRAIN_MID_MIN_ZOOM,
+  TERRAIN_MID_TILE_KEYS,
+  TERRAIN_MID_TILE_SET,
   computeDetailTileKeys,
+  computeMidTileKeys,
   parseDetailTileKey,
   terrainDetailTiles,
+  terrainMidTiles,
   transformTerrainRequest,
 } from "../lib/terrain-detail";
 import { fetchTerrainTile, validateTerrainPng } from "../scripts/fetch-terrain";
 
-test("the committed snapshot contains every required terrain tile", async () => {
+test("the committed snapshot contains every required terrain tile listed in manifests", async () => {
   const baseTiles = terrainTiles();
+  const midTiles = terrainMidTiles();
   const detailTiles = terrainDetailTiles();
   expect(baseTiles.length).toBe(502);
   expect(detailTiles.length).toBeGreaterThanOrEqual(9);
+  expect(TERRAIN_MID_TILE_SET.size).toBe(TERRAIN_MID_TILE_KEYS.length);
   expect(TERRAIN_DETAIL_TILE_SET.size).toBe(TERRAIN_DETAIL_TILE_KEYS.length);
 
-  const tiles = [...baseTiles, ...detailTiles];
+  const tiles = [...baseTiles, ...midTiles, ...detailTiles];
   expect(new Set(tiles.map(({ z, x, y }) => `${z}/${x}/${y}`)).size).toBe(tiles.length);
   for (const { z, x, y } of tiles) {
     expect(x).toBeGreaterThanOrEqual(0);
@@ -43,6 +71,38 @@ test("the committed snapshot contains every required terrain tile", async () => 
     const path = `${import.meta.dir}/../public${TERRAIN_PATH}/${z}/${x}/${y}.png`;
     validateTerrainPng(new Uint8Array(await Bun.file(path).arrayBuffer()), path);
   }
+});
+
+test("computeMidTileKeys covers z7 subcontinent and land-buffered z8 REGION_BOUNDS", async () => {
+  const landGeo = (await Bun.file(
+    `${import.meta.dir}/../public/geo/land.geojson`,
+  ).json()) as FeatureCollection<Polygon | MultiPolygon>;
+  const keys = computeMidTileKeys(landGeo);
+  expect(new Set(keys).size).toBe(keys.length);
+
+  const z7Keys = keys.filter((k) => k.startsWith(`${TERRAIN_MID_MIN_ZOOM}/`));
+  const z8Keys = keys.filter((k) => k.startsWith(`${TERRAIN_MID_MAX_ZOOM}/`));
+  expect(z7Keys.length).toBe(240);
+  expect(z8Keys.length).toBeGreaterThan(400);
+  expect(z8Keys.length).toBeLessThan(520);
+
+  // Keys must be strictly sorted by (z, x, y).
+  for (let i = 1; i < keys.length; i++) {
+    const prev = parseDetailTileKey(keys[i - 1]);
+    const curr = parseDetailTileKey(keys[i]);
+    expect(
+      prev.z < curr.z ||
+        (prev.z === curr.z && (prev.x < curr.x || (prev.x === curr.x && prev.y < curr.y))),
+    ).toBe(true);
+  }
+
+  // Open Arabian Sea tile far from coast (z8) is skipped, while mainland India & Sri Lanka are included.
+  expect(keys).not.toContain("8/174/123");
+  expect(keys).toContain("8/183/110"); // Central India (Sanchi)
+  expect(keys).toContain("8/185/121"); // Sri Lanka
+
+  expect(TERRAIN_MID_BOUNDS).toEqual([64, 5, 98, 37]);
+  expect(TERRAIN_MID_COVERAGE_BOUNDS.length).toBe(4);
 });
 
 test("computeDetailTileKeys covers ±0.25deg per site, retains Sanchi 3x3, deduplicates, and sorts", () => {
@@ -80,9 +140,10 @@ test("computeDetailTileKeys covers ±0.25deg per site, retains Sanchi 3x3, dedup
   }
 });
 
-test("transformTerrainRequest rewrites missing z10 gaps to an empty no-data URI and leaves covered tiles & other zooms untouched", () => {
+test("transformTerrainRequest rewrites missing z7/z8/z10 gaps to empty URI and leaves covered tiles & z0-z6 untouched", () => {
   expect(TERRAIN_EMPTY_TILE_URL).toBe("data:application/octet-stream;base64,");
 
+  // Covered z10 tile passes through unchanged.
   const coveredKey = TERRAIN_DETAIL_TILE_KEYS[0];
   expect(coveredKey).toBeDefined();
   const coveredRel = `${TERRAIN_PATH}/${coveredKey}.png`;
@@ -90,16 +151,23 @@ test("transformTerrainRequest rewrites missing z10 gaps to an empty no-data URI 
   expect(transformTerrainRequest(coveredRel)).toEqual({ url: coveredRel });
   expect(transformTerrainRequest(coveredAbs)).toEqual({ url: coveredAbs });
 
-  // Missing gap tile at z10 (not in coverage manifest) rewrites to an empty no-data URI
-  // so MapLibre marks the tile loaded without a DEM (no network call and no 0m backfill seam).
-  const gapKey = `${TERRAIN_DETAIL_ZOOM}/700/490`;
-  expect(TERRAIN_DETAIL_TILE_SET.has(gapKey)).toBe(false);
-  expect(transformTerrainRequest(`${TERRAIN_PATH}/${gapKey}.png`)).toEqual({
-    url: "data:application/octet-stream;base64,",
-  });
-  expect(transformTerrainRequest(`https://atlas.example${TERRAIN_PATH}/${gapKey}.png`)).toEqual({
-    url: "data:application/octet-stream;base64,",
-  });
+  // Covered z7/z8 tile (when manifest is populated) passes through unchanged.
+  if (TERRAIN_MID_TILE_KEYS.length > 0) {
+    const midCoveredRel = `${TERRAIN_PATH}/${TERRAIN_MID_TILE_KEYS[0]}.png`;
+    expect(transformTerrainRequest(midCoveredRel)).toEqual({ url: midCoveredRel });
+  }
+
+  // Missing gap tiles at z7, z8, and z10 rewrite to the empty no-data URI.
+  for (const gapKey of [`${TERRAIN_MID_MIN_ZOOM}/1/1`, `${TERRAIN_MID_MAX_ZOOM}/174/123`, `${TERRAIN_DETAIL_ZOOM}/700/490`]) {
+    expect(TERRAIN_MID_TILE_SET.has(gapKey)).toBe(false);
+    expect(TERRAIN_DETAIL_TILE_SET.has(gapKey)).toBe(false);
+    expect(transformTerrainRequest(`${TERRAIN_PATH}/${gapKey}.png`)).toEqual({
+      url: "data:application/octet-stream;base64,",
+    });
+    expect(transformTerrainRequest(`https://atlas.example${TERRAIN_PATH}/${gapKey}.png`)).toEqual({
+      url: "data:application/octet-stream;base64,",
+    });
+  }
 
   // Base z0–z6 terrain tiles, the empty data URI itself, and non-terrain URLs pass through unchanged.
   const z6Url = `${TERRAIN_PATH}/6/45/27.png`;
@@ -140,8 +208,27 @@ test("detail bounds tightly enclose the covered z10 tile envelope", () => {
   }
 });
 
-test("supplemental detail hillshade source and layer are bounded, ordered, and tuned", () => {
+test("multi-zoom relief sources, hillshade crossfades, color-relief fade, and 3D terrain mesh stay cleanly tuned", () => {
   const style = buildMapStyle();
+
+  // 3D terrain mesh source remains on complete z0–z6 TERRAIN_BOUNDS so it never hits empty tiles.
+  const terrainSource = style.sources[TERRAIN_SOURCE] as RasterDEMSourceSpecification;
+  expect(terrainSource.maxzoom).toBe(TERRAIN_MAX_ZOOM);
+  expect(terrainSource.minzoom).toBeUndefined();
+  expect(terrainSource.bounds).toEqual(TERRAIN_BOUNDS);
+
+  // Mid-zoom z7–z8 DEM source
+  const midSource = style.sources[RELIEF_MID_DEM_SOURCE] as RasterDEMSourceSpecification;
+  expect(midSource).toBeDefined();
+  expect(midSource.type).toBe("raster-dem");
+  expect(midSource.encoding).toBe("terrarium");
+  expect(midSource.tileSize).toBe(256);
+  expect(midSource.minzoom).toBe(7);
+  expect(midSource.maxzoom).toBe(8);
+  expect(midSource.tiles).toEqual([`${TERRAIN_PATH}/{z}/{x}/{y}.png`]);
+  expect(midSource.bounds).toEqual(TERRAIN_MID_BOUNDS);
+
+  // Detail z10 DEM source
   const detailSource = style.sources[RELIEF_DETAIL_DEM_SOURCE] as RasterDEMSourceSpecification;
   expect(detailSource).toBeDefined();
   expect(detailSource.type).toBe("raster-dem");
@@ -153,28 +240,135 @@ test("supplemental detail hillshade source and layer are bounded, ordered, and t
   expect(detailSource.bounds).toEqual(TERRAIN_DETAIL_BOUNDS);
 
   const layerIds = style.layers.map((layer) => layer.id);
+  const colorReliefIndex = layerIds.indexOf(COLOR_RELIEF_LAYER);
   const baseHillshadeIndex = layerIds.indexOf(HILLSHADE_LAYER);
+  const satelliteIndex = layerIds.indexOf(SATELLITE_LAYER);
+  const midHillshadeIndex = layerIds.indexOf(HILLSHADE_MID_LAYER);
   const detailHillshadeIndex = layerIds.indexOf(HILLSHADE_DETAIL_LAYER);
   const oceanIndex = layerIds.indexOf("ocean");
   const riversIndex = layerIds.indexOf("rivers");
-  expect(baseHillshadeIndex).toBeGreaterThan(-1);
-  expect(detailHillshadeIndex).toBeGreaterThan(baseHillshadeIndex);
+
+  expect(colorReliefIndex).toBeGreaterThan(-1);
+  expect(baseHillshadeIndex).toBeGreaterThan(colorReliefIndex);
+  expect(satelliteIndex).toBeGreaterThan(baseHillshadeIndex);
+  expect(midHillshadeIndex).toBeGreaterThan(satelliteIndex);
+  expect(detailHillshadeIndex).toBeGreaterThan(midHillshadeIndex);
   expect(detailHillshadeIndex).toBeLessThan(oceanIndex);
   expect(detailHillshadeIndex).toBeLessThan(riversIndex);
+
+  const colorReliefLayer = style.layers[colorReliefIndex] as ColorReliefLayerSpecification;
+  expect(colorReliefLayer.paint?.["color-relief-opacity"]).toEqual([
+    "interpolate",
+    ["linear"],
+    ["zoom"],
+    3, 0.94,
+    6.5, 0.72,
+    8.5, 0.35,
+    10.5, 0.14,
+  ]);
+
+  const baseLayer = style.layers[baseHillshadeIndex] as HillshadeLayerSpecification;
+  expect(baseLayer.paint?.["hillshade-exaggeration"]).toEqual([
+    "interpolate",
+    ["linear"],
+    ["zoom"],
+    3, 0.62,
+    5.5, 0.72,
+    6.2, 0.64,
+    7.4, 0,
+  ]);
+
+  const midLayer = style.layers[midHillshadeIndex] as HillshadeLayerSpecification;
+  expect(midLayer.type).toBe("hillshade");
+  expect(midLayer.source).toBe(RELIEF_MID_DEM_SOURCE);
+  expect(midLayer.minzoom).toBe(6.2);
+  expect(midLayer.paint?.["hillshade-exaggeration"]).toEqual([
+    "interpolate",
+    ["linear"],
+    ["zoom"],
+    6.2, 0,
+    7.2, 0.52,
+    8.8, 0.44,
+    10.0, 0.14,
+  ]);
 
   const detailLayer = style.layers[detailHillshadeIndex] as HillshadeLayerSpecification;
   expect(detailLayer.type).toBe("hillshade");
   expect(detailLayer.source).toBe(RELIEF_DETAIL_DEM_SOURCE);
-  expect(detailLayer.minzoom).toBe(9);
+  expect(detailLayer.minzoom).toBe(8.5);
   expect(detailLayer.paint?.["hillshade-exaggeration"]).toEqual([
     "interpolate",
     ["linear"],
     ["zoom"],
-    9, 0,
-    9.8, 0.48,
+    8.5, 0,
+    9.5, 0.48,
     11, 0.68,
     12.5, 0.73,
   ]);
+
+  expect(midHillshadeExaggerationExpression()).toEqual([
+    "interpolate",
+    ["linear"],
+    ["zoom"],
+    6.2, 0,
+    7.2, 0.28,
+    8.8, 0.24,
+    10.0, 0.08,
+  ]);
+  expect(detailHillshadeExaggerationExpression()).toEqual([
+    "interpolate",
+    ["linear"],
+    ["zoom"],
+    8.5, 0,
+    9.4, 0.24,
+    11, 0.3,
+    12.5, 0.32,
+  ]);
+});
+
+test("empire colour wash source and layers sit strictly after detail hillshade and before ocean & rivers", () => {
+  const style = buildMapStyle();
+  const empiresSource = style.sources[EMPIRES_SOURCE] as GeoJSONSourceSpecification;
+  expect(empiresSource).toEqual({ type: "geojson", data: "/geo/empires.geojson" });
+
+  const ids = style.layers.map((layer) => layer.id);
+  const detailIdx = ids.indexOf(HILLSHADE_DETAIL_LAYER);
+  const fillIdx = ids.indexOf(EMPIRE_FILL_LAYER);
+  const blurIdx = ids.indexOf(EMPIRE_EDGE_BLUR_LAYER);
+  const dashIdx = ids.indexOf(EMPIRE_EDGE_DASH_LAYER);
+  const oceanIdx = ids.indexOf("ocean");
+  const riversIdx = ids.indexOf("rivers");
+
+  expect(fillIdx).toBeGreaterThan(detailIdx);
+  expect(blurIdx).toBeGreaterThan(fillIdx);
+  expect(dashIdx).toBeGreaterThan(blurIdx);
+  expect(dashIdx).toBeLessThan(oceanIdx);
+  expect(oceanIdx).toBeLessThan(riversIdx);
+
+  const fillLayer = style.layers[fillIdx] as FillLayerSpecification;
+  expect(fillLayer.type).toBe("fill");
+  expect(fillLayer.source).toBe(EMPIRES_SOURCE);
+  expect(fillLayer.filter).toEqual(["==", ["get", "id"], "__none__"]);
+  expect(fillLayer.paint?.["fill-color"]).toEqual(["get", "fillColor"]);
+  expect(fillLayer.paint?.["fill-opacity"]).toEqual([
+    "case",
+    ["==", ["get", "kind"], "empire"],
+    0.25,
+    0.17,
+  ]);
+
+  const blurLayer = style.layers[blurIdx] as LineLayerSpecification;
+  expect(blurLayer.type).toBe("line");
+  expect(blurLayer.source).toBe(EMPIRES_SOURCE);
+  expect(blurLayer.filter).toEqual(["==", ["get", "id"], "__none__"]);
+  expect(blurLayer.paint?.["line-opacity"]).toBe(0.44);
+
+  const dashLayer = style.layers[dashIdx] as LineLayerSpecification;
+  expect(dashLayer.type).toBe("line");
+  expect(dashLayer.source).toBe(EMPIRES_SOURCE);
+  expect(dashLayer.filter).toEqual(["==", ["get", "id"], "__none__"]);
+  expect(dashLayer.paint?.["line-dasharray"]).toEqual([4, 4]);
+  expect(dashLayer.paint?.["line-opacity"]).toBe(0.32);
 });
 
 test("cached terrain does not require the upstream service", async () => {
@@ -202,20 +396,29 @@ test("terrain validation rejects an error document and a truncated tile", async 
   );
 });
 
-test("historical satellite layer sits between base and local hillshade beneath ocean mask", () => {
+test("historical satellite layer sits between base and mid/local hillshade beneath ocean mask", () => {
   const style = buildMapStyle();
   expect(style.sources[SATELLITE_SOURCE]).toBeDefined();
   const ids = style.layers.map((l) => l.id);
   const baseIdx = ids.indexOf(HILLSHADE_LAYER);
   const satIdx = ids.indexOf(SATELLITE_LAYER);
+  const midIdx = ids.indexOf(HILLSHADE_MID_LAYER);
   const detailIdx = ids.indexOf(HILLSHADE_DETAIL_LAYER);
   const oceanIdx = ids.indexOf("ocean");
   expect(satIdx).toBeGreaterThan(baseIdx);
-  expect(satIdx).toBeLessThan(detailIdx);
+  expect(satIdx).toBeLessThan(midIdx);
+  expect(midIdx).toBeLessThan(detailIdx);
   expect(satIdx).toBeLessThan(oceanIdx);
 
   expect(computeImageryBlend()).toBe(1);
-  expect(Array.isArray(satelliteOpacityExpression())).toBe(true);
+  expect(satelliteOpacityExpression()).toEqual([
+    "interpolate",
+    ["linear"],
+    ["zoom"],
+    3, 0.82,
+    6.5, 0.88,
+    9.5, 0.94,
+  ]);
 
   const satLayer = style.layers[satIdx] as { minzoom?: number; layout?: { visibility?: string } };
   expect(satLayer.minzoom).toBe(0);

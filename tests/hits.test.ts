@@ -2,10 +2,15 @@ import { describe, expect, test } from "bun:test";
 import type { SiteGroup } from "../lib/catalogue";
 import { MAX_ZOOM } from "../lib/camera";
 import {
+  CLUSTER_ID_PREFIX,
+  ZOOM_CLUSTER_MAX,
+  clusterPoints2D,
   layoutMotifs2D,
   layoutMotifs3D,
   miniatureTargetPxForZoom,
+  parseClusterId,
   symbolSizeForZoom,
+  type ClusterInputPoint,
 } from "../lib/atlas-scene-layout";
 import {
   MAX_ESTIMATED_MODEL_HEIGHT_PX,
@@ -14,11 +19,14 @@ import {
   estimateModelFootprint,
   estimateModelHeightPx,
   layoutSiteLabels,
+  rectsOverlap,
   resolveMapClick,
   resolveSheetHeightPx,
   uniqueHitGroups,
   type LabelMeasurer,
+  type PlacedSiteLabel,
   type ProjectedSite,
+  type Rect,
 } from "../lib/hits";
 
 function makeGroup(
@@ -34,6 +42,7 @@ function makeGroup(
     coordinates,
     entryIds: [id.replace(/^group-/, "")],
     category: "temple",
+    periodBucket: "gupta",
     isNonGupta: false,
     regionalCount: 0,
     isApproximate: false,
@@ -181,11 +190,36 @@ describe("hits", () => {
 
     const ids = placed.map((item) => item.id);
     expect(ids[0]).toBe("group-a");
-    expect(ids).not.toContain("group-b");
     expect(ids).toContain("group-d");
-    // Northern Mound's label (below y=350 -> y=370..394) hits Tall Stupa's upward pitched model box above y=410
-    expect(ids).not.toContain("group-c");
-    expect(ids).not.toContain("group-edge");
+    // Northern Mound's below slot hits Tall Stupa's upward pitched model box, so it flips above.
+    const northernMound = placed.find((item) => item.id === "group-c");
+    expect(northernMound).toBeDefined();
+    expect(northernMound!.offsetY).toBeLessThan(0);
+    // Far Eastern Temple flips left to stay strictly inside safeBounds.
+    const farEast = placed.find((item) => item.id === "group-edge");
+    expect(farEast).toBeDefined();
+    expect(farEast!.offsetX).toBeLessThan(0);
+    expect(1110 + farEast!.offsetX + farEast!.width / 2).toBeLessThanOrEqual(
+      viewport.width - safeInsets.right,
+    );
+    // group-b is surrounded on its side/below/above by Deogarh's model & label or fits only if clear.
+    const deogarh = placed[0]!;
+    const deogarhBox: Rect = {
+      left: 500 + deogarh.offsetX - deogarh.width / 2,
+      right: 500 + deogarh.offsetX + deogarh.width / 2,
+      top: 400 + deogarh.offsetY,
+      bottom: 400 + deogarh.offsetY + deogarh.height,
+    };
+    const nearby = placed.find((item) => item.id === "group-b");
+    if (nearby) {
+      const nearbyBox: Rect = {
+        left: 510 + nearby.offsetX - nearby.width / 2,
+        right: 510 + nearby.offsetX + nearby.width / 2,
+        top: 405 + nearby.offsetY,
+        bottom: 405 + nearby.offsetY + nearby.height,
+      };
+      expect(rectsOverlap(deogarhBox, nearbyBox)).toBe(false);
+    }
   });
 
   test("layoutSiteLabels reveals selected and unambiguous hovered labels even below overview label threshold", () => {
@@ -268,7 +302,8 @@ describe("hits", () => {
     expect(overhead130.labelOffsetY).toBeGreaterThan(overhead130.baseBelow);
     expect(overhead130.labelOffsetY).toBeGreaterThan(pitched130.labelOffsetY);
 
-    // Neighbor label 95px above a 130px pitched model is rejected rather than obstructing its upper spire.
+    // Neighbor label 120px north of a 130px pitched model cannot sit below (would overlap spire),
+    // so it flips cleanly above instead of obstructing Bhitargaon's upper spire.
     const placed = layoutSiteLabels({
       sites: [
         {
@@ -302,8 +337,12 @@ describe("hits", () => {
       safeInsets: { top: 20, right: 84, bottom: 74, left: 16 },
     });
 
-    expect(placed.map((p) => p.id)).toEqual(["group-tall"]);
+    expect(placed[0]?.id).toBe("group-tall");
     expect(placed[0]?.offsetY).toBe(pitched130.labelOffsetY);
+    const northPlaced = placed.find((p) => p.id === "group-north-close");
+    expect(northPlaced).toBeDefined();
+    expect(northPlaced!.offsetY).toBeLessThan(0);
+    expect(320 + northPlaced!.offsetY + northPlaced!.height).toBeLessThan(440 - pitched130.heightAbove);
   });
 
   test("resolves live sheet height and keeps max-zoom chooser above an open mobile sheet", () => {
@@ -450,12 +489,29 @@ describe("hits", () => {
       siteAt("north-reg", "Dashavatara Vishnu Temple at Deogarh", 700, 200),
       siteAt("south-marker", "Southern Stupa", 700, 310, true),
     ];
-    expect(layoutSiteLabels({ ...baseLayout, sites, selectedGroupId: "sel", measureLabel: singleLine }).map((p) => p.id)).toContain("north-reg");
+    const singlePlaced = layoutSiteLabels({ ...baseLayout, sites, selectedGroupId: "sel", measureLabel: singleLine });
+    expect(singlePlaced.find((p) => p.id === "north-reg")?.offsetY).toBeGreaterThan(0);
 
     const placed = layoutSiteLabels({ ...baseLayout, sites, selectedGroupId: "sel", measureLabel: multiLine });
-    expect(placed.map((p) => p.id)).not.toContain("north-reg");
+    // Multi-line north-reg collides below with south-marker and flips cleanly above.
+    expect(placed.find((p) => p.id === "north-reg")?.offsetY).toBeLessThan(0);
     expect(placed[0]).toMatchObject({ id: "sel", label: longName, width: 220, height: 72 });
     expect(placed[0]!.offsetY).toBeLessThan(0);
+
+    // When all 4 directions for an ordinary multi-line label are blocked, it is omitted.
+    const blockedAllSides = layoutSiteLabels({
+      ...baseLayout,
+      sites: [siteAt("north-reg", "Dashavatara Vishnu Temple at Deogarh", 700, 200)],
+      selectedGroupId: "",
+      occludedRects: [
+        { left: 500, right: 900, top: 215, bottom: 320 }, // below
+        { left: 500, right: 900, top: 80, bottom: 185 }, // above
+        { left: 710, right: 960, top: 150, bottom: 250 }, // right
+        { left: 440, right: 690, top: 150, bottom: 250 }, // left
+      ],
+      measureLabel: multiLine,
+    });
+    expect(blockedAllSides).toEqual([]);
 
     // Controls block below and header blocks above on a small phone -> omit duplicate selected map label.
     expect(
@@ -487,5 +543,154 @@ describe("hits", () => {
     });
     expect(clamped[0]?.offsetX).toBe(-76);
     expect(750 + clamped[0]!.offsetX + clamped[0]!.width / 2).toBeLessThanOrEqual(784);
+  });
+
+  function placedRect(site: ProjectedSite, placed: PlacedSiteLabel): Rect {
+    const cx = site.x + placed.offsetX;
+    return {
+      left: cx - placed.width / 2,
+      right: cx + placed.width / 2,
+      top: site.y + placed.offsetY,
+      bottom: site.y + placed.offsetY + placed.height,
+    };
+  }
+
+  test("Gangdhar label never overlaps Ujjayini city dot and flips cleanly above/beside", () => {
+    // At z6, ~0.73° south translates to ~35px below Gangdhar where Ujjayini's city dot sits.
+    const gangdhar: ProjectedSite = {
+      id: "group-gangdhar",
+      label: "Gangdhar",
+      coordinates: [75.62056, 23.94194],
+      x: 420,
+      y: 360,
+      entryCount: 1,
+      isUnesco: false,
+      motifCount: 1,
+    };
+    const ujjayiniDot: Rect = { left: 426 - 10, right: 426 + 10, top: 394 - 10, bottom: 394 + 10 };
+
+    const ordinaryPlaced = layoutSiteLabels({
+      ...baseLayout,
+      zoom: 6.0,
+      sites: [gangdhar],
+      selectedGroupId: "",
+      cityObstacles: [ujjayiniDot],
+    });
+
+    expect(ordinaryPlaced).toHaveLength(1);
+    expect(ordinaryPlaced[0]!.offsetY).toBeLessThan(0);
+    expect(rectsOverlap(placedRect(gangdhar, ordinaryPlaced[0]!), ujjayiniDot)).toBe(false);
+
+    // Even when selected AND blocked both below (Ujjayini dot) and above (header/label),
+    // the selected label flips beside (right/left) without overlapping the city dot.
+    const aboveBlocker: Rect = { left: 320, right: 520, top: 270, bottom: 340 };
+    const selectedPlaced = layoutSiteLabels({
+      ...baseLayout,
+      zoom: 6.0,
+      sites: [gangdhar],
+      selectedGroupId: "group-gangdhar",
+      cityObstacles: [ujjayiniDot, aboveBlocker],
+    });
+
+    expect(selectedPlaced).toHaveLength(1);
+    expect(selectedPlaced[0]!.offsetX).not.toBe(0);
+    expect(rectsOverlap(placedRect(gangdhar, selectedPlaced[0]!), ujjayiniDot)).toBe(false);
+    expect(rectsOverlap(placedRect(gangdhar, selectedPlaced[0]!), aboveBlocker)).toBe(false);
+  });
+
+  test("Shravasti label never overlaps Ayodhya city dot", () => {
+    // At z6, Ayodhya sits ~0.72° south and ~0.15° east of Shravasti (~35px south, ~6px east).
+    const shravasti: ProjectedSite = {
+      id: "group-shravasti",
+      label: "Shravasti",
+      coordinates: [82.05, 27.52],
+      x: 640,
+      y: 280,
+      entryCount: 1,
+      isUnesco: false,
+      motifCount: 1,
+    };
+    const ayodhyaDot: Rect = { left: 646 - 10, right: 646 + 10, top: 315 - 10, bottom: 315 + 10 };
+
+    const placed = layoutSiteLabels({
+      ...baseLayout,
+      zoom: 6.0,
+      sites: [shravasti],
+      selectedGroupId: "",
+      cityObstacles: [ayodhyaDot],
+    });
+
+    expect(placed).toHaveLength(1);
+    expect(rectsOverlap(placedRect(shravasti, placed[0]!), ayodhyaDot)).toBe(false);
+    expect(placed[0]!.offsetY).toBeLessThan(0);
+  });
+
+  test("prioritizes greatSiteIds ahead of UNESCO and ordinary sites after selected and hovered", () => {
+    const sites: ProjectedSite[] = [
+      siteAt("site-unesco", "Sanchi", 300, 300, true),
+      siteAt("site-great", "Deogarh", 304, 302, false),
+      siteAt("site-hov", "Eran", 500, 300, false),
+      siteAt("site-sel", "Bhitargaon", 700, 300, false),
+    ];
+
+    const placed = layoutSiteLabels({
+      ...baseLayout,
+      zoom: 6.5,
+      sites,
+      selectedGroupId: "site-sel",
+      hoveredGroupId: "site-hov",
+      greatSiteIds: new Set(["site-great"]),
+      maxLabels: 3,
+    });
+
+    expect(placed.map((p) => p.id)).toEqual(["site-sel", "site-hov", "site-great"]);
+  });
+
+  test("clusterPoints2D clusters dense ordinary sites below z6.5, preserves great/selected sites, and unclusters at z6.5+", () => {
+    const points: ClusterInputPoint[] = [
+      { id: "site-c", x: 108, y: 106, coordinates: [77.8, 23.5], periodBucket: "regional" },
+      { id: "site-a", x: 100, y: 100, coordinates: [77.7, 23.6], periodBucket: "gupta" },
+      { id: "site-b", x: 112, y: 102, coordinates: [77.9, 23.4], periodBucket: "later" },
+      // Great site right on top of the dense cluster — must remain unclustered.
+      { id: "site-great", x: 102, y: 101, coordinates: [77.72, 23.58], isGreatSite: true, periodBucket: "gupta" },
+      // Selected site right on top of the dense cluster — must remain unclustered.
+      { id: "site-sel", x: 104, y: 103, coordinates: [77.74, 23.56], periodBucket: "gupta" },
+      // Isolated ordinary site far away — stays singleton site.
+      { id: "site-solo", x: 300, y: 300, coordinates: [85.0, 25.0], periodBucket: "gupta" },
+    ];
+
+    // Below ZOOM_CLUSTER_MAX (z4.5): merge radius is 26px.
+    const overview = clusterPoints2D(points, 4.5, "site-sel");
+    const clusters = overview.filter((n) => n.kind === "cluster");
+    const singles = overview.filter((n) => n.kind === "site");
+
+    expect(clusters).toHaveLength(1);
+    const cluster = clusters[0]!;
+    expect(cluster.id).toBe(`${CLUSTER_ID_PREFIX}site-a,site-b,site-c`);
+    expect(cluster.memberIds).toEqual(["site-a", "site-b", "site-c"]);
+    expect(parseClusterId(cluster.id)).toEqual(["site-a", "site-b", "site-c"]);
+    expect(parseClusterId("group-001")).toBeNull();
+    expect(parseClusterId(CLUSTER_ID_PREFIX)).toBeNull();
+    expect(cluster.x).toBeCloseTo((100 + 112 + 108) / 3, 5);
+    expect(cluster.y).toBeCloseTo((100 + 102 + 106) / 3, 5);
+    expect(cluster.coordinates[0]).toBeCloseTo((77.7 + 77.9 + 77.8) / 3, 5);
+    expect(cluster.coordinates[1]).toBeCloseTo((23.6 + 23.4 + 23.5) / 3, 5);
+    expect(cluster.counts).toEqual({ gupta: 1, regional: 1, later: 1 });
+
+    expect(singles.map((s) => s.id).sort()).toEqual(["site-great", "site-sel", "site-solo"]);
+
+    // Radius shrinks linearly from 26px at z4.5 down to 15px at z6.5:
+    // two points 20px apart cluster at z4.5 (r=26), but separate at z6.0 (r=17.75).
+    const pair: ClusterInputPoint[] = [
+      { id: "p1", x: 100, y: 100, coordinates: [77.0, 23.0], periodBucket: "gupta" },
+      { id: "p2", x: 120, y: 100, coordinates: [77.2, 23.0], periodBucket: "gupta" },
+    ];
+    expect(clusterPoints2D(pair, 4.5).map((n) => n.kind)).toEqual(["cluster"]);
+    expect(clusterPoints2D(pair, 6.0).map((n) => n.kind)).toEqual(["site", "site"]);
+
+    // At ZOOM_CLUSTER_MAX (z6.5) and above, everything is returned unclustered.
+    const unclustered = clusterPoints2D(points, ZOOM_CLUSTER_MAX, "site-sel");
+    expect(unclustered).toHaveLength(points.length);
+    expect(unclustered.every((n) => n.kind === "site")).toBe(true);
   });
 });

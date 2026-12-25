@@ -9,7 +9,7 @@ type Props = (
   | { family: MotifFamily; category?: never }
   | { category: SiteCategory; family?: never }
 ) & {
-  variant?: "gupta" | "regional";
+  variant?: "gupta" | "regional" | "later";
   size?: number;
   className?: string;
   decorative?: boolean;
@@ -36,7 +36,12 @@ export default function SiteCategoryIcon({
 }: Props) {
   const resolvedFamily: MotifFamily = family ?? familyForLegacyCategory(category);
   const isInscription = resolvedFamily === "inscriptions";
-  const accent = variant === "regional" ? "var(--regional)" : "var(--geru)";
+  const accent =
+    variant === "regional"
+      ? "var(--regional)"
+      : variant === "later"
+        ? "var(--later)"
+        : "var(--geru)";
   const discFill = isInscription ? "var(--paper)" : accent;
   const discStroke = isInscription ? accent : "var(--paper)";
   const fg = isInscription ? accent : "var(--paper)";
@@ -73,7 +78,7 @@ export default function SiteCategoryIcon({
         strokeWidth="0.55"
       />
 
-      {/* Non-colour regional cue arc so Gupta vs. regional remains clear in all vision modes */}
+      {/* Non-colour era cues (solid arc for regional, dashed arc for later) so all 3 eras remain clear in monochrome */}
       {variant === "regional" && !isInscription ? (
         <path
           d="M 5.8 18.2 A 8.8 8.8 0 0 0 18.2 18.2"
@@ -82,6 +87,17 @@ export default function SiteCategoryIcon({
           strokeOpacity="0.86"
           strokeWidth="1.2"
           strokeLinecap="round"
+        />
+      ) : null}
+      {variant === "later" && !isInscription ? (
+        <path
+          d="M 5.8 18.2 A 8.8 8.8 0 0 0 18.2 18.2"
+          fill="none"
+          stroke="var(--paper)"
+          strokeOpacity="0.9"
+          strokeWidth="1.25"
+          strokeLinecap="round"
+          strokeDasharray="1.6 2.6"
         />
       ) : null}
 

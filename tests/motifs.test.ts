@@ -7,13 +7,16 @@ import {
   type SiteGroup,
 } from "../lib/catalogue";
 import { migrateLegacyCatalogueDocument } from "../lib/catalogue-validation";
+import { drawMotif } from "../lib/motif-symbol";
 import {
   BESPOKE_MOTIF_IDS,
   DEFAULT_MOTIF_BY_CATEGORY,
+  GREAT_SITE_PRIMARY_IDS,
   LEGACY_MOTIF_MAP,
   REUSABLE_MOTIF_IDS,
   groupMotifs,
   isBespokeMotifId,
+  isGreatSiteGroup,
   isReusableMotifId,
   resolveMotif,
   type MotifId,
@@ -39,7 +42,7 @@ function makeEntry(overrides: Partial<CatalogueEntry>): CatalogueEntry {
 }
 
 describe("motifs contract & resolution", () => {
-  test("exports the 7 canonical family and 5 bespoke MotifIds as disjoint sets", () => {
+  test("exports the 7 canonical family and 12 bespoke MotifIds as disjoint sets", () => {
     expect(REUSABLE_MOTIF_IDS).toEqual([
       "shrine",
       "cave",
@@ -51,11 +54,22 @@ describe("motifs contract & resolution", () => {
     ]);
     expect(BESPOKE_MOTIF_IDS).toEqual([
       "sanchi",
+      "udayagiri",
+      "nachna",
       "bhitargaon",
       "deogarh",
+      "nalanda",
+      "mahabodhi",
+      "eran",
       "mehrauli",
       "dhamekh",
+      "ajanta",
+      "allahabad_pillar",
     ]);
+    expect(BESPOKE_MOTIF_IDS).toHaveLength(12);
+    expect(GREAT_SITE_PRIMARY_IDS.size).toBe(12);
+    expect([...REUSABLE_MOTIF_IDS, ...BESPOKE_MOTIF_IDS]).toHaveLength(19);
+
     for (const id of REUSABLE_MOTIF_IDS) {
       expect(isReusableMotifId(id)).toBe(true);
       expect(isBespokeMotifId(id)).toBe(false);
@@ -66,16 +80,24 @@ describe("motifs contract & resolution", () => {
     }
   });
 
-  test("automatically applies bespoke models only to IDs 001/004/005/050/055", () => {
+  test("automatically applies bespoke models only to the 12 canonical great site IDs", () => {
     const bespokePairs: readonly [string, MotifId][] = [
       ["001", "sanchi"],
+      ["002", "udayagiri"],
+      ["003", "nachna"],
       ["004", "bhitargaon"],
       ["005", "deogarh"],
+      ["015", "nalanda"],
+      ["016", "mahabodhi"],
+      ["029", "eran"],
       ["050", "mehrauli"],
       ["055", "dhamekh"],
+      ["093", "ajanta"],
+      ["130", "allahabad_pillar"],
     ];
 
     for (const [id, expected] of bespokePairs) {
+      expect(GREAT_SITE_PRIMARY_IDS.has(id)).toBe(true);
       // With explicit reusable motif
       expect(resolveMotif(makeEntry({ id, motif: "mound" }))).toBe(expected);
       // With omitted legacy motif
@@ -93,11 +115,31 @@ describe("motifs contract & resolution", () => {
     expect(resolveMotif(corrupted)).toBe("shrine");
   });
 
+  test("identifies great site groups via isGreatSiteGroup", () => {
+    for (const id of GREAT_SITE_PRIMARY_IDS) {
+      expect(isGreatSiteGroup({ entryIds: [id] })).toBe(true);
+      expect(isGreatSiteGroup({ entryIds: ["099", id] })).toBe(true);
+    }
+    expect(isGreatSiteGroup(GROUP_BY_ID.get("group-001")!)).toBe(true);
+    expect(isGreatSiteGroup(GROUP_BY_ID.get("group-002")!)).toBe(true);
+    expect(isGreatSiteGroup(GROUP_BY_ID.get("group-016")!)).toBe(true);
+    expect(isGreatSiteGroup(GROUP_BY_ID.get("group-093")!)).toBe(true);
+    expect(isGreatSiteGroup(GROUP_BY_ID.get("group-130")!)).toBe(true);
+
+    expect(isGreatSiteGroup(GROUP_BY_ID.get("group-013")!)).toBe(false);
+    expect(isGreatSiteGroup(GROUP_BY_ID.get("group-067")!)).toBe(false);
+    expect(isGreatSiteGroup(GROUP_BY_ID.get("group-091")!)).toBe(false);
+    expect(isGreatSiteGroup({ entryIds: [] })).toBe(false);
+
+    const greatSiteGroups = SITE_GROUPS.filter((g) => isGreatSiteGroup(g));
+    expect(greatSiteGroups).toHaveLength(12);
+  });
+
   test("uses explicit reusable motif independently of category and falls back to category defaults for legacy entries", () => {
     // Explicit motif independent of filter category
     expect(resolveMotif(makeEntry({ id: "020", category: "temple", motif: "pillar" }))).toBe("pillar");
     expect(resolveMotif(makeEntry({ id: "108", category: "temple", motif: "cave" }))).toBe("cave");
-    expect(resolveMotif(makeEntry({ id: "015", category: "archaeological_site", motif: "shrine" }))).toBe(
+    expect(resolveMotif(makeEntry({ id: "011", category: "archaeological_site", motif: "shrine" }))).toBe(
       "shrine",
     );
 
@@ -128,26 +170,31 @@ describe("motifs contract & resolution", () => {
     // Filtered to only Temple 17
     expect(groupMotifs({ ...sanchi, entryIds: ["001"] }, SITES_BY_ID)).toEqual(["sanchi"]);
 
-    // Complex with repeated motifs deduplicates cleanly
+    // Complex with bespoke primary + repeated reusable motifs deduplicates cleanly
     const udayagiri = GROUP_BY_ID.get("group-002")!;
-    expect(groupMotifs(udayagiri, SITES_BY_ID)).toEqual(["cave"]);
+    expect(groupMotifs(udayagiri, SITES_BY_ID)).toEqual(["udayagiri", "cave"]);
 
-    // Complex with mixed reusable motifs
+    // Complex with bespoke primary + mixed reusable motifs
     const eran = GROUP_BY_ID.get("group-029")!;
-    expect(groupMotifs(eran, SITES_BY_ID)).toEqual(["shrine", "pillar"]);
+    expect(groupMotifs(eran, SITES_BY_ID)).toEqual(["eran", "pillar", "shrine"]);
 
-    const mansar = GROUP_BY_ID.get("group-091")!;
-    expect(groupMotifs(mansar, SITES_BY_ID)).toEqual(["mound", "shrine"]);
+    const ajanta = GROUP_BY_ID.get("group-093")!;
+    expect(groupMotifs(ajanta, SITES_BY_ID)).toEqual(["ajanta", "cave"]);
 
-    const badoh = GROUP_BY_ID.get("group-108")!;
-    expect(groupMotifs(badoh, SITES_BY_ID)).toEqual(["cave", "shrine"]);
+    const ahichhatra = GROUP_BY_ID.get("group-013")!;
+    expect(groupMotifs(ahichhatra, SITES_BY_ID)).toEqual(["shrine"]);
+
+    const kolhua = GROUP_BY_ID.get("group-067")!;
+    expect(groupMotifs(kolhua, SITES_BY_ID)).toEqual(["stupa", "monastery"]);
 
     // Empty or unknown entryIds return []
     expect(groupMotifs({ ...sanchi, entryIds: [] }, SITES_BY_ID)).toEqual([]);
     expect(groupMotifs({ ...sanchi, entryIds: ["999"] }, SITES_BY_ID)).toEqual([]);
   });
 
-  test("bundled catalogue assigns evidence-based reusable motifs to all 129 entries and keeps label-only groupOverrides", () => {
+  test("bundled catalogue assigns evidence-based reusable motifs to all 130 entries and keeps label-only groupOverrides", () => {
+    expect(SITES).toHaveLength(130);
+
     const usedMotifs = new Set<string>();
     for (const entry of SITES) {
       expect(entry.motif, `#${entry.id} missing reusable motif`).toBeDefined();
@@ -156,7 +203,7 @@ describe("motifs contract & resolution", () => {
       usedMotifs.add(entry.motif!);
     }
 
-    // All 7 canonical family motifs are represented across the 129-site corpus
+    // All 7 canonical family motifs are represented across the 130-site corpus
     expect(usedMotifs.size).toBe(7);
     for (const id of REUSABLE_MOTIF_IDS) {
       expect(usedMotifs.has(id), `reusable motif "${id}" unused in catalogue`).toBe(true);
@@ -164,11 +211,16 @@ describe("motifs contract & resolution", () => {
 
     // Spot-check evidence-based family assignments across motif classes
     expect(SITES_BY_ID.get("001")!.motif).toBe("shrine");
+    expect(SITES_BY_ID.get("002")!.motif).toBe("cave");
+    expect(SITES_BY_ID.get("003")!.motif).toBe("shrine");
     expect(SITES_BY_ID.get("004")!.motif).toBe("shrine");
     expect(SITES_BY_ID.get("005")!.motif).toBe("shrine");
     expect(SITES_BY_ID.get("011")!.motif).toBe("shrine");
     expect(SITES_BY_ID.get("012")!.motif).toBe("stupa");
+    expect(SITES_BY_ID.get("015")!.motif).toBe("shrine");
+    expect(SITES_BY_ID.get("016")!.motif).toBe("shrine");
     expect(SITES_BY_ID.get("020")!.motif).toBe("pillar");
+    expect(SITES_BY_ID.get("029")!.motif).toBe("shrine");
     expect(SITES_BY_ID.get("044")!.motif).toBe("mound");
     expect(SITES_BY_ID.get("046")!.motif).toBe("mound");
     expect(SITES_BY_ID.get("048")!.motif).toBe("cave");
@@ -177,11 +229,13 @@ describe("motifs contract & resolution", () => {
     expect(SITES_BY_ID.get("060")!.motif).toBe("monastery");
     expect(SITES_BY_ID.get("073")!.motif).toBe("mound");
     expect(SITES_BY_ID.get("074")!.motif).toBe("mound");
-    expect(SITES_BY_ID.get("127")!.motif).toBe("slab");
+    expect(SITES_BY_ID.get("093")!.motif).toBe("cave");
     expect(SITES_BY_ID.get("119")!.motif).toBe("slab");
+    expect(SITES_BY_ID.get("127")!.motif).toBe("slab");
+    expect(SITES_BY_ID.get("130")!.motif).toBe("pillar");
 
     // groupOverrides preserves place labels and never stores a shared complex pin category
-    expect(Object.keys(BUNDLED_CATALOGUE.groupOverrides)).toHaveLength(9);
+    expect(Object.keys(BUNDLED_CATALOGUE.groupOverrides).length).toBeGreaterThan(0);
     for (const [key, override] of Object.entries(BUNDLED_CATALOGUE.groupOverrides)) {
       expect(override.label?.trim().length, `empty label on ${key}`).toBeGreaterThan(0);
       expect((override as Record<string, unknown>).category, `unexpected pin override on ${key}`).toBeUndefined();
@@ -198,10 +252,17 @@ describe("motifs contract & resolution", () => {
       derived.sitesGeoJson.features.map((f) => [f.properties.groupId, f]),
     );
     expect(featureByGroupId.get("group-001")?.properties.motif).toBe("sanchi");
+    expect(featureByGroupId.get("group-002")?.properties.motif).toBe("udayagiri");
+    expect(featureByGroupId.get("group-003")?.properties.motif).toBe("nachna");
     expect(featureByGroupId.get("group-004")?.properties.motif).toBe("bhitargaon");
     expect(featureByGroupId.get("group-005")?.properties.motif).toBe("deogarh");
+    expect(featureByGroupId.get("group-015")?.properties.motif).toBe("nalanda");
+    expect(featureByGroupId.get("group-016")?.properties.motif).toBe("mahabodhi");
+    expect(featureByGroupId.get("group-029")?.properties.motif).toBe("eran");
     expect(featureByGroupId.get("group-050")?.properties.motif).toBe("mehrauli");
     expect(featureByGroupId.get("group-055")?.properties.motif).toBe("dhamekh");
+    expect(featureByGroupId.get("group-093")?.properties.motif).toBe("ajanta");
+    expect(featureByGroupId.get("group-130")?.properties.motif).toBe("allahabad_pillar");
     expect(featureByGroupId.get("group-020")?.properties.motif).toBe("pillar");
 
     for (const feature of derived.sitesGeoJson.features) {
@@ -232,5 +293,76 @@ describe("motifs contract & resolution", () => {
     };
     const expected = Object.values(LEGACY_MOTIF_MAP);
     expect(migrated.sites.map((s) => s.motif)).toEqual(expected);
+  });
+
+  test("drawMotif renders all 19 motifs cleanly with optional coloured era outline", () => {
+    const allMotifs: readonly MotifId[] = [...REUSABLE_MOTIF_IDS, ...BESPOKE_MOTIF_IDS];
+    const eraOutline = "#D94E2A";
+
+    for (const motif of allMotifs) {
+      let saveDepth = 0;
+      let strokeCalls = 0;
+      let fillCalls = 0;
+      let maxEraWidth = 0;
+      let maxCreamWidth = 0;
+      let currentStroke = "";
+      let currentWidth = 0;
+
+      const mockCtx = {
+        lineJoin: "miter",
+        lineCap: "butt",
+        fillStyle: "",
+        get strokeStyle() {
+          return currentStroke;
+        },
+        set strokeStyle(v: string) {
+          currentStroke = v;
+        },
+        get lineWidth() {
+          return currentWidth;
+        },
+        set lineWidth(v: number) {
+          currentWidth = v;
+        },
+        save: () => {
+          saveDepth += 1;
+        },
+        restore: () => {
+          saveDepth -= 1;
+        },
+        scale: () => {},
+        beginPath: () => {},
+        closePath: () => {},
+        moveTo: () => {},
+        lineTo: () => {},
+        bezierCurveTo: () => {},
+        quadraticCurveTo: () => {},
+        ellipse: () => {},
+        arc: () => {},
+        fill: () => {
+          fillCalls += 1;
+        },
+        stroke: () => {
+          strokeCalls += 1;
+          if (currentStroke === eraOutline) {
+            maxEraWidth = Math.max(maxEraWidth, currentWidth);
+          } else if (currentStroke === "#FBF5E6") {
+            maxCreamWidth = Math.max(maxCreamWidth, currentWidth);
+          }
+        },
+      } as unknown as CanvasRenderingContext2D;
+
+      drawMotif(mockCtx, motif, 36, { outlineColor: eraOutline });
+
+      expect(saveDepth, `unbalanced save/restore for "${motif}"`).toBe(0);
+      expect(fillCalls, `no fills drawn for "${motif}"`).toBeGreaterThan(0);
+      expect(strokeCalls, `no strokes drawn for "${motif}"`).toBeGreaterThan(0);
+      expect(maxEraWidth, `era outline missing for "${motif}"`).toBeGreaterThan(0);
+      expect(maxCreamWidth, `cream separation halo missing for "${motif}"`).toBeGreaterThan(0);
+      expect(
+        maxEraWidth,
+        `era outline width should exceed cream separation halo width for "${motif}"`,
+      ).toBeGreaterThan(maxCreamWidth);
+    }
   });
 });

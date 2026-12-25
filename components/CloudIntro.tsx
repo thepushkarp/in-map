@@ -9,6 +9,10 @@ export type CloudIntroProps = {
   mapReady: boolean;
   /** Skip the intro entirely (e.g. when landing directly on `?site=001` or reduced motion). */
   skip?: boolean;
+  /** Loading progress percentage (0–100) displayed over the veiled clouds before parting. */
+  progress?: number;
+  /** Calm stage caption describing the current loading phase (e.g. "Charting the subcontinent…"). */
+  statusLabel?: string;
   /** Called at the exact moment the clouds begin parting so AtlasMap can launch the zoom-in camera glide. */
   onPartStart?: () => void;
   /** Called once the intro has completely finished dissolving and can be unmounted. */
@@ -518,6 +522,8 @@ function runClouds(host: HTMLElement, getProgress: () => number) {
 export default function CloudIntro({
   mapReady,
   skip = false,
+  progress,
+  statusLabel,
   onPartStart,
   onComplete,
 }: CloudIntroProps) {
@@ -578,5 +584,47 @@ export default function CloudIntro({
 
   if (!visible) return null;
 
-  return <div ref={hostRef} className={styles.intro} data-phase={phase} aria-hidden="true" />;
+  const rawProgress =
+    typeof progress === "number" && Number.isFinite(progress) ? progress : mapReady ? 100 : 0;
+  const clampedProgress = Math.max(0, Math.min(100, rawProgress));
+  const roundedProgress = Math.round(clampedProgress);
+  const progressAriaLabel = statusLabel || "Loading Atlas of the Gupta Age";
+  const captionText = statusLabel || "Charting the subcontinent…";
+
+  return (
+    <div className={styles.intro} data-phase={phase}>
+      <div ref={hostRef} className={styles.clouds} data-phase={phase} aria-hidden="true" />
+      <div className={styles.loaderWrap} aria-hidden={phase !== "veiled"}>
+        <div className={styles.loaderCard}>
+          <div className={styles.loaderInner}>
+            <div className={styles.loaderHeader}>
+              <p className={styles.loaderTitle}>Atlas of the Gupta Age</p>
+              <span className={styles.loaderPercent}>{roundedProgress}%</span>
+            </div>
+            <div className={styles.railWrap}>
+              <div
+                className={styles.progressRail}
+                role="progressbar"
+                aria-valuenow={roundedProgress}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label={progressAriaLabel}
+              >
+                <div
+                  className={styles.progressFill}
+                  style={{ width: `${clampedProgress}%` }}
+                />
+                <span
+                  className={styles.progressThumb}
+                  style={{ left: `${clampedProgress}%` }}
+                  aria-hidden="true"
+                />
+              </div>
+            </div>
+            <p className={styles.loaderCaption}>{captionText}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }

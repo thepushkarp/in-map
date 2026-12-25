@@ -484,6 +484,10 @@
   background: var(--lapis-river);
 }
 
+.siteListIcon[data-period="later"]::after {
+  background: var(--later);
+}
+
 .siteListMeta {
   min-width: 0;
   display: flex;

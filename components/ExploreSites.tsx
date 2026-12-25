@@ -2,12 +2,23 @@
 
 import { useId, type Ref } from "react";
 import { MotifCanvas } from "@/components/MotifCanvas";
-import { MOTIF_FAMILIES, type MotifFamily, type PeriodFilter } from "@/lib/motif-families";
+import {
+  MOTIF_FAMILIES,
+  type MotifFamily,
+  type PeriodBucket,
+  type PeriodFilter,
+} from "@/lib/motif-families";
 import styles from "./ExploreSites.module.css";
 
 const MOTIF_ICON_SIZE = 50;
 
-const PERIOD_OPTIONS = [
+const PERIOD_OPTIONS: readonly {
+  readonly id: PeriodBucket;
+  readonly label: string;
+  readonly swatchClass: string;
+  readonly activeTip: string;
+  readonly inactiveTip: string;
+}[] = [
   {
     id: "gupta",
     label: "Gupta",
@@ -17,12 +28,23 @@ const PERIOD_OPTIONS = [
   },
   {
     id: "regional",
-    label: "Regional / later",
+    label: "Regional",
     swatchClass: styles.swatchRegional,
-    activeTip: "Showing regional and later sites — click to show all periods",
-    inactiveTip: "Filter to regional and later sites",
+    activeTip:
+      "Contemporary regional dynasties (Vakataka, Aulikara, Licchavi, Western Kshatrapa…) — active, click to show all periods",
+    inactiveTip:
+      "Contemporary regional dynasties (Vakataka, Aulikara, Licchavi, Western Kshatrapa…)",
   },
-] as const;
+  {
+    id: "later",
+    label: "Later",
+    swatchClass: styles.swatchLater,
+    activeTip:
+      "Later & post-imperial sites (Later Gupta, Dakshina Kosala, Pala, Pratihara, Shailodbhava…) — active, click to show all periods",
+    inactiveTip:
+      "Later & post-imperial sites (Later Gupta, Dakshina Kosala, Pala, Pratihara, Shailodbhava…)",
+  },
+];
 
 type Props = {
   open: boolean;
@@ -31,7 +53,9 @@ type Props = {
   selected: readonly MotifFamily[];
   onToggle: (id: MotifFamily) => void;
   period: PeriodFilter;
-  onPeriodToggle: (id: "gupta" | "regional") => void;
+  onPeriodToggle: (id: PeriodBucket) => void;
+  familyCounts?: Readonly<Record<MotifFamily, number>>;
+  periodCounts?: Readonly<Record<PeriodBucket, number>>;
   total: number;
   count: number;
   onReset: () => void;
@@ -39,7 +63,8 @@ type Props = {
 
 function periodLabel(period: PeriodFilter): string | null {
   if (period === "gupta") return "Gupta";
-  if (period === "regional") return "Regional / later";
+  if (period === "regional") return "Regional";
+  if (period === "later") return "Later";
   return null;
 }
 
@@ -69,6 +94,8 @@ export default function ExploreSites({
   onToggle,
   period,
   onPeriodToggle,
+  familyCounts,
+  periodCounts,
   total,
   count,
   onReset,
@@ -180,6 +207,7 @@ export default function ExploreSites({
           >
             {MOTIF_FAMILIES.map((family) => {
               const active = selected.includes(family.id);
+              const familyCount = familyCounts?.[family.id];
               const tip = family.hint
                 ? active
                   ? `${family.hint} — active, click to remove`
@@ -202,6 +230,11 @@ export default function ExploreSites({
                     <MotifCanvas motif={family.icon} size={MOTIF_ICON_SIZE} />
                   </span>
                   <span className={styles.motifLabel}>{family.label}</span>
+                  {familyCount !== undefined ? (
+                    <span className={styles.motifCount} data-empty={familyCount === 0}>
+                      {familyCount}
+                    </span>
+                  ) : null}
                 </button>
               );
             })}
@@ -214,6 +247,7 @@ export default function ExploreSites({
           <div className={styles.periodGroup} role="group" aria-label="Historical period">
             {PERIOD_OPTIONS.map((option) => {
               const active = period === option.id;
+              const periodCount = periodCounts?.[option.id];
               return (
                 <button
                   key={option.id}
@@ -229,6 +263,11 @@ export default function ExploreSites({
                     aria-hidden="true"
                   />
                   <span>{option.label}</span>
+                  {periodCount !== undefined ? (
+                    <span className={styles.periodCount} data-empty={periodCount === 0}>
+                      {periodCount}
+                    </span>
+                  ) : null}
                   {active ? (
                     <span className={styles.periodCheck} aria-hidden="true">
                       ✓
@@ -237,6 +276,98 @@ export default function ExploreSites({
                 </button>
               );
             })}
+          </div>
+
+          <div className={styles.legendSection} aria-label="Map symbols">
+            <span className={styles.legendHeading}>Map symbols</span>
+            <ul className={styles.legendRow}>
+              <li
+                className={styles.legendItem}
+                data-tooltip="Imperial capital (e.g. Pataliputra)"
+              >
+                <svg
+                  className={styles.legendGlyph}
+                  viewBox="0 0 18 18"
+                  width="15"
+                  height="15"
+                  aria-hidden="true"
+                >
+                  <circle
+                    cx="9"
+                    cy="9"
+                    r="6.9"
+                    fill="var(--paper)"
+                    stroke="var(--ink)"
+                    strokeWidth="1.2"
+                  />
+                  <circle
+                    cx="9"
+                    cy="9"
+                    r="4.7"
+                    fill="none"
+                    stroke="var(--gold-rosette)"
+                    strokeWidth="1.35"
+                  />
+                  <rect x="7.1" y="7.1" width="3.8" height="3.8" rx="0.4" fill="var(--ink)" />
+                </svg>
+                <span>Capital</span>
+              </li>
+              <li
+                className={styles.legendItem}
+                data-tooltip="Ancient city or regional centre"
+              >
+                <svg
+                  className={styles.legendGlyph}
+                  viewBox="0 0 18 18"
+                  width="15"
+                  height="15"
+                  aria-hidden="true"
+                >
+                  <circle
+                    cx="9"
+                    cy="9"
+                    r="6.1"
+                    fill="var(--paper)"
+                    stroke="var(--ink)"
+                    strokeWidth="1.15"
+                  />
+                  <circle
+                    cx="9"
+                    cy="9"
+                    r="3.8"
+                    fill="none"
+                    stroke="var(--ink-secondary)"
+                    strokeWidth="0.9"
+                  />
+                  <circle cx="9" cy="9" r="1.75" fill="var(--brass)" />
+                </svg>
+                <span>Ancient city</span>
+              </li>
+              <li
+                className={styles.legendItem}
+                data-tooltip="Approximate locality — exact monument footprint unconfirmed"
+              >
+                <svg
+                  className={styles.legendGlyph}
+                  viewBox="0 0 20 18"
+                  width="17"
+                  height="15"
+                  aria-hidden="true"
+                >
+                  <ellipse
+                    cx="10"
+                    cy="9"
+                    rx="7.8"
+                    ry="5.1"
+                    fill="color-mix(in srgb, var(--brass) 16%, transparent)"
+                    stroke="var(--brass)"
+                    strokeWidth="1.35"
+                    strokeDasharray="2.8 2"
+                  />
+                </svg>
+                <span>Approx. locality</span>
+              </li>
+            </ul>
           </div>
 
           {isEmptyMatch ? (

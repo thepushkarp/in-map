@@ -17,7 +17,7 @@ export const CREDITS: readonly Credit[] = [
     subject: "Gupta sites catalogue",
     source: "Architecture of the Gupta Age",
     href: "https://whc.unesco.org/en/tentativelists/6805/",
-    note: "129 entries; UNESCO Tentative List 6805, ASI & Siddham references",
+    note: "130 entries; UNESCO Tentative List 6805, ASI & Siddham references",
   },
   {
     subject: "Epigraphic database",
@@ -32,10 +32,10 @@ export const CREDITS: readonly Credit[] = [
     note: "individual author credits and licences on each site card",
   },
   {
-    subject: "Site icon (Chandragupta II gold dinara, c. 400 CE)",
-    source: "Cleveland Museum of Art (1977.62)",
-    href: "https://clevelandart.org/art/1977.62",
-    note: "CC0 Public Domain",
+    subject: "Gupta gold dinar medallions",
+    source: "LACMA, Cleveland Museum of Art, British Museum & CNG",
+    href: "https://commons.wikimedia.org/wiki/Category:Coins_of_the_Gupta_Empire",
+    note: "Public Domain, CC0 & CC BY-SA museum numismatic photographs",
   },
   {
     subject: "Land, coastlines and rivers",

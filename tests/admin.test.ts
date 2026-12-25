@@ -127,11 +127,28 @@ describe("catalogue derivation, validation & diffing", () => {
     expect(group.category).toBe("temple");
     expect(group.entryIds).toEqual(["001", "002"]);
     expect(group.isNonGupta).toBe(false);
+    expect(group.periodBucket).toBe("gupta");
     expect(derived.groupTabLabels["002"]).toBe("Pillar 26");
     expect(derived.sitesById.get("001")?.motive).toBe("Buddhist precinct devotional shrine");
     expect(derived.sitesGeoJson.features[0].properties.category).toBe("temple");
     expect(derived.sitesGeoJson.features[0].properties.motif).toBe("sanchi");
+    expect(derived.sitesGeoJson.features[0].properties.periodBucket).toBe("gupta");
     expect(nextSiteId(doc.sites, doc.nextSiteNumber)).toBe("003");
+
+    // Pure regional, pure later, and mixed regional+later groups derive exact 3-way periodBucket
+    const regionalOnly = structuredClone(doc);
+    regionalOnly.sites[0].factCheck = { verdict: "ok", commissionLabel: "Vakataka" };
+    const regionalDerived = deriveCatalogue(regionalOnly);
+    expect(regionalDerived.siteGroups[0].isNonGupta).toBe(true);
+    expect(regionalDerived.siteGroups[0].periodBucket).toBe("regional");
+    expect(regionalDerived.sitesGeoJson.features[0].properties.periodBucket).toBe("regional");
+
+    const laterOnly = structuredClone(doc);
+    laterOnly.sites[0].factCheck = { verdict: "minor", commissionLabel: "Dakshina Kosala" };
+    const laterDerived = deriveCatalogue(laterOnly);
+    expect(laterDerived.siteGroups[0].isNonGupta).toBe(true);
+    expect(laterDerived.siteGroups[0].periodBucket).toBe("later");
+    expect(laterDerived.sitesGeoJson.features[0].properties.periodBucket).toBe("later");
 
     // Deleting the highest site preserves monotonic nextSiteNumber so ID 002 is never reused
     const afterDelete = pruneOrphanGroupOverrides({

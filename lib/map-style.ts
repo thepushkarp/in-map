@@ -5,13 +5,17 @@ import {
   COLOR_RELIEF_LAYER,
   HILLSHADE_DETAIL_LAYER,
   HILLSHADE_LAYER,
+  HILLSHADE_MID_LAYER,
   RELIEF_DEM_SOURCE,
   RELIEF_DETAIL_DEM_SOURCE,
+  RELIEF_MID_DEM_SOURCE,
   TERRAIN_SOURCE,
   buildColorReliefLayer,
   buildDetailHillshadeLayer,
   buildDetailTerrariumSource,
   buildHillshadeLayer,
+  buildMidHillshadeLayer,
+  buildMidTerrariumSource,
   buildSkySpec,
   buildTerrainSpec,
   buildTerrariumSource,
@@ -23,13 +27,20 @@ export const COASTLINE_SOURCE = "coastline";
 export const RIVERS_SOURCE = "rivers";
 export const SATELLITE_SOURCE = "satellite";
 export const SATELLITE_LAYER = "satellite-imagery";
+export const EMPIRES_SOURCE = "empires";
+export const EMPIRE_FILL_LAYER = "empire-fill";
+export const EMPIRE_EDGE_BLUR_LAYER = "empire-edge-blur";
+export const EMPIRE_EDGE_DASH_LAYER = "empire-edge-dash";
 export {
   COLOR_RELIEF_LAYER,
   HILLSHADE_DETAIL_LAYER,
   HILLSHADE_LAYER,
+  HILLSHADE_MID_LAYER,
   RELIEF_DEM_SOURCE,
   RELIEF_DETAIL_DEM_SOURCE,
+  RELIEF_MID_DEM_SOURCE,
   TERRAIN_SOURCE,
+  buildSkySpec,
 };
 
 /**
@@ -54,9 +65,9 @@ export function satelliteOpacityExpression(): ExpressionSpecification {
     "interpolate",
     ["linear"],
     ["zoom"],
-    3, 0.78,
-    7.5, 0.84,
-    10.5, 0.88,
+    3, 0.82,
+    6.5, 0.88,
+    9.5, 0.94,
   ];
 }
 
@@ -98,16 +109,29 @@ export function buildSatelliteLayer(): RasterLayerSpecification {
   };
 }
 
+/** Softened mid-zoom z7–z8 hillshade over satellite imagery so DEM shadows complement photo texture. */
+export function midHillshadeExaggerationExpression(): ExpressionSpecification {
+  return [
+    "interpolate",
+    ["linear"],
+    ["zoom"],
+    6.2, 0,
+    7.2, 0.28,
+    8.8, 0.24,
+    10.0, 0.08,
+  ];
+}
+
 /** Softened local z10 hillshade over satellite imagery so DEM shadows don't fight photo lighting. */
 export function detailHillshadeExaggerationExpression(): ExpressionSpecification {
   return [
     "interpolate",
     ["linear"],
     ["zoom"],
-    9, 0,
-    9.8, 0.22,
-    11, 0.28,
-    12.5, 0.3,
+    8.5, 0,
+    9.4, 0.24,
+    11, 0.3,
+    12.5, 0.32,
   ];
 }
 
@@ -171,10 +195,11 @@ export function riverCasingOpacityExpression(): ExpressionSpecification {
 }
 
 /**
- * Physical-only handcrafted historical satellite atlas basemap (no political boundaries or site layers):
- *   mineral teal sea -> continuous land -> hypsometric color-relief underlay ->
- *   base multidirectional hillshade -> warm historical-toned Sentinel-2 satellite ->
- *   supplemental local z10 hillshade (z9+) -> clean ocean mask ->
+ * Handcrafted historical satellite atlas basemap with toggleable historical empire colour washes:
+ *   mineral teal sea -> continuous land -> hypsometric color-relief underlay (fading at close zoom) ->
+ *   base z0–z6 multidirectional hillshade (fading above z6.2) -> warm historical-toned satellite ->
+ *   mid-zoom z7–z8 hillshade (z6.2+) -> supplemental local z10 hillshade (z8.5+) ->
+ *   historical empire & neighbour colour washes -> clean ocean mask ->
  *   coastal shelf wash & shoreline -> narrow 3-tier mineral blue hydrography.
  */
 export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification {
@@ -187,8 +212,10 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
       [OCEAN_SOURCE]: { type: "geojson", data: "/geo/ocean.geojson", tolerance: 0 },
       [COASTLINE_SOURCE]: { type: "geojson", data: "/geo/coastline.geojson" },
       [RIVERS_SOURCE]: { type: "geojson", data: "/geo/rivers.geojson" },
+      [EMPIRES_SOURCE]: { type: "geojson", data: "/geo/empires.geojson" },
       [TERRAIN_SOURCE]: buildTerrariumSource(),
       [RELIEF_DEM_SOURCE]: buildTerrariumSource(),
+      [RELIEF_MID_DEM_SOURCE]: buildMidTerrariumSource(),
       [RELIEF_DETAIL_DEM_SOURCE]: buildDetailTerrariumSource(),
       [SATELLITE_SOURCE]: buildSatelliteSource(),
     },
@@ -213,7 +240,45 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
       buildColorReliefLayer(),
       buildHillshadeLayer(),
       buildSatelliteLayer(),
+      buildMidHillshadeLayer(),
       buildDetailHillshadeLayer(),
+      // Historical empire & neighbour colour washes (hidden by default; clipped cleanly beneath ocean mask)
+      {
+        id: EMPIRE_FILL_LAYER,
+        type: "fill",
+        source: EMPIRES_SOURCE,
+        filter: ["==", ["get", "id"], "__none__"],
+        paint: {
+          "fill-color": ["get", "fillColor"],
+          "fill-opacity": ["case", ["==", ["get", "kind"], "empire"], 0.25, 0.17],
+        },
+      },
+      {
+        id: EMPIRE_EDGE_BLUR_LAYER,
+        type: "line",
+        source: EMPIRES_SOURCE,
+        filter: ["==", ["get", "id"], "__none__"],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": ["get", "edgeColor"],
+          "line-width": ["interpolate", ["linear"], ["zoom"], 3, 16, 7, 26],
+          "line-blur": ["interpolate", ["linear"], ["zoom"], 3, 12, 7, 20],
+          "line-opacity": 0.44,
+        },
+      },
+      {
+        id: EMPIRE_EDGE_DASH_LAYER,
+        type: "line",
+        source: EMPIRES_SOURCE,
+        filter: ["==", ["get", "id"], "__none__"],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": ["get", "edgeColor"],
+          "line-width": 1.25,
+          "line-dasharray": [4, 4],
+          "line-opacity": 0.32,
+        },
+      },
       {
         id: "ocean",
         type: "fill",

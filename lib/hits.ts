@@ -8,8 +8,8 @@ import {
 } from "./atlas-scene-layout";
 import type { MotifId } from "./motifs";
 
-export const SITE_LABEL_MIN_ZOOM = 5.6;
-export const MAX_VISIBLE_SITE_LABELS = 32;
+export const SITE_LABEL_MIN_ZOOM = 6.0;
+export const MAX_VISIBLE_SITE_LABELS = 22;
 /** Upper bound for estimated 3D miniature screen height in CSS px at close zoom (z9+). */
 export const MAX_ESTIMATED_MODEL_HEIGHT_PX = 130;
 /** Matches `.siteLabel` max-width in components/AtlasMap.module.css. */
@@ -18,7 +18,7 @@ export const SITE_LABEL_MAX_WIDTH_PX = 188;
 export const SITE_LABEL_SELECTED_MAX_WIDTH_PX = 228;
 
 /** Horizontal padding (CSS px) around a site label box during collision checks. */
-const LABEL_COLLISION_PAD_X = 4;
+const LABEL_COLLISION_PAD_X = 8;
 
 /** Clear vertical breathing room (CSS px) between a motif/model front edge and its label below. */
 const LABEL_BREATHING_ROOM_PX = 10;
@@ -457,6 +457,8 @@ export function layoutSiteLabels(params: {
   viewport: ViewportSize;
   safeInsets: SafeInsets;
   occludedRects?: readonly Rect[];
+  cityObstacles?: readonly Rect[];
+  greatSiteIds?: ReadonlySet<string>;
   maxLabels?: number;
   measureLabel?: LabelMeasurer;
 }): PlacedSiteLabel[] {
@@ -469,6 +471,8 @@ export function layoutSiteLabels(params: {
     viewport,
     safeInsets,
     occludedRects = [],
+    cityObstacles = [],
+    greatSiteIds,
     maxLabels = MAX_VISIBLE_SITE_LABELS,
     measureLabel,
   } = params;
@@ -535,6 +539,10 @@ export function layoutSiteLabels(params: {
     const bHov = Boolean(hoveredGroupId && b.id === hoveredGroupId);
     if (aHov !== bHov) return aHov ? -1 : 1;
 
+    const aGreat = Boolean(greatSiteIds?.has(a.id));
+    const bGreat = Boolean(greatSiteIds?.has(b.id));
+    if (aGreat !== bGreat) return aGreat ? -1 : 1;
+
     if (a.isUnesco !== b.isUnesco) return a.isUnesco ? -1 : 1;
     if (a.entryCount !== b.entryCount) return b.entryCount - a.entryCount;
     return a.label.localeCompare(b.label);
@@ -561,37 +569,62 @@ export function layoutSiteLabels(params: {
     const halfW = labelWidth / 2;
     const footprint = footprintById.get(site.id);
     const belowOffsetY = footprint?.labelOffsetY ?? 20;
+    const aboveOffsetY = -Math.ceil(
+      (footprint?.heightAbove ?? 20) + LABEL_BREATHING_ROOM_PX + labelHeight,
+    );
+    const rightOffsetX = Math.ceil((footprint?.halfWidth ?? 16) + 8 + halfW);
+    const leftOffsetX = -rightOffsetX;
+    const sideOffsetY = -Math.round(labelHeight / 2);
+
     let offsetX = 0;
     let offsetY = belowOffsetY;
-    let labelBox: Rect;
+    let labelBox: Rect | null = null;
 
     if (!isSelected) {
-      labelBox = {
-        left: site.x - halfW - LABEL_COLLISION_PAD_X,
-        right: site.x + halfW + LABEL_COLLISION_PAD_X,
-        top: site.y + offsetY,
-        bottom: site.y + offsetY + labelHeight,
-      };
-      if (!rectInsideBounds(labelBox, safeBounds)) continue;
-      if (occludedRects.some((rect) => rectsOverlap(labelBox, rect))) continue;
-      if (placedBoxes.some((box) => rectsOverlap(labelBox, box))) continue;
-      if (modelBoxes.some((m) => m.ownerId !== site.id && rectsOverlap(labelBox, m))) continue;
+      const candidateOffsets: readonly [number, number][] = [
+        [0, belowOffsetY],
+        [0, aboveOffsetY],
+        [rightOffsetX, sideOffsetY],
+        [leftOffsetX, sideOffsetY],
+      ];
+
+      for (const [candX, candY] of candidateOffsets) {
+        const centerX = site.x + candX;
+        const box: Rect = {
+          left: centerX - halfW - LABEL_COLLISION_PAD_X,
+          right: centerX + halfW + LABEL_COLLISION_PAD_X,
+          top: site.y + candY,
+          bottom: site.y + candY + labelHeight,
+        };
+        if (!rectInsideBounds(box, safeBounds)) continue;
+        if (occludedRects.some((rect) => rectsOverlap(box, rect))) continue;
+        if (cityObstacles.some((rect) => rectsOverlap(box, rect))) continue;
+        if (placedBoxes.some((placedBox) => rectsOverlap(box, placedBox))) continue;
+        if (modelBoxes.some((m) => m.ownerId !== site.id && rectsOverlap(box, m))) continue;
+        offsetX = candX;
+        offsetY = candY;
+        labelBox = box;
+        break;
+      }
+
+      if (!labelBox) continue;
     } else {
       if (site.x < safeBounds.left || site.x > safeBounds.right) continue;
       const safeWidth = safeBounds.right - safeBounds.left;
+      let clampedOffsetX: number;
       if (labelWidth >= safeWidth) {
-        offsetX = Math.round((safeBounds.left + safeBounds.right) / 2 - site.x);
+        clampedOffsetX = Math.round((safeBounds.left + safeBounds.right) / 2 - site.x);
       } else {
         const clampedCenterX = Math.max(
           safeBounds.left + halfW,
           Math.min(safeBounds.right - halfW, site.x),
         );
-        offsetX = Math.round(clampedCenterX - site.x);
+        clampedOffsetX = Math.round(clampedCenterX - site.x);
       }
 
-      const centerX = site.x + offsetX;
-      const trySelectedOffsetY = (candidateOffsetY: number): Rect | null => {
-        const top = site.y + candidateOffsetY;
+      const trySelectedOffset = (candX: number, candY: number): Rect | null => {
+        const centerX = site.x + candX;
+        const top = site.y + candY;
         const rendered: Rect = {
           left: centerX - halfW,
           right: centerX + halfW,
@@ -600,6 +633,7 @@ export function layoutSiteLabels(params: {
         };
         if (!rectInsideBounds(rendered, safeBounds)) return null;
         if (occludedRects.some((rect) => rectsOverlap(rendered, rect))) return null;
+        if (cityObstacles.some((rect) => rectsOverlap(rendered, rect))) return null;
         if (modelBoxes.some((m) => m.ownerId !== site.id && rectsOverlap(rendered, m))) return null;
         return {
           left: rendered.left - LABEL_COLLISION_PAD_X,
@@ -609,19 +643,24 @@ export function layoutSiteLabels(params: {
         };
       };
 
-      const aboveOffsetY = -Math.ceil(
-        (footprint?.heightAbove ?? 20) + LABEL_BREATHING_ROOM_PX + labelHeight,
-      );
-      const belowBox = trySelectedOffsetY(belowOffsetY);
-      if (belowBox) {
-        offsetY = belowOffsetY;
-        labelBox = belowBox;
-      } else {
-        const aboveBox = trySelectedOffsetY(aboveOffsetY);
-        if (!aboveBox) continue;
-        offsetY = aboveOffsetY;
-        labelBox = aboveBox;
+      const selectedCandidates: readonly [number, number][] = [
+        [clampedOffsetX, belowOffsetY],
+        [clampedOffsetX, aboveOffsetY],
+        [rightOffsetX, sideOffsetY],
+        [leftOffsetX, sideOffsetY],
+      ];
+
+      for (const [candX, candY] of selectedCandidates) {
+        const candidateBox = trySelectedOffset(candX, candY);
+        if (candidateBox) {
+          offsetX = candX;
+          offsetY = candY;
+          labelBox = candidateBox;
+          break;
+        }
       }
+
+      if (!labelBox) continue;
     }
 
     placedBoxes.push(labelBox);

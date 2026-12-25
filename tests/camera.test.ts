@@ -4,6 +4,8 @@ import {
   ATLAS_BOUNDS,
   MAX_PITCH,
   MAX_ZOOM,
+  MOBILE_REGION_BOUNDS,
+  OPENING_PITCH,
   OVERVIEW_BEARING,
   OVERVIEW_PITCH,
   REGION_BOUNDS,
@@ -15,6 +17,7 @@ import {
   constrainCameraToBounds,
   isTiltedPitch,
   nextTogglePitch,
+  overviewBounds,
   overviewFitPadding,
   overviewResetCamera,
   panelOffset,
@@ -76,13 +79,51 @@ describe("camera", () => {
     expect(randomReset.zoom).toBe(SITE_FOCUS_ZOOM);
   });
 
-  test("resets the whole subcontinent to overhead north-up view", () => {
-    const reset = overviewResetCamera(1440, { reducedMotion: false });
-    expect(reset.bounds).toEqual(REGION_BOUNDS);
-    expect(reset.pitch).toBe(OVERVIEW_PITCH);
-    expect(reset.bearing).toBe(OVERVIEW_BEARING);
-    expect(reset.animate).toBe(true);
-    expect(reset.duration).toBeGreaterThan(0);
+  test("resets overview to tilted 3D opening pitch with desktop and mobile framing bounds", () => {
+    expect(OPENING_PITCH).toBe(30);
+    expect(OVERVIEW_PITCH).toBe(0);
+
+    const desktopReset = overviewResetCamera(1440, { reducedMotion: false });
+    expect(desktopReset.bounds).toEqual(REGION_BOUNDS);
+    expect(overviewBounds(1440)).toEqual(REGION_BOUNDS);
+    expect(desktopReset.pitch).toBe(OPENING_PITCH);
+    expect(desktopReset.bearing).toBe(OVERVIEW_BEARING);
+    expect(desktopReset.animate).toBe(true);
+    expect(desktopReset.duration).toBeGreaterThan(0);
+
+    const flatReset = overviewResetCamera(1440, {
+      reducedMotion: false,
+      pitch: OVERVIEW_PITCH,
+    });
+    expect(flatReset.bounds).toEqual(REGION_BOUNDS);
+    expect(flatReset.pitch).toBe(OVERVIEW_PITCH);
+    expect(flatReset.bearing).toBe(OVERVIEW_BEARING);
+
+    const mobileReset = overviewResetCamera(390, { reducedMotion: false });
+    expect(mobileReset.bounds).toEqual(MOBILE_REGION_BOUNDS);
+    expect(overviewBounds(390)).toEqual(MOBILE_REGION_BOUNDS);
+    expect(mobileReset.pitch).toBe(OPENING_PITCH);
+    expect(mobileReset.bearing).toBe(OVERVIEW_BEARING);
+
+    // Mobile bounds frame northern & central India tightly, strictly inside REGION_BOUNDS and ATLAS_BOUNDS.
+    const [mWest, mSouth, mEast, mNorth] = MOBILE_REGION_BOUNDS;
+    const [rWest, rSouth, rEast, rNorth] = REGION_BOUNDS;
+    const [aWest, aSouth, aEast, aNorth] = ATLAS_BOUNDS;
+
+    expect(mWest).toBeGreaterThanOrEqual(67);
+    expect(mEast).toBeLessThanOrEqual(94);
+    expect(mSouth).toBeGreaterThanOrEqual(15);
+    expect(mNorth).toBeLessThanOrEqual(33);
+
+    expect(mWest).toBeGreaterThan(rWest);
+    expect(mSouth).toBeGreaterThan(rSouth);
+    expect(mEast).toBeLessThan(rEast);
+    expect(mNorth).toBeLessThan(rNorth);
+
+    expect(mWest).toBeGreaterThan(aWest);
+    expect(mSouth).toBeGreaterThan(aSouth);
+    expect(mEast).toBeLessThan(aEast);
+    expect(mNorth).toBeLessThan(aNorth);
   });
 
   test("respects reduced motion across all camera transitions", () => {
@@ -276,7 +317,7 @@ describe("camera", () => {
       }
     };
 
-    // Straight overhead India overview and close-up site focus are left untouched.
+    // Straight overhead India overview, gentle 30° opening overview, and close-up site focus are left untouched.
     const overhead = constrainCameraToBounds({
       center: [81.5, 21.8],
       zoom: 4.15,
@@ -287,6 +328,42 @@ describe("camera", () => {
       fov,
     });
     expect(overhead.changed).toBe(false);
+
+    const openingLanding = constrainCameraToBounds({
+      center: [81.5, 21.8],
+      zoom: 4.15,
+      pitch: OPENING_PITCH,
+      bearing: OVERVIEW_BEARING,
+      width,
+      height,
+      fov,
+    });
+    expect(openingLanding.changed).toBe(false);
+    expectCornersInsideBounds(openingLanding.center, openingLanding.zoom, OPENING_PITCH, OVERVIEW_BEARING);
+
+    // At 30° opening pitch near the northern edge, constraint clamps smoothly and stays idempotent.
+    const openingNorthEdge = constrainCameraToBounds({
+      center: [81.5, 36],
+      zoom: 4.15,
+      pitch: OPENING_PITCH,
+      bearing: OVERVIEW_BEARING,
+      width,
+      height,
+      fov,
+    });
+    expect(openingNorthEdge.changed).toBe(true);
+    expectCornersInsideBounds(openingNorthEdge.center, openingNorthEdge.zoom, OPENING_PITCH, OVERVIEW_BEARING);
+    expect(
+      constrainCameraToBounds({
+        center: openingNorthEdge.center,
+        zoom: openingNorthEdge.zoom,
+        pitch: OPENING_PITCH,
+        bearing: OVERVIEW_BEARING,
+        width,
+        height,
+        fov,
+      }).changed,
+    ).toBe(false);
 
     const closeFocus = constrainCameraToBounds({
       center: [77.7396, 23.4793],

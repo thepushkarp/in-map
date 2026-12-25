@@ -75,6 +75,82 @@
   letter-spacing: 0.05em;
 }
 
+/* Wide-tracked, faint ancient historical region lettering (Magadha, Malava, Saurashtra, Vanga, Dakshinapatha) */
+.regionLabel {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(0.76rem, 0.7rem + 0.28vw, 0.94rem);
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(255, 248, 232, 0.52);
+  pointer-events: none;
+  user-select: none;
+  transform: rotate(calc(var(--region-rotate, 0deg) + var(--bearing, 0deg)));
+  text-shadow:
+    0 1px 4px rgba(16, 12, 8, 0.78),
+    0 0 9px rgba(16, 12, 8, 0.45);
+  opacity: clamp(
+    0,
+    min(
+      calc((var(--zoom) - var(--min-zoom, 3.3)) * 1.6),
+      calc((var(--max-zoom, 5.9) - var(--zoom)) * 1.5)
+    ),
+    0.66
+  );
+}
+
+/* Soft approximate Gupta Empire & neighbouring kingdom lettering when a reign wash is active */
+.empireMapLabel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  font-family: var(--font-display);
+  color: rgba(255, 246, 224, 0.9);
+  text-shadow:
+    0 1px 4px rgba(24, 14, 8, 0.88),
+    0 0 10px rgba(24, 14, 8, 0.56);
+  opacity: clamp(0, calc((7.8 - var(--zoom)) * 1.15), 0.94);
+}
+
+.empireMapLabel strong {
+  font-size: clamp(0.92rem, 0.84rem + 0.3vw, 1.12rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.empireMapLabel small {
+  font-size: 0.72rem;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: rgba(248, 228, 186, 0.9);
+}
+
+.neighbourMapLabel {
+  display: block;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(0.76rem, 0.7rem + 0.2vw, 0.88rem);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  color: rgba(235, 240, 248, 0.84);
+  pointer-events: none;
+  user-select: none;
+  text-shadow:
+    0 1px 3px rgba(14, 20, 28, 0.92),
+    0 0 7px rgba(14, 20, 28, 0.65);
+  opacity: clamp(0, calc((7.6 - var(--zoom)) * 1.1), 0.86);
+}
+
+/* Distinct non-red antique brass/ivory settlement emblems so cities never confuse with red Gupta bases */
 .cityPoint {
   display: block;
   position: relative;
@@ -86,11 +162,37 @@
 .cityPoint::before {
   content: "";
   position: absolute;
-  inset: -4px;
-  border: 1px solid var(--paper);
+  inset: -4.5px;
+  border: 1.5px solid #2b241d;
   border-radius: 50%;
-  background: var(--geru);
-  box-shadow: 0 0 0 1px #632819;
+  background: #f5ecda;
+  box-shadow:
+    0 0 0 1.5px rgba(247, 240, 225, 0.82),
+    0 1px 3px rgba(16, 13, 9, 0.45);
+}
+
+.cityPoint::after {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 50%;
+  background: #2b241d;
+}
+
+.cityPoint[data-tier="capital"]::before {
+  inset: -6.5px;
+  border: 2px solid #b88424;
+  background: #fdf6e4;
+  box-shadow:
+    0 0 0 1.5px #2b241d,
+    0 0 0 3px rgba(253, 246, 228, 0.7),
+    0 1px 5px rgba(16, 13, 9, 0.55);
+}
+
+.cityPoint[data-tier="capital"]::after {
+  inset: -2.5px;
+  background: #b88424;
+  box-shadow: 0 0 0 1px #2b241d;
 }
 
 .cityLabel {
@@ -98,13 +200,23 @@
   position: absolute;
   transform: translate(-50%, -50%);
   white-space: nowrap;
-  font: 600 0.95rem/1.2 var(--font-display);
-  color: #68311e;
+  padding: 1px 5px;
+  border-radius: 2px;
+  font: 600 0.88rem/1.18 var(--font-display);
+  letter-spacing: 0.01em;
+  color: #36291e;
   text-shadow: 0 0 3px var(--land), 0 0 3px var(--land), 0 1px 1px var(--paper);
 }
 
+.cityLabel[data-tier="capital"] {
+  padding: 2px 7px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
 .cityLabel small {
-  font-size: 0.86em;
+  font-size: 0.84em;
   font-weight: 400;
   color: var(--ink-secondary);
 }
@@ -113,12 +225,13 @@
 .siteLabel {
   display: block;
   width: max-content;
-  max-width: min(188px, calc(100vw - 24px));
-  padding: 1px 5px;
+  max-width: min(182px, calc(100vw - 24px));
+  padding: 1px 6px;
+  border-radius: 2px;
   font-family: var(--font-display);
-  font-size: 0.85rem;
+  font-size: 0.81rem;
   font-weight: 600;
-  line-height: 1.24;
+  line-height: 1.22;
   text-align: center;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -129,7 +242,7 @@
     0 0 2.5px var(--land),
     0 0 2.5px var(--land),
     0 1px 2px var(--land);
-  opacity: clamp(0, calc((var(--zoom) - 5.6) * 2.2), 1);
+  opacity: clamp(0, calc((var(--zoom) - 5.95) * 2.4), 1);
 }
 
 .siteLabel[data-selected="true"] {
@@ -152,29 +265,50 @@
 
 /* High-contrast luminous warm-ivory labels over historical-toned satellite imagery */
 .root[data-imagery="active"] .siteLabel:not([data-selected="true"]) {
-  color: #fffaf0;
+  color: #fffbf2;
+  background: rgba(20, 16, 11, 0.42);
   text-shadow:
-    0 1px 3px rgba(16, 13, 9, 0.94),
-    0 0 6px rgba(16, 13, 9, 0.84),
-    0 0 2px rgba(16, 13, 9, 0.98);
+    0 1px 2px rgba(12, 9, 6, 0.96),
+    0 0 5px rgba(12, 9, 6, 0.84);
 }
 
 .root[data-imagery="active"] .cityLabel {
-  color: #fff4dd;
+  color: #fff6e4;
+  background: rgba(22, 17, 12, 0.44);
   text-shadow:
-    0 1px 3px rgba(16, 13, 9, 0.95),
-    0 0 6px rgba(16, 13, 9, 0.85),
-    0 0 2px rgba(16, 13, 9, 0.98);
+    0 1px 2px rgba(12, 9, 6, 0.96),
+    0 0 5px rgba(12, 9, 6, 0.86);
+}
+
+.root[data-imagery="active"] .cityLabel[data-tier="capital"] {
+  color: #fff5d6;
+  background: rgba(26, 19, 11, 0.62);
+  border: 1px solid rgba(232, 192, 104, 0.42);
 }
 
 .root[data-imagery="active"] .cityLabel small {
-  color: #e7d8ba;
+  color: #eadcc0;
 }
 
 .root[data-imagery="active"] .cityPoint::before {
-  border-color: #fffaf0;
-  background: #d95a38;
-  box-shadow: 0 0 0 1.5px rgba(16, 13, 9, 0.82), 0 1px 4px rgba(0, 0, 0, 0.45);
+  border-color: #201a14;
+  background: #fbf4e4;
+  box-shadow:
+    0 0 0 1.5px rgba(255, 250, 238, 0.88),
+    0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+.root[data-imagery="active"] .cityPoint[data-tier="capital"]::before {
+  border-color: #d9a43b;
+  background: #fff8e6;
+  box-shadow:
+    0 0 0 1.5px #1f1913,
+    0 0 0 3px rgba(255, 248, 230, 0.72),
+    0 2px 6px rgba(0, 0, 0, 0.62);
+}
+
+.root[data-imagery="active"] .cityLabel[data-tier="capital"] {
+  color: #fff3cf;
 }
 
 .root[data-imagery="active"] .riverLabel {
@@ -193,22 +327,33 @@
   pointer-events: none;
 }
 
-/* Rich desktop hover photo preview card anchored cleanly above/below the hovered monument */
+/* Warm museum parchment preview card anchored above/below hovered monuments or clusters */
 .hoverCard {
   position: absolute;
   z-index: 12;
-  width: 248px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: #ffffff;
-  color: #171411;
+  width: 252px;
+  border-radius: 3px;
+  border: 1px solid var(--rule-strong);
+  border-top: 2.5px solid var(--vermilion-rule);
+  background-color: var(--paper);
+  background-image: var(--parchment-sheen);
+  color: var(--ink);
   box-shadow:
-    0 18px 40px rgba(14, 11, 8, 0.34),
-    0 3px 10px rgba(14, 11, 8, 0.16);
+    0 16px 36px rgba(28, 20, 12, 0.34),
+    0 3px 10px rgba(28, 20, 12, 0.16),
+    inset 0 0 0 1px rgba(255, 252, 244, 0.74);
   overflow: hidden;
   pointer-events: none;
   transform: translate(-50%, calc(-100% - 26px));
   animation: hoverCardIn 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hoverCard[data-period="regional"] {
+  border-top-color: var(--lapis);
+}
+
+.hoverCard[data-period="later"] {
+  border-top-color: var(--later, #6e3e5b);
 }
 
 .hoverCard[data-zoomed="true"] {
@@ -236,8 +381,9 @@
   position: relative;
   width: 100%;
   height: 132px;
-  background: #1f1b18;
+  background: #231d17;
   overflow: hidden;
+  border-bottom: 1px solid var(--rule);
 }
 
 .hoverCardImg {
@@ -253,18 +399,44 @@
   place-items: center;
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, #f7f3eb 0%, #ece4d5 100%);
+  background: linear-gradient(135deg, #f7f1e3 0%, #eae0cb 100%);
+}
+
+.hoverCardEraBadge {
+  position: absolute;
+  bottom: 7px;
+  left: 8px;
+  padding: 2px 7px;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 250, 238, 0.45);
+  background: rgba(158, 50, 35, 0.9);
+  color: #fffaf0;
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.hoverCardEraBadge[data-period="regional"] {
+  background: rgba(31, 74, 110, 0.92);
+}
+
+.hoverCardEraBadge[data-period="later"] {
+  background: rgba(110, 62, 91, 0.92);
 }
 
 .hoverCardCount {
   position: absolute;
-  top: 8px;
+  top: 7px;
   right: 8px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(16, 13, 10, 0.72);
-  color: #fffaf2;
-  font-size: 0.72rem;
+  padding: 2px 7px;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 250, 238, 0.35);
+  background: rgba(24, 18, 12, 0.78);
+  color: #fffaf0;
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.01em;
 }
@@ -279,7 +451,7 @@
   font-size: 0.98rem;
   font-weight: 600;
   line-height: 1.22;
-  color: #171411;
+  color: var(--ink);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -290,9 +462,9 @@
   margin: 3px 0 0;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 0.8rem;
+  font-size: 0.81rem;
   line-height: 1.3;
-  color: #5c534a;
+  color: var(--ink-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -304,9 +476,41 @@
   gap: 5px;
   margin: 7px 0 0;
   font-family: var(--font-ui);
-  font-size: 0.78rem;
+  font-size: 0.77rem;
   font-weight: 600;
-  color: #b44225;
+  color: var(--geru);
+}
+
+.hoverCardCluster {
+  border-top-color: var(--brass);
+}
+
+.hoverCardClusterKicker {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.hoverCardClusterList {
+  margin: 6px 0 0;
+  padding: 0 0 0 14px;
+  font-family: var(--font-ui);
+  font-size: 0.79rem;
+  line-height: 1.38;
+  color: var(--ink-secondary);
+}
+
+.hoverCardClusterList li + li {
+  margin-top: 2px;
+}
+
+.hoverCardClusterMore {
+  list-style: none;
+  margin-left: -14px;
+  font-style: italic;
+  color: var(--ink-muted, var(--ink-secondary));
 }
 
 @media (hover: none), (pointer: coarse) {
@@ -315,7 +519,7 @@
   }
 }
 
-/* Anchored host container beneath the title cartouche for the ExploreSites control. */
+/* Anchored host container beneath the title cartouche for stacked Search + ExploreSites controls. */
 .filterStripWrap {
   position: absolute;
   top: calc(var(--header-bottom, 136px) + 10px);
@@ -332,6 +536,14 @@
   transition:
     max-width 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
     opacity 200ms ease;
+}
+
+.topControlsRow {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 100%;
 }
 
 /* Zoom instrument and Survey-of-India alternating scale bar at bottom right. */
@@ -495,7 +707,7 @@
   fill: var(--geru);
 }
 
-/* Bottom-left museum instrument bar: Random site, 3D tilt toggle, Atlas guide & credits. */
+/* Bottom-left museum instrument bar: Random site, Flat/3D tilt, Ambient music & Credits. */
 .bottomBar {
   position: absolute;
   bottom: calc(var(--controls-inset) + env(safe-area-inset-bottom, 0px));
@@ -504,11 +716,62 @@
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 8px;
-  max-width: calc(100vw - 160px - 3 * var(--controls-inset));
+  gap: 6px;
+  max-width: calc(100vw - 140px - 2 * var(--controls-inset));
   transition:
     bottom 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
     opacity 200ms ease;
+}
+
+.labeledBarButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 40px;
+  padding: 0 9px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background-color: var(--paper);
+  background-image: var(--parchment-sheen);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    var(--shadow-plate),
+    inset 0 0 0 1px rgba(255, 252, 244, 0.72);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.labeledBarButton:hover:not(:disabled) {
+  background: var(--paper-inset);
+  border-color: color-mix(in srgb, var(--vermilion-rule) 55%, var(--rule-strong));
+}
+
+.labeledBarButton:active:not(:disabled) {
+  background: var(--paper-deep);
+}
+
+.labeledBarButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.labeledBarButton[data-active="true"] {
+  border-color: var(--geru);
+  color: var(--geru);
+  background: color-mix(in srgb, var(--geru) 8%, var(--paper));
+}
+
+.barButtonText {
+  line-height: 1;
 }
 
 .credits {
@@ -527,8 +790,8 @@
 
 .creditsButton,
 .randomButton {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   border: 1px solid var(--rule-strong);
   border-radius: 2px;
   background-color: var(--paper);
@@ -832,14 +1095,21 @@
   }
 
   .bottomBar {
-    gap: 5px;
+    gap: 4px;
     max-width: calc(100vw - 134px - 2 * var(--controls-inset));
+  }
+
+  .labeledBarButton {
+    height: 36px;
+    padding: 0 7px;
+    gap: 4px;
+    font-size: 0.72rem;
   }
 
   .creditsButton,
   .randomButton {
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
   }
 
   .root[data-panel-open="true"] .column,

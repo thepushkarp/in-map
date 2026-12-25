@@ -18,7 +18,7 @@ import {
   type SourceReference,
 } from "@/lib/catalogue";
 import { isDesktopWidth } from "@/lib/camera";
-import { familyForEntry, type MotifFamily } from "@/lib/motif-families";
+import { familyForEntry, periodBucketForEntry, type MotifFamily } from "@/lib/motif-families";
 import { resolveMotif } from "@/lib/motifs";
 import PhotoLightbox, { type LightboxPhoto } from "./PhotoLightbox";
 import SiteCategoryIcon from "./SiteCategoryIcon";
@@ -370,7 +370,7 @@ export default function PlacePanel({
     ? `https://www.google.com/maps/search/?api=1&query=${shown.coordinates[1]},${shown.coordinates[0]}`
     : null;
   const entryFamily = shown ? familyForEntry(shown) : null;
-  const entryVariant = shown?.factCheck.commissionLabel ? "regional" : "gupta";
+  const entryPeriod = shown ? periodBucketForEntry(shown) : "gupta";
   const accentColor = entryFamily ? FAMILY_ACCENT[entryFamily] : "#B44225";
   const displayOrdinal = shownIndex >= 0 ? shownIndex + 1 : 1;
 
@@ -401,6 +401,13 @@ export default function PlacePanel({
   }, []);
 
   const isOpen = entry !== null;
+  const trimmedPatron = shown?.patron.trim() ?? "";
+  const isUnknownPatron = /^unknown\b/i.test(trimmedPatron);
+  const isPlainUnknownPatron = /^unknown\.?$/i.test(trimmedPatron);
+  const unknownPatronSnippet = isUnknownPatron && !isPlainUnknownPatron
+    ? trimmedPatron.replace(/^unknown[\s.:;\-\u2013\u2014,]*/i, "").trim()
+    : "";
+
   const descriptionText = shown?.description ?? "";
   const paragraphs = useMemo(
     () =>
@@ -485,7 +492,9 @@ export default function PlacePanel({
               <div className={styles.topBadges}>
                 {section ? <span className={styles.sectionPill}>{section.shortLabel}</span> : null}
                 {shown.factCheck.commissionLabel ? (
-                  <span className={styles.regionalPill}>{shown.factCheck.commissionLabel}</span>
+                  <span className={entryPeriod === "later" ? styles.laterPill : styles.regionalPill}>
+                    {shown.factCheck.commissionLabel}
+                  </span>
                 ) : (
                   <span className={styles.guptaPill}>Gupta era</span>
                 )}
@@ -580,29 +589,29 @@ export default function PlacePanel({
                   <div className={styles.fallbackMotif}>
                     <MotifCanvas motif={resolveMotif(shown)} size={96} />
                   </div>
-                  <div className={styles.fallbackCopy}>
-                    <p className={styles.fallbackLead}>
-                      {shown.excludedImageNotice
-                        ? shown.excludedImageNotice
-                        : "Archival 3D architectural representation — no freely-licensed site photograph available yet."}
-                    </p>
-                    {shown.illustrationDoc ? (
-                      <p className={styles.fallbackDoc}>
-                        Documentation:{" "}
-                        {shown.illustrationDoc.url ? (
-                          <a
-                            href={shown.illustrationDoc.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {shown.illustrationDoc.label} ↗
-                          </a>
-                        ) : (
-                          shown.illustrationDoc.label
-                        )}
-                      </p>
-                    ) : null}
-                  </div>
+                  {shown.excludedImageNotice || shown.illustrationDoc ? (
+                    <div className={styles.fallbackCopy}>
+                      {shown.excludedImageNotice ? (
+                        <p className={styles.fallbackLead}>{shown.excludedImageNotice}</p>
+                      ) : null}
+                      {shown.illustrationDoc ? (
+                        <p className={styles.fallbackDoc}>
+                          Documentation:{" "}
+                          {shown.illustrationDoc.url ? (
+                            <a
+                              href={shown.illustrationDoc.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {shown.illustrationDoc.label} ↗
+                            </a>
+                          ) : (
+                            shown.illustrationDoc.label
+                          )}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
                 </div>
               )}
 
@@ -613,7 +622,7 @@ export default function PlacePanel({
                     {entryFamily ? (
                       <SiteCategoryIcon
                         family={entryFamily}
-                        variant={entryVariant}
+                        variant={entryPeriod}
                         size={34}
                         className={styles.titleIcon}
                         decorative={false}
@@ -724,10 +733,43 @@ export default function PlacePanel({
 
                   <aside className={styles.factsCol} aria-label="Historical facts and sources">
                     <dl className={styles.factsList}>
-                      <div className={styles.factItem}>
-                        <dt>Patron or builder</dt>
-                        <dd>{shown.patron}</dd>
-                      </div>
+                      {isUnknownPatron ? (
+                        isPlainUnknownPatron ? (
+                          <div className={styles.factItemCompact}>
+                            <dt>Patron</dt>
+                            <dd>Unknown</dd>
+                          </div>
+                        ) : (
+                          <div className={styles.factItemCompactDetailsRow}>
+                            <dt className={styles.srOnly}>Patron or builder</dt>
+                            <dd className={styles.factItemCompactDetailsDd}>
+                              <details className={styles.factItemCompactDetails}>
+                                <summary>
+                                  <span className={styles.factCompactLabel}>Patron</span>
+                                  <span className={styles.factCompactValueGroup}>
+                                    <span className={styles.factCompactUnknown}>Unknown</span>
+                                    {unknownPatronSnippet ? (
+                                      <span className={styles.factCompactSnippet}>
+                                        · {unknownPatronSnippet}
+                                      </span>
+                                    ) : null}
+                                    <span className={styles.factCompactCue} aria-hidden="true">
+                                      <span className={styles.factCompactCueOpen}>+ note</span>
+                                      <span className={styles.factCompactCueClose}>− note</span>
+                                    </span>
+                                  </span>
+                                </summary>
+                                <p className={styles.factCompactNote}>{trimmedPatron}</p>
+                              </details>
+                            </dd>
+                          </div>
+                        )
+                      ) : (
+                        <div className={styles.factItem}>
+                          <dt>Patron or builder</dt>
+                          <dd>{shown.patron}</dd>
+                        </div>
+                      )}
                       {shown.motive?.trim() ? (
                         <div className={styles.factItem}>
                           <dt>Historical motive</dt>

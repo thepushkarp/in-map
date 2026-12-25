@@ -15,6 +15,8 @@ import {
   type ScreenBox,
 } from "./atlas-scene-layout";
 import { createMiniature } from "./miniatures";
+import { createSiteDioramaProps } from "./miniatures/diorama";
+import type { PeriodBucket } from "./motif-families";
 import type { MotifId } from "./motifs";
 import { PALETTE } from "./palette";
 
@@ -24,6 +26,12 @@ export const ATLAS_3D_LAYER_ID = "atlas-sites-3d";
 const MODEL_YAW = 0.35;
 const COS_YAW = Math.cos(MODEL_YAW);
 const SIN_YAW = Math.sin(MODEL_YAW);
+
+/** Cast-shadow direction away from WNW sun (-145, 78, -95) toward ESE/SE (+X/+Z). */
+const SUN_AZIMUTH_LEN = Math.hypot(145, 95);
+const SUN_CAST_DX = 145 / SUN_AZIMUTH_LEN;
+const SUN_CAST_DZ = 95 / SUN_AZIMUTH_LEN;
+const CAST_SHADOW_YAW = -Math.atan2(SUN_CAST_DZ, SUN_CAST_DX);
 
 type MotifPrototype = {
   group: THREE.Group;
@@ -46,7 +54,9 @@ type SiteNode3D = {
   key: string;
   point: ScenePoint;
   root: THREE.Group;
-  selectedRing: THREE.Mesh;
+  pigmentRim: THREE.Mesh;
+  approxRing: THREE.Mesh | null;
+  propsGroup: THREE.Group;
   radiusX: number;
   radiusZ: number;
   localObbs: LocalObb[];
@@ -55,10 +65,11 @@ type SiteNode3D = {
 type SharedGroundAssets = {
   quadGeo: THREE.PlaneGeometry;
   contactShadowMat: THREE.MeshBasicMaterial;
+  castShadowMat: THREE.MeshBasicMaterial;
   rimGuptaMat: THREE.MeshBasicMaterial;
   rimRegionalMat: THREE.MeshBasicMaterial;
+  rimLaterMat: THREE.MeshBasicMaterial;
   approxRingMat: THREE.MeshBasicMaterial;
-  selectedHaloMat: THREE.MeshBasicMaterial;
   textures: THREE.Texture[];
 };
 
@@ -105,35 +116,60 @@ function createGroundMaterial(
   });
 }
 
+function resolvePeriodBucket(point: ScenePoint): PeriodBucket {
+  return point.periodBucket ?? (point.isNonGupta ? "regional" : "gupta");
+}
+
 function createSharedGroundAssets(): SharedGroundAssets {
   const quadGeo = new THREE.PlaneGeometry(1, 1);
   quadGeo.rotateX(-Math.PI / 2);
 
   const textures: THREE.Texture[] = [];
 
-  // Tight, soft warm-sepia contact shadow with gentle SE offset matching NW sun.
+  // Deep, grounded AO contact shadow hugging the monument base so miniatures never float.
   const shadowTex = makeCanvasTexture(128, (ctx, s) => {
-    const cx = s * 0.53;
-    const cy = s * 0.54;
-    const r = s * 0.44;
+    const cx = s * 0.51;
+    const cy = s * 0.52;
+    const r = s * 0.45;
     const grad = ctx.createRadialGradient(cx, cy, r * 0.06, cx, cy, r);
-    grad.addColorStop(0, "rgba(42, 32, 22, 0.34)");
-    grad.addColorStop(0.55, "rgba(46, 36, 26, 0.16)");
-    grad.addColorStop(0.84, "rgba(50, 40, 28, 0.04)");
-    grad.addColorStop(1, "rgba(50, 40, 28, 0)");
+    grad.addColorStop(0, "rgba(24, 16, 10, 0.58)");
+    grad.addColorStop(0.45, "rgba(28, 19, 12, 0.28)");
+    grad.addColorStop(0.8, "rgba(34, 24, 16, 0.08)");
+    grad.addColorStop(1, "rgba(34, 24, 16, 0)");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, s, s);
   });
   if (shadowTex) textures.push(shadowTex);
 
-  // Thin, hollow pigment ground rim (no opaque circle platform).
+  // Soft elongated directional cast shadow stretched toward SE away from low-angle WNW sun.
+  const castShadowTex = makeCanvasTexture(128, (ctx, s) => {
+    const cx = s * 0.5;
+    const cy = s * 0.5;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(1, 0.54);
+    const r = s * 0.48;
+    const grad = ctx.createRadialGradient(0, 0, r * 0.08, 0, 0, r);
+    grad.addColorStop(0, "rgba(26, 18, 11, 0.36)");
+    grad.addColorStop(0.52, "rgba(30, 21, 13, 0.16)");
+    grad.addColorStop(0.85, "rgba(32, 23, 15, 0.04)");
+    grad.addColorStop(1, "rgba(32, 23, 15, 0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+  if (castShadowTex) textures.push(castShadowTex);
+
+  // Thin, hollow 3-way era pigment ground rim (no opaque circle platform).
   const makeThinRimTexture = (rimHex: string, alpha: number): THREE.CanvasTexture | null => {
     const tex = makeCanvasTexture(256, (ctx, s) => {
       const c = s * 0.5;
       const r = s * 0.455;
       ctx.strokeStyle = rimHex;
       ctx.globalAlpha = alpha;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.arc(c, c, r, 0, Math.PI * 2);
       ctx.stroke();
@@ -142,8 +178,9 @@ function createSharedGroundAssets(): SharedGroundAssets {
     return tex;
   };
 
-  const guptaTex = makeThinRimTexture(PALETTE.geru, 0.55);
-  const regionalTex = makeThinRimTexture(PALETTE.lapis, 0.65);
+  const guptaTex = makeThinRimTexture("#B03622", 0.72);
+  const regionalTex = makeThinRimTexture("#225582", 0.78);
+  const laterTex = makeThinRimTexture("#7A3E65", 0.78);
 
   // Preserved dashed brass ring for approximate-locality sites.
   const approxTex = makeCanvasTexture(256, (ctx, s) => {
@@ -159,51 +196,21 @@ function createSharedGroundAssets(): SharedGroundAssets {
   });
   if (approxTex) textures.push(approxTex);
 
-  // Delicate, thin soft gold highlight hugging the base (hollow center, narrow glow).
-  const selectedTex = makeCanvasTexture(256, (ctx, s) => {
-    const c = s * 0.5;
-    const ringR = s * 0.43;
-    const outerR = s * 0.49;
-
-    const glow = ctx.createRadialGradient(c, c, ringR * 0.8, c, c, outerR);
-    glow.addColorStop(0, "rgba(232, 184, 74, 0)");
-    glow.addColorStop(0.5, "rgba(232, 184, 74, 0.28)");
-    glow.addColorStop(0.78, "rgba(218, 165, 58, 0.12)");
-    glow.addColorStop(1, "rgba(212, 155, 44, 0)");
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(c, c, outerR, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.strokeStyle = "#D4A137";
-    ctx.globalAlpha = 0.88;
-    ctx.lineWidth = 3.5;
-    ctx.beginPath();
-    ctx.arc(c, c, ringR, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.strokeStyle = "#FCE7A2";
-    ctx.globalAlpha = 0.78;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(c, c, ringR - 2, 0, Math.PI * 2);
-    ctx.stroke();
-  });
-  if (selectedTex) textures.push(selectedTex);
-
   return {
     quadGeo,
     contactShadowMat: createGroundMaterial(shadowTex, -1),
+    castShadowMat: createGroundMaterial(castShadowTex, 0),
     rimGuptaMat: createGroundMaterial(guptaTex, -2),
     rimRegionalMat: createGroundMaterial(regionalTex, -2),
+    rimLaterMat: createGroundMaterial(laterTex, -2),
     approxRingMat: createGroundMaterial(approxTex, -3),
-    selectedHaloMat: createGroundMaterial(selectedTex, -4),
     textures,
   };
 }
 
 function siteNodeKey(point: ScenePoint): string {
-  return `${point.id}|${point.motifs.join(",")}|${point.isNonGupta ? 1 : 0}|${point.isApproximate ? 1 : 0}`;
+  const bucket = resolvePeriodBucket(point);
+  return `${point.id}|${point.motifs.join(",")}|${bucket}|${point.isApproximate ? 1 : 0}`;
 }
 
 function disposeObjectResources(
@@ -241,6 +248,9 @@ export function createScene3DController(): Scene3DController {
   let renderer: THREE.WebGLRenderer | null = null;
   let scene: THREE.Scene | null = null;
   let camera: THREE.Camera | null = null;
+  let hemiLight: THREE.HemisphereLight | null = null;
+  let sunLight: THREE.DirectionalLight | null = null;
+  let fillLight: THREE.DirectionalLight | null = null;
   let groundAssets: SharedGroundAssets | null = null;
   let attached = false;
   let renderingActive = false;
@@ -335,8 +345,8 @@ export function createScene3DController(): Scene3DController {
       root.add(instance);
 
       // Tight per-motif soft contact shadow directly beneath the rotated model
-      const shadowW = Math.max(0.5, proto.maxX - proto.minX) * placement.scale * 1.24;
-      const shadowD = Math.max(0.5, proto.maxZ - proto.minZ) * placement.scale * 1.24;
+      const shadowW = Math.max(0.5, proto.maxX - proto.minX) * placement.scale * 1.18;
+      const shadowD = Math.max(0.5, proto.maxZ - proto.minZ) * placement.scale * 1.18;
       const motifShadow = new THREE.Mesh(assets.quadGeo, assets.contactShadowMat);
       motifShadow.frustumCulled = false;
       motifShadow.position.set(placement.x, 0.004, placement.z);
@@ -344,6 +354,23 @@ export function createScene3DController(): Scene3DController {
       motifShadow.scale.set(shadowW, 1, shadowD);
       motifShadow.renderOrder = 1;
       root.add(motifShadow);
+
+      // Elongated low-angle directional cast shadow stretched toward SE away from WNW sun.
+      const buildingH = Math.max(0.28, proto.maxY * placement.scale);
+      const castLen = Math.max(shadowW, buildingH * 1.42 + shadowW * 0.55);
+      const castBreadth = Math.max(shadowW, shadowD) * 0.88;
+      const castOffset = buildingH * 0.52;
+      const castShadow = new THREE.Mesh(assets.quadGeo, assets.castShadowMat);
+      castShadow.frustumCulled = false;
+      castShadow.position.set(
+        placement.x + SUN_CAST_DX * castOffset,
+        0.003,
+        placement.z + SUN_CAST_DZ * castOffset,
+      );
+      castShadow.rotation.y = CAST_SHADOW_YAW;
+      castShadow.scale.set(castLen, 1, castBreadth);
+      castShadow.renderOrder = 0;
+      root.add(castShadow);
 
       // Compute exact rotated XZ corners so hit testing & base rim match MODEL_YAW cleanly.
       const rawCorners: readonly [number, number][] = [
@@ -376,19 +403,24 @@ export function createScene3DController(): Scene3DController {
     const rimW = radiusX * 2.04;
     const rimD = radiusZ * 2.04;
 
-    // Thin, subtle Gupta vermilion / Regional lapis pigment rim (no filled platform).
-    const pigmentRim = new THREE.Mesh(
-      assets.quadGeo,
-      point.isNonGupta ? assets.rimRegionalMat : assets.rimGuptaMat,
-    );
+    // 3-way era pigment rim (Gupta vermilion / Regional lapis / Later plum).
+    const bucket = resolvePeriodBucket(point);
+    const rimMat =
+      bucket === "regional"
+        ? assets.rimRegionalMat
+        : bucket === "later"
+          ? assets.rimLaterMat
+          : assets.rimGuptaMat;
+    const pigmentRim = new THREE.Mesh(assets.quadGeo, rimMat);
     pigmentRim.frustumCulled = false;
     pigmentRim.position.y = 0.008;
     pigmentRim.scale.set(rimW, 1, rimD);
     pigmentRim.renderOrder = 2;
     root.add(pigmentRim);
 
+    let approxRing: THREE.Mesh | null = null;
     if (point.isApproximate) {
-      const approxRing = new THREE.Mesh(assets.quadGeo, assets.approxRingMat);
+      approxRing = new THREE.Mesh(assets.quadGeo, assets.approxRingMat);
       approxRing.frustumCulled = false;
       approxRing.position.y = 0.011;
       approxRing.scale.set(rimW * 1.14, 1, rimD * 1.14);
@@ -396,23 +428,35 @@ export function createScene3DController(): Scene3DController {
       root.add(approxRing);
     }
 
-    const selectedRing = new THREE.Mesh(assets.quadGeo, assets.selectedHaloMat);
-    selectedRing.frustumCulled = false;
-    selectedRing.position.y = 0.014;
-    selectedRing.scale.set(rimW * 1.12, 1, rimD * 1.12);
-    selectedRing.renderOrder = 4;
-    selectedRing.visible = false;
-    root.add(selectedRing);
+    // Procedural site diorama props (canopy trees, weathered rocks, approach footpath).
+    const { propsGroup } = createSiteDioramaProps(
+      point.id,
+      radiusX,
+      radiusZ,
+      localObbs,
+    );
+    root.add(propsGroup);
 
     return {
       key: siteNodeKey(point),
       point,
       root,
-      selectedRing,
+      pigmentRim,
+      approxRing,
+      propsGroup,
       radiusX,
       radiusZ,
       localObbs,
     };
+  }
+
+  function disposeSiteNodeCustomResources(
+    node: SiteNode3D,
+    seenGeometries: Set<THREE.BufferGeometry>,
+    seenMaterials: Set<THREE.Material>,
+    seenTextures: Set<THREE.Texture>,
+  ): void {
+    disposeObjectResources([node.propsGroup], seenGeometries, seenMaterials, seenTextures);
   }
 
   /** Prunes cached site nodes removed or mutated by filters without eagerly building unseen points. */
@@ -422,10 +466,15 @@ export function createScene3DController(): Scene3DController {
       activeById.set(point.id, point);
     }
 
+    const seenGeometries = new Set<THREE.BufferGeometry>();
+    const seenMaterials = new Set<THREE.Material>();
+    const seenTextures = new Set<THREE.Texture>();
+
     for (const [id, node] of siteNodes) {
       const next = activeById.get(id);
       if (!next || node.key !== siteNodeKey(next)) {
         scene?.remove(node.root);
+        disposeSiteNodeCustomResources(node, seenGeometries, seenMaterials, seenTextures);
         siteNodes.delete(id);
       } else {
         node.point = next;
@@ -439,16 +488,15 @@ export function createScene3DController(): Scene3DController {
     lastHitCandidates = [];
     hitCandidatesDirty = true;
 
-    if (scene) {
-      for (const node of siteNodes.values()) {
-        scene.remove(node.root);
-      }
-    }
-    siteNodes.clear();
-
     const seenGeometries = new Set<THREE.BufferGeometry>();
     const seenMaterials = new Set<THREE.Material>();
     const seenTextures = new Set<THREE.Texture>();
+
+    for (const node of siteNodes.values()) {
+      scene?.remove(node.root);
+      disposeSiteNodeCustomResources(node, seenGeometries, seenMaterials, seenTextures);
+    }
+    siteNodes.clear();
 
     disposeObjectResources(
       Array.from(prototypes.values(), (p) => p.group),
@@ -462,10 +510,11 @@ export function createScene3DController(): Scene3DController {
     if (groundAssets) {
       groundAssets.quadGeo.dispose();
       groundAssets.contactShadowMat.dispose();
+      groundAssets.castShadowMat.dispose();
       groundAssets.rimGuptaMat.dispose();
       groundAssets.rimRegionalMat.dispose();
+      groundAssets.rimLaterMat.dispose();
       groundAssets.approxRingMat.dispose();
-      groundAssets.selectedHaloMat.dispose();
       for (const tex of groundAssets.textures) {
         tex.dispose();
       }
@@ -482,6 +531,9 @@ export function createScene3DController(): Scene3DController {
       renderer = null;
     }
 
+    hemiLight = null;
+    sunLight = null;
+    fillLight = null;
     scene = null;
     camera = null;
     mapRef = null;
@@ -514,17 +566,16 @@ export function createScene3DController(): Scene3DController {
         camera.matrixAutoUpdate = false;
         camera.matrixWorldAutoUpdate = false;
 
-        // Bright warm northwest sunlight (315° azimuth) + generous sky & SE bounce fill
-        // so camera-facing south facades stay luminous rather than muddy dark brown.
-        const hemi = new THREE.HemisphereLight(0xfff9ee, 0xd4c3a7, 1.55);
-        scene.add(hemi);
+        // Warm low-angle WNW daylight rig (~24° elevation).
+        hemiLight = new THREE.HemisphereLight(0xfff6e8, 0xa0896b, 1.35);
+        scene.add(hemiLight);
 
-        const sunLight = new THREE.DirectionalLight(0xfff6e3, 2.55);
-        sunLight.position.set(-100, 145, -95);
+        sunLight = new THREE.DirectionalLight(0xffe6ba, 2.65);
+        sunLight.position.set(-145, 78, -95);
         scene.add(sunLight);
 
-        const fillLight = new THREE.DirectionalLight(0xe6eff6, 1.1);
-        fillLight.position.set(90, 85, 110);
+        fillLight = new THREE.DirectionalLight(0xd8e8f6, 0.85);
+        fillLight.position.set(110, 75, 115);
         scene.add(fillLight);
 
         groundAssets = createSharedGroundAssets();
@@ -677,12 +728,20 @@ export function createScene3DController(): Scene3DController {
           const rootZ = (siteMerc.y - originMerc.y) / u;
 
           const isSelected = point.id === currentSelectedId;
+          const isOutside = !isSelected && point.temporalState === "outside";
+
+          // Uniform scale across all sites; only active selection keeps 1.04x emphasis,
+          // while out-of-reign sites recede gently to 0.72x with rims hidden.
           const selFactor = isSelected ? 1.04 : 1;
-          const siteScale = baseWorldScale * selFactor;
+          const temporalScale = isOutside ? 0.72 : 1;
+          const siteScale = baseWorldScale * selFactor * temporalScale;
 
           node.root.position.set(rootX, rootY, rootZ);
           node.root.scale.setScalar(siteScale);
-          node.selectedRing.visible = isSelected;
+          node.pigmentRim.visible = !isOutside;
+          if (node.approxRing) {
+            node.approxRing.visible = !isOutside;
+          }
           node.root.visible = true;
           visibleCount++;
 

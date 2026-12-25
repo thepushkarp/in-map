@@ -60,6 +60,11 @@
       "url": "https://ignca.gov.in/ajanta/html/Architecture_main.htm"
     },
     {
+      "code": "ALL",
+      "citation": "Siddham: The Asian Inscription Database. Allahabad pillar of Samudragupta, object OB00001 and inscription IN00001. Text, bibliography and object history.",
+      "url": "https://siddham.network/object/ob00001/"
+    },
+    {
       "code": "APS",
       "citation": "Archaeological Survey of India. Indian Archaeology 1977–78—A Review. Excavation at Apsadh, Nawada district, Bihar.",
       "url": "https://nmma.nic.in/nmma/NAS1/nmma_doc/IAR/Indian%20Archaeology%201977-78%20A%20Review.pdf"
@@ -742,10 +747,6 @@
         "width": 1400,
         "height": 876
       },
-      "tabLabel": "Temple 17",
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/001-detail.jpg",
         "caption": "The square sanctuary doorway seen from inside Temple 17’s pillared porch.",
@@ -755,6 +756,10 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
         "width": 930,
         "height": 1400
+      },
+      "tabLabel": "Temple 17",
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -798,10 +803,6 @@
         "width": 1280,
         "height": 961
       },
-      "tabLabel": "Cave 1",
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/002-detail.jpg",
         "caption": "A surviving carved porch pillar at the entrance to Cave 1.",
@@ -811,6 +812,10 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 930,
         "height": 1400
+      },
+      "tabLabel": "Cave 1",
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -853,10 +858,6 @@
         "width": 1400,
         "height": 933
       },
-      "tabLabel": "Parvati temple",
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/003-detail.jpg",
         "caption": "Carved stone lattice window and sculpted surround at the Parvati temple.",
@@ -865,6 +866,10 @@
         "licence": "Public domain",
         "width": 1400,
         "height": 933
+      },
+      "tabLabel": "Parvati temple",
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -908,9 +913,6 @@
         "width": 1345,
         "height": 1400
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/004-detail.jpg",
         "caption": "Side elevation of Bhitargaon’s brick tower and its moulded plinth.",
@@ -920,6 +922,9 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1050,
         "height": 1400
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -963,9 +968,6 @@
         "width": 1200,
         "height": 900
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/005-detail.jpg",
         "caption": "The richly carved western doorway of the Dashavatara temple.",
@@ -975,6 +977,9 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1050,
         "height": 1400
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -1017,9 +1022,6 @@
         "width": 1400,
         "height": 933
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/006-detail.jpg",
         "caption": "Carved capital and horizontal beams inside the Kankali Devi temple porch.",
@@ -1029,6 +1031,9 @@
         "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
         "width": 960,
         "height": 1280
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -1072,9 +1077,6 @@
         "width": 1105,
         "height": 944
       },
-      "factCheck": {
-        "verdict": "minor"
-      },
       "detailImage": {
         "src": "/sites/007-detail.jpg",
         "caption": "The restored sandstone Shiva shrine at Bhumara, seen from the front.",
@@ -1084,6 +1086,9 @@
         "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
         "width": 1280,
         "height": 960
+      },
+      "factCheck": {
+        "verdict": "minor"
       }
     },
     {
@@ -1123,9 +1128,6 @@
         "width": 1280,
         "height": 960
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/008-detail.jpg",
         "caption": "The entrance and stepped plinth of the Shiva shrine at Sakor.",
@@ -1135,6 +1137,9 @@
         "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
         "width": 1280,
         "height": 960
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -1212,13 +1217,13 @@
       ],
       "image": {
         "src": "/sites/010.jpg",
-        "caption": "The remains of Bhim ki Chauri.",
-        "credit": "Nisingh.8",
-        "creditUrl": "https://commons.wikimedia.org/wiki/File:ASI_India_N-RJ-96,_Dara,_Bhim_Ki_Chauri_Temple.jpg",
+        "caption": "Surviving stone sanctuary walls and carved pillars of the Bhim ki Chauri temple at Darra.",
+        "credit": "Vishal Kumar",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Temple_Remain_of_Darah_village.jpg",
         "licence": "CC BY-SA 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-        "width": 500,
-        "height": 322
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "width": 1297,
+        "height": 1400
       },
       "factCheck": {
         "verdict": "ok"
@@ -1261,9 +1266,6 @@
         "width": 1280,
         "height": 960
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/011-detail.jpg",
         "caption": "Brick terraces and paved surface of the Padmavati temple platform.",
@@ -1273,6 +1275,9 @@
         "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
         "width": 1280,
         "height": 960
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -1312,11 +1317,6 @@
         "width": 1400,
         "height": 1050
       },
-      "factCheck": {
-        "verdict": "questionable",
-        "commissionLabel": "Pre-Gupta core",
-        "commissionNote": "Not a Gupta commission: pre-Gupta core or reused earlier shaft."
-      },
       "detailImage": {
         "src": "/sites/012-detail.jpg",
         "caption": "Side view of the terraced brick plinth at Nandangarh.",
@@ -1326,6 +1326,11 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1400,
         "height": 1050
+      },
+      "factCheck": {
+        "verdict": "questionable",
+        "commissionLabel": "Pre-Gupta core",
+        "commissionNote": "Not a Gupta commission: pre-Gupta core or reused earlier shaft."
       }
     },
     {
@@ -1357,17 +1362,13 @@
       ],
       "image": {
         "src": "/sites/013.jpg",
-        "caption": "Brick monument within the Ahichhatra complex.",
-        "credit": "Suneet87",
-        "creditUrl": "https://commons.wikimedia.org/wiki/File:Ahichchhatra_Fort_Temple_Bareilly.jpg",
+        "caption": "Sixth-century Gupta terracotta Dakshinamurti Shiva panel from the Ahichhatra Shiva temple, now in the National Museum, New Delhi.",
+        "credit": "SpeakingArch",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Fragmented_sculpture_of_Dakshinamurti_Shiva%2C_6th_century_CE%2C_Ahichhatra%2C_Gupta_Period%2C_National_Museum%2C_New_Delhi.jpg",
         "licence": "CC BY-SA 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-        "width": 500,
-        "height": 177
-      },
-      "tabLabel": "Terraced Shiva temple ACI",
-      "factCheck": {
-        "verdict": "ok"
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "width": 1200,
+        "height": 1200
       },
       "detailImage": {
         "src": "/sites/013-detail.jpg",
@@ -1378,6 +1379,10 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 737,
         "height": 1400
+      },
+      "tabLabel": "Terraced Shiva temple ACI",
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -1421,9 +1426,6 @@
         "width": 1400,
         "height": 1050
       },
-      "factCheck": {
-        "verdict": "minor"
-      },
       "detailImage": {
         "src": "/sites/014-detail.jpg",
         "caption": "Stone steps beside the brick walls of the Maniyar Math shrine.",
@@ -1433,6 +1435,9 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1400,
         "height": 933
+      },
+      "factCheck": {
+        "verdict": "minor"
       }
     },
     {
@@ -1476,11 +1481,6 @@
         "width": 1400,
         "height": 884
       },
-      "factCheck": {
-        "verdict": "ok",
-        "commissionLabel": "Later Gupta",
-        "commissionNote": "Later Gupta / post-imperial Magadha work (after the imperial Gupta period)."
-      },
       "detailImage": {
         "src": "/sites/015-detail.jpg",
         "caption": "The north stair of Temple 3 framed by smaller votive stupas.",
@@ -1490,6 +1490,11 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1400,
         "height": 1050
+      },
+      "factCheck": {
+        "verdict": "ok",
+        "commissionLabel": "Later Gupta",
+        "commissionNote": "Later Gupta / post-imperial Magadha work (after the imperial Gupta period)."
       }
     },
     {
@@ -1533,9 +1538,6 @@
         "width": 1050,
         "height": 1400
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/016-detail.jpg",
         "caption": "The eastern approach to the Mahabodhi temple and its central spire.",
@@ -1545,6 +1547,9 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
         "width": 1035,
         "height": 1400
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -1584,11 +1589,6 @@
         "width": 1400,
         "height": 1050
       },
-      "factCheck": {
-        "verdict": "questionable",
-        "commissionLabel": "Later Gupta",
-        "commissionNote": "Later Gupta / post-imperial Magadha work (after the imperial Gupta period)."
-      },
       "detailImage": {
         "src": "/sites/017-detail.jpg",
         "caption": "Carved panels and geometric motifs along the stone base of Nalanda Temple 2.",
@@ -1598,6 +1598,11 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
         "width": 1400,
         "height": 933
+      },
+      "factCheck": {
+        "verdict": "questionable",
+        "commissionLabel": "Later Gupta",
+        "commissionNote": "Later Gupta / post-imperial Magadha work (after the imperial Gupta period)."
       }
     },
     {
@@ -1608,12 +1613,12 @@
       "category": "temple",
       "motif": "shrine",
       "coordinates": [
-        85.6717,
-        25.0697
+        85.66195,
+        25.07287
       ],
-      "coordinateDisplay": "25.06970, 85.67170",
-      "coordinateNote": "UNESCO submission, component 18",
-      "coordinateSourceUrl": "https://whc.unesco.org/en/tentativelists/6805/",
+      "coordinateDisplay": "25.07287, 85.66195",
+      "coordinateNote": "Apsadh Garh terraced Vishnu temple mound (25°04′22″N 85°39′43″E; ~1.0 km WNW of UNESCO tentative list point)",
+      "coordinateSourceUrl": "https://en.wikipedia.org/wiki/Aphsad_inscription_of_%C4%80dityasena",
       "dating": "Mid to later seventh century CE, usually c. 656–675",
       "patron": "Adityasena, Later Gupta king, for the Vishnu temple of the inscription. Identification with the excavated building is scholarly",
       "description": "This is a brick temple at Aphsad in Nawada district, Bihar. It belongs to the seventh century CE. An inscription found here says that Adityasena, a king of the Later Gupta dynasty, built a Vishnu temple. Scholars connect that temple with these remains.\n\nThe temple stood on high brick terraces. The terrace walls had stucco panels showing scenes from the Ramayana. These panels came to light during excavations in the twentieth century. The inscription also says that the king’s mother, Shrimati, built a religious college. His wife, Konadevi, had a tank made.",
@@ -1693,11 +1698,6 @@
         "width": 1400,
         "height": 1050
       },
-      "factCheck": {
-        "verdict": "questionable",
-        "commissionLabel": "Later Gupta",
-        "commissionNote": "Later Gupta / post-imperial Magadha work (after the imperial Gupta period)."
-      },
       "detailImage": {
         "src": "/sites/019-detail.jpg",
         "caption": "Carved bands and hanging garland motifs on the exterior of Mundeshwari temple.",
@@ -1707,6 +1707,11 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
         "width": 1400,
         "height": 933
+      },
+      "factCheck": {
+        "verdict": "questionable",
+        "commissionLabel": "Later Gupta",
+        "commissionNote": "Later Gupta / post-imperial Magadha work (after the imperial Gupta period)."
       }
     },
     {
@@ -1741,15 +1746,12 @@
       ],
       "image": {
         "src": "/sites/020.jpg",
-        "caption": "Cunningham’s survey view of the pillar.",
+        "caption": "Skandagupta’s Gupta Brahmi inscription recording the Vishnu temple and pillar at Bhitari.",
         "credit": "Cunningham, Alexander (1814-1893)",
-        "creditUrl": "https://commons.wikimedia.org/wiki/File:Bhitari_pillar.jpg",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Bhitari_pillar_inscription.jpg",
         "licence": "Public domain",
-        "width": 328,
-        "height": 900
-      },
-      "factCheck": {
-        "verdict": "ok"
+        "width": 1371,
+        "height": 1268
       },
       "detailImage": {
         "src": "/sites/020-detail.jpg",
@@ -1759,6 +1761,9 @@
         "licence": "Public domain",
         "width": 822,
         "height": 908
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -1802,10 +1807,6 @@
         "width": 933,
         "height": 1400
       },
-      "tabLabel": "Cave 5 and the Varaha relief",
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/021-detail.jpg",
         "caption": "Varaha raising the earth goddess Bhudevi in the rock-cut panel of Cave 5.",
@@ -1815,6 +1816,10 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
         "width": 1400,
         "height": 933
+      },
+      "tabLabel": "Cave 5 and the Varaha relief",
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -1858,10 +1863,6 @@
         "width": 960,
         "height": 1280
       },
-      "tabLabel": "Cave 6 and the Sanakanika…",
-      "factCheck": {
-        "verdict": "minor"
-      },
       "detailImage": {
         "src": "/sites/022-detail.jpg",
         "caption": "Standing Vishnu carved beside Cave 6 at Udayagiri.",
@@ -1871,6 +1872,10 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
         "width": 933,
         "height": 1400
+      },
+      "tabLabel": "Cave 6 and the Sanakanika…",
+      "factCheck": {
+        "verdict": "minor"
       }
     },
     {
@@ -1914,14 +1919,6 @@
         "width": 1400,
         "height": 1050
       },
-      "tabLabel": "Shaiva cave of Virasena",
-      "factCheck": {
-        "verdict": "error",
-        "errorCorrection": {
-          "catalogueSays": "Tawa cave \"commonly numbered 7\"",
-          "correction": "It is Cave 8. Siddham IN00014 is titled \"Udayagiri Cave 8 Inscription of the Time of Candragupta II\""
-        }
-      },
       "detailImage": {
         "src": "/sites/023-detail.jpg",
         "caption": "The rock-cut entrance of Cave 7 beneath its overhanging stone.",
@@ -1931,6 +1928,14 @@
         "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
         "width": 1400,
         "height": 1050
+      },
+      "tabLabel": "Shaiva cave of Virasena",
+      "factCheck": {
+        "verdict": "error",
+        "errorCorrection": {
+          "catalogueSays": "Tawa cave \"commonly numbered 7\"",
+          "correction": "It is Cave 8. Siddham IN00014 is titled \"Udayagiri Cave 8 Inscription of the Time of Candragupta II\""
+        }
       }
     },
     {
@@ -1974,10 +1979,6 @@
         "width": 1280,
         "height": 760
       },
-      "tabLabel": "Remaining Hindu excavations and…",
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/024-detail.jpg",
         "caption": "Carved entrance stonework at Udayagiri Cave 17.",
@@ -1987,6 +1988,10 @@
         "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
         "width": 960,
         "height": 1280
+      },
+      "tabLabel": "Remaining Hindu excavations and…",
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -2067,11 +2072,6 @@
         "width": 1400,
         "height": 933
       },
-      "tabLabel": "Pillars 26, 34 and 35",
-      "factCheck": {
-        "verdict": "minor",
-        "openQuestion": "Whether Pillar 34's capital survives needs checking against Marshall's Guide to Sanchi."
-      },
       "detailImage": {
         "src": "/sites/026-detail.jpg",
         "caption": "The sandstone Vajrapani figure from the top of Sanchi Pillar 35.",
@@ -2081,6 +2081,11 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
         "width": 802,
         "height": 1400
+      },
+      "tabLabel": "Pillars 26, 34 and 35",
+      "factCheck": {
+        "verdict": "minor",
+        "openQuestion": "Whether Pillar 34's capital survives needs checking against Marshall's Guide to Sanchi."
       }
     },
     {
@@ -2120,10 +2125,6 @@
         "width": 1400,
         "height": 934
       },
-      "tabLabel": "Image shrines, minor stupas and…",
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/027-detail.jpg",
         "caption": "Temple 18’s surviving colonnade with the Great Stupa beyond it.",
@@ -2133,6 +2134,10 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1400,
         "height": 924
+      },
+      "tabLabel": "Image shrines, minor stupas and…",
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -2168,10 +2173,6 @@
         "width": 1087,
         "height": 1400
       },
-      "tabLabel": "Monasteries and the early…",
-      "factCheck": {
-        "verdict": "questionable"
-      },
       "detailImage": {
         "src": "/sites/028-detail.jpg",
         "caption": "Seated Buddha and surviving columns inside Temple 45 at Sanchi.",
@@ -2181,6 +2182,10 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1400,
         "height": 934
+      },
+      "tabLabel": "Monasteries and the early…",
+      "factCheck": {
+        "verdict": "questionable"
       }
     },
     {
@@ -2224,10 +2229,6 @@
         "width": 1400,
         "height": 1050
       },
-      "tabLabel": "Vishnu and Narasimha shrine…",
-      "factCheck": {
-        "verdict": "minor"
-      },
       "detailImage": {
         "src": "/sites/029-detail.jpg",
         "caption": "The stone-pillared mandapa of the Vishnu shrine at Eran.",
@@ -2237,6 +2238,10 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
         "width": 1050,
         "height": 1400
+      },
+      "tabLabel": "Vishnu and Narasimha shrine…",
+      "factCheck": {
+        "verdict": "minor"
       }
     },
     {
@@ -2268,16 +2273,13 @@
       ],
       "image": {
         "src": "/sites/030.jpg",
-        "caption": "View of the monument.",
-        "credit": "ArnoldBetten",
-        "creditUrl": "https://commons.wikimedia.org/wiki/File:Budhagupta_pillar_in_Eran.jpg",
-        "licence": "Public domain",
-        "width": 406,
-        "height": 900
-      },
-      "tabLabel": "Standard of Janardana",
-      "factCheck": {
-        "verdict": "ok"
+        "caption": "The monolithic sandstone Garuda standard of Budhagupta at Eran.",
+        "credit": "Skirsgo",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Eran_Budhagupta_pillar_built_circa_476%E2%80%93495_CE.jpg",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "width": 792,
+        "height": 1400
       },
       "detailImage": {
         "src": "/sites/030-detail.jpg",
@@ -2288,6 +2290,10 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
         "width": 652,
         "height": 934
+      },
+      "tabLabel": "Standard of Janardana",
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -2323,16 +2329,13 @@
       ],
       "image": {
         "src": "/sites/031.jpg",
-        "caption": "Detail of the inscribed Varaha in Henry Cousens’s 1893 photograph.",
-        "credit": "Henry Cousens (1893)",
-        "creditUrl": "https://commons.wikimedia.org/wiki/File:5th_century_Toramana_inscription_Varaha_1893_photo.jpg",
-        "licence": "Public domain",
-        "width": 500,
-        "height": 414
-      },
-      "tabLabel": "Varaha sanctuary and inscribed…",
-      "factCheck": {
-        "verdict": "ok"
+        "caption": "The monolithic Varaha boar at Eran with the ruined Vishnu temple in the background.",
+        "credit": "Itsmalay~commonswiki",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Eran_-_Monolithic_Varaha_and_ruined_Vishnu_Temple_in_background.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "width": 1400,
+        "height": 952
       },
       "detailImage": {
         "src": "/sites/031-detail.jpg",
@@ -2343,6 +2346,10 @@
         "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
         "width": 1400,
         "height": 1050
+      },
+      "tabLabel": "Varaha sanctuary and inscribed…",
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -2467,13 +2474,13 @@
       ],
       "image": {
         "src": "/sites/034.jpg",
-        "caption": "Single-faced linga from Khoh, now in the National Museum.",
+        "caption": "Fifth-century sandstone single-faced Shiva linga from Khoh, now in the Allahabad Museum.",
         "credit": "SpeakingArch",
-        "creditUrl": "https://commons.wikimedia.org/wiki/File:Ekmukha-linga,_Gupta_Period,_circa_5th_century_CE,_Khoh,_Madhya_Pradesh_housed_in_the_National_Museum,_New_Delhi.jpg",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Ekmukha-linga%2C_circa_5th_century_CE%2C_Gupta_Period%2C_Khoh%2C_Madhya_Pradesh%2C_housed_in_the_Allahabad_Museum.jpg",
         "licence": "CC BY-SA 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-        "width": 500,
-        "height": 625
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "width": 1024,
+        "height": 1024
       },
       "factCheck": {
         "verdict": "ok"
@@ -2515,13 +2522,6 @@
         "width": 1400,
         "height": 1050
       },
-      "factCheck": {
-        "verdict": "error",
-        "errorCorrection": {
-          "catalogueSays": "Cunningham recorded it",
-          "correction": "It \"came into light in 1964\" in an ASI village survey and was cleared in 1978 (the catalogue's own source)"
-        }
-      },
       "detailImage": {
         "src": "/sites/035-detail.jpg",
         "caption": "An exposed corner of the brick temple foundations at Dithwara.",
@@ -2531,6 +2531,13 @@
         "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
         "width": 1400,
         "height": 1050
+      },
+      "factCheck": {
+        "verdict": "error",
+        "errorCorrection": {
+          "catalogueSays": "Cunningham recorded it",
+          "correction": "It \"came into light in 1964\" in an ASI village survey and was cleared in 1978 (the catalogue's own source)"
+        }
       }
     },
     {
@@ -2541,11 +2548,12 @@
       "category": "cave",
       "motif": "cave",
       "coordinates": [
-        74.80062,
-        22.31727
+        74.80621,
+        22.32268
       ],
-      "coordinateDisplay": "22.31727, 74.80062",
-      "coordinateNote": "2026 UNESCO group reference point",
+      "coordinateDisplay": "22.32268, 74.80621",
+      "coordinateNote": "Bagh Caves cliff on the Baghini river (correcting decimal-shift typo in UNESCO Tentative List 7043)",
+      "coordinateSourceUrl": "https://en.wikipedia.org/wiki/Bagh_Caves",
       "dating": "Chiefly fifth–sixth centuries CE",
       "patron": "Unknown for the individual excavations. Subandhu is recorded as an endower",
       "description": "The Bagh Caves are a group of nine Buddhist caves in Dhar district, Madhya Pradesh. They were cut into a sandstone cliff above the Baghini river. Most of them belong to the fifth and sixth centuries CE.\n\nThe caves served as monasteries. They have pillared halls, small rooms for monks and shrines. Some of the caves have collapsed. Cave 4 is known as the Rang Mahal, or palace of colours, because of its beautiful wall paintings. In 1982, many of the paintings were removed to protect them. They are now kept in the museum at Gwalior. A copper plate found here records a gift made to the monastery by a ruler named Subandhu.",
@@ -2569,9 +2577,6 @@
         "width": 1400,
         "height": 1050
       },
-      "factCheck": {
-        "verdict": "minor"
-      },
       "detailImage": {
         "src": "/sites/036-detail.jpg",
         "caption": "The pillared porch and rock-cut approach to Bagh Cave 3.",
@@ -2581,6 +2586,9 @@
         "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
         "width": 1400,
         "height": 1050
+      },
+      "factCheck": {
+        "verdict": "minor"
       }
     },
     {
@@ -2620,9 +2628,6 @@
         "width": 1353,
         "height": 899
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/037-detail.jpg",
         "caption": "Rock-cut façades in the southern group of the Dhamnar Buddhist caves.",
@@ -2632,6 +2637,9 @@
         "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
         "width": 960,
         "height": 1280
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -2663,18 +2671,13 @@
       ],
       "image": {
         "src": "/sites/038.jpg",
-        "caption": "View of the monument.",
-        "credit": "LRBurdak",
-        "creditUrl": "https://commons.wikimedia.org/wiki/File:Sondani.jpg",
-        "licence": "CC BY-SA 3.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-        "width": 480,
-        "height": 320
-      },
-      "factCheck": {
-        "verdict": "minor",
-        "commissionLabel": "Aulikara",
-        "commissionNote": "Aulikara / Manavayani regional work in Malwa, not a direct imperial Gupta commission."
+        "caption": "Yashodharman’s carved sandstone victory pillar shaft at Sondani, near Mandsaur.",
+        "credit": "Ms Sarah Welch",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:0111321_Sondhni_Vijayastambha%2C_Mandasor_Victory_Pillars_site%2C_Mandsaur_Madhya_Pradesh_030.jpg",
+        "licence": "CC0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "width": 960,
+        "height": 1280
       },
       "detailImage": {
         "src": "/sites/038-detail.jpg",
@@ -2685,6 +2688,11 @@
         "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
         "width": 1280,
         "height": 960
+      },
+      "factCheck": {
+        "verdict": "minor",
+        "commissionLabel": "Aulikara",
+        "commissionNote": "Aulikara / Manavayani regional work in Malwa, not a direct imperial Gupta commission."
       }
     },
     {
@@ -2758,6 +2766,16 @@
       "factCheck": {
         "verdict": "questionable",
         "extraNote": "The 1953 ASI notification lacks a confirmed field match and may duplicate nearby Nachna; treat as unconfirmed pending field identification."
+      },
+      "image": {
+        "src": "/sites/040.jpg",
+        "caption": "Early stone temple remains at Ajaigarh in Panna district.",
+        "credit": "Aminesh.aryan",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Ajaygarh_temples.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "width": 1400,
+        "height": 1050
       }
     },
     {
@@ -2796,6 +2814,15 @@
       },
       "factCheck": {
         "verdict": "ok"
+      },
+      "image": {
+        "src": "/sites/041.jpg",
+        "caption": "The small flat-roofed fifth-century sandstone shrine at Kunda, near Tigawa.",
+        "credit": "Arnold Betten",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Kunda%28MadhyaPradesh%29Gupta-Tempel.jpg",
+        "licence": "Public domain",
+        "width": 1400,
+        "height": 933
       }
     },
     {
@@ -2834,12 +2861,13 @@
       ],
       "image": {
         "src": "/sites/042.jpg",
-        "caption": "Fleet’s facsimile of Vishnuvardhana’s pillar inscription.",
-        "credit": "John Faithfull Fleet (1847 –1917)",
-        "creditUrl": "https://commons.wikimedia.org/wiki/File:Bijayagadhpillar_inscription_of_Vishnuvardhana.jpg",
-        "licence": "Public domain",
-        "width": 500,
-        "height": 163
+        "caption": "Hilltop fortifications of Bijayagadh at Bayana, where Vishnuvardhana’s 372 CE sacrificial pillar stands.",
+        "credit": "Ed Sentner",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Wallsbayana.jpg",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "width": 1229,
+        "height": 922
       },
       "factCheck": {
         "verdict": "ok"
@@ -3024,11 +3052,6 @@
         "width": 1400,
         "height": 930
       },
-      "factCheck": {
-        "verdict": "questionable",
-        "commissionLabel": "Post-550 / later phase",
-        "commissionNote": "Dated to post-550 CE or extensively altered in later periods."
-      },
       "detailImage": {
         "src": "/sites/047-detail.jpg",
         "caption": "The rock-cut entrances of caves 34 and 35 at Kolvi.",
@@ -3038,6 +3061,11 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1400,
         "height": 933
+      },
+      "factCheck": {
+        "verdict": "questionable",
+        "commissionLabel": "Post-550 / later phase",
+        "commissionNote": "Dated to post-550 CE or extensively altered in later periods."
       }
     },
     {
@@ -3154,9 +3182,6 @@
         "width": 1000,
         "height": 1347
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/050-detail.jpg",
         "caption": "The inscribed face of the iron pillar in the Quwwat al-Islam courtyard.",
@@ -3166,6 +3191,9 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
         "width": 1400,
         "height": 1050
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -3196,12 +3224,13 @@
       ],
       "image": {
         "src": "/sites/051.jpg",
-        "caption": "Inscribed Mathura shaft in Fleet’s published plate.",
-        "credit": "John Faithfull Fleet (1847 –1917)",
-        "creditUrl": "https://commons.wikimedia.org/wiki/File:Mathura_inscription_of_Chandragupta_II.jpg",
-        "licence": "Public domain",
-        "width": 463,
-        "height": 457
+        "caption": "Chandragupta II’s 380 CE Shaiva pillar inscription from Mathura.",
+        "credit": "Ms Sarah Welch",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:380_CE_Chandragupta_II_Mathura_Lakulisa_Pillar_Inscription.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "width": 1046,
+        "height": 1400
       },
       "factCheck": {
         "verdict": "ok"
@@ -3239,12 +3268,12 @@
       ],
       "image": {
         "src": "/sites/052.jpg",
-        "caption": "Nineteenth-century view of the structural remains.",
-        "credit": "Beglar, Joseph David (1871)",
-        "creditUrl": "https://commons.wikimedia.org/wiki/File:Ruins_of_Hindu_temple,_Bilsar,_Itah_Northwestern_Provinces,_Gupta_Empire_era_temple_1871_photo.jpg",
+        "caption": "Kumaragupta I’s 415 CE pillar inscription recording the Mahasena temple complex at Bilsar.",
+        "credit": "John Faithfull Fleet C.I.E (1847 – 21 February 1917)",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Bilsad_pillar_inscription_of_Kumaragupta_in_the_Year_96.jpg",
         "licence": "Public domain",
-        "width": 500,
-        "height": 626
+        "width": 1400,
+        "height": 1022
       },
       "factCheck": {
         "verdict": "ok"
@@ -3258,11 +3287,12 @@
       "category": "archaeological_site",
       "motif": "pillar",
       "coordinates": [
-        83.85982,
-        26.26325
+        83.8545,
+        26.2692
       ],
-      "coordinateDisplay": "26.26325, 83.85982",
-      "coordinateNote": "Siddham object point; other digital gazetteers differ",
+      "coordinateDisplay": "26.2692, 83.8545",
+      "coordinateNote": "ASI Sarnath Circle and Wikimedia geotagged pillar point at Kahaon (26°16′09″N 83°51′16″E)",
+      "coordinateSourceUrl": "https://en.wikipedia.org/wiki/Kahaum_pillar",
       "dating": "Gupta year 141, 460–461 CE",
       "patron": "Madra, for the installation of five Jinas recorded on the pillar",
       "description": "This is a sandstone pillar at Kahaon village in Deoria district, Uttar Pradesh. It is a Jain monument. It was set up in 460–461 CE, during the reign of the Gupta emperor Skandagupta.\n\nThe pillar was put up by a man named Madra. Images of Jain Tirthankaras are carved on its sides. The inscription records the setting up of five such images. It also names Madra’s forefathers. It is one of the best preserved Jain monuments of the Gupta period in this region.",
@@ -3278,15 +3308,13 @@
       ],
       "image": {
         "src": "/sites/053.jpg",
-        "caption": "View of the monument.",
-        "credit": "Garrick, Henry Baily Wade, 1880",
-        "creditUrl": "https://commons.wikimedia.org/wiki/File:Kahaum_pillar.jpg",
-        "licence": "Public domain",
-        "width": 500,
-        "height": 896
-      },
-      "factCheck": {
-        "verdict": "ok"
+        "caption": "Skandagupta-era inscription of 461 CE on Madra’s Jain pillar at Kahaon.",
+        "credit": "Ms Sarah Welch",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:461_CE_Kahaum_pillar_inscription%2C_Kakubha%2C_Jainism%2C_Skandagupta.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "width": 1028,
+        "height": 836
       },
       "detailImage": {
         "src": "/sites/053-detail.jpg",
@@ -3296,6 +3324,9 @@
         "licence": "Public domain",
         "width": 533,
         "height": 909
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -3331,15 +3362,13 @@
       ],
       "image": {
         "src": "/sites/054.jpg",
-        "caption": "Two sculptured architraves recorded at Garhwa.",
-        "credit": "Joseph David Beglar, c. 1875",
-        "creditUrl": "https://www.rarebooksocietyofindia.org/postDetail.php?id=196174216674_10151408242631675",
-        "licence": "Public domain",
-        "width": 712,
-        "height": 561
-      },
-      "factCheck": {
-        "verdict": "ok"
+        "caption": "Fifth-century Gupta stone inscription recording the charitable foundation at Garhwa.",
+        "credit": "Ms Sarah Welch",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:408_CE_Gadhwa_stone_inscription%2C_Sanskrit%2C_Hinduism%2C_Chandragupta_II_and_Kumaragupta.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "width": 1140,
+        "height": 1232
       },
       "detailImage": {
         "src": "/sites/054-detail.jpg",
@@ -3349,6 +3378,9 @@
         "licence": "Public domain",
         "width": 712,
         "height": 917
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -3392,9 +3424,6 @@
         "width": 933,
         "height": 1400
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/055-detail.jpg",
         "caption": "Carved ornament on the lower stone facing of the Dhamekh stupa.",
@@ -3404,6 +3433,9 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
         "width": 1400,
         "height": 1050
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -3446,9 +3478,6 @@
         "width": 1400,
         "height": 933
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/056-detail.jpg",
         "caption": "The circular brick foundations of the Dharmarajika stupa and its surrounding votive bases.",
@@ -3457,6 +3486,9 @@
         "licence": "Public domain",
         "width": 1400,
         "height": 1050
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -3500,9 +3532,6 @@
         "width": 1400,
         "height": 1050
       },
-      "factCheck": {
-        "verdict": "minor"
-      },
       "detailImage": {
         "src": "/sites/057-detail.jpg",
         "caption": "Excavated brick foundations in Sarnath’s main shrine and monastery precinct.",
@@ -3512,6 +3541,9 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
         "width": 1400,
         "height": 928
+      },
+      "factCheck": {
+        "verdict": "minor"
       }
     },
     {
@@ -3551,11 +3583,6 @@
         "width": 1400,
         "height": 1050
       },
-      "factCheck": {
-        "verdict": "minor",
-        "commissionLabel": "Post-550 / later phase",
-        "commissionNote": "Dated to post-550 CE or extensively altered in later periods."
-      },
       "detailImage": {
         "src": "/sites/058-detail.jpg",
         "caption": "Chaukhandi’s octagonal summit tower and the retaining wall at the foot of the stupa.",
@@ -3565,6 +3592,11 @@
         "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
         "width": 1400,
         "height": 919
+      },
+      "factCheck": {
+        "verdict": "minor",
+        "commissionLabel": "Post-550 / later phase",
+        "commissionNote": "Dated to post-550 CE or extensively altered in later periods."
       }
     },
     {
@@ -3608,11 +3640,6 @@
         "width": 1400,
         "height": 1050
       },
-      "factCheck": {
-        "verdict": "minor",
-        "extraNote": "Catalogue image credit says “Wikimedia Commons contributor”; the Commons uploader is Bpilgrim.",
-        "openQuestion": "The cited 1908–09 ASI report plinth comparison with Bhitargaon was not confirmed in the source audit."
-      },
       "detailImage": {
         "src": "/sites/059-detail.jpg",
         "caption": "The reclining Buddha draped in saffron inside Kushinagar’s Nirvana shrine.",
@@ -3622,6 +3649,11 @@
         "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
         "width": 1050,
         "height": 1400
+      },
+      "factCheck": {
+        "verdict": "minor",
+        "extraNote": "Catalogue image credit says “Wikimedia Commons contributor”; the Commons uploader is Bpilgrim.",
+        "openQuestion": "The cited 1908–09 ASI report plinth comparison with Bhitargaon was not confirmed in the source audit."
       }
     },
     {
@@ -3632,11 +3664,12 @@
       "category": "archaeological_site",
       "motif": "monastery",
       "coordinates": [
-        81.39,
-        25.34
+        81.38685,
+        25.34489
       ],
-      "coordinateDisplay": "25.34, 81.39",
-      "coordinateNote": "ancient city locator, rounded; see excavation plan",
+      "coordinateDisplay": "25.34489, 81.38685",
+      "coordinateNote": "Ghoshitarama monastery excavation footprint (OpenStreetMap way 204714962)",
+      "coordinateSourceUrl": "https://www.openstreetmap.org/way/204714962",
       "dating": "Late occupation and rebuilding, fourth–fifth centuries CE, on older foundations",
       "patron": "Unknown",
       "description": "Ghoshitarama was a Buddhist monastery in the ancient city of Kaushambi, now in Kaushambi district, Uttar Pradesh. By tradition, it was built for the Buddha by a rich merchant named Ghoshita. Excavations show that people used the site from about the sixth century BCE to the sixth century CE. It was still active during the Gupta period.\n\nThe monastery had a square courtyard with rooms for monks around it. A main stupa and several smaller stupas stood inside. The site was excavated by the University of Allahabad under G. R. Sharma. The excavators believed that the Hunas under Toramana destroyed the monastery.",
@@ -3676,11 +3709,12 @@
       "category": "temple",
       "motif": "shrine",
       "coordinates": [
-        82.05,
-        27.52
+        82.0513,
+        27.5155
       ],
-      "coordinateDisplay": "27.52, 82.05",
-      "coordinateNote": "Maheth city locator, rounded; trench position in ASI plan",
+      "coordinateDisplay": "27.5155, 82.0513",
+      "coordinateNote": "Maheth fortified city archaeological precinct (OSM/Mapcarta); exact trench position in ASI plan",
+      "coordinateSourceUrl": "https://en.wikipedia.org/wiki/Sravasti",
       "dating": "Gupta period, excavation Period I",
       "patron": "Unknown",
       "description": "These are two brick shrines inside the ancient walled city of Shravasti in Uttar Pradesh. This part of the site is called Maheth. The shrines are usually placed in the Gupta period. One official account gives them a later date, in the sixth or seventh century CE.\n\nThe larger shrine had a square platform in the centre and four smaller ones around it. A wall enclosed all of them. The smaller shrine stood about four metres to the north and had its own wall and steps. Decorated bricks were still in place when the site was excavated.",
@@ -3714,11 +3748,12 @@
       "category": "archaeological_site",
       "motif": "mound",
       "coordinates": [
-        81.74,
-        25.34
+        81.784,
+        25.306
       ],
-      "coordinateDisplay": "25.34, 81.74",
-      "coordinateNote": "Bhita settlement area, approximate. Use the ASI excavation plans for individual buildings",
+      "coordinateDisplay": "25.306, 81.784",
+      "coordinateNote": "Bhita fortified archaeological mound (Garha) on the south bank of the Yamuna",
+      "coordinateSourceUrl": "https://indike.org/pramana/inp.site.bhita",
       "dating": "Late antique occupation, individual Gupta building assignments disputed",
       "patron": "Unknown",
       "description": "Bhita is the site of an ancient town near the Yamuna river, to the south-west of Prayagraj in Uttar Pradesh. People lived here over a long period, including the Gupta period.\n\nExcavations by John Marshall uncovered streets and large brick houses. Seals and many objects of daily use were also found. Carved stones of the Gupta and late Gupta periods have been identified here too. The exact date of some of the houses is still debated.",
@@ -3738,12 +3773,12 @@
       ],
       "image": {
         "src": "/sites/062.jpg",
-        "caption": "Marshall’s field photograph of the excavated settlement.",
+        "caption": "Marshall’s field photograph of the excavated ancient settlement at Bhita.",
         "credit": "Marshall, John, 1915",
         "creditUrl": "https://commons.wikimedia.org/wiki/File:Excavations_at_Bhita.jpg",
         "licence": "Public domain",
-        "width": 500,
-        "height": 854
+        "width": 759,
+        "height": 1297
       },
       "factCheck": {
         "verdict": "error",
@@ -3821,12 +3856,12 @@
       ],
       "image": {
         "src": "/sites/064.jpg",
-        "caption": "Cunningham’s record of the pillar inscriptions.",
+        "caption": "Cunningham’s survey record of the inscribed sandstone pillar from Bihar Sharif.",
         "credit": "Alexander Cunningham",
         "creditUrl": "https://commons.wikimedia.org/wiki/File:Inscriptions_on_the_Bihar_Pillar.jpg",
         "licence": "Public domain",
-        "width": 500,
-        "height": 785
+        "width": 652,
+        "height": 1024
       },
       "factCheck": {
         "verdict": "ok"
@@ -3861,16 +3896,13 @@
       ],
       "image": {
         "src": "/sites/065.jpg",
-        "caption": "View of the monument.",
-        "credit": "Oo91",
-        "creditUrl": "https://commons.wikimedia.org/wiki/File:Son_Bhandar_cave_entrance.jpg",
+        "caption": "Rock-cut façade and entrance of the Son Bhandar Jain caves at Rajgir.",
+        "credit": "Odantapuribs",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Son_Bhandar_Caves%2C_Rajgir.jpg",
         "licence": "CC BY-SA 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-        "width": 500,
-        "height": 563
-      },
-      "factCheck": {
-        "verdict": "ok"
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "width": 1400,
+        "height": 1050
       },
       "detailImage": {
         "src": "/sites/065-detail.jpg",
@@ -3881,6 +3913,9 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
         "width": 1400,
         "height": 1050
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -3920,9 +3955,6 @@
         "width": 1400,
         "height": 1050
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/066-detail.jpg",
         "caption": "Brick cells of the Arogya Vihara above the surrounding grounds at Kumrahar.",
@@ -3931,6 +3963,9 @@
         "licence": "Public domain",
         "width": 900,
         "height": 598
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -3969,10 +4004,6 @@
         "width": 1400,
         "height": 933
       },
-      "tabLabel": "Stupa encasements and…",
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/067-detail.jpg",
         "caption": "The Kolhua stupa beyond the excavated brick foundations, with the Mauryan pillar to the right.",
@@ -3982,6 +4013,10 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
         "width": 1400,
         "height": 839
+      },
+      "tabLabel": "Stupa encasements and…",
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -4020,10 +4055,6 @@
         "width": 1400,
         "height": 933
       },
-      "tabLabel": "Swastika-plan monastery",
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/068-detail.jpg",
         "caption": "Brick foundations and enclosure walls of the swastika-plan monastery at Kolhua.",
@@ -4033,6 +4064,10 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
         "width": 1400,
         "height": 933
+      },
+      "tabLabel": "Swastika-plan monastery",
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -4064,17 +4099,13 @@
       ],
       "image": {
         "src": "/sites/069.jpg",
-        "caption": "View of the monument.",
-        "credit": "Wikimedia Commons contributor (credited as “myself”)",
-        "creditUrl": "https://commons.wikimedia.org/wiki/File:Kesariya.jpg",
-        "licence": "CC BY-SA 2.5",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.5",
-        "width": 500,
-        "height": 182
-      },
-      "factCheck": {
-        "verdict": "minor",
-        "extraNote": "Catalogue image credit says “Wikimedia Commons contributor”; the Commons uploader is Bpilgrim."
+        "caption": "The terraced brick Buddhist stupa rising in stepped tiers at Kesariya.",
+        "credit": "Amitabha Gupta",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Buddhist_Stupa_at_Kesariya_at_Champaran_%28east%29_district_of_Bihar%2C_India._30.jpg",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "width": 1400,
+        "height": 933
       },
       "detailImage": {
         "src": "/sites/069-detail.jpg",
@@ -4085,6 +4116,10 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
         "width": 1050,
         "height": 1400
+      },
+      "factCheck": {
+        "verdict": "minor",
+        "extraNote": "Catalogue image credit says “Wikimedia Commons contributor”; the Commons uploader is Bpilgrim."
       }
     },
     {
@@ -4124,16 +4159,6 @@
         "width": 1400,
         "height": 933
       },
-      "factCheck": {
-        "verdict": "questionable",
-        "commissionLabel": "Possibly Pala-period",
-        "commissionNote": "No confirmed Gupta phase; standing fabric extends to Devapala (9th century).",
-        "errorCorrection": {
-          "catalogueSays": "A Gupta or late Gupta early phase",
-          "correction": "First phase 2nd c. BCE, last phase Devapala (9th c.). No Gupta phase found (unverified: the 1973–74 report was unreachable)"
-        },
-        "openQuestion": "Whether any Gupta phase exists at Bakraur remains unverified (IAR 1973–74 could not be accessed during the audit)."
-      },
       "detailImage": {
         "src": "/sites/070-detail.jpg",
         "caption": "A close view of Sujata stupa’s stepped brickwork.",
@@ -4143,6 +4168,16 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
         "width": 1400,
         "height": 1050
+      },
+      "factCheck": {
+        "verdict": "questionable",
+        "commissionLabel": "Possibly Pala-period",
+        "commissionNote": "No confirmed Gupta phase; standing fabric extends to Devapala (9th century).",
+        "errorCorrection": {
+          "catalogueSays": "A Gupta or late Gupta early phase",
+          "correction": "First phase 2nd c. BCE, last phase Devapala (9th c.). No Gupta phase found (unverified: the 1973–74 report was unreachable)"
+        },
+        "openQuestion": "Whether any Gupta phase exists at Bakraur remains unverified (IAR 1973–74 could not be accessed during the audit)."
       }
     },
     {
@@ -4216,9 +4251,6 @@
         "width": 1400,
         "height": 630
       },
-      "factCheck": {
-        "verdict": "questionable"
-      },
       "detailImage": {
         "src": "/sites/072-detail.jpg",
         "caption": "Exposed brick walls and low partitions in the Moghalmari monastery.",
@@ -4228,6 +4260,9 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
         "width": 1400,
         "height": 630
+      },
+      "factCheck": {
+        "verdict": "questionable"
       }
     },
     {
@@ -4259,22 +4294,13 @@
       ],
       "image": {
         "src": "/sites/073.jpg",
-        "caption": "Exposed brick structures at Bangarh.",
+        "caption": "Excavated brick walls and structures across the ancient mound at Bangarh.",
         "credit": "Amitabha Gupta",
-        "creditUrl": "https://commons.wikimedia.org/wiki/File:Brick_structures_on_mound_at_Bangarh_at_Gangarampur_in_Dakshin_Dinajpur_district_40.jpg",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Brick_structures_on_mound_at_Bangarh_at_Gangarampur_in_Dakshin_Dinajpur_district_39.jpg",
         "licence": "CC BY 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
-        "width": 500,
-        "height": 161
-      },
-      "factCheck": {
-        "verdict": "error",
-        "commissionLabel": "Pala-period fabric",
-        "commissionNote": "Excavations indicate Pala-period standing fabric rather than Gupta construction.",
-        "errorCorrection": {
-          "catalogueSays": "Gupta fortification work",
-          "correction": "IAR 2009–10 puts the wall and bastions in Period VI (Pala); the Gupta level has tiles, pottery and lead coins"
-        }
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "width": 1400,
+        "height": 1050
       },
       "detailImage": {
         "src": "/sites/073-detail.jpg",
@@ -4285,6 +4311,15 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
         "width": 1400,
         "height": 630
+      },
+      "factCheck": {
+        "verdict": "error",
+        "commissionLabel": "Pala-period fabric",
+        "commissionNote": "Excavations indicate Pala-period standing fabric rather than Gupta construction.",
+        "errorCorrection": {
+          "catalogueSays": "Gupta fortification work",
+          "correction": "IAR 2009–10 puts the wall and bastions in Period VI (Pala); the Gupta level has tiles, pottery and lead coins"
+        }
       }
     },
     {
@@ -4324,15 +4359,6 @@
         "width": 1400,
         "height": 1050
       },
-      "factCheck": {
-        "verdict": "questionable",
-        "commissionLabel": "Pala-period fabric",
-        "commissionNote": "Excavations indicate Pala-period standing fabric rather than Gupta construction.",
-        "errorCorrection": {
-          "catalogueSays": "Gupta and early medieval dates differ",
-          "correction": "The ASI board says it \"belongs to Pala period\"; the ASI Kolkata site says 6th–7th c. Not Gupta either way"
-        }
-      },
       "detailImage": {
         "src": "/sites/074-detail.jpg",
         "caption": "Exposed face and layered brickwork of the temple mound at Khana Mihirer Dhipi.",
@@ -4342,6 +4368,15 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
         "width": 1400,
         "height": 931
+      },
+      "factCheck": {
+        "verdict": "questionable",
+        "commissionLabel": "Pala-period fabric",
+        "commissionNote": "Excavations indicate Pala-period standing fabric rather than Gupta construction.",
+        "errorCorrection": {
+          "catalogueSays": "Gupta and early medieval dates differ",
+          "correction": "The ASI board says it \"belongs to Pala period\"; the ASI Kolkata site says 6th–7th c. Not Gupta either way"
+        }
       }
     },
     {
@@ -4352,11 +4387,12 @@
       "category": "temple",
       "motif": "mound",
       "coordinates": [
-        89.00684,
-        25.27764
+        89.02715,
+        25.29625
       ],
-      "coordinateDisplay": "25.27764, 89.00684",
-      "coordinateNote": "Hili railway station only. ASI gives the site about 3 km northeast of the station",
+      "coordinateDisplay": "25.29625, 89.02715",
+      "coordinateNote": "Baigram village (Boaldar, Hakimpur Upazila, Dinajpur), about 2.9 km northeast of Hili railway station (GeoNames 8065033)",
+      "coordinateSourceUrl": "https://www.geonames.org/8065033/baigram.html",
       "dating": "Standing by Gupta year 128, 447–448 CE, if identification is correct",
       "patron": "Shivanandin for the temple of the charter. Identification with this excavated shrine is probable",
       "description": "These are the remains of a brick temple at Baigram, near Hili in Bangladesh. The place was part of the old Dinajpur region. A copper plate dated to 447–448 CE was found near the site. It belongs to the Gupta period.\n\nThe copper plate mentions a temple of Govindasvamin, a form of Vishnu. A man named Shivanandin had built it. The plate records a gift made for the temple. Excavations in 1934–35 uncovered a shrine, a path around it and steps. This is probably the temple mentioned on the copper plate.",
@@ -4420,9 +4456,6 @@
         "width": 1400,
         "height": 933
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/076-detail.jpg",
         "caption": "An oblique view of the brick platforms at Govinda Bhita.",
@@ -4432,6 +4465,9 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1400,
         "height": 788
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -4471,9 +4507,6 @@
         "width": 1400,
         "height": 933
       },
-      "factCheck": {
-        "verdict": "minor"
-      },
       "detailImage": {
         "src": "/sites/077-detail.jpg",
         "caption": "Side view of the exposed brickwork on the terraced mound at Gokul Medh.",
@@ -4483,6 +4516,9 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1400,
         "height": 788
+      },
+      "factCheck": {
+        "verdict": "minor"
       }
     },
     {
@@ -4525,9 +4561,6 @@
         "width": 1400,
         "height": 1105
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/078-detail.jpg",
         "caption": "The excavated brick compartments at the top of the Bharat Bhayna shrine mound.",
@@ -4537,6 +4570,9 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1400,
         "height": 1050
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -4576,9 +4612,6 @@
         "width": 1400,
         "height": 1050
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/079-detail.jpg",
         "caption": "Brick stairs leading into Monastery 3 at Lalitgiri.",
@@ -4588,6 +4621,9 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1400,
         "height": 928
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -4626,9 +4662,6 @@
         "width": 950,
         "height": 650
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/080-detail.jpg",
         "caption": "Garuda carved in the lintel ornament of the Da Parbatia doorway.",
@@ -4638,6 +4671,9 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1400,
         "height": 1027
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -4677,11 +4713,6 @@
         "width": 995,
         "height": 1400
       },
-      "factCheck": {
-        "verdict": "ok",
-        "commissionLabel": "Licchavi",
-        "commissionNote": "Licchavi royal commission in the Kathmandu Valley (Nepal), contemporary with the Guptas."
-      },
       "detailImage": {
         "src": "/sites/081-detail.jpg",
         "caption": "The worn lower shaft and circular base of Manadeva’s inscribed pillar.",
@@ -4691,6 +4722,11 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1400,
         "height": 933
+      },
+      "factCheck": {
+        "verdict": "ok",
+        "commissionLabel": "Licchavi",
+        "commissionNote": "Licchavi royal commission in the Kathmandu Valley (Nepal), contemporary with the Guptas."
       }
     },
     {
@@ -4701,11 +4737,12 @@
       "category": "archaeological_site",
       "motif": "mound",
       "coordinates": [
-        85.13,
-        25.98
+        85.12693,
+        25.98713
       ],
-      "coordinateDisplay": "25.98, 85.13",
-      "coordinateNote": "Basarh fortified settlement locality, rounded",
+      "coordinateDisplay": "25.98713, 85.12693",
+      "coordinateNote": "Raja Vishal ka Garh fortified mound, Basarh, Vaishali (Wikidata Q19343066)",
+      "coordinateSourceUrl": "https://www.wikidata.org/wiki/Q19343066",
       "dating": "Gupta occupation and brick building phase, on a site occupied much earlier",
       "patron": "Unknown",
       "description": "Basarh is the site of ancient Vaishali in Bihar. The main mound is known as Raja Vishal ka Garh, or the fort of King Vishal. People lived here from very early times. An important group of remains belongs to the Gupta period.\n\nExcavations uncovered brick rooms and a large number of clay seals. The seals show that this was an important centre of government. One of them belonged to Queen Dhruvasvamini, the wife of the Gupta emperor Chandragupta II. Much of the brickwork found here has since disappeared.",
@@ -4729,9 +4766,6 @@
         "width": 1400,
         "height": 1050
       },
-      "factCheck": {
-        "verdict": "minor"
-      },
       "detailImage": {
         "src": "/sites/082-detail.jpg",
         "caption": "A diagonal view across the excavated brick foundations at Raja Vishal ka Garh.",
@@ -4741,6 +4775,9 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1400,
         "height": 803
+      },
+      "factCheck": {
+        "verdict": "minor"
       }
     },
     {
@@ -4751,11 +4788,12 @@
       "category": "temple",
       "motif": "mound",
       "coordinates": [
-        78.974,
-        29.216
+        78.97667,
+        29.20611
       ],
-      "coordinateDisplay": "29.216, 78.974",
-      "coordinateNote": "Kashipur archaeological precinct, approximate",
+      "coordinateDisplay": "29.20611, 78.97667",
+      "coordinateNote": "ASI-protected excavated site at Dronasagar (Govishana), Kashipur (Wikidata Q97923314)",
+      "coordinateSourceUrl": "https://www.wikidata.org/wiki/Q97923314",
       "dating": "Gupta first building phase, followed by sixth–seventh-century enclosures",
       "patron": "Unknown",
       "description": "This is the base of a large brick temple at Kashipur in Udham Singh Nagar district, Uttarakhand. Kashipur is identified with the ancient city of Govishana. The first building belongs to the Gupta period. It was enlarged in the sixth and seventh centuries CE.\n\nA solid brick platform supported the main shrine. Two walls were built around it later. The place then became a larger temple complex with five shrines. Alexander Cunningham studied the site in the nineteenth century. The Archaeological Survey of India excavated it later.",
@@ -4783,9 +4821,6 @@
         "width": 1400,
         "height": 1046
       },
-      "factCheck": {
-        "verdict": "minor"
-      },
       "detailImage": {
         "src": "/sites/083-detail.jpg",
         "caption": "An exposed brick wall of the excavated Govishana temple platform at Kashipur.",
@@ -4795,6 +4830,9 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1400,
         "height": 855
+      },
+      "factCheck": {
+        "verdict": "minor"
       }
     },
     {
@@ -4846,11 +4884,12 @@
       "category": "temple",
       "motif": "shrine",
       "coordinates": [
-        78.99167,
-        30.30833
+        79.00526,
+        30.30198
       ],
-      "coordinateDisplay": "30.30833, 78.99167",
-      "coordinateNote": "ASI exploration coordinates, nearest half-minute",
+      "coordinateDisplay": "30.30198, 79.00526",
+      "coordinateNote": "Koteshwar Mahadev precinct on the Alaknanda riverbank near Rudraprayag (OSM way 233234807)",
+      "coordinateSourceUrl": "https://www.openstreetmap.org/way/233234807",
       "dating": "Approximately sixth century CE for the brick temple, within a longer sequence",
       "patron": "Unknown",
       "description": "These are the remains of a brick temple near the Koteshwar Mahadev shrine in Rudraprayag district, Uttarakhand. They stand on the bank of the Alaknanda river. The temple is usually placed in the sixth century CE. Some scholars prefer the seventh century.\n\nExcavations also uncovered other walls of stone and brick from different periods. The site is important because very few early brick temples are known in the Himalayan region.",
@@ -4908,19 +4947,12 @@
       ],
       "image": {
         "src": "/sites/086.jpg",
-        "caption": "Devni Mori stupa, Ministry of Culture image.",
-        "credit": "Ministry of Culture",
-        "creditUrl": "https://commons.wikimedia.org/wiki/File:Devnimori_Stupa.jpg",
-        "licence": "GODL-India",
-        "licenceUrl": "https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf",
-        "width": 500,
-        "height": 323
-      },
-      "factCheck": {
-        "verdict": "questionable",
-        "commissionLabel": "Western Kshatrapa",
-        "commissionNote": "Western Kshatrapa cultural context rather than a Gupta commission.",
-        "datingContextNote": "The reliquary casket's year 127 has two main era readings (about 204 CE or about 375 CE), and its historical context is Western Kshatrapa rather than imperial Gupta."
+        "caption": "Fourth-century terracotta head of the Buddha excavated from the Devni Mori stupa, now at LACMA.",
+        "credit": "Los Angeles County Museum of Art (LACMA)",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Head_of_Buddha_Shakyamuni_LACMA_M.79.8.jpg",
+        "licence": "Public domain",
+        "width": 1096,
+        "height": 1400
       },
       "detailImage": {
         "src": "/sites/086-detail.jpg",
@@ -4930,6 +4962,12 @@
         "licence": "Public domain",
         "width": 922,
         "height": 713
+      },
+      "factCheck": {
+        "verdict": "questionable",
+        "commissionLabel": "Western Kshatrapa",
+        "commissionNote": "Western Kshatrapa cultural context rather than a Gupta commission.",
+        "datingContextNote": "The reliquary casket's year 127 has two main era readings (about 204 CE or about 375 CE), and its historical context is Western Kshatrapa rather than imperial Gupta."
       }
     },
     {
@@ -4969,10 +5007,6 @@
         "width": 1024,
         "height": 768
       },
-      "factCheck": {
-        "verdict": "minor",
-        "extraNote": "The catalogue's Gujarat Tourism reference link (KHM) is no longer live."
-      },
       "detailImage": {
         "src": "/sites/087-detail.jpg",
         "caption": "The rock face and cave entrances of the Khambhalida Buddhist group.",
@@ -4982,6 +5016,10 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1400,
         "height": 788
+      },
+      "factCheck": {
+        "verdict": "minor",
+        "extraNote": "The catalogue's Gujarat Tourism reference link (KHM) is no longer live."
       }
     },
     {
@@ -5020,10 +5058,6 @@
         "width": 1400,
         "height": 933
       },
-      "factCheck": {
-        "verdict": "minor",
-        "extraNote": "In the catalogue bibliography, source code GUJ links to the same PDF as KD."
-      },
       "detailImage": {
         "src": "/sites/088-detail.jpg",
         "caption": "Archival view of the Gop temple and the ruins around its base.",
@@ -5032,6 +5066,10 @@
         "licence": "Public domain",
         "width": 923,
         "height": 712
+      },
+      "factCheck": {
+        "verdict": "minor",
+        "extraNote": "In the catalogue bibliography, source code GUJ links to the same PDF as KD."
       }
     },
     {
@@ -5070,11 +5108,6 @@
         "width": 1400,
         "height": 1050
       },
-      "factCheck": {
-        "verdict": "ok",
-        "commissionLabel": "Vakataka",
-        "commissionNote": "Vakataka-period work (allied regional dynasty in the Deccan, not a direct Gupta commission)."
-      },
       "detailImage": {
         "src": "/sites/089-detail.jpg",
         "caption": "A carved stone frieze on the Kevala Narasimha temple at Ramtek.",
@@ -5084,6 +5117,11 @@
         "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
         "width": 1400,
         "height": 1050
+      },
+      "factCheck": {
+        "verdict": "ok",
+        "commissionLabel": "Vakataka",
+        "commissionNote": "Vakataka-period work (allied regional dynasty in the Deccan, not a direct Gupta commission)."
       }
     },
     {
@@ -5130,11 +5168,12 @@
       "category": "archaeological_site",
       "motif": "mound",
       "coordinates": [
-        79.27,
-        21.39
+        79.27817,
+        21.39633
       ],
-      "coordinateDisplay": "21.39, 79.27",
-      "coordinateNote": "Mansar excavation area, approximate",
+      "coordinateDisplay": "21.39633, 79.27817",
+      "coordinateNote": "Excavated MNS II palace complex (Pravarapura), Mansar (geotagged site documentation)",
+      "coordinateSourceUrl": "https://commons.wikimedia.org/wiki/File:Remains_of_Pravarapura_at_MNS_II_Mansar.jpg",
       "dating": "Fifth century CE, Vakataka occupation",
       "patron": "Pravarasena II according to Bakker’s identification of Pravarapura",
       "description": "This is a large brick building at Mansar, near Ramtek in Nagpur district, Maharashtra. It belongs to the fifth century CE, during the Vakataka period. It is believed to have been a royal residence.\n\nOnly the brick foundations survive. They show that the building was large and had many parts. Seals and copper plates have helped scholars study the site. Many of them identify it with Pravarapura, the capital of the Vakataka king Pravarasena II.",
@@ -5158,12 +5197,6 @@
         "width": 1400,
         "height": 1050
       },
-      "tabLabel": "Palace or royal residence MNS II",
-      "factCheck": {
-        "verdict": "minor",
-        "commissionLabel": "Vakataka",
-        "commissionNote": "Vakataka-period work (allied regional dynasty in the Deccan, not a direct Gupta commission)."
-      },
       "detailImage": {
         "src": "/sites/091-detail.jpg",
         "caption": "A ground-level view of the raised brick remains at the Mansar palace site.",
@@ -5173,6 +5206,12 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1400,
         "height": 934
+      },
+      "tabLabel": "Palace or royal residence MNS II",
+      "factCheck": {
+        "verdict": "minor",
+        "commissionLabel": "Vakataka",
+        "commissionNote": "Vakataka-period work (allied regional dynasty in the Deccan, not a direct Gupta commission)."
       }
     },
     {
@@ -5183,11 +5222,12 @@
       "category": "temple",
       "motif": "shrine",
       "coordinates": [
-        79.27,
-        21.39
+        79.27353,
+        21.39549
       ],
-      "coordinateDisplay": "21.39, 79.27",
-      "coordinateNote": "Mansar excavation area, separate hillock from MNS II",
+      "coordinateDisplay": "21.39549, 79.27353",
+      "coordinateNote": "Hidimba Tekdi hillock sanctuary (MNS III), Mansar, ~0.49 km west of MNS II (geotagged site documentation)",
+      "coordinateSourceUrl": "https://commons.wikimedia.org/wiki/File:Hidimba_Tekdi,_Mansar_Excavations_Site_(MNS_III).jpg",
       "dating": "Fifth century CE",
       "patron": "Pravarasena II if the identification with Pravareshvara is accepted",
       "description": "This is a brick temple on a small hill called Hidimba Tekdi at Mansar, near Ramtek in Nagpur district, Maharashtra. It belongs to the fifth century CE, during the Vakataka period.\n\nThe temple rose in terraces along the hill. Sculptures found here show that it was a place of worship. The royal residence stood below the hill. Scholars believe that this was the Pravareshvara temple mentioned in Vakataka records. If this is correct, it was built by King Pravarasena II.",
@@ -5203,20 +5243,13 @@
       ],
       "image": {
         "src": "/sites/092.jpg",
-        "caption": "Linga and pedestal in excavated area MNS III.",
-        "credit": "Archaeological Survey of India",
-        "creditUrl": "https://zenodo.org/records/583415",
-        "licence": "CC BY 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "width": 396,
-        "height": 600
-      },
-      "tabLabel": "Sanctuary on Hidimba Tekdi MNS III",
-      "factCheck": {
-        "verdict": "minor",
-        "commissionLabel": "Vakataka",
-        "commissionNote": "Vakataka-period work (allied regional dynasty in the Deccan, not a direct Gupta commission).",
-        "openQuestion": "No separate published coordinate distinguishes Hidimba Tekdi (MNS III) from the lower Mansar complex (MNS II)."
+        "caption": "Excavated Vakataka brick sanctuary terraces on Hidimba Tekdi (MNS III) at Mansar.",
+        "credit": "Kmohankar",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Hidimba_Tekdi%2C_Mansar_Excavations_Site_%28MNS_III%29.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "width": 1400,
+        "height": 1050
       },
       "detailImage": {
         "src": "/sites/092-detail.jpg",
@@ -5227,6 +5260,13 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1400,
         "height": 1050
+      },
+      "tabLabel": "Sanctuary on Hidimba Tekdi MNS III",
+      "factCheck": {
+        "verdict": "minor",
+        "commissionLabel": "Vakataka",
+        "commissionNote": "Vakataka-period work (allied regional dynasty in the Deccan, not a direct Gupta commission).",
+        "openQuestion": "No separate published coordinate distinguishes Hidimba Tekdi (MNS III) from the lower Mansar complex (MNS II)."
       }
     },
     {
@@ -5270,12 +5310,6 @@
         "width": 1400,
         "height": 1057
       },
-      "tabLabel": "Monasteries of the Vakataka…",
-      "factCheck": {
-        "verdict": "minor",
-        "commissionLabel": "Vakataka",
-        "commissionNote": "Vakataka-period work (allied regional dynasty in the Deccan, not a direct Gupta commission)."
-      },
       "detailImage": {
         "src": "/sites/093-detail.jpg",
         "caption": "The seated Buddha in the main shrine of Ajanta Cave 16.",
@@ -5285,6 +5319,12 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
         "width": 1400,
         "height": 933
+      },
+      "tabLabel": "Monasteries of the Vakataka…",
+      "factCheck": {
+        "verdict": "minor",
+        "commissionLabel": "Vakataka",
+        "commissionNote": "Vakataka-period work (allied regional dynasty in the Deccan, not a direct Gupta commission)."
       }
     },
     {
@@ -5328,12 +5368,6 @@
         "width": 1400,
         "height": 933
       },
-      "tabLabel": "Chaitya Cave 19",
-      "factCheck": {
-        "verdict": "ok",
-        "commissionLabel": "Vakataka",
-        "commissionNote": "Vakataka-period work (allied regional dynasty in the Deccan, not a direct Gupta commission)."
-      },
       "detailImage": {
         "src": "/sites/094-detail.jpg",
         "caption": "Sculpted Buddha figures on the façade of Ajanta Cave 19.",
@@ -5343,6 +5377,12 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
         "width": 1400,
         "height": 1278
+      },
+      "tabLabel": "Chaitya Cave 19",
+      "factCheck": {
+        "verdict": "ok",
+        "commissionLabel": "Vakataka",
+        "commissionNote": "Vakataka-period work (allied regional dynasty in the Deccan, not a direct Gupta commission)."
       }
     },
     {
@@ -5386,12 +5426,6 @@
         "width": 1400,
         "height": 909
       },
-      "tabLabel": "Chaitya Cave 26 and its…",
-      "factCheck": {
-        "verdict": "ok",
-        "commissionLabel": "Vakataka",
-        "commissionNote": "Vakataka-period work (allied regional dynasty in the Deccan, not a direct Gupta commission)."
-      },
       "detailImage": {
         "src": "/sites/095-detail.jpg",
         "caption": "The horseshoe-shaped window and rock-cut façade of Ajanta Cave 26.",
@@ -5401,6 +5435,12 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 933,
         "height": 1400
+      },
+      "tabLabel": "Chaitya Cave 26 and its…",
+      "factCheck": {
+        "verdict": "ok",
+        "commissionLabel": "Vakataka",
+        "commissionNote": "Vakataka-period work (allied regional dynasty in the Deccan, not a direct Gupta commission)."
       }
     },
     {
@@ -5440,11 +5480,6 @@
         "width": 1400,
         "height": 962
       },
-      "factCheck": {
-        "verdict": "minor",
-        "commissionLabel": "Vakataka",
-        "commissionNote": "Vakataka-period work (allied regional dynasty in the Deccan, not a direct Gupta commission)."
-      },
       "detailImage": {
         "src": "/sites/096-detail.jpg",
         "caption": "The Ghatotkacha vihara cut into a wooded hillside.",
@@ -5454,6 +5489,11 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
         "width": 1400,
         "height": 933
+      },
+      "factCheck": {
+        "verdict": "minor",
+        "commissionLabel": "Vakataka",
+        "commissionNote": "Vakataka-period work (allied regional dynasty in the Deccan, not a direct Gupta commission)."
       }
     },
     {
@@ -5493,12 +5533,6 @@
         "width": 1400,
         "height": 1050
       },
-      "factCheck": {
-        "verdict": "questionable",
-        "commissionLabel": "Dakshina Kosala",
-        "commissionNote": "Regional Dakshina Kosala work (Sharabhapuriya, Panduvamshi, or Nala dynasty), not a Gupta commission.",
-        "datingContextNote": "Regional scholarship places Tala around 525–550 CE or the late 6th century under the Sharabhapuriya dynasty."
-      },
       "detailImage": {
         "src": "/sites/097-detail.jpg",
         "caption": "Detail of the figure known as the Rudra sculpture from the Devrani temple precinct.",
@@ -5508,6 +5542,12 @@
         "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
         "width": 1400,
         "height": 1050
+      },
+      "factCheck": {
+        "verdict": "questionable",
+        "commissionLabel": "Dakshina Kosala",
+        "commissionNote": "Regional Dakshina Kosala work (Sharabhapuriya, Panduvamshi, or Nala dynasty), not a Gupta commission.",
+        "datingContextNote": "Regional scholarship places Tala around 525–550 CE or the late 6th century under the Sharabhapuriya dynasty."
       }
     },
     {
@@ -5518,12 +5558,12 @@
       "category": "temple",
       "motif": "shrine",
       "coordinates": [
-        82.18481,
-        21.34522
+        82.18673,
+        21.35313
       ],
-      "coordinateDisplay": "21.34522, 82.18481",
-      "coordinateNote": "mapped site or complex",
-      "coordinateSourceUrl": "https://en.wikipedia.org/wiki/Sirpur_Group_of_Monuments",
+      "coordinateDisplay": "21.35313, 82.18673",
+      "coordinateNote": "Lakshmana Temple monument, Sirpur (Wikidata Q19833055 / OSM way 458781013)",
+      "coordinateSourceUrl": "https://www.wikidata.org/wiki/Q19833055",
       "dating": "Seventh century CE, Panduvamshi period",
       "patron": "Queen Vasata, mother of Mahashivagupta Balarjuna",
       "description": "The Lakshmana temple is a brick temple at Sirpur in Mahasamund district, Chhattisgarh. It was built in the seventh century CE by Queen Vasata of the Panduvamshi dynasty. She built it in memory of her husband, King Harshagupta. Her son was King Mahashivagupta Balarjuna.\n\nThe temple is dedicated to Vishnu, although it is known by the name of Lakshmana. It stands on a high stone platform and has a tall brick tower. The stone doorway is finely carved. Vishnu is shown resting on the serpent Shesha above the entrance. It is regarded as one of the finest brick temples in India.",
@@ -5551,11 +5591,6 @@
         "width": 1050,
         "height": 1400
       },
-      "factCheck": {
-        "verdict": "questionable",
-        "commissionLabel": "Dakshina Kosala",
-        "commissionNote": "Regional Dakshina Kosala work (Sharabhapuriya, Panduvamshi, or Nala dynasty), not a Gupta commission."
-      },
       "detailImage": {
         "src": "/sites/098-detail.jpg",
         "caption": "The Lakshmana temple’s brick tower rising above its stone platform.",
@@ -5565,6 +5600,11 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
         "width": 1400,
         "height": 934
+      },
+      "factCheck": {
+        "verdict": "questionable",
+        "commissionLabel": "Dakshina Kosala",
+        "commissionNote": "Regional Dakshina Kosala work (Sharabhapuriya, Panduvamshi, or Nala dynasty), not a Gupta commission."
       }
     },
     {
@@ -5604,11 +5644,6 @@
         "width": 1400,
         "height": 788
       },
-      "factCheck": {
-        "verdict": "questionable",
-        "commissionLabel": "Dakshina Kosala",
-        "commissionNote": "Regional Dakshina Kosala work (Sharabhapuriya, Panduvamshi, or Nala dynasty), not a Gupta commission."
-      },
       "detailImage": {
         "src": "/sites/099-detail.jpg",
         "caption": "The paved courtyard and shrines of the Rajiv Lochan temple complex at Rajim.",
@@ -5618,6 +5653,11 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1400,
         "height": 1050
+      },
+      "factCheck": {
+        "verdict": "questionable",
+        "commissionLabel": "Dakshina Kosala",
+        "commissionNote": "Regional Dakshina Kosala work (Sharabhapuriya, Panduvamshi, or Nala dynasty), not a Gupta commission."
       }
     },
     {
@@ -5656,9 +5696,6 @@
         "width": 1035,
         "height": 1400
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/100-detail.jpg",
         "caption": "The surviving brick stupa mound at Kahu jo Daro, near Mirpur Khas.",
@@ -5668,6 +5705,9 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1400,
         "height": 933
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -5734,11 +5774,6 @@
         "width": 1400,
         "height": 933
       },
-      "factCheck": {
-        "verdict": "minor",
-        "commissionLabel": "Vakataka",
-        "commissionNote": "Vakataka-period work (allied regional dynasty in the Deccan, not a direct Gupta commission)."
-      },
       "detailImage": {
         "src": "/sites/102-detail.jpg",
         "caption": "The inner shrine and rock-cut pillars of Cave 3 at Aurangabad.",
@@ -5748,6 +5783,11 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
         "width": 1400,
         "height": 933
+      },
+      "factCheck": {
+        "verdict": "minor",
+        "commissionLabel": "Vakataka",
+        "commissionNote": "Vakataka-period work (allied regional dynasty in the Deccan, not a direct Gupta commission)."
       }
     },
     {
@@ -5791,12 +5831,6 @@
         "width": 1230,
         "height": 1400
       },
-      "factCheck": {
-        "verdict": "questionable",
-        "commissionLabel": "Kalachuri",
-        "commissionNote": "Early Kalachuri patronage is a major proposal; not a Gupta imperial commission.",
-        "extraNote": "Comparison note: the Paithan excavators list Elephanta among their comparative sites rather than comparing Elephanta directly with Nachna."
-      },
       "detailImage": {
         "src": "/sites/103-detail.jpg",
         "caption": "Rock-cut columns in the pillared hall of Elephanta’s Great Cave.",
@@ -5806,6 +5840,12 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1400,
         "height": 928
+      },
+      "factCheck": {
+        "verdict": "questionable",
+        "commissionLabel": "Kalachuri",
+        "commissionNote": "Early Kalachuri patronage is a major proposal; not a Gupta imperial commission.",
+        "extraNote": "Comparison note: the Paithan excavators list Elephanta among their comparative sites rather than comparing Elephanta directly with Nachna."
       }
     },
     {
@@ -5816,11 +5856,12 @@
       "category": "archaeological_site",
       "motif": "monastery",
       "coordinates": [
-        82.19,
-        21.35
+        82.18481,
+        21.34522
       ],
-      "coordinateDisplay": "21.35, 82.19",
-      "coordinateNote": "Sirpur archaeological area, rounded",
+      "coordinateDisplay": "21.34522, 82.18481",
+      "coordinateNote": "Anandaprabhu Kutivihara monastic precinct, Sirpur Group of Monuments (Wikidata Q41928258)",
+      "coordinateSourceUrl": "https://www.wikidata.org/wiki/Q41928258",
       "dating": "Usually seventh century CE, reign of Mahashivagupta Balarjuna",
       "patron": "Anandaprabha, the Buddhist monk named in the inscription, under Mahashivagupta Balarjuna",
       "description": "This is a Buddhist monastery at Sirpur in Mahasamund district, Chhattisgarh. It was built in the seventh century CE, during the reign of King Mahashivagupta Balarjuna. An inscription connects it with a monk named Anandaprabha, also written as Anandaprabhu.\n\nThe monastery was built of brick. It had a central courtyard with rooms for monks around it. The shrine has a large seated image of the Buddha.",
@@ -5890,9 +5931,6 @@
         "width": 1127,
         "height": 1400
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/105-detail.jpg",
         "caption": "Archival front view of the Pataini Devi shrine and its carved doorway.",
@@ -5902,6 +5940,9 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1055,
         "height": 1059
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -5945,12 +5986,6 @@
         "width": 1280,
         "height": 960
       },
-      "tabLabel": "Chaumukhnath, early…",
-      "factCheck": {
-        "verdict": "questionable",
-        "commissionLabel": "Pratihara-era reuse",
-        "commissionNote": "Standing fabric reflects Pratihara-era rebuilding or later reuse of early members."
-      },
       "detailImage": {
         "src": "/sites/106-detail.jpg",
         "caption": "The rear elevation of the Chaumukhnath temple tower at Nachna.",
@@ -5960,6 +5995,12 @@
         "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
         "width": 1280,
         "height": 960
+      },
+      "tabLabel": "Chaumukhnath, early…",
+      "factCheck": {
+        "verdict": "questionable",
+        "commissionLabel": "Pratihara-era reuse",
+        "commissionNote": "Standing fabric reflects Pratihara-era rebuilding or later reuse of early members."
       }
     },
     {
@@ -6042,14 +6083,6 @@
         "width": 1280,
         "height": 960
       },
-      "tabLabel": "Mothers’ rock sanctuary",
-      "factCheck": {
-        "verdict": "error",
-        "errorCorrection": {
-          "catalogueSays": "King Jayasena",
-          "correction": "Jayatsena. His son issued the record, which may name Kumaragupta I (Balogh 2019)"
-        }
-      },
       "detailImage": {
         "src": "/sites/108-detail.jpg",
         "caption": "A weathered figure carved into the rock at the Saptamatrika sanctuary.",
@@ -6059,6 +6092,14 @@
         "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
         "width": 960,
         "height": 1280
+      },
+      "tabLabel": "Mothers’ rock sanctuary",
+      "factCheck": {
+        "verdict": "error",
+        "errorCorrection": {
+          "catalogueSays": "King Jayasena",
+          "correction": "Jayatsena. His son issued the record, which may name Kumaragupta I (Balogh 2019)"
+        }
       }
     },
     {
@@ -6069,11 +6110,12 @@
       "category": "temple",
       "motif": "shrine",
       "coordinates": [
-        78.21186,
-        23.92544
+        78.20731,
+        23.95965
       ],
-      "coordinateDisplay": "23.92544, 78.21186",
-      "coordinateNote": "Badoh–Pathari reference point only. See Casile’s regional map for Chhapara",
+      "coordinateDisplay": "23.95965, 78.20731",
+      "coordinateNote": "Chhapara village, Kurwai/Pathari tehsil, Vidisha, ~3.8 km north of Badoh–Pathari (OSM node 11390319016)",
+      "coordinateSourceUrl": "https://www.openstreetmap.org/node/11390319016",
       "dating": "Approximately sixth–seventh centuries CE, comparative sequence",
       "patron": "Unknown",
       "description": "These are small stone shrines at Chhapara village, to the north of Badoh and Pathari in Vidisha district, Madhya Pradesh. They are usually placed in the sixth or seventh century CE, just after the Gupta period.\n\nThe shrines are made of stone slabs and have flat roofs. Some of them have half pillars carved on their walls. A stone slab with a carving of Vishnu and an old inscription was also found near the village.",
@@ -6138,9 +6180,6 @@
         "label": "ASI temple survey and comparative field record",
         "url": "https://nmma.nic.in/nmma/NAS1/nmma_doc/IAR/Indian%20Archaeology%201959-60%20A%20Review.pdf"
       },
-      "factCheck": {
-        "verdict": "minor"
-      },
       "image": {
         "src": "/sites/110.jpg",
         "caption": "Carved entrance to a freestanding stone shrine of the Satmarhi group at Badoh.",
@@ -6160,6 +6199,9 @@
         "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
         "width": 960,
         "height": 1280
+      },
+      "factCheck": {
+        "verdict": "minor"
       }
     },
     {
@@ -6247,15 +6289,6 @@
         "width": 1280,
         "height": 960
       },
-      "factCheck": {
-        "verdict": "error",
-        "commissionLabel": "Pratihara-era reuse",
-        "commissionNote": "Standing fabric reflects Pratihara-era rebuilding or later reuse of early members.",
-        "errorCorrection": {
-          "catalogueSays": "Builder unknown; 7th c.",
-          "correction": "Vatsaraja built the Shiva mandapika. Dates differ: 650–675 (Krishna Deva) or 738–838 (EI XXXVII)"
-        }
-      },
       "detailImage": {
         "src": "/sites/112-detail.jpg",
         "caption": "Carved wall pilasters and relief panels on the Mahua Shiva shrine.",
@@ -6265,6 +6298,15 @@
         "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
         "width": 951,
         "height": 1280
+      },
+      "factCheck": {
+        "verdict": "error",
+        "commissionLabel": "Pratihara-era reuse",
+        "commissionNote": "Standing fabric reflects Pratihara-era rebuilding or later reuse of early members.",
+        "errorCorrection": {
+          "catalogueSays": "Builder unknown; 7th c.",
+          "correction": "Vatsaraja built the Shiva mandapika. Dates differ: 650–675 (Krishna Deva) or 738–838 (EI XXXVII)"
+        }
       }
     },
     {
@@ -6275,12 +6317,12 @@
       "category": "temple",
       "motif": "shrine",
       "coordinates": [
-        74.88,
-        24.6
+        74.9452,
+        25.13945
       ],
-      "coordinateDisplay": "24.60, 74.88",
-      "approximateLocation": true,
-      "coordinateNote": "Approximate locality (historical Mandasor / Jawad–Khor tract, MP); exact temple coordinates unresolved in catalogue",
+      "coordinateDisplay": "25.13945, 74.94520",
+      "coordinateNote": "Makhangunj (Makanganj) village, Bichhor Gram Panchayat, Begun tehsil, Chittorgarh (historic Mandsaur/Gwalior State border tract), ~2.4 miles NNE of Bichhor; exact field ruin footprint unmapped",
+      "coordinateSourceUrl": "https://www.openstreetmap.org/?mlat=25.13945&mlon=74.94520#map=15/25.13945/74.94520",
       "dating": "Approximately seventh century CE, inscriptional script and morphology",
       "patron": "Unknown",
       "description": "These are two early stone temples at Makanganj in the old Mandsaur district of Madhya Pradesh. They belong to about the seventh century CE, after the Gupta period.\n\nThe first temple has a carved niche on its back wall and a stone slab with an inscription. The second has a square shrine. Part of its stepped roof still survives. These temples show how builders slowly moved from flat roofs to towers.",
@@ -6376,11 +6418,6 @@
         "width": 1400,
         "height": 1050
       },
-      "factCheck": {
-        "verdict": "questionable",
-        "commissionLabel": "Gauda",
-        "commissionNote": "Gauda-period monastic site in Bengal (6th–7th century), not an imperial Gupta commission."
-      },
       "detailImage": {
         "src": "/sites/115-detail.jpg",
         "caption": "A sunken brick chamber at the Raktamrittika monastery excavation.",
@@ -6390,6 +6427,11 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1400,
         "height": 1050
+      },
+      "factCheck": {
+        "verdict": "questionable",
+        "commissionLabel": "Gauda",
+        "commissionNote": "Gauda-period monastic site in Bengal (6th–7th century), not an imperial Gupta commission."
       }
     },
     {
@@ -6468,11 +6510,6 @@
         "width": 1050,
         "height": 1400
       },
-      "factCheck": {
-        "verdict": "minor",
-        "commissionLabel": "Shailodbhava",
-        "commissionNote": "Shailodbhava-period Odishan temple tradition, post-imperial continuity."
-      },
       "detailImage": {
         "src": "/sites/117-detail.jpg",
         "caption": "Carved exterior stonework at Bharateshvara, one of the three Bhubaneswar shrines.",
@@ -6482,6 +6519,11 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1050,
         "height": 1400
+      },
+      "factCheck": {
+        "verdict": "minor",
+        "commissionLabel": "Shailodbhava",
+        "commissionNote": "Shailodbhava-period Odishan temple tradition, post-imperial continuity."
       }
     },
     {
@@ -6524,11 +6566,6 @@
         "width": 1400,
         "height": 1099
       },
-      "factCheck": {
-        "verdict": "ok",
-        "commissionLabel": "Shailodbhava",
-        "commissionNote": "Shailodbhava-period Odishan temple tradition, post-imperial continuity."
-      },
       "detailImage": {
         "src": "/sites/118-detail.jpg",
         "caption": "A sculpted medallion and surrounding relief work on Parashurameshvara’s tower.",
@@ -6538,6 +6575,11 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1400,
         "height": 914
+      },
+      "factCheck": {
+        "verdict": "ok",
+        "commissionLabel": "Shailodbhava",
+        "commissionNote": "Shailodbhava-period Odishan temple tradition, post-imperial continuity."
       }
     },
     {
@@ -6609,13 +6651,13 @@
       ],
       "image": {
         "src": "/sites/120.jpg",
-        "caption": "Inscription of the silk weavers, now at Gwalior.",
-        "credit": "Dániel Balogh",
-        "creditUrl": "https://doi.org/10.5281/zenodo.1914511",
-        "licence": "CC BY 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "width": 800,
-        "height": 436
+        "caption": "The 473 CE Mandsaur stone inscription of the silk weavers’ guild recording the Dashapura Sun temple, now in Gujari Mahal Museum, Gwalior.",
+        "credit": "Ms Sarah Welch",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:473_CE%2C_Mandsaur_inscription_of_the_Silk_Weavers_Guild%2C_now_at_Gujri_Mahal_Gwalior%2C_Madhya_Pradesh.jpg",
+        "licence": "CC0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "width": 1280,
+        "height": 688
       },
       "factCheck": {
         "verdict": "ok",
@@ -6631,11 +6673,12 @@
       "category": "inscription",
       "motif": "slab",
       "coordinates": [
-        75.07,
-        24.06
+        75.07664,
+        24.06296
       ],
-      "coordinateDisplay": "24.06, 75.07",
-      "coordinateNote": "Mandsaur fort locality, secondary position of the slab",
+      "coordinateDisplay": "24.06296, 75.07664",
+      "coordinateNote": "Mandsaur Fort, secondary findspot of the inscription in the east wall (Wikipedia / Mandsaur Fort)",
+      "coordinateSourceUrl": "https://en.wikipedia.org/wiki/Mandsaur_Fort",
       "dating": "467–468 CE, Malava year 524",
       "patron": "Dattabhata, a military officer",
       "description": "This entry is about a Buddhist monastery in Dashapura, the old name of Mandsaur in Madhya Pradesh. An inscription dated to 467–468 CE mentions the Lokottara monastery here. It records the work of Dattabhata, a military officer.\n\nDattabhata built a stupa at the monastery. He also provided a well, a place for drinking water and a rest house for visitors. The buildings have not survived. The inscribed stone was found in the east wall of the Mandsaur fort, where it had been used again as building material.",
@@ -6761,13 +6804,13 @@
       ],
       "image": {
         "src": "/sites/124.jpg",
-        "caption": "Impression of the dedication recording the well.",
-        "credit": "Historical rubbing, British Museum. Dániel Balogh",
-        "creditUrl": "https://doi.org/10.5281/zenodo.2103077",
-        "licence": "CC BY 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "width": 800,
-        "height": 608
+        "caption": "Yashodharman-Vishnuvardhana’s Mandasor stone inscription recording Nirdosha’s memorial well.",
+        "credit": "Ms Sarah Welch",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:534_CE_Mandasor_stone_inscription%2C_Shaivism_Well_Construction%2C_Yasodharman_Vishnuvarhana%2C_Sanskrit.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "width": 1400,
+        "height": 978
       },
       "factCheck": {
         "verdict": "minor",
@@ -6895,9 +6938,6 @@
         "width": 1280,
         "height": 960
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/127-detail.jpg",
         "caption": "D. H. Sykes’s 1869 photograph of the inscribed boulder at the foot of Girnar.",
@@ -6906,6 +6946,9 @@
         "licence": "Public domain",
         "width": 922,
         "height": 712
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -6936,12 +6979,13 @@
       ],
       "image": {
         "src": "/sites/128.jpg",
-        "caption": "Inscription recording Matricheta’s temple.",
-        "credit": "John Faithfull Fleet (1847 –1917)",
-        "creditUrl": "https://commons.wikimedia.org/wiki/File:Mihirakula_inscription.jpg",
-        "licence": "Public domain",
-        "width": 500,
-        "height": 116
+        "caption": "The sandstone hilltop plateau of Gwalior Fort, site of Matricheta’s early sixth-century Sun temple.",
+        "credit": "Amitabha Gupta",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Gwalior_Fort%2C_Gwalior%2C_Madhya_Pradesh_04.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "width": 1400,
+        "height": 933
       },
       "factCheck": {
         "verdict": "ok",
@@ -6988,6 +7032,68 @@
       "factCheck": {
         "verdict": "ok"
       }
+    },
+    {
+      "id": "130",
+      "section": 3,
+      "name": "Allahabad pillar inscription (Prayaga Prashasti)",
+      "location": "Allahabad Fort, near the Ganga–Yamuna confluence (Triveni Sangam), Prayagraj, Uttar Pradesh",
+      "category": "inscription",
+      "motif": "pillar",
+      "coordinates": [
+        81.875,
+        25.43111
+      ],
+      "coordinateDisplay": "25.43111, 81.87500",
+      "coordinateNote": "Standing pillar inside Allahabad Fort (25°25′52″N 81°52′30″E); likely moved from Kaushambi later",
+      "coordinateSourceUrl": "https://en.wikipedia.org/wiki/Allahabad_Pillar",
+      "dating": "Mid-fourth century CE, reign of Samudragupta (c. 350–375 CE)",
+      "patron": "Samudragupta (eulogy composed by his minister and court poet Harishena; engraved on an earlier Ashokan sandstone column)",
+      "motive": "Records Samudragupta’s lineage, military campaigns across northern and southern India, and tributary alliances on an earlier imperial Ashokan column to proclaim Gupta sovereignty.",
+      "description": "A polished sandstone column stands inside Allahabad Fort, near the meeting of the Ganga and the Yamuna at Prayagraj. The Mauryan emperor Ashoka raised the pillar in the third century BCE and had his edicts carved around its shaft. About six centuries later, Samudragupta’s court added a thirty-three-line Sanskrit eulogy on the same stone. Historians call it the Prayaga Prashasti.\n\nHarishena, who served Samudragupta as minister of peace and war, composed the text in mixed prose and verse. An official named Tilabhatta oversaw its carving. The poem traces Samudragupta’s descent from Gupta, Ghatotkacha and Chandragupta I, and names his mother Kumaradevi of the Licchavi clan. In Aryavarta, the northern plains, he uprooted rival kings and annexed their lands. In Dakshinapatha, the south, he captured twelve rulers and released them as tributaries. He also subdued forest chiefs and received tribute from frontier kingdoms and tribal republics.\n\nScholars generally think the pillar first stood at Kaushambi, about 50 km west of Prayagraj, and was moved to the fort later. A seventeenth-century Persian inscription of the Mughal emperor Jahangir also runs across the shaft.",
+      "sources": [
+        {
+          "code": "ALL",
+          "detail": "OB00001 and IN00001"
+        },
+        {
+          "code": "CI",
+          "detail": "no. 1"
+        },
+        {
+          "code": "FLEET",
+          "detail": "no. 1"
+        }
+      ],
+      "inscription": {
+        "script": "Gupta Brahmi · Sanskrit",
+        "date": "Mid-fourth century CE (reign of Samudragupta)",
+        "originalText": "Kauśalaka-Mahendra-Māhākāntāraka-Vyāghrarāja-Kaurāḷaka-Maṇṭarāja-Paiṣṭapuraka-Mahendragiri-Kauṭṭūraka-Svāmidatt-Airaṇḍapallaka-Damana-Kāñceyaka-Viṣṇugop-Āvamuktaka-Nīlarāja-Vaiṅgeyaka-Hastivarmma-Pālakkak-Ograsena-Daivarāṣṭraka-Kubera-Kausthalapuraka-Dhanañjaya-prabhṛti-sarvva-dakṣiṇāpatha-rāja-grahaṇa-mokṣānugraha-janita-pratāp-onmiśra-mahābhāgyasya — Rudradeva-Matila-Nāgadatta-Candravarmma-Gaṇapatināga-Nāgasen-Ācyuta-Nandi-Balavarmm-ādy-anek-Āryyāvartta-rāja-prasabh-oddharaṇ-odvṛtta-prabhāva-mahataḥ (lines 19–21)",
+        "translation": "Whose great good fortune was mixed with, so as to be increased by, his glory produced by the favour shown in capturing and then liberating Mahendra of Kosala, Vyaghraraja of Mahakantara, Mantaraja of Kurala, Mahendragiri of Pishtapura, Svamidatta of Kottura, Damana of Erandapalla, Vishnugopa of Kanchi, Nilaraja of Avamukta, Hastivarman of Vengi, Ugrasena of Palakka, Kubera of Devarashtra, Dhananjaya of Kusthalapura, and all the other kings of the region of the South — who is great through the extraordinary valour shown in violently uprooting Rudradeva, Matila, Nagadatta, Chandravarman, Ganapatinaga, Nagasena, Achyuta, Nandin, Balavarman, and many other kings of Aryavarta (lines 19–21).",
+        "source": "Fleet, CII III, no. 1; Bhandarkar, Chhabra & Gai, CII III (rev.), no. 1"
+      },
+      "factCheck": {
+        "verdict": "ok"
+      },
+      "image": {
+        "src": "/sites/130.jpg",
+        "caption": "The inscribed sandstone pillar in Allahabad Fort bearing Samudragupta’s Prayaga Prashasti.",
+        "credit": "Aj.abhishek1998",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Ashoka_Pillar_in_Allahabad.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "width": 742,
+        "height": 1400
+      },
+      "detailImage": {
+        "src": "/sites/130-detail.jpg",
+        "caption": "Samudragupta’s Gupta Brahmi Prayaga Prashasti inscription on the Allahabad pillar.",
+        "credit": "Inscription by Harisena, court poet of Gupta king Samudragupta (2nd century CE) in Gupta script. Photograph by Fleet, John Faithfull (1847 – 21 February 1917).",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Allahabad_stone_pillar_inscription_of_Samudragupta.jpg",
+        "licence": "Public domain",
+        "width": 1400,
+        "height": 1144
+      }
     }
   ],
   "groupOverrides": {
@@ -7009,14 +7115,8 @@
     "26.014,85.109": {
       "label": "Kolhua"
     },
-    "21.39,79.27": {
-      "label": "Mansar"
-    },
     "20.55333,75.70028": {
       "label": "Ajanta"
-    },
-    "23.92544,78.21186": {
-      "label": "Badoh–Pathari & Chhapara"
     }
   }
 }

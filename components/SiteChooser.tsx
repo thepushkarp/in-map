@@ -118,7 +118,8 @@ export default function SiteChooser({
             ? familyForEntry(primaryEntry)
             : familyForLegacyCategory(group.category);
           const metaParts: string[] = [FAMILY_SINGULAR_LABEL[groupFamily]];
-          if (group.isNonGupta) metaParts.push("Regional / later");
+          if (group.periodBucket === "regional") metaParts.push("Regional");
+          else if (group.periodBucket === "later") metaParts.push("Later / post-imperial");
           if (group.isApproximate) metaParts.push("Approx. locality");
 
           const tooltip =
@@ -139,7 +140,7 @@ export default function SiteChooser({
               >
                 <SiteCategoryIcon
                   family={groupFamily}
-                  variant={group.isNonGupta ? "regional" : "gupta"}
+                  variant={group.periodBucket}
                   size={20}
                   className={styles.icon}
                 />
