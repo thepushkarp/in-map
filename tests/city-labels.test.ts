@@ -125,3 +125,29 @@ test("falls back to diagonal compass offsets when all four cardinal directions a
     expect(rectsOverlap(placed[0]!.box, blocker)).toBe(false);
   }
 });
+
+test("keeps primary Gupta cities like Ujjayini labelled over soft icon obstacles while still rejecting hard obstacles", () => {
+  const ujjayini = cities.find((item) => item.name === "Ujjayini")!;
+  const softRing = [{ left: 120, right: 280, top: 150, bottom: 250 }];
+
+  const placedWithSoft = layoutCityLabels(
+    [{ city: ujjayini, x: 200, y: 200 }],
+    4.3,
+    { left: 0, right: 400, top: 0, bottom: 400 },
+    [],
+    measure,
+    { softObstacles: softRing },
+  );
+  expect(placedWithSoft).toHaveLength(1);
+  expect(placedWithSoft[0]!.city.name).toBe("Ujjayini");
+
+  // Hard obstacles still reject placement completely.
+  const placedWithHard = layoutCityLabels(
+    [{ city: ujjayini, x: 200, y: 200 }],
+    4.3,
+    { left: 0, right: 400, top: 0, bottom: 400 },
+    softRing,
+    measure,
+  );
+  expect(placedWithHard).toEqual([]);
+});

@@ -69,8 +69,8 @@ export const REIGNS: readonly ReignStop[] = [
     neighbourFeatureIds: ["vakatakas", "western-kshatrapas", "kamarupa", "licchavis"],
     summary:
       "Chandragupta I united Magadha with the Licchavi kingdom by marriage and began the Gupta era in 319 CE.",
-    fillColor: "#C87A3B",
-    edgeColor: "#8F471F",
+    fillColor: "#D97B29",
+    edgeColor: "#9E4612",
   },
   {
     id: "samudragupta",
@@ -85,8 +85,8 @@ export const REIGNS: readonly ReignStop[] = [
     neighbourFeatureIds: ["vakatakas", "western-kshatrapas", "kamarupa", "licchavis"],
     summary:
       "Harishena's inscription on the Allahabad pillar lists the northern kings Samudragupta annexed and the southern rulers who paid him tribute.",
-    fillColor: "#C46B35",
-    edgeColor: "#8D3E1E",
+    fillColor: "#D45E2A",
+    edgeColor: "#9A3412",
   },
   {
     id: "chandragupta-ii",
@@ -101,8 +101,8 @@ export const REIGNS: readonly ReignStop[] = [
     neighbourFeatureIds: ["vakatakas", "kamarupa", "licchavis"],
     summary:
       "Chandragupta II took western Malwa and Gujarat from the Western Kshatrapas and left dated cave inscriptions at Udayagiri in 401 CE.",
-    fillColor: "#B8592C",
-    edgeColor: "#86341C",
+    fillColor: "#C84628",
+    edgeColor: "#8E2210",
   },
   {
     id: "kumaragupta-i",
@@ -117,8 +117,8 @@ export const REIGNS: readonly ReignStop[] = [
     neighbourFeatureIds: ["vakatakas", "kamarupa", "licchavis", "aulikaras"],
     summary:
       "Stone temples and dated copper-plate land grants survive from Malwa to north Bengal across Kumaragupta I's forty-year reign.",
-    fillColor: "#B35229",
-    edgeColor: "#7E3119",
+    fillColor: "#C23F2B",
+    edgeColor: "#861E14",
   },
   {
     id: "skandagupta",
@@ -133,8 +133,8 @@ export const REIGNS: readonly ReignStop[] = [
     neighbourFeatureIds: ["vakatakas", "kamarupa", "licchavis", "aulikaras"],
     summary:
       "Inscriptions at Junagadh and Bhitari record Skandagupta repairing the Sudarshana dam in 455 CE and repelling Huna raiders.",
-    fillColor: "#BE6634",
-    edgeColor: "#873D1E",
+    fillColor: "#CC5429",
+    edgeColor: "#8F2C12",
   },
   {
     id: "later-imperial",
@@ -149,8 +149,8 @@ export const REIGNS: readonly ReignStop[] = [
     neighbourFeatureIds: ["vakatakas", "kamarupa", "licchavis", "aulikaras"],
     summary:
       "Budhagupta, Narasimhagupta and later rulers held Magadha and Bengal while Huna invasions and regional dynasties redrew central India.",
-    fillColor: "#C48347",
-    edgeColor: "#8A5427",
+    fillColor: "#D48838",
+    edgeColor: "#945418",
   },
   {
     id: "post-imperial",

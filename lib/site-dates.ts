@@ -11,6 +11,10 @@ export type SiteDateInfo = {
   isExact: boolean;
   /** Concise label suitable for timeline chips and map badges (e.g. "401 CE", "5th c. CE"). */
   shortLabel: string;
+  /** Full CE interval wording when an era conversion spans two calendar years (e.g. "401–402 CE"). */
+  eraIntervalLabel?: string;
+  /** True when the dated identification carries an explicit scholarly qualification. */
+  isConditional?: boolean;
 };
 
 export type SiteReignStatus = "exact" | "range" | "outside";
@@ -182,6 +186,7 @@ export function parseSiteDate(entry: Pick<CatalogueEntry, "id" | "dating">): Sit
   // 1. Exact dated inscriptions / era records (Gupta, Malava, Krita, Licchavi)
   if (EXACT_ERA_MARKER.test(primaryText)) {
     const exactYears: number[] = [];
+    const intervalSpans: string[] = [];
     let minStart = Infinity;
     let maxEnd = -Infinity;
 
@@ -191,19 +196,28 @@ export function parseSiteDate(entry: Pick<CatalogueEntry, "id" | "dating">): Sit
       if (!Number.isFinite(start) || start < 200 || start > 800) continue;
       if (!exactYears.includes(start)) {
         exactYears.push(start);
+        intervalSpans.push(end > start ? `${start}–${end}` : String(start));
       }
       if (start < minStart) minStart = start;
       if (end > maxEnd) maxEnd = end;
     }
 
     if (exactYears.length > 0) {
-      exactYears.sort((a, b) => a - b);
+      const paired = exactYears.map((year, idx) => ({ year, span: intervalSpans[idx] ?? String(year) }));
+      paired.sort((a, b) => a.year - b.year);
+      const sortedYears = paired.map((item) => item.year);
+      const sortedSpans = paired.map((item) => item.span);
+      const shortLabel = `${sortedYears.join(", ")} CE`;
+      const eraIntervalLabel = `${sortedSpans.join(", ")} CE`;
+      const isConditional = /\bif\s+identification\s+is\s+correct\b/i.test(primaryText);
       return {
-        exactYears,
+        exactYears: sortedYears,
         rangeStart: minStart,
         rangeEnd: Math.max(minStart, maxEnd),
         isExact: true,
-        shortLabel: `${exactYears.join(", ")} CE`,
+        shortLabel,
+        eraIntervalLabel,
+        ...(isConditional ? { isConditional: true } : {}),
       };
     }
   }

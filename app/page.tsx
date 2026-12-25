@@ -15,6 +15,7 @@ export default function Page() {
       <header className={styles.cartouche}>
         <div className={styles.cartoucheInner}>
           <h1>Atlas of the Gupta Age</h1>
+          <p className={styles.atlasMeta}>130 monuments · 319–675 CE</p>
           {/* Sourced Gupta Brahmi excerpt: "Śrī-Candragupta" from the Udayagiri Cave 6 inscription, GE 82 (401 CE), Fleet CII III no. 3, line 2. */}
           <p className={styles.brahmiBanner} aria-hidden="true">
             <span className={styles.brassRule} />

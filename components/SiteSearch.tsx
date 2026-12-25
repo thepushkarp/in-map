@@ -11,9 +11,11 @@ import {
 } from "react";
 import type { City } from "@/data/cities";
 import type { CatalogueEntry } from "@/lib/catalogue";
-import { familyForEntry } from "@/lib/motif-families";
+import { familyForEntry, periodBucketForEntry } from "@/lib/motif-families";
 import SiteCategoryIcon from "./SiteCategoryIcon";
 import styles from "./SiteSearch.module.css";
+
+const FEATURED_SITE_IDS: readonly string[] = ["093", "001", "022", "005", "130"];
 
 export type SiteSearchProps = {
   sites: readonly CatalogueEntry[];
@@ -246,12 +248,24 @@ export default function SiteSearch({
   const [activeIndex, setActiveIndex] = useState(0);
 
   const trimmedQuery = query.trim();
-  const results = useMemo(
+  const featuredResults = useMemo<AtlasSearchResult[]>(() => {
+    const byId = new Map(sites.map((s) => [s.id, s]));
+    const items: AtlasSearchResult[] = [];
+    for (const id of FEATURED_SITE_IDS) {
+      const site = byId.get(id);
+      if (site) items.push({ kind: "site", id: `site:${site.id}`, site, score: 1000 });
+    }
+    return items;
+  }, [sites]);
+
+  const queryResults = useMemo(
     () => searchAtlas(trimmedQuery, sites, cities, 10),
     [trimmedQuery, sites, cities],
   );
+  const showingFeatured = trimmedQuery.length === 0;
+  const results = showingFeatured ? featuredResults : queryResults;
 
-  const isDropdownOpen = open && !disabled && trimmedQuery.length > 0;
+  const isDropdownOpen = open && !disabled && (trimmedQuery.length > 0 || featuredResults.length > 0);
   const clampedActiveIndex =
     results.length > 0 ? Math.min(Math.max(activeIndex, 0), results.length - 1) : -1;
   const activeOptionId =
@@ -410,13 +424,13 @@ export default function SiteSearch({
           autoComplete="off"
           spellCheck={false}
           onFocus={() => {
-            if (trimmedQuery.length > 0) setOpen(true);
+            setOpen(true);
           }}
           onChange={(event) => {
             const next = event.target.value;
             setQuery(next);
             setActiveIndex(0);
-            setOpen(next.trim().length > 0);
+            setOpen(true);
           }}
           onKeyDown={handleInputKeyDown}
         />
@@ -447,9 +461,14 @@ export default function SiteSearch({
         <div
           id={listboxId}
           role="listbox"
-          aria-label="Search results"
+          aria-label={showingFeatured ? "Featured monuments" : "Search results"}
           className={styles.dropdown}
         >
+          {showingFeatured ? (
+            <div className={styles.sectionHeader} aria-hidden="true">
+              Featured monuments
+            </div>
+          ) : null}
           {results.length === 0 ? (
             <div className={styles.emptyState} role="status" aria-live="polite">
               No matching sites or cities
@@ -461,6 +480,7 @@ export default function SiteSearch({
 
               if (result.kind === "city") {
                 const { city } = result;
+                const isCapital = city.tier === "capital";
                 return (
                   <button
                     key={result.id}
@@ -471,6 +491,7 @@ export default function SiteSearch({
                     type="button"
                     role="option"
                     aria-selected={isActive}
+                    data-no-tooltip="true"
                     className={styles.option}
                     data-active={isActive}
                     onMouseDown={(event) => event.preventDefault()}
@@ -478,25 +499,47 @@ export default function SiteSearch({
                     onClick={() => handleSelect(result)}
                   >
                     <span className={styles.optionIcon} aria-hidden="true">
-                      <svg viewBox="0 0 24 24" width="22" height="22">
-                        <circle
-                          cx="12"
-                          cy="12"
-                          r="9.2"
-                          fill="var(--paper-inset)"
-                          stroke="var(--rule-strong)"
-                          strokeWidth="1.2"
-                        />
-                        <circle
-                          cx="12"
-                          cy="12"
-                          r="5.6"
-                          fill="none"
-                          stroke="var(--geru)"
-                          strokeWidth="1.25"
-                        />
-                        <circle cx="12" cy="12" r="2.6" fill="var(--geru)" />
-                      </svg>
+                      {isCapital ? (
+                        <svg viewBox="0 0 24 24" width="22" height="22">
+                          <circle
+                            cx="12"
+                            cy="12"
+                            r="9.2"
+                            fill="var(--paper)"
+                            stroke="var(--ink)"
+                            strokeWidth="1.35"
+                          />
+                          <circle
+                            cx="12"
+                            cy="12"
+                            r="6.2"
+                            fill="none"
+                            stroke="var(--gold-rosette)"
+                            strokeWidth="1.5"
+                          />
+                          <rect x="9.5" y="9.5" width="5" height="5" rx="0.5" fill="var(--ink)" />
+                        </svg>
+                      ) : (
+                        <svg viewBox="0 0 24 24" width="22" height="22">
+                          <circle
+                            cx="12"
+                            cy="12"
+                            r="8.4"
+                            fill="var(--paper)"
+                            stroke="var(--ink)"
+                            strokeWidth="1.25"
+                          />
+                          <circle
+                            cx="12"
+                            cy="12"
+                            r="5.2"
+                            fill="none"
+                            stroke="var(--ink-secondary)"
+                            strokeWidth="1"
+                          />
+                          <circle cx="12" cy="12" r="2.4" fill="var(--brass)" />
+                        </svg>
+                      )}
                     </span>
                     <span className={styles.optionBody}>
                       <span className={styles.optionTitle}>
@@ -506,7 +549,9 @@ export default function SiteSearch({
                         ) : null}
                       </span>
                       <span className={styles.optionMetaRow}>
-                        <span className={styles.cityTag}>Ancient city</span>
+                        <span className={styles.cityTag}>
+                          {isCapital ? "Imperial capital" : "Ancient city"}
+                        </span>
                       </span>
                     </span>
                   </button>
@@ -515,7 +560,7 @@ export default function SiteSearch({
 
               const { site } = result;
               const family = familyForEntry(site);
-              const variant = site.factCheck.commissionLabel ? "regional" : "gupta";
+              const variant = periodBucketForEntry(site);
               const locality = shortLocality(site.location);
 
               return (
@@ -528,6 +573,7 @@ export default function SiteSearch({
                   type="button"
                   role="option"
                   aria-selected={isActive}
+                  data-no-tooltip="true"
                   className={styles.option}
                   data-active={isActive}
                   onMouseDown={(event) => event.preventDefault()}

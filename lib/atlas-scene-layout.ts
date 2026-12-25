@@ -420,22 +420,41 @@ function toSiteNode(point: ClusterInputPoint): SiteNode2D {
   };
 }
 
+export type ClusterOptions = {
+  /** Override base overview clustering radius in CSS px (e.g. wider radius on narrow mobile screens). */
+  minRadiusPx?: number;
+};
+
+function clusterSealRadiusPx(memberCount: number): number {
+  return Math.min(15.5, 10.5 + Math.sqrt(memberCount) * 1.5);
+}
+
 /**
  * Greedily clusters dense ordinary 2D sites below `ZOOM_CLUSTER_MAX` (z6.5) while keeping
  * great sites, the currently selected site, and singletons unclustered as individual sites.
+ * Runs a second-pass centroid merge so no two overview cluster seals kiss or overlap.
  * At z6.5+, every point is returned unclustered.
  */
 export function clusterPoints2D(
   points: readonly ClusterInputPoint[],
   zoom: number,
   selectedId?: string | null,
+  options?: ClusterOptions,
 ): ClusterResult2D[] {
   if (points.length === 0) return [];
   if (zoom >= ZOOM_CLUSTER_MAX) {
     return points.map(toSiteNode);
   }
 
-  const radius = zoom <= 4.5 ? 26 : Math.max(15, 26 - ((zoom - 4.5) / 2) * 11);
+  const baseOverviewRadius = options?.minRadiusPx ?? 26;
+  const minZoomEndRadius = Math.min(baseOverviewRadius, Math.max(15, baseOverviewRadius * 0.58));
+  const radius =
+    zoom <= 4.5
+      ? baseOverviewRadius
+      : Math.max(
+          minZoomEndRadius,
+          baseOverviewRadius - ((zoom - 4.5) / 2) * (baseOverviewRadius - minZoomEndRadius),
+        );
   const radiusSq = radius * radius;
 
   const pinned: SiteNode2D[] = [];
@@ -461,7 +480,8 @@ export function clusterPoints2D(
   });
 
   const used = new Uint8Array(clusterable.length);
-  const results: ClusterResult2D[] = [];
+  const singles: SiteNode2D[] = [];
+  const clusters: ClusterNode2D[] = [];
 
   for (let i = 0; i < clusterable.length; i++) {
     if (used[i]) continue;
@@ -483,7 +503,7 @@ export function clusterPoints2D(
     }
 
     if (members.length === 1) {
-      results.push(toSiteNode(seed));
+      singles.push(toSiteNode(seed));
       continue;
     }
 
@@ -507,7 +527,7 @@ export function clusterPoints2D(
     }
 
     const n = members.length;
-    results.push({
+    clusters.push({
       kind: "cluster",
       id: `${CLUSTER_ID_PREFIX}${memberIds.join(",")}`,
       x: sumX / n,
@@ -518,9 +538,161 @@ export function clusterPoints2D(
     });
   }
 
-  for (const node of pinned) {
-    results.push(node);
+  // Second pass: merge any two cluster seals whose rendered circular footprints would kiss or overlap.
+  let merged = true;
+  while (merged && clusters.length > 1) {
+    merged = false;
+    outer: for (let i = 0; i < clusters.length; i++) {
+      const a = clusters[i];
+      const rA = clusterSealRadiusPx(a.memberIds.length);
+      for (let j = i + 1; j < clusters.length; j++) {
+        const b = clusters[j];
+        const rB = clusterSealRadiusPx(b.memberIds.length);
+        const minDist = rA + rB + 4;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        if (dx * dx + dy * dy < minDist * minDist) {
+          const nA = a.memberIds.length;
+          const nB = b.memberIds.length;
+          const total = nA + nB;
+          const memberIds = [...a.memberIds, ...b.memberIds].sort((u, v) =>
+            u < v ? -1 : u > v ? 1 : 0,
+          );
+          clusters[i] = {
+            kind: "cluster",
+            id: `${CLUSTER_ID_PREFIX}${memberIds.join(",")}`,
+            x: (a.x * nA + b.x * nB) / total,
+            y: (a.y * nA + b.y * nB) / total,
+            coordinates: [
+              (a.coordinates[0] * nA + b.coordinates[0] * nB) / total,
+              (a.coordinates[1] * nA + b.coordinates[1] * nB) / total,
+            ],
+            memberIds,
+            counts: {
+              gupta: a.counts.gupta + b.counts.gupta,
+              regional: a.counts.regional + b.counts.regional,
+              later: a.counts.later + b.counts.later,
+            },
+          };
+          clusters.splice(j, 1);
+          merged = true;
+          break outer;
+        }
+      }
+    }
   }
 
-  return results;
+  return [...clusters, ...singles, ...pinned];
+}
+
+export type ExactYearPillInput = {
+  id: string;
+  label: string;
+  anchorX: number;
+  anchorY: number;
+  halfW: number;
+  minY: number;
+  maxY: number;
+  width: number;
+  height: number;
+};
+
+export type PlacedExactYearPill = {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  anchorX: number;
+  anchorY: number;
+  needsLeader: boolean;
+};
+
+/**
+ * Resolves screen-space collisions among gilded exact-year badges so adjacent dated
+ * monuments (e.g. 380 CE at Mathura and 415 CE at Bilsad) never overlap or clip off-screen.
+ */
+export function layoutExactYearPills(
+  pills: readonly ExactYearPillInput[],
+  viewport: { width: number; height: number },
+  occupiedRects: readonly ScreenBox[] = [],
+): PlacedExactYearPill[] {
+  if (pills.length === 0 || viewport.width <= 0 || viewport.height <= 0) return [];
+
+  const pad = 3;
+  const edge = 8;
+  const placedBoxes: ScreenBox[] = [...occupiedRects];
+  const placed: PlacedExactYearPill[] = [];
+
+  const overlapsAny = (box: ScreenBox): boolean => {
+    for (const obs of placedBoxes) {
+      if (!(box.maxX < obs.minX || box.minX > obs.maxX || box.maxY < obs.minY || box.minY > obs.maxY)) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  for (const pill of pills) {
+    const hw = pill.width * 0.5;
+    const hh = pill.height * 0.5;
+    const minXBound = edge + hw;
+    const maxXBound = Math.max(minXBound, viewport.width - edge - hw);
+    const minYBound = edge + hh;
+    const maxYBound = Math.max(minYBound, viewport.height - edge - hh);
+
+    const baseOffsetX = Math.min(pill.halfW * 0.6, 12);
+    const stepY = pill.height + 4;
+    const candidates: readonly [number, number][] = [
+      [pill.anchorX + baseOffsetX, pill.minY - 5],
+      [pill.anchorX, pill.minY - 6],
+      [pill.anchorX - baseOffsetX - hw * 0.5, pill.minY - 5],
+      [pill.anchorX + pill.halfW + hw + 6, pill.anchorY - 2],
+      [pill.anchorX - pill.halfW - hw - 6, pill.anchorY - 2],
+      [pill.anchorX, pill.maxY + hh + 5],
+      [pill.anchorX + baseOffsetX, pill.maxY + hh + 5],
+      [pill.anchorX - baseOffsetX, pill.maxY + hh + 5],
+      [pill.anchorX + baseOffsetX, pill.minY - 5 - stepY],
+      [pill.anchorX - baseOffsetX, pill.minY - 5 - stepY],
+      [pill.anchorX, pill.minY - 6 - stepY * 2],
+    ];
+
+    let chosenX = clamp(candidates[0][0], minXBound, maxXBound);
+    let chosenY = clamp(candidates[0][1], minYBound, maxYBound);
+
+    for (const [cx, cy] of candidates) {
+      const clampedX = clamp(cx, minXBound, maxXBound);
+      const clampedY = clamp(cy, minYBound, maxYBound);
+      const box: ScreenBox = {
+        minX: clampedX - hw - pad,
+        maxX: clampedX + hw + pad,
+        minY: clampedY - hh - pad,
+        maxY: clampedY + hh + pad,
+      };
+      if (!overlapsAny(box)) {
+        chosenX = clampedX;
+        chosenY = clampedY;
+        break;
+      }
+    }
+
+    placedBoxes.push({
+      minX: chosenX - hw - pad,
+      maxX: chosenX + hw + pad,
+      minY: chosenY - hh - pad,
+      maxY: chosenY + hh + pad,
+    });
+
+    const dist = Math.hypot(chosenX - pill.anchorX, chosenY - pill.anchorY);
+    placed.push({
+      id: pill.id,
+      label: pill.label,
+      x: chosenX,
+      y: chosenY,
+      anchorX: pill.anchorX,
+      anchorY: pill.anchorY,
+      needsLeader: dist > Math.max(24, pill.halfW + hh + 10),
+    });
+  }
+
+  return placed;
 }

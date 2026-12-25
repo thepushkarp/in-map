@@ -128,6 +128,10 @@ describe("parseSiteDate", () => {
       expect(info.exactYears, `${id} exactYears`).toEqual(expected.years);
       expect(info.shortLabel, `${id} shortLabel`).toBe(expected.label);
     }
+
+    // Two-year CE conversions preserve their full era interval label and conditional flag.
+    expect(parseSiteDate(SITES_BY_ID.get("022")!).eraIntervalLabel).toBe("401–402 CE");
+    expect(parseSiteDate(SITES_BY_ID.get("075")!).isConditional).toBe(true);
   });
 
   test("parses #130 Allahabad Pillar and calibrated century ranges accurately", () => {

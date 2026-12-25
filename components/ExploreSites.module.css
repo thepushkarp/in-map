@@ -10,6 +10,7 @@
 .bar {
   display: inline-flex;
   align-items: stretch;
+  min-height: 40px;
   max-width: 100%;
   background-color: var(--paper);
   background-image: var(--parchment-sheen);
@@ -50,8 +51,8 @@
   gap: 2px;
   min-width: 0;
   max-width: 100%;
-  min-height: 38px;
-  padding: 6px 11px;
+  min-height: 37px;
+  padding: 5px 11px;
   border: 0;
   border-radius: 1px;
   background: transparent;
@@ -507,7 +508,103 @@
   line-height: 1;
 }
 
-/* Compact cartographic symbols legend (Capital, Ancient city, Approx. locality) */
+.motifButton:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.sectionEyebrow {
+  display: block;
+  margin: 0 0 5px;
+  font-family: var(--font-ui);
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  color: var(--ink-secondary);
+}
+
+.legendYearPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 999px;
+  border: 1px solid var(--brass);
+  background: #fdf6e2;
+  color: #3a2410;
+  font-family: var(--font-ui);
+  font-size: 0.61rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.browseBox {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid color-mix(in srgb, var(--rule) 65%, transparent);
+}
+
+.browseSummary {
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--lapis);
+  cursor: pointer;
+  padding: 3px 0;
+}
+
+.browseList {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 185px;
+  overflow-y: auto;
+  border: 1px solid color-mix(in srgb, var(--rule) 80%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--paper-inset) 55%, var(--paper));
+}
+
+.browseList li + li {
+  border-top: 1px solid color-mix(in srgb, var(--rule) 55%, transparent);
+}
+
+.browseItem {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.browseItem:hover,
+.browseItem:focus-visible {
+  background: color-mix(in srgb, var(--geru) 9%, var(--paper));
+}
+
+.browseItemName {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.browseItemMeta {
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Compact cartographic symbols legend (Capital, Ancient city, Approx. locality, Cluster, Dated) */
 .legendSection {
   display: flex;
   flex-direction: column;
@@ -651,20 +748,43 @@
 }
 
 @media (max-width: 859px) {
+  .root {
+    flex: none;
+  }
+
+  .bar {
+    height: 42px;
+    min-height: 42px;
+  }
+
   .trigger {
-    padding: 5px 10px;
+    min-height: 0;
+    height: 100%;
+    padding: 0 9px;
+  }
+
+  .quickReset {
+    min-height: 0;
+    height: 100%;
+    padding: 0 9px;
   }
 
   .triggerLabel {
-    font-size: 0.88rem;
+    font-size: 0.84rem;
   }
 
   .collapsedSummary {
-    padding-left: 0;
+    display: none;
   }
 
   .panel {
-    max-height: max(148px, calc(100dvh - var(--header-bottom, 76px) - 72px));
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    right: 0;
+    margin-top: 0;
+    width: calc(100vw - 2 * var(--controls-inset, 10px));
+    max-height: max(148px, calc(100dvh - var(--header-bottom, 76px) - 96px));
     padding: 10px 10px 9px;
   }
 
@@ -689,6 +809,12 @@
 
   .periodButton {
     min-height: 36px;
+  }
+}
+
+@media (max-width: 479px) {
+  .triggerLabelExtra {
+    display: none;
   }
 }
 

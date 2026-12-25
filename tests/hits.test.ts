@@ -5,6 +5,7 @@ import {
   CLUSTER_ID_PREFIX,
   ZOOM_CLUSTER_MAX,
   clusterPoints2D,
+  layoutExactYearPills,
   layoutMotifs2D,
   layoutMotifs3D,
   miniatureTargetPxForZoom,
@@ -12,6 +13,7 @@ import {
   symbolSizeForZoom,
   type ClusterInputPoint,
 } from "../lib/atlas-scene-layout";
+import { formatMapSiteLabel } from "../lib/site-labels";
 import {
   MAX_ESTIMATED_MODEL_HEIGHT_PX,
   chooserSafeInsets,
@@ -692,5 +694,80 @@ describe("hits", () => {
     const unclustered = clusterPoints2D(points, ZOOM_CLUSTER_MAX, "site-sel");
     expect(unclustered).toHaveLength(points.length);
     expect(unclustered.every((n) => n.kind === "site")).toBe(true);
+  });
+
+  test("clusterPoints2D merges touching cluster seals in a second pass and supports custom mobile radius", () => {
+    // Two distinct seeds 28px apart (outside base 26px seed radius), each with a close pair ->
+    // rendered seals (r ~12.6px each, minDist ~29.2px) would kiss and must merge cleanly into 1 seal.
+    const touchingSeals: ClusterInputPoint[] = [
+      { id: "a1", x: 100, y: 100, coordinates: [77.0, 23.0], periodBucket: "gupta" },
+      { id: "a2", x: 102, y: 101, coordinates: [77.02, 23.01], periodBucket: "gupta" },
+      { id: "b1", x: 127, y: 100, coordinates: [77.3, 23.0], periodBucket: "regional" },
+      { id: "b2", x: 128, y: 101, coordinates: [77.31, 23.01], periodBucket: "later" },
+    ];
+    const merged = clusterPoints2D(touchingSeals, 4.2);
+    const clusters = merged.filter((n) => n.kind === "cluster");
+    expect(clusters).toHaveLength(1);
+    expect(clusters[0]!.memberIds).toEqual(["a1", "a2", "b1", "b2"]);
+    expect(clusters[0]!.counts).toEqual({ gupta: 2, regional: 1, later: 1 });
+
+    // Mobile custom minRadiusPx=34 clusters two points 30px apart at overview.
+    const widePair: ClusterInputPoint[] = [
+      { id: "m1", x: 100, y: 100, coordinates: [77.0, 23.0], periodBucket: "gupta" },
+      { id: "m2", x: 130, y: 100, coordinates: [77.4, 23.0], periodBucket: "gupta" },
+    ];
+    expect(clusterPoints2D(widePair, 4.2).every((n) => n.kind === "site")).toBe(true);
+    expect(clusterPoints2D(widePair, 4.2, null, { minRadiusPx: 34 }).filter((n) => n.kind === "cluster")).toHaveLength(1);
+  });
+
+  test("layoutExactYearPills separates adjacent 380 CE and 415 CE badges cleanly within viewport", () => {
+    const placed = layoutExactYearPills(
+      [
+        {
+          id: "mathura",
+          label: "380 CE",
+          anchorX: 400,
+          anchorY: 300,
+          halfW: 12,
+          minY: 288,
+          maxY: 312,
+          width: 44,
+          height: 14,
+        },
+        {
+          id: "bilsad",
+          label: "415 CE",
+          anchorX: 414,
+          anchorY: 302,
+          halfW: 12,
+          minY: 290,
+          maxY: 314,
+          width: 44,
+          height: 14,
+        },
+      ],
+      { width: 800, height: 600 },
+    );
+
+    expect(placed).toHaveLength(2);
+    const [p1, p2] = placed;
+    const box1: Rect = { left: p1.x - 22, right: p1.x + 22, top: p1.y - 7, bottom: p1.y + 7 };
+    const box2: Rect = { left: p2.x - 22, right: p2.x + 22, top: p2.y - 7, bottom: p2.y + 7 };
+    expect(rectsOverlap(box1, box2)).toBe(false);
+    expect(box1.left).toBeGreaterThanOrEqual(8);
+    expect(box2.right).toBeLessThanOrEqual(792);
+  });
+
+  test("formatMapSiteLabel strips excavation codes and shortens verbose mid-zoom labels", () => {
+    expect(formatMapSiteLabel("Mansar sanctuary on Hidimba Tekdi MNS III")).toBe("Mansar sanctuary");
+    expect(formatMapSiteLabel("Mansar palace or royal residence MNS II")).toBe("Mansar palace");
+    expect(formatMapSiteLabel("Ramtek hill temples of Narasimha, Varaha and Trivikrama")).toBe(
+      "Ramtek hill temples",
+    );
+    expect(formatMapSiteLabel("Tala Devrani and Jethani temples")).toBe("Tala twin temples");
+    expect(formatMapSiteLabel("Sanchi")).toBe("Sanchi");
+    expect(formatMapSiteLabel("Ahichhatra terraced brick shrine ACI")).toBe(
+      "Ahichhatra terraced brick shrine",
+    );
   });
 });

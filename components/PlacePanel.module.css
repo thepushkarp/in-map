@@ -30,9 +30,9 @@
   flex-direction: column;
   width: min(1040px, 94vw);
   max-height: min(88dvh, 880px);
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: #ffffff;
+  border-radius: 8px;
+  border: 1px solid rgba(155, 131, 91, 0.36);
+  background: #fcfaf5;
   color: #171411;
   box-shadow:
     0 30px 80px rgba(10, 8, 6, 0.42),
@@ -55,8 +55,8 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 18px;
-  border-bottom: 1px solid #ebe6de;
-  background: #fbfaf7;
+  border-bottom: 1px solid #e6dfd3;
+  background: #f7f3ea;
 }
 
 .navGroup {
@@ -106,6 +106,11 @@
   white-space: nowrap;
 }
 
+.ordinalPrefix {
+  font-weight: 500;
+  color: #7c7266;
+}
+
 .topBadges {
   display: flex;
   flex-wrap: wrap;
@@ -152,13 +157,14 @@
 
 /* Complex multi-entry horizontal pill switcher */
 .complexStrip {
+  position: relative;
   flex: none;
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 9px 18px;
-  border-bottom: 1px solid #ebe6de;
-  background: #f6f3ee;
+  border-bottom: 1px solid #e6dfd3;
+  background: #f3eee4;
   overflow-x: auto;
   scrollbar-width: thin;
 }
@@ -243,10 +249,11 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  border-radius: 12px;
+  border-radius: 8px;
   overflow: hidden;
-  background: #1c1916;
-  box-shadow: 0 6px 20px rgba(20, 16, 12, 0.12);
+  background: #f8f5f0;
+  border: 1px solid #e8e1d5;
+  box-shadow: 0 6px 20px rgba(20, 16, 12, 0.11);
 }
 
 .plateTrigger {
@@ -315,6 +322,10 @@
   pointer-events: none;
 }
 
+.plateIndexBadge {
+  display: none;
+}
+
 .plateInspectBadge {
   position: absolute;
   z-index: 3;
@@ -336,12 +347,17 @@
     background-color 150ms ease;
 }
 
-.plateTrigger:hover .plateInspectBadge {
+.plateTrigger:hover .plateIndexBadge {
+  display: none;
+}
+
+.plateInspectBadge {
   opacity: 1;
   background: rgba(16, 13, 10, 0.84);
 }
 
 .plateCaptionBar {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -849,10 +865,38 @@
   background: #f4efe6;
 }
 
+.inscriptionJump {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 7px;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--monument-accent) 36%, #d9cfc0);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--monument-accent) 7%, #fcfaf5);
+  color: var(--monument-accent);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.inscriptionJump:hover {
+  background: color-mix(in srgb, var(--monument-accent) 13%, #fcfaf5);
+  border-color: var(--monument-accent);
+}
+
 .sourceCodes {
   font-size: 0.77rem;
   font-weight: 500;
   color: #6d645a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 62%;
+  text-align: right;
 }
 
 .coordsBlock {
@@ -921,7 +965,17 @@
   }
 
   .topBar {
-    padding: 10px 14px;
+    padding: 8px 12px;
+  }
+
+  .navBtn,
+  .closeBtn {
+    width: 42px;
+    height: 42px;
+  }
+
+  .ordinalPrefix {
+    display: none;
   }
 
   .topBadges {
@@ -941,6 +995,25 @@
 
   .complexStrip {
     padding: 8px 14px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 90%, transparent 100%);
+  }
+
+  .plateIndexBadge {
+    position: absolute;
+    z-index: 3;
+    top: 12px;
+    left: 12px;
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(16, 13, 10, 0.64);
+    color: #fffaf2;
+    font-family: var(--font-ui);
+    font-size: 0.73rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
 
   .galleryDual {

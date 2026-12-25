@@ -8,7 +8,7 @@ const GAP = 8;
 const HOVER_DELAY_MS = 150;
 const TOUCH_GUARD_MS = 700;
 const SELECTOR =
-  '[data-tooltip],a[href],button:not(:disabled),summary,[role="button"],[role="link"],[role="tab"],[role="menuitem"],[role="switch"],[role="option"],img[data-zoomed]';
+  '[data-tooltip],a[href],button:not(:disabled),summary,[role="button"],[role="link"],[role="tab"],[role="menuitem"],[role="switch"],img[data-zoomed]';
 const NAV_KEYS = new Set([
   "Tab",
   "ArrowUp",
@@ -40,8 +40,21 @@ const truncate = (s: string, max = 110) =>
     ? s
     : `${s.slice(0, max - 1).replace(/\s+\S*$/, "").replace(/[,.;:·\-\s]+$/, "") || s.slice(0, max - 1)}…`;
 
+function collectSpacedText(el: HTMLElement): string {
+  const parts: string[] = [];
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  let node = walker.nextNode();
+  while (node) {
+    const text = clean(node.textContent);
+    if (text) parts.push(text);
+    node = walker.nextNode();
+  }
+  return clean(parts.join(" "));
+}
+
 function findTarget(node: EventTarget | null): HTMLElement | null {
   if (!(node instanceof Element) || isCanvas(node)) return null;
+  if (node.closest('[role="listbox"],[data-no-tooltip="true"]')) return null;
   if (isFormInput(node)) {
     return (node.hasAttribute("data-tooltip") || node.hasAttribute("title")) && !node.closest("[inert]")
       ? (node as HTMLElement)
@@ -49,7 +62,13 @@ function findTarget(node: EventTarget | null): HTMLElement | null {
   }
   const el = node.closest<HTMLElement>(SELECTOR);
   if (el) {
-    if (isCanvas(el) || el.closest("[inert]") || (el instanceof HTMLButtonElement && el.disabled)) return null;
+    if (
+      isCanvas(el) ||
+      el.closest('[inert],[role="listbox"],[data-no-tooltip="true"]') ||
+      (el instanceof HTMLButtonElement && el.disabled)
+    ) {
+      return null;
+    }
     return isFormInput(el) && !el.hasAttribute("data-tooltip") && !el.hasAttribute("title") ? null : el;
   }
   return node instanceof HTMLImageElement && !node.closest("[inert]") && getComputedStyle(node).cursor.startsWith("zoom-")
@@ -82,7 +101,7 @@ function getTooltipText(el: HTMLElement, titles: ReadonlyMap<HTMLElement, string
     title ||
     aria ||
     labels ||
-    strip(clean(el.textContent)) ||
+    strip(collectSpacedText(el)) ||
     clean(el.querySelector<HTMLImageElement>("img[alt]")?.alt);
 
   if (el.tagName === "A" || el.getAttribute("role") === "link") {

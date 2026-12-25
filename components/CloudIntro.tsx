@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
-import { playCloudPartSfx } from "@/lib/intro-sfx";
+import { isAudioOptedIn, playCloudPartSfx } from "@/lib/intro-sfx";
 import styles from "./CloudIntro.module.css";
 
 export type CloudIntroProps = {
@@ -470,6 +470,7 @@ function runClouds(host: HTMLElement, getProgress: () => number) {
 
   const paint = () => {
     if (!clouds || !width || !height) return;
+    if (document.visibilityState === "hidden") return;
     clouds.draw(getProgress(), (performance.now() - mountedAt) / 1000, width, height);
     // The CSS mist only covers the wait for the first frame; behind the clouds it would hide the map.
     host.dataset.painted = "true";
@@ -534,6 +535,7 @@ export default function CloudIntro({
   );
   const bypass = skip || reduced;
   const [phase, setPhase] = useState<"veiled" | "parting" | "done">("veiled");
+  const [syntheticBoost, setSyntheticBoost] = useState(0);
   const hostRef = useRef<HTMLDivElement>(null);
   const partStartedAt = useRef<number | null>(null);
   const completed = useRef(false);
@@ -543,15 +545,30 @@ export default function CloudIntro({
     partStartedAt.current = performance.now();
     setPhase("parting");
     onPartStart?.();
-    void playCloudPartSfx();
+    if (isAudioOptedIn()) {
+      void playCloudPartSfx();
+    }
   });
 
-  const finish = useEffectEvent(() => {
+  const completeIntro = () => {
     if (completed.current) return;
     completed.current = true;
     setPhase("done");
     onComplete?.();
+  };
+
+  const finish = useEffectEvent(() => {
+    completeIntro();
   });
+
+  // Gentle synthetic progress ease while veiled on early milestones so the bar feels alive.
+  useEffect(() => {
+    if (bypass || phase !== "veiled") return;
+    const interval = window.setInterval(() => {
+      setSyntheticBoost((prev) => (prev >= 20 ? prev : prev + 2));
+    }, 140);
+    return () => window.clearInterval(interval);
+  }, [bypass, phase]);
 
   const readyToPart = phase === "veiled" && mapReady;
   useEffect(() => {
@@ -586,7 +603,9 @@ export default function CloudIntro({
 
   const rawProgress =
     typeof progress === "number" && Number.isFinite(progress) ? progress : mapReady ? 100 : 0;
-  const clampedProgress = Math.max(0, Math.min(100, rawProgress));
+  const easedProgress =
+    rawProgress < 44 ? Math.min(38, rawProgress + syntheticBoost) : rawProgress;
+  const clampedProgress = Math.max(0, Math.min(100, easedProgress));
   const roundedProgress = Math.round(clampedProgress);
   const progressAriaLabel = statusLabel || "Loading Atlas of the Gupta Age";
   const captionText = statusLabel || "Charting the subcontinent…";
@@ -614,14 +633,18 @@ export default function CloudIntro({
                   className={styles.progressFill}
                   style={{ width: `${clampedProgress}%` }}
                 />
-                <span
-                  className={styles.progressThumb}
-                  style={{ left: `${clampedProgress}%` }}
-                  aria-hidden="true"
-                />
               </div>
             </div>
-            <p className={styles.loaderCaption}>{captionText}</p>
+            <div className={styles.loaderFooter}>
+              <p className={styles.loaderCaption}>{captionText}</p>
+              <button
+                type="button"
+                className={styles.skipButton}
+                onClick={completeIntro}
+              >
+                Skip
+              </button>
+            </div>
           </div>
         </div>
       </div>

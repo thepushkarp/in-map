@@ -45,7 +45,7 @@ const STOP_SHORT_LABELS: Readonly<Record<ReignId, string>> = {
   "chandragupta-ii": "Chandra II",
   "kumaragupta-i": "Kumara I",
   skandagupta: "Skanda",
-  "later-imperial": "Later",
+  "later-imperial": "Later Guptas",
   "post-imperial": "550–675",
 };
 
@@ -67,6 +67,7 @@ type RangeBarDatum = {
   lane: number;
   rangeStart: number;
   rangeEnd: number;
+  count: number;
 };
 
 type ExactTickDatum = {
@@ -280,12 +281,10 @@ export function ReignTimeline({
   const stopButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const handleToggleDrawer = useCallback(() => {
-    setIsExpanded((prev) => {
-      const next = !prev;
-      onExpandedChange?.(next);
-      return next;
-    });
-  }, [onExpandedChange]);
+    const next = !isExpanded;
+    setIsExpanded(next);
+    onExpandedChange?.(next);
+  }, [isExpanded, onExpandedChange]);
 
   const handleImageError = useCallback((id: ReignId) => {
     setFailedCoins((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
@@ -299,9 +298,8 @@ export function ReignTimeline({
   const activeReign = reigns[activeIndex];
 
   const { rangeBars, exactTicks } = useMemo(() => {
-    const ranges: RangeBarDatum[] = [];
+    const spanMap = new Map<string, { rangeStart: number; rangeEnd: number; count: number }>();
     const exacts: ExactTickDatum[] = [];
-    let rangeIndex = 0;
 
     for (const item of siteDates) {
       const { id, info } = item;
@@ -314,22 +312,57 @@ export function ReignTimeline({
           });
         }
       } else {
-        const leftPct = yearToPercent(info.rangeStart);
-        const rightPct = yearToPercent(info.rangeEnd);
-        ranges.push({
-          key: id,
-          leftPct,
-          widthPct: Math.max(1.2, rightPct - leftPct),
-          lane: rangeIndex % RANGE_LANE_COUNT,
-          rangeStart: info.rangeStart,
-          rangeEnd: info.rangeEnd,
-        });
-        rangeIndex += 1;
+        const spanKey = `${info.rangeStart}-${info.rangeEnd}`;
+        const existing = spanMap.get(spanKey);
+        if (existing) {
+          existing.count += 1;
+        } else {
+          spanMap.set(spanKey, {
+            rangeStart: info.rangeStart,
+            rangeEnd: info.rangeEnd,
+            count: 1,
+          });
+        }
       }
     }
 
+    const sortedSpans = Array.from(spanMap.entries()).sort(
+      ([, a], [, b]) => a.rangeStart - b.rangeStart || a.rangeEnd - b.rangeEnd,
+    );
+    const ranges: RangeBarDatum[] = sortedSpans.map(([key, span], index) => {
+      const leftPct = yearToPercent(span.rangeStart);
+      const rightPct = yearToPercent(span.rangeEnd);
+      return {
+        key,
+        leftPct,
+        widthPct: Math.max(1.4, rightPct - leftPct),
+        lane: index % RANGE_LANE_COUNT,
+        rangeStart: span.rangeStart,
+        rangeEnd: span.rangeEnd,
+        count: span.count,
+      };
+    });
+
     return { rangeBars: ranges, exactTicks: exacts };
   }, [siteDates]);
+
+  const reignSegments = useMemo(
+    () =>
+      reigns
+        .filter((reign) => reign.id !== "all")
+        .map((reign, idx) => {
+          const leftPct = yearToPercent(reign.startYear);
+          const rightPct = yearToPercent(reign.endYear);
+          return {
+            id: reign.id,
+            startYear: reign.startYear,
+            leftPct,
+            widthPct: Math.max(1.2, rightPct - leftPct),
+            alt: idx % 2 === 1,
+          };
+        }),
+    [reigns],
+  );
 
   const handleStopKeyDown = useCallback(
     (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -396,6 +429,8 @@ export function ReignTimeline({
     "--reign-edge": activeReign.edgeColor,
   } as CSSProperties;
 
+  const isSpecificReign = activeReign.id !== "all";
+
   return (
     <section
       className={styles.root}
@@ -405,59 +440,81 @@ export function ReignTimeline({
       aria-label="Reign timeline"
     >
       {/* Collapsed engraved parchment plate (default on desktop & mobile) */}
-      <button
-        type="button"
-        className={styles.collapsedPill}
-        aria-expanded={isExpanded}
-        aria-controls={drawerId}
-        data-tooltip={`Open reign timeline — ${activeReign.label} (${activeReign.dateRange})`}
-        onClick={handleToggleDrawer}
-      >
-        <span
-          className={styles.pillMedallion}
-          data-variant={
-            activeReign.id === "all"
-              ? "all"
-              : activeReign.id === "post-imperial"
-                ? "post"
-                : "coin"
+      <div className={styles.collapsedWrap}>
+        <button
+          type="button"
+          className={styles.collapsedPill}
+          aria-expanded={isExpanded}
+          aria-controls={drawerId}
+          data-tooltip={
+            isSpecificReign
+              ? `Open reign timeline — ${activeReign.label} (${activeReign.dateRange})`
+              : "Explore monuments and approximate empire extents across Gupta reigns (319–675 CE)"
           }
-          aria-hidden="true"
+          onClick={handleToggleDrawer}
         >
-          <ReignMedallion
-            reign={activeReign}
-            imageFailed={Boolean(failedCoins[activeReign.id])}
-            onImageError={handleImageError}
-          />
-        </span>
-        <span className={styles.pillText}>
-          <span className={styles.pillTitle}>Reign timeline</span>
-          <span className={styles.pillDot} aria-hidden="true">
-            ·
+          <span
+            className={styles.pillMedallion}
+            data-variant={
+              activeReign.id === "all"
+                ? "all"
+                : activeReign.id === "post-imperial"
+                  ? "post"
+                  : "coin"
+            }
+            aria-hidden="true"
+          >
+            <ReignMedallion
+              reign={activeReign}
+              imageFailed={Boolean(failedCoins[activeReign.id])}
+              onImageError={handleImageError}
+            />
           </span>
-          <span className={styles.pillActive}>{activeReign.label}</span>
-        </span>
-        <svg
-          className={styles.pillChevron}
-          viewBox="0 0 16 16"
-          width="13"
-          height="13"
-          aria-hidden="true"
-        >
-          <path
-            d="m3.8 9.8 4.2-4.2 4.2 4.2"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </button>
+          <span className={styles.pillText}>
+            <span className={styles.pillTitle}>
+              {isSpecificReign ? "Reign" : "Explore reigns"}
+            </span>
+            <span className={styles.pillDot} aria-hidden="true">
+              ·
+            </span>
+            <span className={styles.pillActive}>
+              {isSpecificReign ? activeReign.label : "319–675 CE"}
+            </span>
+          </span>
+          <svg
+            className={styles.pillChevron}
+            viewBox="0 0 16 16"
+            width="13"
+            height="13"
+            aria-hidden="true"
+          >
+            <path
+              d="m3.8 9.8 4.2-4.2 4.2 4.2"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+
+        {isSpecificReign ? (
+          <button
+            type="button"
+            className={styles.collapsedReset}
+            aria-label="Clear reign filter and show all eras"
+            data-tooltip="Return to all eras (319–675 CE)"
+            onClick={() => onSelectReign("all")}
+          >
+            ×
+          </button>
+        ) : null}
+      </div>
 
       {/* Expanded museum parchment instrument */}
       <div id={drawerId} className={styles.plate}>
-        {/* Header: ruler name, date span, collapse chevron */}
+        {/* Header: ruler name, date span, All eras reset, collapse chevron */}
         <div className={styles.header}>
           <div className={styles.headerTitleGroup}>
             <h2 className={styles.rulerName}>{activeReign.label}</h2>
@@ -465,6 +522,17 @@ export function ReignTimeline({
           </div>
 
           <div className={styles.headerActions}>
+            {isSpecificReign ? (
+              <button
+                type="button"
+                className={styles.allErasButton}
+                aria-label="Return to all eras"
+                data-tooltip="Clear empire wash and show all eras"
+                onClick={() => onSelectReign("all")}
+              >
+                All eras
+              </button>
+            ) : null}
             <button
               type="button"
               className={styles.collapseButton}
@@ -476,8 +544,8 @@ export function ReignTimeline({
             >
               <svg
                 viewBox="0 0 16 16"
-                width="13"
-                height="13"
+                width="14"
+                height="14"
                 aria-hidden="true"
               >
                 <path
@@ -496,14 +564,58 @@ export function ReignTimeline({
         {/* Concise historical summary */}
         <p className={styles.summary}>{activeReign.summary}</p>
 
-        {/* Chronology ribbon (319–675 CE): faded range bars, active window band, exact gold ticks */}
+        {/* Chronology ribbon (319–675 CE): alternating reign bands, crisp reign dividers, soft range spans, sharp gold ticks */}
         <div className={styles.chronologySection}>
           <div
             className={styles.ribbon}
             onClick={handleRibbonClick}
-            data-tooltip="319–675 CE site chronology — click along the ribbon to jump to a reign"
+            data-tooltip="319–675 CE site chronology — click any reign band to jump to that period"
           >
-            {/* Subtle century gridlines */}
+            {/* Alternating subtle parchment bands showing each reign's proportional span */}
+            {reignSegments.map((seg) => (
+              <span
+                key={`seg-${seg.id}`}
+                className={styles.reignSegment}
+                data-alt={seg.alt ? "true" : "false"}
+                style={{ left: `${seg.leftPct}%`, width: `${seg.widthPct}%` }}
+                aria-hidden="true"
+              />
+            ))}
+
+            {/* Soft translucent bars for deduplicated estimated date-range intervals */}
+            {rangeBars.map((bar) => {
+              const inReign =
+                activeReign.id === "all" ||
+                (bar.rangeStart <= activeReign.endYear &&
+                  bar.rangeEnd >= activeReign.startYear);
+              const density = Math.min(0.24, 0.08 + Math.log2(bar.count + 1) * 0.045);
+              return (
+                <span
+                  key={bar.key}
+                  className={styles.rangeBar}
+                  data-in-reign={inReign ? "true" : "false"}
+                  style={{
+                    left: `${bar.leftPct}%`,
+                    width: `${bar.widthPct}%`,
+                    top: `${3 + bar.lane * 3.4}px`,
+                    opacity: inReign ? density : density * 0.35,
+                  }}
+                  aria-hidden="true"
+                />
+              );
+            })}
+
+            {/* Crisp vertical reign-boundary demarcation lines (335, 375, 415, 455, 467, 550) */}
+            {reignSegments.slice(1).map((seg) => (
+              <span
+                key={`div-${seg.id}`}
+                className={styles.reignDivider}
+                style={{ left: `${seg.leftPct}%` }}
+                aria-hidden="true"
+              />
+            ))}
+
+            {/* Century reference ticks (400, 500, 600 CE) */}
             {CENTURY_MARKS.slice(1, -1).map((mark) => (
               <span
                 key={mark.year}
@@ -512,6 +624,25 @@ export function ReignTimeline({
                 aria-hidden="true"
               />
             ))}
+
+            {/* Dim outside spans when a specific reign is selected */}
+            {isSpecificReign && activeWindowLeft > 0 ? (
+              <span
+                className={styles.outsideShade}
+                style={{ left: "0%", width: `${activeWindowLeft}%` }}
+                aria-hidden="true"
+              />
+            ) : null}
+            {isSpecificReign && activeWindowLeft + activeWindowWidth < 100 ? (
+              <span
+                className={styles.outsideShade}
+                style={{
+                  left: `${activeWindowLeft + activeWindowWidth}%`,
+                  width: `${Math.max(0, 100 - activeWindowLeft - activeWindowWidth)}%`,
+                }}
+                aria-hidden="true"
+              />
+            ) : null}
 
             {/* Active reign time window highlight */}
             <span
@@ -524,28 +655,7 @@ export function ReignTimeline({
               aria-hidden="true"
             />
 
-            {/* Faded pale-ochre horizontal bars for date-range sites */}
-            {rangeBars.map((bar) => {
-              const inReign =
-                activeReign.id === "all" ||
-                (bar.rangeStart <= activeReign.endYear &&
-                  bar.rangeEnd >= activeReign.startYear);
-              return (
-                <span
-                  key={bar.key}
-                  className={styles.rangeBar}
-                  data-in-reign={inReign ? "true" : "false"}
-                  style={{
-                    left: `${bar.leftPct}%`,
-                    width: `${bar.widthPct}%`,
-                    top: `${2 + bar.lane * 2.5}px`,
-                  }}
-                  aria-hidden="true"
-                />
-              );
-            })}
-
-            {/* Crisp vertical gold ticks for exact-dated inscriptions (371–533 CE) */}
+            {/* Crisp vertical gold ticks for dated inscriptions (371–533 CE) */}
             {exactTicks.map((tick) => {
               const inReign =
                 activeReign.id === "all" ||
@@ -584,43 +694,18 @@ export function ReignTimeline({
           <div className={styles.metaRow}>
             <span className={styles.legendNote}>
               <span className={styles.legendGoldTick} aria-hidden="true" />
-              Gold ticks: exact years (371–533 CE) · Faded: date ranges
+              Gold: dated inscriptions (371–533 CE) · Faded: estimated ranges
             </span>
             <span className={styles.counts} aria-live="polite">
-              <strong>{exactCount}</strong> exact-dated · <strong>{rangeCount}</strong>{" "}
+              <strong>{exactCount}</strong> dated inscriptions · <strong>{rangeCount}</strong>{" "}
               date-range
             </span>
           </div>
         </div>
 
-        {/* Smooth range scrubber aligned to the reign stops */}
-        <div className={styles.scrubberWrap}>
-          <div className={styles.scrubberTrack} aria-hidden="true">
-            <span className={styles.scrubberFill} />
-          </div>
-          <input
-            type="range"
-            className={styles.scrubber}
-            min={0}
-            max={Math.max(0, reigns.length - 1)}
-            step={1}
-            value={activeIndex}
-            disabled={disabled}
-            aria-label="Reign chronology"
-            aria-valuetext={`${activeReign.label}, ${activeReign.dateRange}`}
-            data-tooltip={`Drag to scrub reigns (${activeReign.label}, ${activeReign.dateRange})`}
-            onChange={(event) => {
-              const nextIdx = Number.parseInt(event.target.value, 10);
-              const nextReign = reigns[nextIdx];
-              if (nextReign && !disabled) {
-                onSelectReign(nextReign.id);
-              }
-            }}
-          />
-        </div>
-
-        {/* Gold dinar coin stops */}
-        <div className={styles.stopsScroll}>
+        {/* Gold dinar coin stops (primary chronological selector with full keyboard support) */}
+        <div className={styles.stopsScrollWrap}>
+          <div className={styles.stopsScroll}>
           <div className={styles.stopsRail} role="group" aria-label="Reign stops">
             {reigns.map((reign, index) => {
               const isActive = reign.id === activeReign.id;
@@ -668,6 +753,7 @@ export function ReignTimeline({
                 </button>
               );
             })}
+          </div>
           </div>
         </div>
       </div>

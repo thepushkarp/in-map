@@ -2,6 +2,7 @@
 
 import { useId, type Ref } from "react";
 import { MotifCanvas } from "@/components/MotifCanvas";
+import type { CatalogueEntry } from "@/lib/catalogue";
 import {
   MOTIF_FAMILIES,
   type MotifFamily,
@@ -37,12 +38,12 @@ const PERIOD_OPTIONS: readonly {
   },
   {
     id: "later",
-    label: "Later",
+    label: "Post-Gupta",
     swatchClass: styles.swatchLater,
     activeTip:
-      "Later & post-imperial sites (Later Gupta, Dakshina Kosala, Pala, Pratihara, Shailodbhava…) — active, click to show all periods",
+      "Post-Gupta & later sites (Later Gupta, Dakshina Kosala, Pala, Pratihara, Shailodbhava…) — active, click to show all periods",
     inactiveTip:
-      "Later & post-imperial sites (Later Gupta, Dakshina Kosala, Pala, Pratihara, Shailodbhava…)",
+      "Post-Gupta & later sites (Later Gupta, Dakshina Kosala, Pala, Pratihara, Shailodbhava…)",
   },
 ];
 
@@ -57,14 +58,17 @@ type Props = {
   familyCounts?: Readonly<Record<MotifFamily, number>>;
   periodCounts?: Readonly<Record<PeriodBucket, number>>;
   total: number;
+  locationCount?: number;
   count: number;
+  filteredSites?: readonly CatalogueEntry[];
+  onSelectSite?: (id: string) => void;
   onReset: () => void;
 };
 
 function periodLabel(period: PeriodFilter): string | null {
   if (period === "gupta") return "Gupta";
   if (period === "regional") return "Regional";
-  if (period === "later") return "Later";
+  if (period === "later") return "Post-Gupta";
   return null;
 }
 
@@ -97,14 +101,17 @@ export default function ExploreSites({
   familyCounts,
   periodCounts,
   total,
+  locationCount,
   count,
+  filteredSites,
+  onSelectSite,
   onReset,
 }: Props) {
   const panelId = useId();
   const hasActiveFilters = selected.length > 0 || period !== "all";
   const isEmptyMatch = hasActiveFilters && count === 0;
   const summary = hasActiveFilters ? summarizeActiveFilters(selected, period) : null;
-  const siteWord = total === 1 ? "site" : "sites";
+  const siteWord = total === 1 ? "monument" : "monuments";
 
   const triggerTooltip = open
     ? "Close site filters"
@@ -152,7 +159,9 @@ export default function ExploreSites({
                 strokeLinecap="round"
               />
             </svg>
-            <span className={styles.triggerLabel}>Filter sites</span>
+            <span className={styles.triggerLabel}>
+              Filter<span className={styles.triggerLabelExtra}> sites</span>
+            </span>
             <span
               className={styles.triggerCount}
               data-active={hasActiveFilters}
@@ -216,13 +225,16 @@ export default function ExploreSites({
                   ? `Remove ${family.label} filter`
                   : `Filter by ${family.label}`;
 
+              const isDisabled = familyCount === 0 && !active;
+
               return (
                 <button
                   key={family.id}
                   type="button"
                   className={styles.motifButton}
                   aria-pressed={active}
-                  data-tooltip={tip}
+                  disabled={isDisabled}
+                  data-tooltip={isDisabled ? `No ${family.label.toLowerCase()} in current period` : tip}
                   onClick={() => onToggle(family.id)}
                 >
                   {active ? <span className={styles.motifMark} aria-hidden="true" /> : null}
@@ -244,7 +256,8 @@ export default function ExploreSites({
             <span className={styles.dividerGem} />
           </div>
 
-          <div className={styles.periodGroup} role="group" aria-label="Historical period">
+          <span className={styles.sectionEyebrow}>Patronage &amp; era</span>
+          <div className={styles.periodGroup} role="group" aria-label="Patronage and era">
             {PERIOD_OPTIONS.map((option) => {
               const active = period === option.id;
               const periodCount = periodCounts?.[option.id];
@@ -367,13 +380,60 @@ export default function ExploreSites({
                 </svg>
                 <span>Approx. locality</span>
               </li>
+              <li
+                className={styles.legendItem}
+                data-tooltip="Grouped nearby locations — click to zoom in and expand"
+              >
+                <svg
+                  className={styles.legendGlyph}
+                  viewBox="0 0 18 18"
+                  width="15"
+                  height="15"
+                  aria-hidden="true"
+                >
+                  <circle
+                    cx="9"
+                    cy="9"
+                    r="7"
+                    fill="var(--paper)"
+                    stroke="var(--geru)"
+                    strokeWidth="1.7"
+                  />
+                  <path
+                    d="M 9 2 A 7 7 0 0 1 16 9"
+                    fill="none"
+                    stroke="var(--regional)"
+                    strokeWidth="1.7"
+                  />
+                  <text
+                    x="9"
+                    y="11.6"
+                    textAnchor="middle"
+                    fontSize="7.4"
+                    fontWeight="700"
+                    fill="var(--ink)"
+                  >
+                    5
+                  </text>
+                </svg>
+                <span>Cluster seal</span>
+              </li>
+              <li
+                className={styles.legendItem}
+                data-tooltip="Dated inscription record in the selected reign (faded icons mark estimated ranges)"
+              >
+                <span className={styles.legendYearPill} aria-hidden="true">
+                  401 CE
+                </span>
+                <span>Dated record</span>
+              </li>
             </ul>
           </div>
 
           {isEmptyMatch ? (
             <div className={styles.emptyNotice} role="status" aria-live="polite">
               <div className={styles.emptyCopy}>
-                <span className={styles.emptyTitle}>No sites match these filters</span>
+                <span className={styles.emptyTitle}>No monuments match these filters</span>
                 <span className={styles.emptyCount}>
                   0 of {total} {siteWord}
                 </span>
@@ -398,6 +458,7 @@ export default function ExploreSites({
                 ) : (
                   <>
                     Showing all <strong>{total}</strong> {siteWord}
+                    {locationCount ? ` (${locationCount} locations)` : ""}
                   </>
                 )}
               </p>
@@ -415,6 +476,32 @@ export default function ExploreSites({
               ) : null}
             </div>
           )}
+
+          {filteredSites && filteredSites.length > 0 && onSelectSite ? (
+            <details className={styles.browseBox}>
+              <summary className={styles.browseSummary}>
+                Browse matching monuments ({filteredSites.length})
+              </summary>
+              <ul className={styles.browseList} aria-label="Filtered monuments">
+                {filteredSites.map((site) => (
+                  <li key={site.id}>
+                    <button
+                      type="button"
+                      className={styles.browseItem}
+                      data-no-tooltip="true"
+                      onClick={() => {
+                        onOpenChange(false);
+                        onSelectSite(site.id);
+                      }}
+                    >
+                      <span className={styles.browseItemName}>{site.name}</span>
+                      <span className={styles.browseItemMeta}>{site.dating}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
         </div>
       ) : null}
     </div>

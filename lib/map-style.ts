@@ -104,7 +104,7 @@ export function buildSatelliteLayer(): RasterLayerSpecification {
       "raster-brightness-max": 0.98,
       "raster-hue-rotate": 0,
       "raster-resampling": "linear",
-      "raster-fade-duration": 0,
+      "raster-fade-duration": 180,
     },
   };
 }
@@ -250,7 +250,7 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
         filter: ["==", ["get", "id"], "__none__"],
         paint: {
           "fill-color": ["get", "fillColor"],
-          "fill-opacity": ["case", ["==", ["get", "kind"], "empire"], 0.25, 0.17],
+          "fill-opacity": ["case", ["==", ["get", "kind"], "empire"], 0.4, 0.3],
         },
       },
       {
@@ -261,9 +261,9 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
         layout: { "line-cap": "round", "line-join": "round" },
         paint: {
           "line-color": ["get", "edgeColor"],
-          "line-width": ["interpolate", ["linear"], ["zoom"], 3, 16, 7, 26],
+          "line-width": ["interpolate", ["linear"], ["zoom"], 3, 18, 7, 28],
           "line-blur": ["interpolate", ["linear"], ["zoom"], 3, 12, 7, 20],
-          "line-opacity": 0.44,
+          "line-opacity": 0.62,
         },
       },
       {
@@ -274,9 +274,9 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
         layout: { "line-cap": "round", "line-join": "round" },
         paint: {
           "line-color": ["get", "edgeColor"],
-          "line-width": 1.25,
+          "line-width": 1.6,
           "line-dasharray": [4, 4],
-          "line-opacity": 0.32,
+          "line-opacity": 0.52,
         },
       },
       {

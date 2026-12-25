@@ -5,12 +5,14 @@ import {
   ZOOM_3D_PRELOAD,
   ZOOM_3D_SWITCH,
   clusterPoints2D,
+  layoutExactYearPills,
   layoutMotifs2D,
   resolveHitIds,
   resolveSceneRenderMode,
   symbolSizeForZoom,
   type ClusterInputPoint,
   type ClusterNode2D,
+  type ExactYearPillInput,
   type HitCandidate,
   type ScreenBox,
 } from "./atlas-scene-layout";
@@ -577,7 +579,9 @@ export function attachScene(map: MapLibreMap): AtlasScene {
       });
     }
 
-    const clusteredNodes = clusterPoints2D(clusterInputs, zoom, selectedId);
+    const clusteredNodes = clusterPoints2D(clusterInputs, zoom, selectedId, {
+      minRadiusPx: width < 600 ? 34 : undefined,
+    });
 
     type DrawItem2D =
       | { kind: "site"; entry: ProjectedSite2D; y: number; priority: number }
@@ -623,7 +627,7 @@ export function attachScene(map: MapLibreMap): AtlasScene {
     }
 
     const candidates: HitCandidate[] = [];
-    const exactYearPills: { label: string; x: number; y: number }[] = [];
+    const exactYearPills: ExactYearPillInput[] = [];
     const shadowDx = Math.max(1, baseSize * 0.05);
     const shadowDy = Math.max(1.2, baseSize * 0.065);
 
@@ -798,15 +802,37 @@ export function attachScene(map: MapLibreMap): AtlasScene {
         if (isExact && point.exactYearLabel) {
           const yearLabel = point.exactYearLabel.trim();
           if (yearLabel.length > 0) {
-            const pillAnchorX = cx + Math.min(halfW * 0.6, 12);
-            const pillAnchorY = minY - 4;
-            exactYearPills.push({ label: yearLabel, x: pillAnchorX, y: pillAnchorY });
+            ctx.font = '700 9.5px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            const pillW = Math.ceil(ctx.measureText(yearLabel).width + 9);
+            exactYearPills.push({
+              id: point.id,
+              label: yearLabel,
+              anchorX: cx,
+              anchorY: cy,
+              halfW,
+              minY,
+              maxY,
+              width: pillW,
+              height: 14,
+            });
           }
         }
       }
 
-      if (ctx) {
-        for (const pill of exactYearPills) {
+      if (ctx && exactYearPills.length > 0) {
+        const placedPills = layoutExactYearPills(exactYearPills, { width, height });
+        for (const pill of placedPills) {
+          if (pill.needsLeader) {
+            ctx.save();
+            ctx.globalAlpha = 0.72;
+            ctx.strokeStyle = PALETTE.brass;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(pill.anchorX, pill.anchorY);
+            ctx.lineTo(pill.x, pill.y);
+            ctx.stroke();
+            ctx.restore();
+          }
           drawExactYearPill(ctx, pill.label, pill.x, pill.y);
         }
       }

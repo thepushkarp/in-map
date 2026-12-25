@@ -353,22 +353,22 @@ test("empire colour wash source and layers sit strictly after detail hillshade a
   expect(fillLayer.paint?.["fill-opacity"]).toEqual([
     "case",
     ["==", ["get", "kind"], "empire"],
-    0.25,
-    0.17,
+    0.4,
+    0.3,
   ]);
 
   const blurLayer = style.layers[blurIdx] as LineLayerSpecification;
   expect(blurLayer.type).toBe("line");
   expect(blurLayer.source).toBe(EMPIRES_SOURCE);
   expect(blurLayer.filter).toEqual(["==", ["get", "id"], "__none__"]);
-  expect(blurLayer.paint?.["line-opacity"]).toBe(0.44);
+  expect(blurLayer.paint?.["line-opacity"]).toBe(0.62);
 
   const dashLayer = style.layers[dashIdx] as LineLayerSpecification;
   expect(dashLayer.type).toBe("line");
   expect(dashLayer.source).toBe(EMPIRES_SOURCE);
   expect(dashLayer.filter).toEqual(["==", ["get", "id"], "__none__"]);
   expect(dashLayer.paint?.["line-dasharray"]).toEqual([4, 4]);
-  expect(dashLayer.paint?.["line-opacity"]).toBe(0.32);
+  expect(dashLayer.paint?.["line-opacity"]).toBe(0.52);
 });
 
 test("cached terrain does not require the upstream service", async () => {

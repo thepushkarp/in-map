@@ -133,6 +133,15 @@
   color: rgba(248, 228, 186, 0.9);
 }
 
+.empireMapLabel[data-compact="true"] strong {
+  font-size: 0.84rem;
+  letter-spacing: 0.1em;
+}
+
+.empireMapLabel[data-compact="true"] small {
+  font-size: 0.65rem;
+}
+
 .neighbourMapLabel {
   display: block;
   font-family: var(--font-display);
@@ -263,27 +272,65 @@
   box-shadow: var(--shadow-plate);
 }
 
-/* High-contrast luminous warm-ivory labels over historical-toned satellite imagery */
+/* High-contrast luminous warm-ivory labels over historical-toned satellite imagery (engraved halo, no heavy boxes) */
 .root[data-imagery="active"] .siteLabel:not([data-selected="true"]) {
-  color: #fffbf2;
-  background: rgba(20, 16, 11, 0.42);
+  color: #fffdf7;
+  background: transparent;
+  padding: 0 3px;
   text-shadow:
-    0 1px 2px rgba(12, 9, 6, 0.96),
-    0 0 5px rgba(12, 9, 6, 0.84);
+    0 1px 2px rgba(10, 7, 4, 0.98),
+    0 0 4px rgba(10, 7, 4, 0.94),
+    0 0 9px rgba(10, 7, 4, 0.78),
+    1px 0 2px rgba(10, 7, 4, 0.88),
+    -1px 0 2px rgba(10, 7, 4, 0.88);
 }
 
-.root[data-imagery="active"] .cityLabel {
-  color: #fff6e4;
-  background: rgba(22, 17, 12, 0.44);
+.root[data-imagery="active"] .siteLabel[data-great="true"]:not([data-selected="true"]) {
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #fffaf0;
+}
+
+.siteLabelYearBadge {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0.5px 5px;
+  border-radius: 999px;
+  border: 1px solid var(--brass);
+  background: #fdf6e2;
+  color: #3a2410;
+  font-family: var(--font-ui);
+  font-size: 0.63rem;
+  font-weight: 700;
+  line-height: 1.3;
+  vertical-align: 1px;
+  text-shadow: none;
+  box-shadow: 0 1px 3px rgba(16, 11, 6, 0.45);
+}
+
+/* Passive ancient cities use small-caps parchment-gold lettering so they never look like clickable monuments */
+.root[data-imagery="active"] .cityLabel:not([data-tier="capital"]) {
+  color: #f3e4c2;
+  background: transparent;
+  padding: 0 2px;
+  font-variant-caps: all-small-caps;
+  font-weight: 600;
+  letter-spacing: 0.07em;
   text-shadow:
-    0 1px 2px rgba(12, 9, 6, 0.96),
-    0 0 5px rgba(12, 9, 6, 0.86);
+    0 1px 2px rgba(10, 7, 4, 0.98),
+    0 0 5px rgba(10, 7, 4, 0.9),
+    1px 0 2px rgba(10, 7, 4, 0.82),
+    -1px 0 2px rgba(10, 7, 4, 0.82);
 }
 
 .root[data-imagery="active"] .cityLabel[data-tier="capital"] {
   color: #fff5d6;
-  background: rgba(26, 19, 11, 0.62);
-  border: 1px solid rgba(232, 192, 104, 0.42);
+  background: rgba(26, 19, 11, 0.64);
+  border: 1px solid rgba(232, 192, 104, 0.48);
+  text-shadow:
+    0 1px 2px rgba(12, 9, 6, 0.96),
+    0 0 5px rgba(12, 9, 6, 0.86);
 }
 
 .root[data-imagery="active"] .cityLabel small {
@@ -366,6 +413,37 @@
 
 .hoverCard[data-placement="below"][data-zoomed="true"] {
   transform: translate(-50%, 42px);
+}
+
+.hoverCard[data-placement="right"] {
+  transform: translate(30px, -50%);
+}
+
+.hoverCard[data-placement="right"][data-zoomed="true"] {
+  transform: translate(66px, -50%);
+}
+
+.hoverCard[data-placement="left"] {
+  transform: translate(calc(-100% - 30px), -50%);
+}
+
+.hoverCard[data-placement="left"][data-zoomed="true"] {
+  transform: translate(calc(-100% - 66px), -50%);
+}
+
+.hoverCardDatedBadge {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--brass);
+  background: #fdf6e2;
+  color: #3a2410;
+  font-family: var(--font-ui);
+  font-size: 0.69rem;
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(20, 14, 8, 0.35);
 }
 
 @keyframes hoverCardIn {
@@ -770,6 +848,166 @@
   background: color-mix(in srgb, var(--geru) 8%, var(--paper));
 }
 
+/* Subtle dismissible first-visit orientation whisper */
+.onboardingHint {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(490px, calc(100vw - 440px));
+  padding: 6px 8px 6px 12px;
+  border: 1px solid var(--rule-strong);
+  border-top: 2px solid var(--brass);
+  border-radius: 2px;
+  background-color: color-mix(in srgb, var(--paper) 94%, transparent);
+  color: var(--ink-secondary);
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  line-height: 1.3;
+  box-shadow: var(--shadow-plate);
+}
+
+.onboardingHint strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.hintClose {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.hintClose:hover {
+  background: var(--paper-inset);
+  color: var(--geru);
+}
+
+/* Non-intrusive toast when search clears active filters */
+.searchNotice {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 14;
+  padding: 7px 14px;
+  border: 1px solid var(--rule-strong);
+  border-top: 2px solid var(--vermilion-rule);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 0.79rem;
+  font-weight: 500;
+  box-shadow: var(--shadow-float);
+}
+
+/* Persistent tappable arrival bar after flying down into a 3D monument miniature */
+.arrivalBar {
+  position: absolute;
+  bottom: calc(var(--controls-inset, 20px) + 54px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(500px, calc(100vw - 2 * var(--controls-inset, 20px)));
+  padding: 7px 8px 7px 13px;
+  border: 1px solid var(--rule-strong);
+  border-top: 2px solid var(--vermilion-rule);
+  border-radius: 2px;
+  background-color: var(--paper);
+  background-image: var(--parchment-sheen);
+  box-shadow:
+    var(--shadow-float),
+    inset 0 0 0 1px rgba(255, 252, 244, 0.78);
+}
+
+.arrivalCopy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.arrivalTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.arrivalDating {
+  margin: 2px 0 0;
+  font-family: var(--font-ui);
+  font-size: 0.73rem;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.arrivalAction {
+  appearance: none;
+  flex: none;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--vermilion-rule);
+  border-radius: 2px;
+  background: var(--geru);
+  color: #fffaf0;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: filter 130ms ease;
+}
+
+.arrivalAction:hover {
+  filter: brightness(1.08);
+}
+
+.arrivalDismiss {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 1.15rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.arrivalDismiss:hover {
+  background: var(--paper-inset);
+  color: var(--geru);
+}
+
 .barButtonText {
   line-height: 1;
 }
@@ -1033,10 +1271,42 @@
 
   .filterStripWrap {
     top: calc(var(--header-bottom, 76px) + 6px);
+    width: calc(100vw - 2 * var(--controls-inset));
     max-width: calc(100vw - 2 * var(--controls-inset));
     max-height: calc(
       100dvh - var(--header-bottom, 76px) - var(--controls-inset) - 56px - env(safe-area-inset-bottom, 0px)
     );
+  }
+
+  .topControlsRow {
+    position: relative;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .onboardingHint {
+    display: none;
+  }
+
+  .arrivalBar {
+    left: var(--controls-inset);
+    right: var(--controls-inset);
+    transform: none;
+    max-width: none;
+    bottom: calc(var(--controls-inset) + 94px + env(safe-area-inset-bottom, 0px));
+    padding: 8px 8px 8px 11px;
+  }
+
+  .arrivalAction {
+    min-height: 42px;
+    padding: 0 11px;
+  }
+
+  .arrivalDismiss {
+    width: 38px;
+    height: 38px;
   }
 
   .root[data-panel-open="true"] .filterStripWrap {
@@ -1100,16 +1370,16 @@
   }
 
   .labeledBarButton {
-    height: 36px;
-    padding: 0 7px;
+    height: 40px;
+    padding: 0 8px;
     gap: 4px;
-    font-size: 0.72rem;
+    font-size: 0.74rem;
   }
 
   .creditsButton,
   .randomButton {
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
   }
 
   .root[data-panel-open="true"] .column,

@@ -22,6 +22,15 @@ export type CityLabelOptions = {
   coLocatedRadiusPx?: number;
 };
 
+/** Principal Gupta-age cities guaranteed soft-obstacle fallback at overview zoom while clearing hard obstacles. */
+export const PRIMARY_OVERVIEW_CITIES: ReadonlySet<string> = new Set([
+  "Pataliputra",
+  "Ujjayini",
+  "Mathura",
+  "Prayaga",
+  "Vidisha",
+]);
+
 const DEFAULT_COLOCATED_RADIUS_PX = 16;
 
 function gapsForCity(city: City, zoom: number): readonly number[] {
@@ -139,8 +148,9 @@ export function layoutCityLabels(
             });
             continue cityLoop;
           }
-          // Capital (Pataliputra) always gets a clean fallback if all slots kiss a nearby icon.
-          if (city.tier === "capital" && softObstacles) {
+          // Capital (Pataliputra) and principal overview anchors get a minimal-overlap fallback
+          // against soft cluster/icon footprints while still strictly clearing hard obstacles.
+          if ((city.tier === "capital" || PRIMARY_OVERVIEW_CITIES.has(city.name)) && softObstacles) {
             let penalty = 0;
             for (const soft of softObstacles) {
               penalty += overlapArea(box, soft);

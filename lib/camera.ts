@@ -9,7 +9,7 @@ export const REGION_BOUNDS: [number, number, number, number] = [66, 6, 97, 36];
  * [west, south, east, north] framing northern & central India (the Gupta heartland plus Ajanta
  * and the Deccan) tightly on narrow mobile viewports so half the phone screen isn't empty ocean.
  */
-export const MOBILE_REGION_BOUNDS: [number, number, number, number] = [68.5, 16.5, 92.5, 31.5];
+export const MOBILE_REGION_BOUNDS: [number, number, number, number] = [69.0, 18.5, 92.0, 31.0];
 
 /**
  * [west, south, east, north] maximum interactive camera bounds (`maxBounds`) for the public atlas

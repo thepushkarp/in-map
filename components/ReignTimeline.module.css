@@ -29,51 +29,71 @@
   }
 }
 
-.root[data-disabled="true"] {
-  opacity: 0.72;
-}
-
-/* Collapsed square-cornered engraved parchment trigger matching site plates */
-.collapsedPill {
-  appearance: none;
+/* Collapsed square-cornered engraved parchment trigger + inline reset */
+.collapsedWrap {
   pointer-events: auto;
   display: none;
-  align-items: center;
-  gap: 8px;
+  align-items: stretch;
   max-width: 100%;
-  min-height: 40px;
-  padding: 5px 12px 5px 8px;
   border: 1px solid var(--rule-strong);
   border-top: 2px solid var(--vermilion-rule);
   border-radius: 2px;
   background-color: var(--paper);
   background-image: var(--parchment-sheen);
-  color: var(--ink);
-  cursor: pointer;
-  touch-action: manipulation;
   box-shadow:
     var(--shadow-plate),
     inset 0 0 0 1px rgba(255, 252, 244, 0.78);
-  transition:
-    background-color 140ms ease,
-    border-color 140ms ease,
-    transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 150ms ease;
+}
+
+.collapsedPill {
+  appearance: none;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 5px 12px 5px 8px;
+  border: 0;
+  border-radius: 1px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms ease;
 }
 
 .collapsedPill:hover {
   background-color: var(--paper-inset);
-  border-color: color-mix(in srgb, var(--brass) 65%, var(--rule-strong));
-  border-top-color: var(--vermilion-rule);
-  transform: translateY(-1px);
-  box-shadow:
-    var(--shadow-float),
-    inset 0 0 0 1px rgba(255, 252, 244, 0.82);
 }
 
 .collapsedPill:active {
   background-color: var(--paper-deep);
-  transform: translateY(0);
+}
+
+.collapsedReset {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-left: 1px solid var(--rule);
+  background: transparent;
+  color: var(--geru);
+  font-family: var(--font-ui);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms ease;
+}
+
+.collapsedReset:hover {
+  background: color-mix(in srgb, var(--geru) 10%, var(--paper));
 }
 
 .pillMedallion {
@@ -180,7 +200,7 @@
   display: none;
 }
 
-.root[data-expanded="false"] .collapsedPill {
+.root[data-expanded="false"] .collapsedWrap {
   display: inline-flex;
 }
 
@@ -188,7 +208,7 @@
   display: block;
 }
 
-.root[data-expanded="true"] .collapsedPill {
+.root[data-expanded="true"] .collapsedWrap {
   display: none;
 }
 
@@ -211,13 +231,13 @@
     right: var(--controls-inset, 10px);
     width: auto;
     max-width: calc(100vw - 2 * var(--controls-inset, 10px));
-    bottom: calc(var(--controls-inset, 10px) + 78px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--controls-inset, 10px) + 96px + env(safe-area-inset-bottom, 0px));
   }
 
   .root[data-expanded="true"] .plate {
     max-height: max(
       190px,
-      calc(100dvh - var(--header-bottom, 76px) - 96px - env(safe-area-inset-bottom, 0px))
+      calc(100dvh - var(--header-bottom, 76px) - 116px - env(safe-area-inset-bottom, 0px))
     );
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -233,12 +253,12 @@
 
   :global([data-panel-open="true"]) .root[data-expanded="true"] {
     bottom: calc(
-      var(--sheet-live-height, var(--sheet-height, 42dvh)) + var(--controls-inset, 10px) + 78px
+      var(--sheet-live-height, var(--sheet-height, 42dvh)) + var(--controls-inset, 10px) + 96px
     );
     max-height: max(
       140px,
       calc(
-        100dvh - var(--sheet-live-height, var(--sheet-height, 42dvh)) - var(--header-bottom, 76px) - 94px
+        100dvh - var(--sheet-live-height, var(--sheet-height, 42dvh)) - var(--header-bottom, 76px) - 112px
       )
     );
   }
@@ -372,12 +392,34 @@
   line-height: 1;
 }
 
+.allErasButton {
+  appearance: none;
+  min-height: 32px;
+  padding: 0 9px;
+  border: 1px solid color-mix(in srgb, var(--vermilion-rule) 42%, var(--rule-strong));
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--geru) 8%, var(--paper));
+  color: var(--geru);
+  font-family: var(--font-ui);
+  font-size: 0.73rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.allErasButton:hover {
+  background: color-mix(in srgb, var(--geru) 15%, var(--paper));
+  border-color: var(--vermilion-rule);
+}
+
 .collapseButton {
   appearance: none;
   display: grid;
   place-items: center;
-  width: 25px;
-  height: 25px;
+  width: 34px;
+  height: 34px;
   padding: 0;
   border: 1px solid color-mix(in srgb, var(--rule) 90%, transparent);
   border-radius: 2px;
@@ -421,27 +463,72 @@
 
 .ribbon {
   position: relative;
-  height: 16px;
+  height: 22px;
   border-radius: 2px;
-  border: 1px solid color-mix(in srgb, var(--rule-strong) 72%, transparent);
-  background:
-    linear-gradient(
-      180deg,
-      rgba(165, 141, 99, 0.14) 0%,
-      rgba(237, 227, 207, 0.65) 45%,
-      rgba(247, 241, 227, 0.9) 100%
-    );
+  border: 1px solid color-mix(in srgb, var(--rule-strong) 82%, transparent);
+  background: #faf5e8;
   box-shadow: inset 0 1px 2px rgba(28, 21, 13, 0.08);
   overflow: hidden;
   cursor: pointer;
+}
+
+.reignSegment {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: transparent;
+}
+
+.reignSegment[data-alt="true"] {
+  background: rgba(166, 134, 82, 0.11);
+}
+
+.reignDivider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 1px;
+  background: rgba(94, 68, 36, 0.52);
+  pointer-events: none;
+}
+
+.reignDivider::before,
+.reignDivider::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  width: 3px;
+  height: 3px;
+  background: rgba(94, 68, 36, 0.62);
+}
+
+.reignDivider::before {
+  top: 0;
+}
+
+.reignDivider::after {
+  bottom: 0;
 }
 
 .centuryRule {
   position: absolute;
   top: 0;
   bottom: 0;
+  z-index: 2;
   width: 1px;
-  background: color-mix(in srgb, var(--rule-strong) 34%, transparent);
+  border-left: 1px dashed rgba(122, 95, 58, 0.42);
+  pointer-events: none;
+}
+
+.outsideShade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  background: rgba(244, 237, 222, 0.58);
   pointer-events: none;
 }
 
@@ -449,10 +536,11 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  z-index: 1;
-  background: color-mix(in srgb, var(--reign-fill, var(--brass)) 22%, transparent);
-  border-left: 1.5px solid color-mix(in srgb, var(--reign-edge, var(--vermilion-rule)) 82%, transparent);
-  border-right: 1.5px solid color-mix(in srgb, var(--reign-edge, var(--vermilion-rule)) 82%, transparent);
+  z-index: 4;
+  background: color-mix(in srgb, var(--reign-fill, var(--brass)) 20%, transparent);
+  border-left: 2px solid var(--vermilion-rule);
+  border-right: 2px solid var(--vermilion-rule);
+  box-shadow: inset 0 0 0 1px rgba(255, 248, 226, 0.45);
   pointer-events: none;
   transition:
     left 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -461,52 +549,49 @@
 }
 
 .activeWindow[data-all="true"] {
-  background: color-mix(in srgb, var(--brass) 7%, transparent);
+  background: transparent;
   border-left-color: transparent;
   border-right-color: transparent;
+  box-shadow: none;
 }
 
-/* Faint pale-ochre horizontal bars for date-range sites */
+/* Soft translucent horizontal bands for deduplicated date-range spans */
 .rangeBar {
   position: absolute;
-  z-index: 2;
-  height: 2px;
+  z-index: 1;
+  height: 2.2px;
   border-radius: 1px;
-  background: rgba(169, 126, 61, 0.14);
+  background: #9a6c2f;
   pointer-events: none;
-  transition: opacity 150ms ease, background-color 150ms ease;
+  transition: opacity 150ms ease;
 }
 
-.rangeBar[data-in-reign="true"] {
-  background: rgba(176, 126, 52, 0.22);
-}
-
-.rangeBar[data-in-reign="false"] {
-  opacity: 0.42;
-}
-
-/* Crisp gold vertical ticks for exact-dated inscriptions (371–533 CE) */
+/* Sharp gold vertical ticks for dated inscriptions (371–533 CE) */
 .exactTick {
   position: absolute;
   top: 1px;
   bottom: 1px;
-  z-index: 3;
-  width: 2px;
+  z-index: 5;
+  width: 2.5px;
   transform: translateX(-50%);
   border-radius: 1px;
-  background: linear-gradient(180deg, #f3d277 0%, #c99227 52%, #8e6112 100%);
-  box-shadow: 0 0 2px rgba(196, 150, 58, 0.48);
+  background: linear-gradient(180deg, #ffe28a 0%, #d49623 52%, #8f5c0d 100%);
+  box-shadow:
+    0 0 0 0.75px rgba(58, 36, 16, 0.55),
+    0 0 3px rgba(196, 150, 58, 0.55);
   pointer-events: none;
   transition: opacity 150ms ease, transform 150ms ease;
 }
 
 .exactTick[data-in-reign="true"] {
   opacity: 1;
-  box-shadow: 0 0 4px rgba(214, 161, 49, 0.72);
+  box-shadow:
+    0 0 0 0.75px rgba(58, 36, 16, 0.65),
+    0 0 5px rgba(214, 161, 49, 0.82);
 }
 
 .exactTick[data-in-reign="false"] {
-  opacity: 0.34;
+  opacity: 0.28;
   box-shadow: none;
 }
 
@@ -683,6 +768,12 @@
 }
 
 /* Gold dinar coin stops rail */
+.stopsScrollWrap {
+  position: relative;
+  width: 100%;
+  margin-top: 6px;
+}
+
 .stopsScroll {
   width: 100%;
   overflow: visible;
@@ -882,10 +973,10 @@
   }
 }
 
-/* Narrow mobile widths (< 540px): horizontal scroll for coins if needed, full-width scrubber */
+/* Narrow mobile widths (< 540px): clean 4x2 coin grid with zero horizontal truncation + 40px hit targets */
 @media (max-width: 539px) {
   .header {
-    align-items: flex-start;
+    align-items: center;
   }
 
   .rulerName {
@@ -897,30 +988,34 @@
     margin-bottom: 5px;
   }
 
-  .scrubberTrack {
-    left: 7px;
-    right: 7px;
+  .allErasButton {
+    min-height: 38px;
+    padding: 0 10px;
   }
 
-  .scrubber {
-    width: 100%;
+  .collapseButton {
+    width: 40px;
+    height: 40px;
   }
 
   .stopsScroll {
-    overflow-x: auto;
-    overflow-y: visible;
-    padding: 3px 1px 2px;
-    scrollbar-width: thin;
-    scrollbar-color: var(--rule-strong) transparent;
-    -webkit-overflow-scrolling: touch;
+    overflow: visible;
+    padding: 3px 0 2px;
   }
 
   .stopsRail {
-    min-width: 448px;
+    min-width: 0;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 8px;
+    column-gap: 4px;
   }
 
   .coinBezel {
     width: 34px;
     height: 34px;
+  }
+
+  .stopLabel {
+    font-size: 0.68rem;
   }
 }

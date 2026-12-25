@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { isAudioOptedIn, saveAudioOptIn } from "@/lib/intro-sfx";
 import styles from "./AmbientMusic.module.css";
 
 const VENU_TRACK = {
@@ -9,27 +10,8 @@ const VENU_TRACK = {
   src: "/audio/bansuri-venu.mp3",
 } as const;
 
-const MUTED_STORAGE_KEY = "in-map:music-muted";
 const AMBIENT_VOLUME = 0.22;
 const DUCK_MULTIPLIER = 0.72;
-
-function readMutedPref(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    return window.localStorage.getItem(MUTED_STORAGE_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function saveMutedPref(muted: boolean): void {
-  try {
-    if (muted) window.localStorage.setItem(MUTED_STORAGE_KEY, "1");
-    else window.localStorage.removeItem(MUTED_STORAGE_KEY);
-  } catch {
-    // ignore storage errors
-  }
-}
 
 type Props = {
   /** Start ambient music only once the opening clouds have cleared. */
@@ -46,14 +28,14 @@ export default function AmbientMusic({
   onPlayingChange,
 }: Props) {
   const [playing, setPlaying] = useState(false);
-  const [mutedByUser, setMutedByUser] = useState(() => readMutedPref());
+  const [optedIn, setOptedIn] = useState(() => isAudioOptedIn());
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const gainNodeRef = useRef<GainNode | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const playingRef = useRef(false);
-  const mutedByUserRef = useRef(mutedByUser);
+  const optedInRef = useRef(optedIn);
   const duckedRef = useRef(ducked);
   const wasHiddenPlayingRef = useRef(false);
   const playAttemptRef = useRef(0);
@@ -64,8 +46,8 @@ export default function AmbientMusic({
   }, [onPlayingChange, playing]);
 
   useEffect(() => {
-    mutedByUserRef.current = mutedByUser;
-  }, [mutedByUser]);
+    optedInRef.current = optedIn;
+  }, [optedIn]);
 
   useEffect(() => {
     duckedRef.current = ducked;
@@ -178,9 +160,9 @@ export default function AmbientMusic({
     const audio = audioRef.current;
     setPlaying(false);
     playingRef.current = false;
-    setMutedByUser(true);
-    mutedByUserRef.current = true;
-    saveMutedPref(true);
+    setOptedIn(false);
+    optedInRef.current = false;
+    saveAudioOptIn(false);
     if (!audio) return;
     rampGainTo(0, 0.45);
     window.setTimeout(() => {
@@ -194,45 +176,18 @@ export default function AmbientMusic({
     if (playingRef.current) {
       pausePlayback();
     } else {
-      setMutedByUser(false);
-      mutedByUserRef.current = false;
-      saveMutedPref(false);
+      setOptedIn(true);
+      optedInRef.current = true;
+      saveAudioOptIn(true);
       void startPlayback();
     }
   }, [pausePlayback, startPlayback]);
 
-  // ON by default once the opening clouds clear: register first-gesture unlock listeners
-  // synchronously before attempting autoplay so a blocked/pending AudioContext.resume()
-  // never prevents ordinary clicks or keypresses from starting playback.
+  // Explicit opt-in only: never start audio on first visit or ordinary map/search clicks.
+  // If the user explicitly enabled music in a previous session, attempt gentle resume once ready.
   useEffect(() => {
-    if (!ready || mutedByUserRef.current || playingRef.current) return;
-    let cancelled = false;
-
-    const cleanupListeners = () => {
-      window.removeEventListener("pointerdown", onFirstGesture, true);
-      window.removeEventListener("keydown", onFirstGesture, true);
-    };
-
-    const onFirstGesture = (event: Event) => {
-      cleanupListeners();
-      if (cancelled || mutedByUserRef.current || playingRef.current) return;
-      if (event.target instanceof Node && buttonRef.current?.contains(event.target)) return;
-      void startPlayback();
-    };
-
-    window.addEventListener("pointerdown", onFirstGesture, true);
-    window.addEventListener("keydown", onFirstGesture, true);
-
-    void startPlayback({ boundedResume: true }).then((started) => {
-      if (cancelled || started || mutedByUserRef.current) {
-        cleanupListeners();
-      }
-    });
-
-    return () => {
-      cancelled = true;
-      cleanupListeners();
-    };
+    if (!ready || !optedInRef.current || playingRef.current) return;
+    void startPlayback({ boundedResume: true });
   }, [ready, startPlayback]);
 
   // Gently duck volume while a monument showcase is open.
@@ -282,30 +237,22 @@ export default function AmbientMusic({
       data-tooltip={playing ? "Ambient Veṇu music on · Click to mute" : "Ambient Veṇu music off · Click to play"}
       onClick={togglePlay}
     >
-      {playing ? (
-        <span className={styles.equalizer} aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </span>
-      ) : (
-        <svg
-          viewBox="0 0 20 20"
-          width="18"
-          height="18"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.65"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M8.5 14.2V5.4l7.5-1.6v8.8" />
-          <circle cx="6.2" cy="14.5" r="2.2" />
-          <circle cx="13.7" cy="12.9" r="2.2" />
-          {mutedByUser ? <path d="M3.5 3.5 16.5 16.5" strokeWidth="1.5" /> : null}
-        </svg>
-      )}
+      <svg
+        viewBox="0 0 20 20"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.65"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M8.5 14.2V5.4l7.5-1.6v8.8" />
+        <circle cx="6.2" cy="14.5" r="2.2" />
+        <circle cx="13.7" cy="12.9" r="2.2" />
+        {!playing ? <path d="M3.5 3.5 16.5 16.5" strokeWidth="1.6" /> : null}
+      </svg>
     </button>
   );
 }
