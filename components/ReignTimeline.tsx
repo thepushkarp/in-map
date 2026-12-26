@@ -45,7 +45,7 @@ const STOP_SHORT_LABELS: Readonly<Record<ReignId, string>> = {
   "chandragupta-ii": "Chandra II",
   "kumaragupta-i": "Kumara I",
   skandagupta: "Skanda",
-  "later-imperial": "Later Guptas",
+  "later-imperial": "Later imperial",
   "post-imperial": "550–675",
 };
 

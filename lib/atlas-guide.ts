@@ -21,7 +21,7 @@ export type TourStep = {
 export const TOUR_STEPS: readonly TourStep[] = [
   {
     id: "search-filter",
-    title: "Search & filter 130 monuments",
+    title: "Search & filter 152 monuments",
     body: "Search for a site or city, or open Filter sites to narrow by architecture and era — vermilion for Imperial Gupta, blue for Regional, plum for Post-Gupta.",
     preferredSide: "bottom",
   },

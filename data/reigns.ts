@@ -132,14 +132,14 @@ export const REIGNS: readonly ReignStop[] = [
     empireFeatureId: "gupta-skandagupta",
     neighbourFeatureIds: ["vakatakas", "kamarupa", "licchavis", "aulikaras"],
     summary:
-      "Inscriptions at Junagadh and Bhitari record Skandagupta repairing the Sudarshana dam in 455 CE and repelling Huna raiders.",
+      "Inscriptions at Junagadh and Bhitari record the breach and repair of the Sudarshana dam in Gupta years 136 to 138 (455–457 CE), and Skandagupta's defeat of the Hunas.",
     fillColor: "#CC5429",
     edgeColor: "#8F2C12",
   },
   {
     id: "later-imperial",
     label: "Later Imperial Guptas",
-    shortLabel: "Later Guptas",
+    shortLabel: "Later imperial",
     startYear: 467,
     endYear: 550,
     dateRange: "467–550 CE",
@@ -197,7 +197,7 @@ export const NEIGHBOUR_LABELS: readonly NeighbourLabel[] = [
     id: "licchavis",
     name: "Licchavis",
     coordinates: [85.5, 28.2],
-    note: "Kathmandu valley dynasty linked to the Guptas through Queen Kumaradevi.",
+    note: "Licchavi kings ruled the Kathmandu valley in this period. The Guptas were tied to a Licchavi family through Queen Kumaradevi, but it is debated which branch she came from.",
   },
   {
     id: "aulikaras",
