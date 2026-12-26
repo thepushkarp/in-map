@@ -20,6 +20,12 @@ export const CREDITS: readonly Credit[] = [
     note: "130 entries; UNESCO Tentative List 6805, ASI & Siddham references",
   },
   {
+    subject: "Political extents by reign",
+    source: "Jay Vardhan Singh",
+    href: "https://x.com/Jayvtweets",
+    note: "Outlines of the Guptas and their neighbours redrawn from his maps; all boundaries are approximate",
+  },
+  {
     subject: "Epigraphic database",
     source: "Siddham (Royal Asiatic Society)",
     href: "https://siddham.network/",

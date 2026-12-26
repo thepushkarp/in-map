@@ -204,6 +204,16 @@
   box-shadow: 0 0 0 1px #2b241d;
 }
 
+/* Regional centres: smaller, quieter dots that appear one step into the map */
+.cityPoint[data-tier="regional"]::before {
+  inset: -3.5px;
+  border-width: 1.25px;
+}
+
+.cityPoint[data-tier="regional"]::after {
+  inset: -1px;
+}
+
 .cityPoint[data-dot-hidden="true"]::before,
 .cityPoint[data-dot-hidden="true"]::after {
   display: none;
@@ -227,6 +237,11 @@
   font-size: 0.96rem;
   font-weight: 700;
   letter-spacing: 0.02em;
+}
+
+.cityLabel[data-tier="regional"] {
+  font-size: 0.8rem;
+  font-weight: 500;
 }
 
 .cityLabel small {
