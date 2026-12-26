@@ -13,7 +13,9 @@ export type NeighbourId =
   | "western-kshatrapas"
   | "kamarupa"
   | "licchavis"
-  | "aulikaras";
+  | "aulikaras"
+  | "yaudheyas"
+  | "nagas";
 
 export type ReignStop = {
   id: ReignId;
@@ -66,7 +68,7 @@ export const REIGNS: readonly ReignStop[] = [
     coinSrc: "/coins/chandragupta-i.jpg",
     coinCaption: "Gold dinar depicting Chandragupta I and Queen Kumaradevi",
     empireFeatureId: "gupta-chandragupta-i",
-    neighbourFeatureIds: ["vakatakas", "western-kshatrapas", "kamarupa", "licchavis"],
+    neighbourFeatureIds: ["vakatakas", "western-kshatrapas", "kamarupa", "licchavis", "yaudheyas", "nagas"],
     summary:
       "Chandragupta I united Magadha with the Licchavi kingdom by marriage and began the Gupta era in 319 CE.",
     fillColor: "#D97B29",
@@ -204,6 +206,18 @@ export const NEIGHBOUR_LABELS: readonly NeighbourLabel[] = [
     name: "Aulikaras",
     coordinates: [75.3, 23.9],
     note: "Dashapura rulers of western Malwa who dated temples and reservoirs in the Malava era.",
+  },
+  {
+    id: "yaudheyas",
+    name: "Yaudheyas",
+    coordinates: [75.8, 29.7],
+    note: "Warrior republic of the eastern Punjab and Haryana, named in the Allahabad pillar among the peoples who paid tribute to Samudragupta.",
+  },
+  {
+    id: "nagas",
+    name: "Nagas",
+    coordinates: [78.0, 24.9],
+    note: "Naga kings ruled from Padmavati and nearby cities until Samudragupta uprooted them, as the Allahabad pillar records.",
   },
 ];
 
