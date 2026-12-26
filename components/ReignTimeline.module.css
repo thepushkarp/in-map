@@ -1169,3 +1169,102 @@
 .reignsHint {
   margin-bottom: 8px;
 }
+
+/* ── Moving and shrinking the box ─────────────────────────────────────────────────────────── */
+.boxTools {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.boxTool {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.boxTool:hover:not(:disabled),
+.boxTool[aria-pressed="true"] {
+  border-color: var(--teal, #214948);
+  color: var(--teal, #214948);
+}
+
+.boxTool:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+@media (min-width: 860px) {
+  .root {
+    transition:
+      left 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      right 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      width 240ms ease,
+      bottom 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 180ms ease;
+  }
+
+  /* Left: above the Now Playing tab. Right: clear of the zoom buttons and the scale. */
+  .root[data-dock="left"][data-expanded="true"] {
+    left: var(--controls-inset, 20px);
+    bottom: calc(var(--controls-inset, 20px) + 46px);
+    transform: none;
+    align-items: flex-start;
+  }
+
+  .root[data-dock="right"][data-expanded="true"] {
+    left: auto;
+    right: calc(var(--controls-inset, 20px) + 64px);
+    bottom: calc(var(--controls-inset, 20px) + 46px);
+    transform: none;
+    align-items: flex-end;
+  }
+
+  .root[data-compact="true"][data-expanded="true"] {
+    width: min(430px, calc(100vw - 40px));
+    max-width: min(430px, calc(100vw - 40px));
+  }
+}
+
+@media (max-width: 859px) {
+  .boxTool[aria-label^="Move"] {
+    display: none;
+  }
+}
+
+/* Smaller box: the name, the play button and the coins stay; the reading matter is put away. */
+.root[data-compact="true"] .summary,
+.root[data-compact="true"] .rulerActions,
+.root[data-compact="true"] .rangeSection,
+.root[data-compact="true"] .reignsHint {
+  display: none;
+}
+
+/* In the smaller box the name gets a line to itself, so it is never cut short by the buttons. */
+.root[data-compact="true"] .header {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+.root[data-compact="true"] .headerTitleGroup {
+  flex: 1 0 100%;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.root[data-compact="true"] .headerActions {
+  flex: 1 0 100%;
+  justify-content: flex-start;
+}
+
+.root[data-compact="true"] .allErasButton {
+  display: none;
+}

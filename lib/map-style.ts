@@ -17,7 +17,7 @@ import {
   buildMidHillshadeLayer,
   buildMidTerrariumSource,
   buildSkySpec,
-  buildTerrainSpec,
+  buildReliefSource,
   buildTerrariumSource,
 } from "./terrain-style";
 
@@ -27,6 +27,11 @@ export const COASTLINE_SOURCE = "coastline";
 export const RIVERS_SOURCE = "rivers";
 export const SATELLITE_SOURCE = "satellite";
 export const SATELLITE_LAYER = "satellite-imagery";
+/** The same imagery read at twice the display size, used only for the wide view of the subcontinent. */
+export const SATELLITE_FAR_SOURCE = "satellite-far";
+export const SATELLITE_FAR_LAYER = "satellite-imagery-far";
+/** Map zoom at which the wide-view imagery hands over to the full-detail imagery. */
+export const SATELLITE_HANDOVER_ZOOM = 6.5;
 export const EMPIRES_SOURCE = "empires";
 export const THAR_SOURCE = "thar-desert";
 
@@ -58,6 +63,10 @@ function buildTharSource() {
     },
   };
 }
+export const EMPIRE_MORPH_SOURCE = "empire-morph";
+export const EMPIRE_MORPH_FILL_LAYER = "empire-morph-fill";
+export const EMPIRE_MORPH_EDGE_BLUR_LAYER = "empire-morph-edge-blur";
+export const EMPIRE_MORPH_EDGE_DASH_LAYER = "empire-morph-edge-dash";
 export const EMPIRE_FILL_LAYER = "empire-fill";
 export const EMPIRE_EDGE_BLUR_LAYER = "empire-edge-blur";
 export const EMPIRE_EDGE_DASH_LAYER = "empire-edge-dash";
@@ -128,7 +137,7 @@ export function buildSatelliteLayer(): RasterLayerSpecification {
     id: SATELLITE_LAYER,
     type: "raster",
     source: SATELLITE_SOURCE,
-    minzoom: 0,
+    minzoom: SATELLITE_HANDOVER_ZOOM,
     layout: {
       visibility: "visible",
     },
@@ -142,6 +151,29 @@ export function buildSatelliteLayer(): RasterLayerSpecification {
       "raster-resampling": "linear",
       "raster-fade-duration": 0,
     },
+  };
+}
+
+export function buildSatelliteFarSource(): RasterSourceSpecification {
+  return {
+    type: "raster",
+    tiles: SATELLITE_TILE_URLS,
+    tileSize: 512,
+    minzoom: 0,
+    maxzoom: 7,
+    bounds: TERRAIN_BOUNDS,
+  };
+}
+
+/** Wide-view imagery: a quarter as many tiles as the detailed layer, which takes over on zooming in. */
+export function buildSatelliteFarLayer(): RasterLayerSpecification {
+  const near = buildSatelliteLayer();
+  return {
+    ...near,
+    id: SATELLITE_FAR_LAYER,
+    source: SATELLITE_FAR_SOURCE,
+    minzoom: 0,
+    maxzoom: SATELLITE_HANDOVER_ZOOM,
   };
 }
 
@@ -266,19 +298,20 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
       [COASTLINE_SOURCE]: { type: "geojson", data: "/geo/coastline.geojson" },
       [RIVERS_SOURCE]: { type: "geojson", data: "/geo/rivers.geojson" },
       [EMPIRES_SOURCE]: { type: "geojson", data: "/geo/empires.geojson" },
+      // The Gupta extent itself is drawn from this source, so it can slide from one reign's outline
+      // to the next. It starts empty and is filled by the atlas.
+      [EMPIRE_MORPH_SOURCE]: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
       [THAR_SOURCE]: buildTharSource(),
       [TERRAIN_SOURCE]: buildTerrariumSource(),
-      [RELIEF_DEM_SOURCE]: buildTerrariumSource(),
+      [RELIEF_DEM_SOURCE]: buildReliefSource(),
       [RELIEF_MID_DEM_SOURCE]: buildMidTerrariumSource(),
       [RELIEF_DETAIL_DEM_SOURCE]: buildDetailTerrariumSource(),
+      [SATELLITE_FAR_SOURCE]: buildSatelliteFarSource(),
       [SATELLITE_SOURCE]: buildSatelliteSource(),
     },
-    ...(enableTerrain
-      ? {
-          terrain: buildTerrainSpec(options.terrainExaggeration),
-          sky: buildSkySpec(),
-        }
-      : {}),
+    // The 3D terrain mesh is not part of the opening style: the atlas switches it on once the
+    // reader zooms in (see TERRAIN_MESH_ON_ZOOM), so the first view loads and moves quickly.
+    ...(enableTerrain ? { sky: buildSkySpec() } : {}),
     layers: [
       {
         id: "sea",
@@ -308,6 +341,7 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
         paint: { "fill-color": PALETTE.tharSand, "fill-opacity": THAR_OPACITY, "fill-antialias": false },
       },
       buildHillshadeLayer(),
+      buildSatelliteFarLayer(),
       buildSatelliteLayer(),
       buildMidHillshadeLayer(),
       buildDetailHillshadeLayer(),
@@ -346,6 +380,36 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
           "line-width": 1.6,
           "line-dasharray": [4, 4],
           "line-opacity": 0.52,
+        },
+      },
+      {
+        id: EMPIRE_MORPH_FILL_LAYER,
+        type: "fill",
+        source: EMPIRE_MORPH_SOURCE,
+        paint: { "fill-color": ["get", "fillColor"], "fill-opacity": 0.42 },
+      },
+      {
+        id: EMPIRE_MORPH_EDGE_BLUR_LAYER,
+        type: "line",
+        source: EMPIRE_MORPH_SOURCE,
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": ["get", "edgeColor"],
+          "line-width": ["interpolate", ["linear"], ["zoom"], 3, 14, 7, 24],
+          "line-blur": ["interpolate", ["linear"], ["zoom"], 3, 10, 7, 18],
+          "line-opacity": 0.6,
+        },
+      },
+      {
+        id: EMPIRE_MORPH_EDGE_DASH_LAYER,
+        type: "line",
+        source: EMPIRE_MORPH_SOURCE,
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": ["get", "edgeColor"],
+          "line-width": 1.6,
+          "line-dasharray": [4, 4],
+          "line-opacity": 0.55,
         },
       },
       {

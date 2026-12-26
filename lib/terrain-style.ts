@@ -61,16 +61,31 @@ const COLOR_RELIEF_RAMP: ExpressionSpecification = [
   8500, PALETTE.hypsoSnowPeak,
 ];
 
-export function buildTerrariumSource(): RasterDEMSourceSpecification {
+export function buildTerrariumSource(tileSize: number = TERRAIN_TILE_SIZE): RasterDEMSourceSpecification {
   return {
     type: "raster-dem",
     encoding: TERRAIN_ENCODING,
     tiles: [`${TERRAIN_PATH}/{z}/{x}/{y}.png`],
     bounds: TERRAIN_BOUNDS,
-    tileSize: TERRAIN_TILE_SIZE,
+    tileSize,
     maxzoom: TERRAIN_MAX_ZOOM,
   };
 }
+
+/**
+ * The painted relief (elevation tints and regional hillshade) reads its tiles at twice the display
+ * size, so the opening view of the subcontinent needs about a quarter as many elevation tiles.
+ * Close views are unaffected: the mid and local hillshade sources take over from zoom 6–7.
+ */
+export const RELIEF_TILE_SIZE = 512;
+
+export function buildReliefSource(): RasterDEMSourceSpecification {
+  return buildTerrariumSource(RELIEF_TILE_SIZE);
+}
+
+/** The 3D terrain mesh is switched on only at closer zooms; the overview stays flat and fast. */
+export const TERRAIN_MESH_ON_ZOOM = 6.6;
+export const TERRAIN_MESH_OFF_ZOOM = 6.2;
 
 /**
  * Mid-zoom subcontinent hillshade-only z7–z8 DEM source bounded to `TERRAIN_MID_BOUNDS`.

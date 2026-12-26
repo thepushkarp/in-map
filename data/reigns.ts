@@ -25,7 +25,14 @@ export type NeighbourId =
   | "pushyabhutis"
   | "later-guptas"
   | "gauda"
-  | "chalukyas";
+  | "chalukyas"
+  | "western-gangas"
+  | "salankayanas"
+  | "vishnukundins"
+  | "kalinga"
+  | "samatata"
+  | "anuradhapura"
+  | "traikutakas";
 
 export type ReignStop = {
   id: ReignId;
@@ -86,6 +93,8 @@ export const REIGNS: readonly ReignStop[] = [
       "yaudheyas",
       "nagas",
       "pallavas",
+      "salankayanas",
+      "anuradhapura",
     ],
     summary:
       "Chandragupta I united Magadha with the Licchavi kingdom by marriage and began the Gupta era in 319 CE.",
@@ -109,6 +118,11 @@ export const REIGNS: readonly ReignStop[] = [
       "licchavis",
       "pallavas",
       "kadambas",
+      "western-gangas",
+      "salankayanas",
+      "kalinga",
+      "samatata",
+      "anuradhapura",
     ],
     summary:
       "Harishena's inscription on the Allahabad pillar lists the northern kings Samudragupta annexed and the southern rulers who paid him tribute.",
@@ -132,6 +146,11 @@ export const REIGNS: readonly ReignStop[] = [
       "pallavas",
       "kadambas",
       "kidarites",
+      "western-gangas",
+      "salankayanas",
+      "kalinga",
+      "samatata",
+      "anuradhapura",
     ],
     summary:
       "Chandragupta II took western Malwa and Gujarat from the Western Kshatrapas and left dated cave inscriptions at Udayagiri in 401 CE.",
@@ -156,6 +175,12 @@ export const REIGNS: readonly ReignStop[] = [
       "pallavas",
       "kadambas",
       "kidarites",
+      "western-gangas",
+      "salankayanas",
+      "kalinga",
+      "samatata",
+      "traikutakas",
+      "anuradhapura",
     ],
     summary:
       "Stone temples and dated copper-plate land grants survive from Malwa to north Bengal across Kumaragupta I's forty-year reign.",
@@ -180,6 +205,12 @@ export const REIGNS: readonly ReignStop[] = [
       "pallavas",
       "kadambas",
       "hunas",
+      "western-gangas",
+      "vishnukundins",
+      "kalinga",
+      "samatata",
+      "traikutakas",
+      "anuradhapura",
     ],
     summary:
       "Inscriptions at Junagadh and Bhitari record the breach and repair of the Sudarshana dam in Gupta years 136 to 138 (455–457 CE), and Skandagupta's defeat of the Hunas.",
@@ -205,6 +236,10 @@ export const REIGNS: readonly ReignStop[] = [
       "kadambas",
       "hunas",
       "maitrakas",
+      "western-gangas",
+      "vishnukundins",
+      "traikutakas",
+      "anuradhapura",
     ],
     summary:
       "Budhagupta, Narasimhagupta and later rulers held Magadha and Bengal while Huna invasions and regional dynasties redrew central India.",
@@ -231,6 +266,9 @@ export const REIGNS: readonly ReignStop[] = [
       "pushyabhutis",
       "later-guptas",
       "gauda",
+      "western-gangas",
+      "vishnukundins",
+      "anuradhapura",
     ],
     summary:
       "After imperial coinage ended around 550 CE, builders in Bihar, Malwa, Odisha and Chhattisgarh kept working in Gupta architectural forms.",
@@ -345,6 +383,48 @@ export const NEIGHBOUR_LABELS: readonly NeighbourLabel[] = [
     name: "Chalukyas",
     coordinates: [75.9, 16.3],
     note: "Kings of Badami in the Deccan from 543 CE.",
+  },
+  {
+    id: "western-gangas",
+    name: "Western Gangas",
+    coordinates: [76.5, 11.9],
+    note: "Kings of Kolar and later Talakad in southern Karnataka, from about 350 CE.",
+  },
+  {
+    id: "salankayanas",
+    name: "Salankayanas",
+    coordinates: [81.2, 16.5],
+    note: "Kings of Vengi on the Andhra coast, about 300–440 CE. Hastivarman of Vengi is among the southern rulers named on the Allahabad pillar.",
+  },
+  {
+    id: "vishnukundins",
+    name: "Vishnukundins",
+    coordinates: [80.9, 16.6],
+    note: "Kings of the Andhra country from about 420 CE, after the Salankayanas. They were tied by marriage to the Vakatakas.",
+  },
+  {
+    id: "kalinga",
+    name: "Kalinga",
+    coordinates: [84.3, 18.6],
+    note: "The Kalinga coast. The Allahabad pillar names its rulers at Pishtapura, Kottura and Erandapalla among the southern kings Samudragupta defeated and set free. The Mathara kings ruled here in the fourth and fifth centuries.",
+  },
+  {
+    id: "samatata",
+    name: "Samatata",
+    coordinates: [91.7, 22.9],
+    note: "A frontier kingdom in south-eastern Bengal. The Allahabad pillar lists it among the border states that paid tribute to Samudragupta.",
+  },
+  {
+    id: "anuradhapura",
+    name: "Lanka",
+    coordinates: [80.7, 7.8],
+    note: "The island kingdom ruled from Anuradhapura. The Allahabad pillar counts the people of Simhala among those who sent gifts to Samudragupta, and a Chinese account says king Meghavarna sought his leave to build a monastery for Lankan pilgrims at Bodh Gaya.",
+  },
+  {
+    id: "traikutakas",
+    name: "Traikutakas",
+    coordinates: [73.2, 19.6],
+    note: "Kings of the northern Konkan and the south Gujarat coast in the fifth century, known from copper plates and from silver coins modelled on those of the Western Kshatrapas.",
   },
 ];
 

@@ -1,4 +1,5 @@
 import { expect, spyOn, test } from "bun:test";
+import { RELIEF_DEM_SOURCE, RELIEF_TILE_SIZE, TERRAIN_MESH_OFF_ZOOM, TERRAIN_MESH_ON_ZOOM } from "../lib/terrain-style";
 import type { FeatureCollection, MultiPolygon, Polygon } from "geojson";
 import type {
   ColorReliefLayerSpecification,
@@ -19,6 +20,9 @@ import {
   HILLSHADE_MID_LAYER,
   RELIEF_DETAIL_DEM_SOURCE,
   RELIEF_MID_DEM_SOURCE,
+  SATELLITE_FAR_LAYER,
+  SATELLITE_FAR_SOURCE,
+  SATELLITE_HANDOVER_ZOOM,
   SATELLITE_LAYER,
   SATELLITE_SOURCE,
   TERRAIN_SOURCE,
@@ -443,7 +447,20 @@ test("historical satellite layer sits between base and mid/local hillshade benea
     layout?: { visibility?: string };
     paint?: { "raster-fade-duration"?: number; "raster-saturation"?: number };
   };
-  expect(satLayer.minzoom).toBe(0);
+  // The wide view of the subcontinent uses the same imagery read at twice the display size (a
+  // quarter as many tiles); the detailed layer takes over on zooming in.
+  expect(satLayer.minzoom).toBe(SATELLITE_HANDOVER_ZOOM);
+  const farIdx = ids.indexOf(SATELLITE_FAR_LAYER);
+  expect(farIdx).toBe(satIdx - 1);
+  const farLayer = style.layers[farIdx] as { minzoom?: number; maxzoom?: number; source?: string };
+  expect(farLayer.minzoom).toBe(0);
+  expect(farLayer.maxzoom).toBe(SATELLITE_HANDOVER_ZOOM);
+  expect((style.sources[SATELLITE_FAR_SOURCE] as { tileSize?: number }).tileSize).toBe(512);
+  expect((style.sources[SATELLITE_SOURCE] as { tileSize?: number }).tileSize).toBe(256);
+  // The 3D mesh is not in the opening style; the atlas turns it on once the reader zooms in.
+  expect(style.terrain).toBeUndefined();
+  expect(TERRAIN_MESH_ON_ZOOM).toBeGreaterThan(TERRAIN_MESH_OFF_ZOOM);
+  expect((style.sources[RELIEF_DEM_SOURCE] as { tileSize?: number }).tileSize).toBe(RELIEF_TILE_SIZE);
   expect(satLayer.layout?.visibility).toBe("visible");
   expect(satLayer.paint?.["raster-fade-duration"]).toBe(0);
   expect(satLayer.paint?.["raster-saturation"]).toBe(0.16);
