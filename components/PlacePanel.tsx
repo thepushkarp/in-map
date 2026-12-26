@@ -786,7 +786,7 @@ export default function PlacePanel({
                           >
                             {summaryLabel}
                           </span>
-                          <span className={styles.miniDateSpanLabel}>Gupta India · 319–675 CE</span>
+                          <span className={styles.miniDateSpanLabel}>Gupta age · 319–675 CE</span>
                         </div>
                         <div className={styles.miniDateTrack} aria-hidden="true">
                           {DATE_BAR_TICKS.map((tick) => (

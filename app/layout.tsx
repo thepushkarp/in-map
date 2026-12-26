@@ -70,17 +70,17 @@ const DESCRIPTION =
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Gupta India",
+  title: "Remnants of the Gupta Age",
   description: DESCRIPTION,
   openGraph: {
-    title: "Gupta India",
+    title: "Remnants of the Gupta Age",
     description: DESCRIPTION,
     type: "website",
-    siteName: "Gupta India",
+    siteName: "Remnants of the Gupta Age",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Gupta India",
+    title: "Remnants of the Gupta Age",
     description: DESCRIPTION,
   },
 };

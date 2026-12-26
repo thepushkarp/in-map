@@ -17,8 +17,8 @@ export default function Page() {
           the search, site-type selector and menu are placed over its right side by the atlas itself. */}
       <header className={styles.siteHeader}>
         <div className={styles.brand}>
-          <h1>Gupta India</h1>
-          <p className={styles.atlasPeriod}>Archaeological remains · 319–675 CE</p>
+          <h1>Remnants of the Gupta Age</h1>
+          <p className={styles.atlasPeriod}>Monuments and inscriptions · 319–675 CE</p>
         </div>
         {/* Sourced Gupta Brahmi excerpt: "Śrī-Candragupta" from the Udayagiri Cave 6 inscription, GE 82 (401 CE), Fleet CII III no. 3, line 2. */}
         <BrahmiExplorer

@@ -39,7 +39,7 @@ export default function OpeningScreen({ mapReady, siteCount, onExplore, onJourne
     >
       <div className={styles.card}>
         <p id="opening-title" className={styles.title}>
-          Gupta India
+          Remnants of the Gupta Age
         </p>
         <p className={styles.period}>319–675 CE</p>
         <button

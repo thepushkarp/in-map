@@ -1,4 +1,4 @@
-# Gupta India
+# Remnants of the Gupta Age
 
 An interactive 3D physical map of **153 catalogue entries** across the Indian subcontinent — temples, rock-cut caves, inscriptions, and archaeological sites from the Gupta period and regional / later traditions (319–675 CE).
 
