@@ -87,6 +87,7 @@ import {
   midHillshadeExaggerationExpression,
 } from "@/lib/map-style";
 import {
+  MOTIF_FAMILIES,
   familyForEntry,
   matchesSiteFilters,
   periodBucketForEntry,
@@ -493,6 +494,29 @@ const WATERBODY_LABELS: readonly { name: string; coordinates: [number, number] }
 /** How long the map may take to start before it is declared failed; slow connections need several seconds. */
 const LOAD_TIMEOUT_MS = 30_000;
 const AUTO_OPEN_GUIDE = false;
+
+/** "5 temples · 3 caves · 2 inscriptions" for the sites inside a cluster seal. */
+function clusterTypeSummary(
+  groups: readonly SiteGroup[],
+  sitesById: ReadonlyMap<string, CatalogueEntry>,
+): string {
+  const counts: Partial<Record<MotifFamily, number>> = {};
+  for (const group of groups) {
+    for (const id of group.entryIds) {
+      const entry = sitesById.get(id);
+      if (!entry) continue;
+      const family = familyForEntry(entry);
+      counts[family] = (counts[family] ?? 0) + 1;
+    }
+  }
+  return MOTIF_FAMILIES.filter((family) => counts[family.id])
+    .map((family) => {
+      const count = counts[family.id] ?? 0;
+      const word = count === 1 ? family.singularLabel : family.label;
+      return `${count} ${word.toLowerCase()}`;
+    })
+    .join(" · ");
+}
 /** The reign shown by "India in the age of the Guptas": the empire at its widest. */
 const PEAK_REIGN_ID: ReignId = "chandragupta-ii";
 const REIGN_PLAY_ORDER: readonly ReignId[] = REIGNS.map((reign) => reign.id).filter((id) => id !== "all");
@@ -706,6 +730,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   // Map layers. Territory outlines stay off until the reader asks for them.
   const [layers, setLayers] = useState<LayerState>(ALL_SITES_LAYERS);
   const layersRef = useRef<LayerState>(ALL_SITES_LAYERS);
+  const [cityCard, setCityCard] = useState<City | null>(null);
   const [timelinePlaying, setTimelinePlaying] = useState(false);
   const [timelineExpandSignal, setTimelineExpandSignal] = useState(0);
   const timelinePlayingRef = useRef(false);
@@ -1719,6 +1744,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         pitch: 38,
         ...cameraMotionOptions(900),
       });
+      setCityCard(city);
       setLiveStatus(`Centered map on ${city.name}`);
     },
     [select],
@@ -3361,6 +3387,16 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
                       className={styles.cityLabel}
                       data-tier={city.tier}
                       style={{ left: label.dx, top: label.dy }}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`${city.name}: why the city mattered`}
+                      onClick={() => setCityCard(city)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          setCityCard(city);
+                        }
+                      }}
                     >
                       {city.name}
                       {label.text !== city.name && <small> ({city.modern})</small>}
@@ -3370,6 +3406,40 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
               </Marker>
             );
           })}
+          {cityCard && layers.cities ? (
+            <Marker
+              longitude={cityCard.coordinates[0]}
+              latitude={cityCard.coordinates[1]}
+              anchor="bottom"
+              offset={[0, -16]}
+              style={{ zIndex: 5 }}
+            >
+              <div className={styles.cityCard} role="dialog" aria-label={`${cityCard.name}, ancient city`}>
+                <button
+                  type="button"
+                  className={styles.cityCardClose}
+                  aria-label="Close"
+                  onClick={() => setCityCard(null)}
+                >
+                  ×
+                </button>
+                <p className={styles.cityCardName}>{cityCard.name}</p>
+                <p className={styles.cityCardModern}>
+                  {cityCard.modern ? `Ancient city · today ${cityCard.modern}` : "Ancient city · the name is still in use"}
+                </p>
+                {cityCard.significance ? (
+                  <p className={styles.cityCardText}>{cityCard.significance}</p>
+                ) : null}
+                <button
+                  type="button"
+                  className={styles.cityCardZoom}
+                  onClick={() => handleSearchSelectCity(cityCard)}
+                >
+                  Zoom to the city
+                </button>
+              </div>
+            </Marker>
+          ) : null}
           {visibleSiteLabels.map((item) => {
             const isGreat = greatSiteGroupIds.has(item.id) || filteredGroupById.get(item.id)?.isUnesco;
             const exactBadge =
@@ -3781,7 +3851,10 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           >
             <div className={styles.hoverCardBody}>
               <p className={styles.hoverCardClusterKicker}>
-                {hoverPreview.groups.length} grouped locations
+                {hoverPreview.groups.length} places in this group
+              </p>
+              <p className={styles.hoverCardClusterCounts}>
+                {clusterTypeSummary(hoverPreview.groups, sitesById)}
               </p>
               <ul className={styles.hoverCardClusterList}>
                 {hoverPreview.groups.slice(0, 4).map((group) => (

@@ -1821,3 +1821,92 @@
 }
 
 /* The compass moves below the title bar on the right; the side controls take the left. */
+
+/* City names can be opened: a small card says why the city mattered. */
+.root .cityLabel {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.root .cityLabel:hover,
+.root .cityLabel:focus-visible {
+  color: #953824;
+  outline: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cityCard {
+  position: relative;
+  width: min(300px, calc(100vw - 32px));
+  padding: 12px 14px 12px;
+  border: 1px solid var(--brass);
+  border-radius: 3px;
+  background: var(--paper);
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
+  text-align: left;
+  cursor: default;
+}
+
+.cityCardClose {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cityCardName {
+  margin: 0;
+  padding-right: 28px;
+  font-family: var(--font-display);
+  font-size: 1.22rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.cityCardModern {
+  margin: 2px 0 0;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--teal, #214948);
+}
+
+.cityCardText {
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+
+.cityCardZoom {
+  margin-top: 10px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--teal, #214948);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--teal, #214948);
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hoverCardClusterCounts {
+  margin: 2px 0 6px;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--geru);
+}
