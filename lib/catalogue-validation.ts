@@ -362,6 +362,15 @@ export function validateSiteEntry(
   if (site.detailImage !== undefined) {
     validateSiteImage(site.detailImage, `${base}.detailImage`, issues);
   }
+  if (site.extraImages !== undefined) {
+    if (!Array.isArray(site.extraImages) || site.extraImages.length > 6) {
+      issues.push({ path: `${base}.extraImages`, message: "Extra photographs must be a list of at most six." });
+    } else {
+      site.extraImages.forEach((image, index) =>
+        validateSiteImage(image, `${base}.extraImages[${index}]`, issues),
+      );
+    }
+  }
 
   if (site.inscription !== undefined) {
     const insc = site.inscription;
@@ -551,6 +560,9 @@ export function normalizeCatalogueDocument(doc: CatalogueDocument): CatalogueDoc
 
     const normalizedImage = normalizeImage(site.image);
     const normalizedDetailImage = normalizeImage(site.detailImage);
+    const normalizedExtraImages = (Array.isArray(site.extraImages) ? site.extraImages : [])
+      .map((image) => normalizeImage(image))
+      .filter((image): image is NonNullable<typeof image> => Boolean(image));
 
     const normalizedInscription =
       site.inscription &&
@@ -605,6 +617,7 @@ export function normalizeCatalogueDocument(doc: CatalogueDocument): CatalogueDoc
       ...(normalizedDoc ? { illustrationDoc: normalizedDoc } : {}),
       ...(normalizedImage ? { image: normalizedImage } : {}),
       ...(normalizedDetailImage ? { detailImage: normalizedDetailImage } : {}),
+      ...(normalizedExtraImages.length > 0 ? { extraImages: normalizedExtraImages } : {}),
       ...(normalizedInscription ? { inscription: normalizedInscription } : {}),
       ...(cleanOpt(site.excludedImageNotice) ? { excludedImageNotice: cleanOpt(site.excludedImageNotice) } : {}),
       ...(cleanOpt(site.tabLabel) ? { tabLabel: cleanOpt(site.tabLabel) } : {}),

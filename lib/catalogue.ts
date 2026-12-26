@@ -64,6 +64,9 @@ export type SiteImage = {
   height: number;
 };
 
+/** Names a photograph of an entry: the main one, the second one, or a further one by position. */
+export type SitePhotoId = "main" | "detail" | `extra${number}`;
+
 export type SiteInscription = {
   /** Script and/or language label (e.g. "Gupta Brahmi · Sanskrit"). */
   script?: string;
@@ -111,6 +114,8 @@ export type CatalogueEntry = {
   image?: SiteImage;
   /** Optional zoomable close-up photograph of sculpture, relief, or inscription. */
   detailImage?: SiteImage;
+  /** Further photographs, shown after the first two in the same viewer. */
+  extraImages?: SiteImage[];
   /** Optional paired inscription text and English translation. */
   inscription?: SiteInscription;
   excludedImageNotice?: string;
