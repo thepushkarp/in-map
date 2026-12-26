@@ -25,6 +25,7 @@ import { resolveMotif } from "@/lib/motifs";
 import { parseSiteDate, reignAttributionLabel } from "@/lib/site-dates";
 import PhotoLightbox, { type LightboxPhoto } from "./PhotoLightbox";
 import SiteCategoryIcon from "./SiteCategoryIcon";
+import { isSiteSaved, toggleSavedSite } from "@/lib/reader-lists";
 import styles from "./PlacePanel.module.css";
 
 export type SheetMetrics = {
@@ -170,6 +171,32 @@ function summarizePrimarySource(
   const lead = citation.split(/\.\s+/)[0] ?? citation;
   const trimmed = lead.length > 34 ? `${lead.slice(0, 33).trimEnd()}…` : lead;
   return entry.sources.length > 1 ? `${trimmed} +${entry.sources.length - 1}` : trimmed;
+}
+
+/** Keeps a monument in the reader's saved list (this browser only). */
+function SaveSiteButton({ id, name }: { id: string; name: string }) {
+  const [saved, setSaved] = useState(() => isSiteSaved(id));
+  return (
+    <button
+      type="button"
+      className={styles.saveBtn}
+      aria-pressed={saved}
+      aria-label={saved ? `Remove ${name} from saved` : `Save ${name}`}
+      data-tooltip={saved ? "Saved. Press to remove" : "Save this monument"}
+      onClick={() => setSaved(toggleSavedSite(id))}
+    >
+      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+        <path
+          d="M5.5 3.5h9v13l-4.5-3-4.5 3v-13Z"
+          fill={saved ? "currentColor" : "none"}
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+      </svg>
+      <span>{saved ? "Saved" : "Save"}</span>
+    </button>
+  );
 }
 
 const LABELLED_PARAGRAPHS = [
@@ -631,6 +658,8 @@ export default function PlacePanel({
                   <span className={styles.guptaPill}>Gupta era</span>
                 )}
               </div>
+
+              <SaveSiteButton key={shown.id} id={shown.id} name={shown.name} />
 
               <button
                 type="button"

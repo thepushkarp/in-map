@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import type { ReignStop } from "@/data/reigns";
 import { COIN_COLLECTION_NOTE, COIN_LEGEND_NOTE, type RulerProfile } from "@/data/rulers";
 import styles from "./RulerPanel.module.css";
@@ -39,7 +40,8 @@ export default function RulerPanel({
 
   const coin = profile.coin;
 
-  return (
+  // Rendered on the page itself, not inside the reigns panel, so it can cover the whole screen.
+  return createPortal(
     <div
       className={styles.backdrop}
       onClick={(event) => {
@@ -155,6 +157,7 @@ export default function RulerPanel({
           )}
         </div>
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }
