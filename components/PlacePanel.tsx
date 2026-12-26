@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type MutableRefObject,
+  type RefObject,
 } from "react";
 import { MotifCanvas } from "@/components/MotifCanvas";
 import {
@@ -18,8 +19,10 @@ import {
   type SourceReference,
 } from "@/lib/catalogue";
 import { isDesktopWidth } from "@/lib/camera";
-import { familyForEntry, type MotifFamily } from "@/lib/motif-families";
+import { REIGNS } from "@/data/reigns";
+import { familyForEntry, periodBucketForEntry, type MotifFamily } from "@/lib/motif-families";
 import { resolveMotif } from "@/lib/motifs";
+import { parseSiteDate, reignAttributionLabel } from "@/lib/site-dates";
 import PhotoLightbox, { type LightboxPhoto } from "./PhotoLightbox";
 import SiteCategoryIcon from "./SiteCategoryIcon";
 import styles from "./PlacePanel.module.css";
@@ -45,6 +48,7 @@ type Props = {
   sourcesByCode: ReadonlyMap<string, SourceReference>;
   groupTabLabels: Readonly<Record<string, string>>;
   preserveFocusRef?: MutableRefObject<boolean>;
+  returnFocusToRef?: RefObject<HTMLElement | null>;
   onSelectEntry: (id: string) => void;
   onPrevEntry: () => void;
   onNextEntry: () => void;
@@ -54,6 +58,16 @@ type Props = {
 
 const ELLIPSIS_END_RE = /(?:\u2026|\.{3})$/;
 const AWKWARD_REMAINDER_START_RE = /^(?:and|or|near|at|in|of|&)\b/i;
+
+const DATE_BAR_START = 319;
+const DATE_BAR_END = 675;
+const DATE_BAR_SPAN = DATE_BAR_END - DATE_BAR_START;
+const DATE_BAR_TICKS = [400, 500, 600] as const;
+
+function dateBarPercent(year: number): number {
+  const clamped = Math.min(DATE_BAR_END, Math.max(DATE_BAR_START, year));
+  return ((clamped - DATE_BAR_START) / DATE_BAR_SPAN) * 100;
+}
 
 const FAMILY_ACCENT: Record<MotifFamily, string> = {
   temples: "#B44225",
@@ -135,12 +149,36 @@ function disclaimerTitle(entry: CatalogueEntry, tone: DisclaimerTone): string {
   return "Catalogue caveat";
 }
 
+function formatSectionBadge(section: SectionInfo): { label: string; tooltip?: string } {
+  if (section.id === 1) {
+    return {
+      label: "Gupta heritage canon",
+      tooltip: "Part of India’s 20-monument UNESCO Gupta temples heritage & tentative list",
+    };
+  }
+  return { label: section.shortLabel };
+}
+
+function summarizePrimarySource(
+  entry: CatalogueEntry,
+  sourcesByCode: ReadonlyMap<string, SourceReference>,
+): string {
+  const first = entry.sources[0];
+  if (!first) return "";
+  const citation = sourcesByCode.get(first.code)?.citation?.trim();
+  if (!citation) return entry.sources.map((s) => s.code).join(" · ");
+  const lead = citation.split(/\.\s+/)[0] ?? citation;
+  const trimmed = lead.length > 34 ? `${lead.slice(0, 33).trimEnd()}…` : lead;
+  return entry.sources.length > 1 ? `${trimmed} +${entry.sources.length - 1}` : trimmed;
+}
+
 function GalleryPlate({
   photo,
   id,
   siteName,
   roleLabel,
   sizes,
+  indexLabel,
   onInspect,
 }: {
   photo: SiteImage;
@@ -148,6 +186,7 @@ function GalleryPlate({
   siteName: string;
   roleLabel: string;
   sizes: string;
+  indexLabel?: string;
   onInspect: (id: "main" | "detail", trigger: HTMLButtonElement | null) => void;
 }) {
   const isPortrait = photo.height > photo.width;
@@ -161,15 +200,6 @@ function GalleryPlate({
         data-tooltip="Click to zoom full-resolution photograph"
         onClick={(e) => onInspect(id, e.currentTarget)}
       >
-        {isPortrait ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={photo.src}
-            alt=""
-            aria-hidden="true"
-            className={styles.plateAmbientBg}
-          />
-        ) : null}
         <Image
           src={photo.src}
           alt={photo.caption || `${siteName} — ${roleLabel}`}
@@ -180,13 +210,17 @@ function GalleryPlate({
           unoptimized
           className={isPortrait ? styles.plateImagePortrait : styles.plateImage}
         />
-        <span className={styles.plateScrim} aria-hidden="true" />
+        {indexLabel ? (
+          <span className={styles.plateIndexBadge} aria-hidden="true">
+            {indexLabel}
+          </span>
+        ) : null}
         <span className={styles.plateInspectBadge} aria-hidden="true">
           <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
             <circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" strokeWidth="1.5" />
             <path d="M10.6 10.6 14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
-          Zoom
+          Inspect
         </span>
       </button>
       <figcaption className={styles.plateCaptionBar}>
@@ -234,6 +268,7 @@ export default function PlacePanel({
   sourcesByCode,
   groupTabLabels,
   preserveFocusRef,
+  returnFocusToRef,
   onSelectEntry,
   onPrevEntry,
   onNextEntry,
@@ -243,6 +278,8 @@ export default function PlacePanel({
   const modalRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const activeComplexPillRef = useRef<HTMLButtonElement | null>(null);
+  const inscriptionCardRef = useRef<HTMLElement | null>(null);
   const previousId = useRef(entry?.id ?? null);
   const pointerDownOnBackdropRef = useRef(false);
   const lightboxTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -299,15 +336,25 @@ export default function PlacePanel({
         preserveFocusRef.current = false;
       }
       headingRef.current?.focus({ preventScroll: true });
+      activeComplexPillRef.current?.scrollIntoView({
+        behavior: "smooth",
+        inline: "center",
+        block: "nearest",
+      });
       return;
     }
 
     const active = document.activeElement;
     const focusIsLost = !active || active === document.body || modalRef.current?.contains(active);
     if (focusIsLost) {
-      document.querySelector<HTMLElement>(".maplibregl-canvas")?.focus();
+      const opener = returnFocusToRef?.current;
+      if (opener && opener.isConnected && opener !== document.body && !modalRef.current?.contains(opener)) {
+        opener.focus({ preventScroll: true });
+      } else {
+        document.querySelector<HTMLElement>(".maplibregl-canvas")?.focus();
+      }
     }
-  }, [entry, preserveFocusRef]);
+  }, [entry, preserveFocusRef, returnFocusToRef]);
 
   // Modal keyboard focus trap (Tab) and monument stepping (← / → without modifier keys).
   useEffect(() => {
@@ -370,7 +417,7 @@ export default function PlacePanel({
     ? `https://www.google.com/maps/search/?api=1&query=${shown.coordinates[1]},${shown.coordinates[0]}`
     : null;
   const entryFamily = shown ? familyForEntry(shown) : null;
-  const entryVariant = shown?.factCheck.commissionLabel ? "regional" : "gupta";
+  const entryPeriod = shown ? periodBucketForEntry(shown) : "gupta";
   const accentColor = entryFamily ? FAMILY_ACCENT[entryFamily] : "#B44225";
   const displayOrdinal = shownIndex >= 0 ? shownIndex + 1 : 1;
 
@@ -401,6 +448,13 @@ export default function PlacePanel({
   }, []);
 
   const isOpen = entry !== null;
+  const trimmedPatron = shown?.patron.trim() ?? "";
+  const isUnknownPatron = /^unknown\b/i.test(trimmedPatron);
+  const isPlainUnknownPatron = /^unknown\.?$/i.test(trimmedPatron);
+  const unknownPatronSnippet = isUnknownPatron && !isPlainUnknownPatron
+    ? trimmedPatron.replace(/^unknown[\s.:;\-\u2013\u2014,]*/i, "").trim()
+    : "";
+
   const descriptionText = shown?.description ?? "";
   const paragraphs = useMemo(
     () =>
@@ -412,6 +466,7 @@ export default function PlacePanel({
         : [],
     [descriptionText],
   );
+  const siteDateInfo = useMemo(() => (shown ? parseSiteDate(shown) : null), [shown]);
 
   return (
     <div
@@ -460,6 +515,7 @@ export default function PlacePanel({
                   </svg>
                 </button>
                 <span className={styles.ordinal}>
+                  <span className={styles.ordinalPrefix}>Catalogue </span>
                   {String(displayOrdinal).padStart(3, "0")} / {totalSites}
                 </span>
                 <button
@@ -483,9 +539,18 @@ export default function PlacePanel({
               </nav>
 
               <div className={styles.topBadges}>
-                {section ? <span className={styles.sectionPill}>{section.shortLabel}</span> : null}
+                {section ? (() => {
+                  const badge = formatSectionBadge(section);
+                  return (
+                    <span className={styles.sectionPill} data-tooltip={badge.tooltip}>
+                      {badge.label}
+                    </span>
+                  );
+                })() : null}
                 {shown.factCheck.commissionLabel ? (
-                  <span className={styles.regionalPill}>{shown.factCheck.commissionLabel}</span>
+                  <span className={entryPeriod === "later" ? styles.laterPill : styles.regionalPill}>
+                    {shown.factCheck.commissionLabel}
+                  </span>
                 ) : (
                   <span className={styles.guptaPill}>Gupta era</span>
                 )}
@@ -526,6 +591,7 @@ export default function PlacePanel({
                     return (
                       <button
                         key={sib.id}
+                        ref={isCurrent ? activeComplexPillRef : undefined}
                         type="button"
                         className={styles.complexPill}
                         aria-current={isCurrent ? "true" : undefined}
@@ -553,6 +619,7 @@ export default function PlacePanel({
                     siteName={shown.name}
                     roleLabel="Monument view"
                     sizes="(max-width: 859px) 88vw, 540px"
+                    indexLabel="1 / 2"
                     onInspect={openLightbox}
                   />
                   <GalleryPlate
@@ -561,6 +628,7 @@ export default function PlacePanel({
                     siteName={shown.name}
                     roleLabel="Second view"
                     sizes="(max-width: 859px) 88vw, 460px"
+                    indexLabel="2 / 2"
                     onInspect={openLightbox}
                   />
                 </div>
@@ -580,29 +648,29 @@ export default function PlacePanel({
                   <div className={styles.fallbackMotif}>
                     <MotifCanvas motif={resolveMotif(shown)} size={96} />
                   </div>
-                  <div className={styles.fallbackCopy}>
-                    <p className={styles.fallbackLead}>
-                      {shown.excludedImageNotice
-                        ? shown.excludedImageNotice
-                        : "Archival 3D architectural representation — no freely-licensed site photograph available yet."}
-                    </p>
-                    {shown.illustrationDoc ? (
-                      <p className={styles.fallbackDoc}>
-                        Documentation:{" "}
-                        {shown.illustrationDoc.url ? (
-                          <a
-                            href={shown.illustrationDoc.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {shown.illustrationDoc.label} ↗
-                          </a>
-                        ) : (
-                          shown.illustrationDoc.label
-                        )}
-                      </p>
-                    ) : null}
-                  </div>
+                  {shown.excludedImageNotice || shown.illustrationDoc ? (
+                    <div className={styles.fallbackCopy}>
+                      {shown.excludedImageNotice ? (
+                        <p className={styles.fallbackLead}>{shown.excludedImageNotice}</p>
+                      ) : null}
+                      {shown.illustrationDoc ? (
+                        <p className={styles.fallbackDoc}>
+                          Documentation:{" "}
+                          {shown.illustrationDoc.url ? (
+                            <a
+                              href={shown.illustrationDoc.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {shown.illustrationDoc.label} ↗
+                            </a>
+                          ) : (
+                            shown.illustrationDoc.label
+                          )}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
                 </div>
               )}
 
@@ -613,7 +681,7 @@ export default function PlacePanel({
                     {entryFamily ? (
                       <SiteCategoryIcon
                         family={entryFamily}
-                        variant={entryVariant}
+                        variant={entryPeriod}
                         size={34}
                         className={styles.titleIcon}
                         decorative={false}
@@ -635,32 +703,20 @@ export default function PlacePanel({
                             data-tooltip="Open in Google Maps"
                           >
                             <svg
-                              viewBox="0 0 92.3 132.3"
-                              width="14"
-                              height="18"
+                              viewBox="0 0 20 20"
+                              width="15"
+                              height="15"
                               aria-hidden="true"
                               className={styles.mapsLogo}
                             >
                               <path
-                                fill="#1a73e8"
-                                d="M60.2 2.2C55.8.8 51 0 46.1 0 32 0 19.3 6.4 10.8 16.5l21.8 18.3L60.2 2.2z"
+                                d="M10 2.2c-3.1 0-5.6 2.5-5.6 5.6 0 4.2 5.6 10 5.6 10s5.6-5.8 5.6-10c0-3.1-2.5-5.6-5.6-5.6Z"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.6"
+                                strokeLinejoin="round"
                               />
-                              <path
-                                fill="#ea4335"
-                                d="M10.8 16.5C4.1 24.5 0 34.9 0 46.1c0 8.7 1.7 15.7 4.6 22l28-33.3-21.8-18.3z"
-                              />
-                              <path
-                                fill="#4285f4"
-                                d="M46.2 28.5c9.8 0 17.7 7.9 17.7 17.7 0 4.3-1.6 8.3-4.2 11.4 0 0 13.9-16.6 27.5-32.7-5.6-10.8-15.3-19-27-22.7L32.6 34.8c3.3-3.8 8.1-6.3 13.6-6.3"
-                              />
-                              <path
-                                fill="#fbbc04"
-                                d="M46.2 63.8c-9.8 0-17.7-7.9-17.7-17.7 0-4.3 1.5-8.3 4.1-11.3l-28 33.3c4.8 10.6 12.8 19.2 21 29.9l34.1-40.5c-3.3 3.9-8.1 6.3-13.5 6.3"
-                              />
-                              <path
-                                fill="#34a853"
-                                d="M59.1 109.2c15.4-24.1 33.3-35 33.3-63 0-7.7-1.9-14.9-5.2-21.3L25.6 98c2.6 3.4 5.3 7.3 7.9 11.3 9.4 14.5 6.8 23.1 12.8 23.1s3.4-8.7 12.8-23.2"
-                              />
+                              <circle cx="10" cy="7.8" r="2" fill="currentColor" />
                             </svg>
                             <span className={styles.locationText}>{shown.location}</span>
                           </a>
@@ -671,8 +727,93 @@ export default function PlacePanel({
                           <span className={styles.approxTag}>Approximate locality</span>
                         ) : null}
                       </p>
+                      {shown.inscription ? (
+                        <button
+                          type="button"
+                          className={styles.inscriptionJump}
+                          onClick={() => {
+                            inscriptionCardRef.current?.scrollIntoView({
+                              behavior: "smooth",
+                              block: "start",
+                            });
+                          }}
+                        >
+                          Read inscription &amp; translation
+                        </button>
+                      ) : null}
                     </div>
                   </div>
+                  {siteDateInfo ? (() => {
+                    const rangeLeft = dateBarPercent(siteDateInfo.rangeStart);
+                    const rangeRight = dateBarPercent(siteDateInfo.rangeEnd);
+                    const rangeWidth = Math.max(2.4, rangeRight - rangeLeft);
+                    const attribution = reignAttributionLabel(shown, siteDateInfo, REIGNS);
+                    const summaryLabel = siteDateInfo.isExact
+                      ? [
+                          siteDateInfo.eraIntervalLabel ?? siteDateInfo.shortLabel,
+                          attribution,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")
+                      : `${siteDateInfo.shortLabel} (estimated range)`;
+
+                    return (
+                      <div
+                        className={styles.miniDateBar}
+                        role="group"
+                        aria-label={`Timeline position across 319 to 675 CE: ${summaryLabel}`}
+                      >
+                        <div className={styles.miniDateHeader}>
+                          <span
+                            className={
+                              siteDateInfo.isExact
+                                ? styles.miniDateChipExact
+                                : styles.miniDateChipRange
+                            }
+                          >
+                            {summaryLabel}
+                          </span>
+                          <span className={styles.miniDateSpanLabel}>Gupta India · 319–675 CE</span>
+                        </div>
+                        <div className={styles.miniDateTrack} aria-hidden="true">
+                          {DATE_BAR_TICKS.map((tick) => (
+                            <span
+                              key={tick}
+                              className={styles.miniDateTick}
+                              style={{ left: `${dateBarPercent(tick)}%` }}
+                            />
+                          ))}
+                          {siteDateInfo.isExact ? (
+                            siteDateInfo.exactYears.map((yr) => (
+                              <span
+                                key={yr}
+                                className={styles.miniDatePin}
+                                style={{ left: `${dateBarPercent(yr)}%` }}
+                              />
+                            ))
+                          ) : (
+                            <span
+                              className={styles.miniDateRangeFill}
+                              style={{ left: `${rangeLeft}%`, width: `${rangeWidth}%` }}
+                            />
+                          )}
+                        </div>
+                        <div className={styles.miniDateAxis} aria-hidden="true">
+                          <span className={styles.miniDateAxisStart}>319</span>
+                          {DATE_BAR_TICKS.map((tick) => (
+                            <span
+                              key={tick}
+                              className={styles.miniDateAxisMid}
+                              style={{ left: `${dateBarPercent(tick)}%` }}
+                            >
+                              {tick}
+                            </span>
+                          ))}
+                          <span className={styles.miniDateAxisEnd}>675 CE</span>
+                        </div>
+                      </div>
+                    );
+                  })() : null}
                 </div>
 
                 {/* 3. Two-Column Editorial Narrative & Curatorial Metadata */}
@@ -686,6 +827,8 @@ export default function PlacePanel({
 
                     {shown.inscription ? (
                       <section
+                        ref={inscriptionCardRef}
+                        id="monument-inscription"
                         className={styles.inscriptionCard}
                         aria-label="Inscription text and translation"
                       >
@@ -699,6 +842,16 @@ export default function PlacePanel({
                             </span>
                           ) : null}
                         </div>
+                        {shown.inscription.brahmiText ? (
+                          <div className={styles.inscriptionBrahmiBox}>
+                            <span className={styles.inscriptionBrahmiLabel}>
+                              Brahmi script (Unicode)
+                            </span>
+                            <p className={styles.inscriptionBrahmi} lang="sa-Brah">
+                              {shown.inscription.brahmiText}
+                            </p>
+                          </div>
+                        ) : null}
                         <div className={styles.inscriptionColumns}>
                           <div>
                             <h4 className={styles.inscriptionColTitle}>Original text</h4>
@@ -724,10 +877,43 @@ export default function PlacePanel({
 
                   <aside className={styles.factsCol} aria-label="Historical facts and sources">
                     <dl className={styles.factsList}>
-                      <div className={styles.factItem}>
-                        <dt>Patron or builder</dt>
-                        <dd>{shown.patron}</dd>
-                      </div>
+                      {isUnknownPatron ? (
+                        isPlainUnknownPatron ? (
+                          <div className={styles.factItemCompact}>
+                            <dt>Patron</dt>
+                            <dd>Unknown</dd>
+                          </div>
+                        ) : (
+                          <div className={styles.factItemCompactDetailsRow}>
+                            <dt className={styles.srOnly}>Patron or builder</dt>
+                            <dd className={styles.factItemCompactDetailsDd}>
+                              <details className={styles.factItemCompactDetails}>
+                                <summary>
+                                  <span className={styles.factCompactLabel}>Patron</span>
+                                  <span className={styles.factCompactValueGroup}>
+                                    <span className={styles.factCompactUnknown}>Unknown</span>
+                                    {unknownPatronSnippet ? (
+                                      <span className={styles.factCompactSnippet}>
+                                        · {unknownPatronSnippet}
+                                      </span>
+                                    ) : null}
+                                    <span className={styles.factCompactCue} aria-hidden="true">
+                                      <span className={styles.factCompactCueOpen}>+ note</span>
+                                      <span className={styles.factCompactCueClose}>− note</span>
+                                    </span>
+                                  </span>
+                                </summary>
+                                <p className={styles.factCompactNote}>{trimmedPatron}</p>
+                              </details>
+                            </dd>
+                          </div>
+                        )
+                      ) : (
+                        <div className={styles.factItem}>
+                          <dt>Patron or builder</dt>
+                          <dd>{shown.patron}</dd>
+                        </div>
+                      )}
                       {shown.motive?.trim() ? (
                         <div className={styles.factItem}>
                           <dt>Historical motive</dt>
@@ -792,7 +978,7 @@ export default function PlacePanel({
                       <summary>
                         <span>Sources ({shown.sources.length})</span>
                         <span className={styles.sourceCodes}>
-                          {shown.sources.map((s) => s.code).join(" · ")}
+                          {summarizePrimarySource(shown, sourcesByCode)}
                         </span>
                       </summary>
                       <div className={styles.coordsBlock}>

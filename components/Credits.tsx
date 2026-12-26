@@ -67,8 +67,10 @@ export default function Credits({ open: controlledOpen, onOpenChange }: Props = 
 
           <div className={styles.creditsBody}>
             <p className={styles.creditsGuide}>
-              Click a site to zoom in to its 3D monument miniature, then click again to open its
-              photos and history. Drag to pan; right-drag or two-finger drag to tilt and rotate.
+              Click a site to zoom in to its 3D monument miniature, then click again (or use the
+              bottom card) to open its photos and history. Drag to pan; right-drag or two-finger
+              drag to tilt and rotate. 3D miniatures are symbolic architectural illustrations, not
+              to geographic scale.
             </p>
 
             <h3 className={styles.creditsSectionTitle}>Sources &amp; attribution</h3>

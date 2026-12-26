@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import {
   GROUP_BY_ENTRY_ID,
@@ -28,9 +28,9 @@ const ROOT = join(import.meta.dir, "..");
 const PUBLIC_SITES_DIR = join(ROOT, "public/sites");
 
 describe("Gupta catalogue data", () => {
-  test("contains all 129 verbatim entries with unique sequential ids", () => {
-    expect(SITES).toHaveLength(129);
-    expect(SITES_BY_ID.size).toBe(129);
+  test("contains all 130 entries with unique sequential ids including Allahabad pillar inscription (#130)", () => {
+    expect(SITES).toHaveLength(130);
+    expect(SITES_BY_ID.size).toBe(130);
     expect(SECTIONS).toHaveLength(7);
 
     SITES.forEach((entry, idx) => {
@@ -42,54 +42,64 @@ describe("Gupta catalogue data", () => {
       expect(entry.description.length).toBeGreaterThan(50);
       expect(entry.sources.length).toBeGreaterThan(0);
     });
+
+    const allahabad = SITES_BY_ID.get("130")!;
+    expect(allahabad.name).toContain("Allahabad pillar");
+    expect(allahabad.coordinates).toEqual([81.875, 25.43111]);
+    expect(allahabad.inscription?.brahmiText).toMatch(/[\u{11000}-\u{1107F}]/u);
+    expect(allahabad.inscription?.originalText.length).toBeGreaterThan(40);
+    expect(allahabad.inscription?.translation.length).toBeGreaterThan(40);
+    expect(allahabad.image?.src).toBe("/sites/130.jpg");
+    expect(allahabad.detailImage?.src).toBe("/sites/130-detail.jpg");
+
+    const brahmiSiteIds = ["020", "022", "023", "030", "050", "051", "120", "127", "130"];
+    for (const id of brahmiSiteIds) {
+      const site = SITES_BY_ID.get(id)!;
+      expect(site.inscription?.brahmiText, `#${id} missing Gupta Brahmi`).toMatch(
+        /[\u{11000}-\u{1107F}]/u,
+      );
+      expect(site.inscription?.originalText.length, `#${id} originalText`).toBeGreaterThan(20);
+      expect(site.inscription?.translation.length, `#${id} translation`).toBeGreaterThan(20);
+    }
   });
 
-  test("preserves verbatim catalogue coordinates and maps #113 and #116 as approximate localities", () => {
-    const html = readFileSync(join(ROOT, "docs/Gupta Sites Guide.html"), "utf8");
-    const pts = JSON.parse(html.match(/const PTS=(\[[\s\S]*?\]);/)![1]) as [
-      string,
-      string,
-      number | null,
-      number | null,
-      "O" | "M" | "Q" | "E",
-    ][];
-
-    expect(pts).toHaveLength(129);
+  test("maps all 130 entries to verified subcontinent coordinates with audit notes", () => {
     expect(UNLOCATED_SITES).toHaveLength(0);
 
     const approximateIds = SITES.filter((s) => s.approximateLocation).map((s) => s.id);
-    expect(approximateIds).toEqual(["113", "116"]);
+    expect(approximateIds).toEqual(["116"]);
 
     const [west, south, east, north] = REGION_BOUNDS;
-    for (const [id, name, lat, lng] of pts) {
-      const entry = SITES_BY_ID.get(id)!;
-      expect(entry.name).toBe(name);
-      expect(entry.coordinates).not.toBeNull();
+    for (const entry of SITES) {
+      expect(entry.coordinates, `#${entry.id} missing coordinates`).not.toBeNull();
       const [eLng, eLat] = entry.coordinates!;
       expect(eLng).toBeGreaterThanOrEqual(west);
       expect(eLng).toBeLessThanOrEqual(east);
       expect(eLat).toBeGreaterThanOrEqual(south);
       expect(eLat).toBeLessThanOrEqual(north);
-      if (lat === null || lng === null) {
-        expect(entry.approximateLocation).toBe(true);
-      } else {
-        expect(entry.coordinates).toEqual([lng, lat]);
-        expect(entry.approximateLocation).toBeUndefined();
-      }
+      expect(entry.coordinateDisplay).toBeTruthy();
     }
+
+    // Spot-check verified coordinate corrections applied during the audit
+    expect(SITES_BY_ID.get("062")!.coordinates).toEqual([81.784, 25.306]);
+    expect(SITES_BY_ID.get("109")!.coordinates).toEqual([78.20731, 23.95965]);
+    expect(SITES_BY_ID.get("075")!.coordinates).toEqual([89.02715, 25.29625]);
+    expect(SITES_BY_ID.get("036")!.coordinates).toEqual([74.80621, 22.32268]);
+    expect(SITES_BY_ID.get("091")!.coordinates).not.toEqual(SITES_BY_ID.get("092")!.coordinates);
+    expect(SITES_BY_ID.get("108")!.coordinates).not.toEqual(SITES_BY_ID.get("109")!.coordinates);
   });
 
-  test("groups all 129 entries cleanly into 112 unique map points", () => {
-    expect(SITE_GROUPS).toHaveLength(112);
-    expect(SITES_GEOJSON.features).toHaveLength(112);
+  test("groups all 130 entries cleanly into 115 unique map points", () => {
+    expect(SITE_GROUPS).toHaveLength(115);
+    expect(SITES_GEOJSON.features).toHaveLength(115);
 
     const groupedIds = SITE_GROUPS.flatMap((g) => g.entryIds);
-    expect(groupedIds).toHaveLength(129);
-    expect(new Set(groupedIds).size).toBe(129);
-    expect(GROUP_BY_ENTRY_ID.size).toBe(129);
+    expect(groupedIds).toHaveLength(130);
+    expect(new Set(groupedIds).size).toBe(130);
+    expect(GROUP_BY_ENTRY_ID.size).toBe(130);
 
     const approxGroups = SITE_GROUPS.filter((g) => g.isApproximate).map((g) => g.entryIds[0]);
-    expect(approxGroups).toEqual(["113", "116"]);
+    expect(approxGroups).toEqual(["116"]);
 
     const multiCounts = SITE_GROUPS.filter((g) => g.entryIds.length > 1)
       .map((g) => [g.label, g.entryIds.length] as const)
@@ -100,19 +110,17 @@ describe("Gupta catalogue data", () => {
       ["Ajanta", 3],
       ["Eran", 3],
       ["Ahichhatra", 2],
-      ["Badoh–Pathari & Chhapara", 2],
       ["Kolhua", 2],
-      ["Mansar", 2],
       ["Nachna", 2],
     ]);
   });
 
-  test("bundles verified freely-licensed primary and detail photos and excludes entry 101 (CC BY-NC-ND)", () => {
+  test("bundles verified freely-licensed or public-domain primary and detail photos (no NC/ND)", () => {
     const files = readdirSync(PUBLIC_SITES_DIR).filter((f) => f.endsWith(".jpg"));
     const withImages = SITES.filter((s) => Boolean(s.image));
     const withDetails = SITES.filter((s) => Boolean(s.detailImage));
-    expect(withImages.length).toBeGreaterThanOrEqual(112);
-    expect(withDetails.length).toBeGreaterThanOrEqual(80);
+    expect(withImages.length).toBeGreaterThanOrEqual(122);
+    expect(withDetails.length).toBeGreaterThanOrEqual(82);
     expect(files).toHaveLength(withImages.length + withDetails.length);
 
     for (const entry of SITES) {
@@ -130,14 +138,17 @@ describe("Gupta catalogue data", () => {
     }
 
     const paithan = SITES_BY_ID.get("101")!;
-    expect(paithan.image).toBeUndefined();
-    expect(existsSync(join(PUBLIC_SITES_DIR, "101.jpg"))).toBe(false);
-    expect(paithan.excludedImageNotice).toContain("CC BY-NC-ND");
+    expect(paithan.image?.src).toBe("/sites/101.jpg");
+    expect(paithan.image?.licence).toBe("Public domain");
+    expect(paithan.detailImage?.src).toBe("/sites/101-detail.jpg");
+    expect(paithan.excludedImageNotice).toBeUndefined();
+    expect(existsSync(join(PUBLIC_SITES_DIR, "101.jpg"))).toBe(true);
+    expect(existsSync(join(PUBLIC_SITES_DIR, "101-detail.jpg"))).toBe(true);
   });
 
-  test("resolves every catalogue source code against the 132 bibliography entries", () => {
-    expect(SOURCES).toHaveLength(132);
-    expect(SOURCES_BY_CODE.size).toBe(132);
+  test("resolves every catalogue source code against the 133 bibliography entries", () => {
+    expect(SOURCES).toHaveLength(133);
+    expect(SOURCES_BY_CODE.size).toBe(133);
 
     for (const entry of SITES) {
       for (const src of entry.sources) {
@@ -172,7 +183,7 @@ describe("Gupta catalogue data", () => {
   test("matches the HTML guide fact-check tallies and attaches all 14 error corrections", () => {
     const counts = { ok: 0, minor: 0, questionable: 0, error: 0 };
     for (const entry of SITES) counts[entry.factCheck.verdict]++;
-    expect(counts).toEqual({ ok: 63, minor: 35, questionable: 19, error: 12 });
+    expect(counts).toEqual({ ok: 64, minor: 35, questionable: 19, error: 12 });
 
     const errorTableIds = [
       "023", "032", "035", "039", "048", "061", "062",
@@ -193,7 +204,7 @@ describe("Gupta catalogue data", () => {
     expect(hasDisclaimer(SITES_BY_ID.get("001")!)).toBe(false);
   });
 
-  test("RandomSiteDeck visits all 112 located groups without immediate repeats", () => {
+  test("RandomSiteDeck visits all 115 located groups without immediate repeats", () => {
     let seed = 42;
     const seededRng = () => {
       seed = (seed * 1664525 + 1013904223) % 4294967296;
@@ -215,7 +226,7 @@ describe("Gupta catalogue data", () => {
       currentGroup = groupId;
     }
 
-    expect(seenGroups.size).toBe(112);
+    expect(seenGroups.size).toBe(115);
     // Next draw after a full cycle still avoids repeating the last location
     const afterCycle = deck.nextEntryId(currentGroup);
     expect(GROUP_BY_ENTRY_ID.get(afterCycle!)!.id).not.toBe(currentGroup);
@@ -239,9 +250,9 @@ describe("Gupta catalogue data", () => {
     }
 
     expect(counts).toEqual({
-      temple: 56,
+      temple: 58,
       cave: 12,
-      inscription: 11,
+      inscription: 12,
       archaeological_site: 33,
     });
 

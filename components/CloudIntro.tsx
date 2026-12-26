@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
-import { playCloudPartSfx } from "@/lib/intro-sfx";
+import { isAudioOptedIn, playCloudPartSfx } from "@/lib/intro-sfx";
 import styles from "./CloudIntro.module.css";
 
 export type CloudIntroProps = {
@@ -9,8 +9,14 @@ export type CloudIntroProps = {
   mapReady: boolean;
   /** Skip the intro entirely (e.g. when landing directly on `?site=001` or reduced motion). */
   skip?: boolean;
+  /** Loading progress percentage (0–100) displayed over the veiled clouds before parting. */
+  progress?: number;
+  /** Calm stage caption describing the current loading phase (e.g. "Charting the subcontinent…"). */
+  statusLabel?: string;
   /** Called at the exact moment the clouds begin parting so AtlasMap can launch the zoom-in camera glide. */
   onPartStart?: () => void;
+  /** Called when the user explicitly clicks Skip so AtlasMap can snap to the settled overview camera. */
+  onSkip?: () => void;
   /** Called once the intro has completely finished dissolving and can be unmounted. */
   onComplete?: () => void;
 };
@@ -466,6 +472,7 @@ function runClouds(host: HTMLElement, getProgress: () => number) {
 
   const paint = () => {
     if (!clouds || !width || !height) return;
+    if (document.visibilityState === "hidden") return;
     clouds.draw(getProgress(), (performance.now() - mountedAt) / 1000, width, height);
     // The CSS mist only covers the wait for the first frame; behind the clouds it would hide the map.
     host.dataset.painted = "true";
@@ -518,7 +525,10 @@ function runClouds(host: HTMLElement, getProgress: () => number) {
 export default function CloudIntro({
   mapReady,
   skip = false,
+  progress,
+  statusLabel,
   onPartStart,
+  onSkip,
   onComplete,
 }: CloudIntroProps) {
   const reduced = useSyncExternalStore(
@@ -528,6 +538,7 @@ export default function CloudIntro({
   );
   const bypass = skip || reduced;
   const [phase, setPhase] = useState<"veiled" | "parting" | "done">("veiled");
+  const [syntheticBoost, setSyntheticBoost] = useState(0);
   const hostRef = useRef<HTMLDivElement>(null);
   const partStartedAt = useRef<number | null>(null);
   const completed = useRef(false);
@@ -537,15 +548,36 @@ export default function CloudIntro({
     partStartedAt.current = performance.now();
     setPhase("parting");
     onPartStart?.();
-    void playCloudPartSfx();
+    if (isAudioOptedIn()) {
+      void playCloudPartSfx();
+    }
   });
 
-  const finish = useEffectEvent(() => {
+  const completeIntro = () => {
     if (completed.current) return;
     completed.current = true;
     setPhase("done");
     onComplete?.();
+  };
+
+  const handleSkip = () => {
+    if (completed.current) return;
+    onSkip?.();
+    completeIntro();
+  };
+
+  const finish = useEffectEvent(() => {
+    completeIntro();
   });
+
+  // Gentle synthetic progress ease while veiled on early milestones so the bar feels alive.
+  useEffect(() => {
+    if (bypass || phase !== "veiled") return;
+    const interval = window.setInterval(() => {
+      setSyntheticBoost((prev) => (prev >= 20 ? prev : prev + 2));
+    }, 140);
+    return () => window.clearInterval(interval);
+  }, [bypass, phase]);
 
   const readyToPart = phase === "veiled" && mapReady;
   useEffect(() => {
@@ -578,5 +610,53 @@ export default function CloudIntro({
 
   if (!visible) return null;
 
-  return <div ref={hostRef} className={styles.intro} data-phase={phase} aria-hidden="true" />;
+  const rawProgress =
+    typeof progress === "number" && Number.isFinite(progress) ? progress : mapReady ? 100 : 0;
+  const easedProgress =
+    rawProgress < 44 ? Math.min(38, rawProgress + syntheticBoost) : rawProgress;
+  const clampedProgress = Math.max(0, Math.min(100, easedProgress));
+  const roundedProgress = Math.round(clampedProgress);
+  const progressAriaLabel = statusLabel || "Loading Gupta India";
+  const captionText = statusLabel || "Charting the subcontinent…";
+
+  return (
+    <div className={styles.intro} data-phase={phase}>
+      <div ref={hostRef} className={styles.clouds} data-phase={phase} aria-hidden="true" />
+      <div className={styles.loaderWrap} aria-hidden={phase !== "veiled"}>
+        <div className={styles.loaderCard}>
+          <div className={styles.loaderInner}>
+            <div className={styles.loaderHeader}>
+              <p className={styles.loaderTitle}>Gupta India</p>
+              <span className={styles.loaderPercent}>{roundedProgress}%</span>
+            </div>
+            <div className={styles.railWrap}>
+              <div
+                className={styles.progressRail}
+                role="progressbar"
+                aria-valuenow={roundedProgress}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label={progressAriaLabel}
+              >
+                <div
+                  className={styles.progressFill}
+                  style={{ width: `${clampedProgress}%` }}
+                />
+              </div>
+            </div>
+            <div className={styles.loaderFooter}>
+              <p className={styles.loaderCaption}>{captionText}</p>
+              <button
+                type="button"
+                className={styles.skipButton}
+                onClick={handleSkip}
+              >
+                Skip
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }

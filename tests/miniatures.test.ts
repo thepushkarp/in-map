@@ -8,6 +8,7 @@ import {
   type HitCandidate,
 } from "../lib/atlas-scene-layout";
 import { createMiniature } from "../lib/miniatures";
+import { createSiteDioramaProps, type DioramaFootprint } from "../lib/miniatures/diorama";
 import { BESPOKE_MOTIF_IDS, REUSABLE_MOTIF_IDS, type MotifId } from "../lib/motifs";
 
 const ALL_MOTIF_IDS: readonly MotifId[] = [...REUSABLE_MOTIF_IDS, ...BESPOKE_MOTIF_IDS];
@@ -119,6 +120,12 @@ function disposeMiniature(group: THREE.Group): void {
 }
 
 describe("createMiniature (headless Three.js)", () => {
+  test("covers all 19 canonical motifs (7 reusable + 12 bespoke)", () => {
+    expect(REUSABLE_MOTIF_IDS).toHaveLength(7);
+    expect(BESPOKE_MOTIF_IDS).toHaveLength(12);
+    expect(ALL_MOTIF_IDS).toHaveLength(19);
+  });
+
   for (const id of ALL_MOTIF_IDS) {
     test(`builds grounded, normalized finite geometry for "${id}"`, () => {
       const group = createMiniature(id);
@@ -136,7 +143,10 @@ describe("createMiniature (headless Three.js)", () => {
         info.box.getSize(size);
         info.box.getCenter(center);
 
-        expect(Number.isFinite(size.x) && Number.isFinite(size.y) && Number.isFinite(size.z), `motif "${id}" bounding size should be finite`).toBe(true);
+        expect(
+          Number.isFinite(size.x) && Number.isFinite(size.y) && Number.isFinite(size.z),
+          `motif "${id}" bounding size should be finite`,
+        ).toBe(true);
         expect(info.box.min.y, `motif "${id}" should rest grounded at y = 0`).toBeCloseTo(0, 3);
         expect(size.x, `motif "${id}" should have positive X extent`).toBeGreaterThan(1e-3);
         expect(size.y, `motif "${id}" should have positive Y extent`).toBeGreaterThan(1e-3);
@@ -152,7 +162,7 @@ describe("createMiniature (headless Three.js)", () => {
     });
   }
 
-  test("produces distinct geometry for every MotifId", () => {
+  test("produces distinct geometry for all 19 MotifIds", () => {
     const byFingerprint = new Map<string, MotifId[]>();
 
     for (const id of ALL_MOTIF_IDS) {
@@ -175,6 +185,62 @@ describe("createMiniature (headless Three.js)", () => {
       duplicates,
       `distinct motifs share identical geometry: ${duplicates.map((ids) => `[${ids.join(", ")}]`).join("; ")}`,
     ).toEqual([]);
+  });
+});
+
+describe("createSiteDioramaProps (headless Three.js)", () => {
+  const sampleObbs: readonly DioramaFootprint[] = [
+    {
+      cornersXZ: [
+        [-0.36, -0.34],
+        [0.36, -0.34],
+        [0.36, 0.34],
+        [-0.36, 0.34],
+      ],
+    },
+  ];
+
+  test("generates deterministic, low-draw-call grounded diorama props", () => {
+    const a = createSiteDioramaProps("group-001", 0.65, 0.65, sampleObbs);
+    const b = createSiteDioramaProps("group-001", 0.65, 0.65, sampleObbs);
+    const c = createSiteDioramaProps("group-093", 0.65, 0.65, sampleObbs);
+
+    try {
+      const infoA = inspectMiniatureGeometry(a.propsGroup);
+      const infoB = inspectMiniatureGeometry(b.propsGroup);
+      const infoC = inspectMiniatureGeometry(c.propsGroup);
+
+      // Deterministic for the same seedKey, distinct across different sites
+      expect(infoA.fingerprint).toBe(infoB.fingerprint);
+      expect(infoA.fingerprint).not.toBe(infoC.fingerprint);
+
+      // Low draw calls (<= 2 merged meshes: ground/rocks/trunks/path + foliage)
+      expect(infoA.meshCount).toBeGreaterThanOrEqual(1);
+      expect(infoA.meshCount).toBeLessThanOrEqual(2);
+      expect(infoA.vertexCount).toBeGreaterThan(0);
+      expect(infoA.nonFiniteCount).toBe(0);
+
+      // Grounded on y >= 0 with miniature canopy height <= 0.32
+      expect(infoA.box.min.y).toBeGreaterThanOrEqual(-1e-4);
+      expect(infoA.box.max.y).toBeLessThanOrEqual(0.32);
+    } finally {
+      disposeMiniature(a.propsGroup);
+      disposeMiniature(b.propsGroup);
+      disposeMiniature(c.propsGroup);
+    }
+  });
+
+  test("handles empty footprint lists cleanly without non-finite geometry", () => {
+    const res = createSiteDioramaProps("group-130", 0.55, 0.55, []);
+    try {
+      const info = inspectMiniatureGeometry(res.propsGroup);
+      expect(info.meshCount).toBeGreaterThanOrEqual(1);
+      expect(info.meshCount).toBeLessThanOrEqual(2);
+      expect(info.nonFiniteCount).toBe(0);
+      expect(info.box.min.y).toBeGreaterThanOrEqual(-1e-4);
+    } finally {
+      disposeMiniature(res.propsGroup);
+    }
   });
 });
 

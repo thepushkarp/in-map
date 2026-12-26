@@ -5,13 +5,17 @@ import {
   COLOR_RELIEF_LAYER,
   HILLSHADE_DETAIL_LAYER,
   HILLSHADE_LAYER,
+  HILLSHADE_MID_LAYER,
   RELIEF_DEM_SOURCE,
   RELIEF_DETAIL_DEM_SOURCE,
+  RELIEF_MID_DEM_SOURCE,
   TERRAIN_SOURCE,
   buildColorReliefLayer,
   buildDetailHillshadeLayer,
   buildDetailTerrariumSource,
   buildHillshadeLayer,
+  buildMidHillshadeLayer,
+  buildMidTerrariumSource,
   buildSkySpec,
   buildTerrainSpec,
   buildTerrariumSource,
@@ -23,13 +27,20 @@ export const COASTLINE_SOURCE = "coastline";
 export const RIVERS_SOURCE = "rivers";
 export const SATELLITE_SOURCE = "satellite";
 export const SATELLITE_LAYER = "satellite-imagery";
+export const EMPIRES_SOURCE = "empires";
+export const EMPIRE_FILL_LAYER = "empire-fill";
+export const EMPIRE_EDGE_BLUR_LAYER = "empire-edge-blur";
+export const EMPIRE_EDGE_DASH_LAYER = "empire-edge-dash";
 export {
   COLOR_RELIEF_LAYER,
   HILLSHADE_DETAIL_LAYER,
   HILLSHADE_LAYER,
+  HILLSHADE_MID_LAYER,
   RELIEF_DEM_SOURCE,
   RELIEF_DETAIL_DEM_SOURCE,
+  RELIEF_MID_DEM_SOURCE,
   TERRAIN_SOURCE,
+  buildSkySpec,
 };
 
 /**
@@ -54,9 +65,9 @@ export function satelliteOpacityExpression(): ExpressionSpecification {
     "interpolate",
     ["linear"],
     ["zoom"],
-    3, 0.78,
-    7.5, 0.84,
-    10.5, 0.88,
+    3, 0.82,
+    6.5, 0.88,
+    9.5, 0.94,
   ];
 }
 
@@ -87,7 +98,7 @@ export function buildSatelliteLayer(): RasterLayerSpecification {
     },
     paint: {
       "raster-opacity": satelliteOpacityExpression(),
-      "raster-saturation": -0.08,
+      "raster-saturation": -0.12,
       "raster-contrast": 0.06,
       "raster-brightness-min": 0.06,
       "raster-brightness-max": 0.98,
@@ -98,16 +109,29 @@ export function buildSatelliteLayer(): RasterLayerSpecification {
   };
 }
 
+/** Softened mid-zoom z7–z8 hillshade over satellite imagery so DEM shadows complement photo texture. */
+export function midHillshadeExaggerationExpression(): ExpressionSpecification {
+  return [
+    "interpolate",
+    ["linear"],
+    ["zoom"],
+    6.2, 0,
+    7.2, 0.28,
+    8.8, 0.24,
+    10.0, 0.08,
+  ];
+}
+
 /** Softened local z10 hillshade over satellite imagery so DEM shadows don't fight photo lighting. */
 export function detailHillshadeExaggerationExpression(): ExpressionSpecification {
   return [
     "interpolate",
     ["linear"],
     ["zoom"],
-    9, 0,
-    9.8, 0.22,
-    11, 0.28,
-    12.5, 0.3,
+    8.5, 0,
+    9.4, 0.16,
+    11, 0.2,
+    12.5, 0.22,
   ];
 }
 
@@ -133,6 +157,15 @@ const PRINCIPAL_RIVER_NAMES = [
   "Mahäna Nadï",
 ];
 
+/** Tier 2b Gupta heartland tributaries (Betwa, Son, Ken, Chambal, Ghaghara). */
+const HEARTLAND_TRIBUTARY_NAMES = [
+  "Betwa",
+  "Son",
+  "Ken",
+  "Chambal",
+  "Ghäghara",
+];
+
 const IS_PRIMARY_RIVER: ExpressionSpecification = [
   "in",
   ["get", "name"],
@@ -145,11 +178,19 @@ const IS_PRINCIPAL_RIVER: ExpressionSpecification = [
   ["literal", PRINCIPAL_RIVER_NAMES],
 ];
 
+const IS_HEARTLAND_TRIBUTARY: ExpressionSpecification = [
+  "in",
+  ["get", "name"],
+  ["literal", HEARTLAND_TRIBUTARY_NAMES],
+];
+
 const IS_NAMED_MAJOR_RIVER: ExpressionSpecification = [
   "any",
   IS_PRIMARY_RIVER,
   IS_PRINCIPAL_RIVER,
 ];
+
+const RIVER_TAPER: ExpressionSpecification = ["coalesce", ["get", "taper"], 0.85];
 
 /** Fade simplified Natural Earth vector rivers when close-up satellite reveals real river channels. */
 export function riverOpacityExpression(): ExpressionSpecification {
@@ -171,10 +212,11 @@ export function riverCasingOpacityExpression(): ExpressionSpecification {
 }
 
 /**
- * Physical-only handcrafted historical satellite atlas basemap (no political boundaries or site layers):
- *   mineral teal sea -> continuous land -> hypsometric color-relief underlay ->
- *   base multidirectional hillshade -> warm historical-toned Sentinel-2 satellite ->
- *   supplemental local z10 hillshade (z9+) -> clean ocean mask ->
+ * Handcrafted historical satellite atlas basemap with toggleable historical empire colour washes:
+ *   mineral teal sea -> continuous land -> hypsometric color-relief underlay (fading at close zoom) ->
+ *   base z0–z6 multidirectional hillshade (fading above z6.2) -> warm historical-toned satellite ->
+ *   mid-zoom z7–z8 hillshade (z6.2+) -> supplemental local z10 hillshade (z8.5+) ->
+ *   historical empire & neighbour colour washes -> clean ocean mask ->
  *   coastal shelf wash & shoreline -> narrow 3-tier mineral blue hydrography.
  */
 export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification {
@@ -187,8 +229,10 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
       [OCEAN_SOURCE]: { type: "geojson", data: "/geo/ocean.geojson", tolerance: 0 },
       [COASTLINE_SOURCE]: { type: "geojson", data: "/geo/coastline.geojson" },
       [RIVERS_SOURCE]: { type: "geojson", data: "/geo/rivers.geojson" },
+      [EMPIRES_SOURCE]: { type: "geojson", data: "/geo/empires.geojson" },
       [TERRAIN_SOURCE]: buildTerrariumSource(),
       [RELIEF_DEM_SOURCE]: buildTerrariumSource(),
+      [RELIEF_MID_DEM_SOURCE]: buildMidTerrariumSource(),
       [RELIEF_DETAIL_DEM_SOURCE]: buildDetailTerrariumSource(),
       [SATELLITE_SOURCE]: buildSatelliteSource(),
     },
@@ -213,14 +257,52 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
       buildColorReliefLayer(),
       buildHillshadeLayer(),
       buildSatelliteLayer(),
+      buildMidHillshadeLayer(),
       buildDetailHillshadeLayer(),
+      // Historical empire & neighbour colour washes (hidden by default; clipped cleanly beneath ocean mask)
+      {
+        id: EMPIRE_FILL_LAYER,
+        type: "fill",
+        source: EMPIRES_SOURCE,
+        filter: ["==", ["get", "id"], "__none__"],
+        paint: {
+          "fill-color": ["get", "fillColor"],
+          "fill-opacity": ["case", ["==", ["get", "kind"], "empire"], 0.4, 0.3],
+        },
+      },
+      {
+        id: EMPIRE_EDGE_BLUR_LAYER,
+        type: "line",
+        source: EMPIRES_SOURCE,
+        filter: ["==", ["get", "id"], "__none__"],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": ["get", "edgeColor"],
+          "line-width": ["interpolate", ["linear"], ["zoom"], 3, 18, 7, 28],
+          "line-blur": ["interpolate", ["linear"], ["zoom"], 3, 12, 7, 20],
+          "line-opacity": 0.62,
+        },
+      },
+      {
+        id: EMPIRE_EDGE_DASH_LAYER,
+        type: "line",
+        source: EMPIRES_SOURCE,
+        filter: ["==", ["get", "id"], "__none__"],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": ["get", "edgeColor"],
+          "line-width": 1.6,
+          "line-dasharray": [4, 4],
+          "line-opacity": 0.52,
+        },
+      },
       {
         id: "ocean",
         type: "fill",
         source: OCEAN_SOURCE,
         paint: { "fill-color": PALETTE.sea },
       },
-      // Luminous coastal shelf glow and crisp mineral shoreline
+      // Luminous coastal shelf glow, fine copperplate double waterline, and crisp mineral shoreline
       {
         id: "coast-shelf",
         type: "line",
@@ -243,6 +325,18 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
           "line-opacity": 0.56,
           "line-width": ["interpolate", ["linear"], ["zoom"], 3, 2.6, 6, 3.4, 10, 4.4],
           "line-blur": 1.4,
+        },
+      },
+      {
+        id: "coast-waterline",
+        type: "line",
+        source: COASTLINE_SOURCE,
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": PALETTE.coastWaterline,
+          "line-opacity": 0.28,
+          "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.65, 6, 0.8, 10, 0.95],
+          "line-gap-width": ["interpolate", ["linear"], ["zoom"], 3, 2.2, 6, 3.0, 10, 3.8],
         },
       },
       {
@@ -269,15 +363,15 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
           "line-blur": 0.65,
           "line-width": [
             "interpolate", ["linear"], ["zoom"],
-            3, ["case", IS_PRIMARY_RIVER, 2.6, 2.1],
-            5.5, ["case", IS_PRIMARY_RIVER, 3.5, 2.9],
-            8, ["case", IS_PRIMARY_RIVER, 4.6, 3.8],
-            11, ["case", IS_PRIMARY_RIVER, 5.9, 4.9],
-            13, ["case", IS_PRIMARY_RIVER, 7.0, 5.8],
+            3, ["*", ["case", IS_PRIMARY_RIVER, 2.6, 2.1], RIVER_TAPER],
+            5.5, ["*", ["case", IS_PRIMARY_RIVER, 3.5, 2.9], RIVER_TAPER],
+            8, ["*", ["case", IS_PRIMARY_RIVER, 4.6, 3.8], RIVER_TAPER],
+            11, ["*", ["case", IS_PRIMARY_RIVER, 5.9, 4.9], RIVER_TAPER],
+            13, ["*", ["case", IS_PRIMARY_RIVER, 7.0, 5.8], RIVER_TAPER],
           ],
         },
       },
-      // Narrow mineral blue 3-tier hydrography scaling smoothly to close site zoom
+      // Narrow mineral blue 3-tier hydrography tapering from slender headwaters to broad lower plains
       {
         id: "rivers",
         type: "line",
@@ -288,15 +382,16 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
             "case",
             IS_PRIMARY_RIVER, PALETTE.riverMajor,
             IS_PRINCIPAL_RIVER, PALETTE.riverPrincipal,
+            IS_HEARTLAND_TRIBUTARY, PALETTE.riverPrincipal,
             PALETTE.riverMinor,
           ],
           "line-width": [
             "interpolate", ["linear"], ["zoom"],
-            3, ["case", IS_PRIMARY_RIVER, 1.35, IS_PRINCIPAL_RIVER, 1.05, 0.6],
-            5.5, ["case", IS_PRIMARY_RIVER, 1.95, IS_PRINCIPAL_RIVER, 1.55, 0.95],
-            8, ["case", IS_PRIMARY_RIVER, 2.75, IS_PRINCIPAL_RIVER, 2.2, 1.4],
-            11, ["case", IS_PRIMARY_RIVER, 3.7, IS_PRINCIPAL_RIVER, 3.0, 2.0],
-            13, ["case", IS_PRIMARY_RIVER, 4.5, IS_PRINCIPAL_RIVER, 3.7, 2.55],
+            3, ["*", ["case", IS_PRIMARY_RIVER, 1.4, IS_PRINCIPAL_RIVER, 1.08, IS_HEARTLAND_TRIBUTARY, 0.85, 0.6], RIVER_TAPER],
+            5.5, ["*", ["case", IS_PRIMARY_RIVER, 2.0, IS_PRINCIPAL_RIVER, 1.58, IS_HEARTLAND_TRIBUTARY, 1.25, 0.95], RIVER_TAPER],
+            8, ["*", ["case", IS_PRIMARY_RIVER, 2.8, IS_PRINCIPAL_RIVER, 2.22, IS_HEARTLAND_TRIBUTARY, 1.75, 1.4], RIVER_TAPER],
+            11, ["*", ["case", IS_PRIMARY_RIVER, 3.75, IS_PRINCIPAL_RIVER, 3.0, IS_HEARTLAND_TRIBUTARY, 2.35, 2.0], RIVER_TAPER],
+            13, ["*", ["case", IS_PRIMARY_RIVER, 4.5, IS_PRINCIPAL_RIVER, 3.7, IS_HEARTLAND_TRIBUTARY, 2.85, 2.55], RIVER_TAPER],
           ],
           "line-opacity": riverOpacityExpression(),
         },

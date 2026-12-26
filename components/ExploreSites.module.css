@@ -10,15 +10,16 @@
 .bar {
   display: inline-flex;
   align-items: stretch;
+  min-height: 40px;
   max-width: 100%;
   background-color: var(--paper);
   background-image: var(--parchment-sheen);
   border: 1px solid var(--rule-strong);
-  border-top: 2px solid var(--vermilion-rule);
   border-radius: 2px;
   box-shadow:
     var(--shadow-plate),
-    inset 0 0 0 1px rgba(255, 252, 244, 0.76);
+    inset 0 0 0 1px rgba(255, 252, 244, 0.78),
+    inset 0 1.5px 0 0 color-mix(in srgb, var(--brass) 45%, transparent);
   transition:
     border-color 140ms ease,
     box-shadow 140ms ease;
@@ -26,8 +27,11 @@
 
 .bar[data-open="true"],
 .bar[data-active="true"] {
-  border-color: color-mix(in srgb, var(--vermilion-rule) 42%, var(--rule-strong));
-  border-top-color: var(--vermilion-rule);
+  border-color: color-mix(in srgb, var(--vermilion-rule) 48%, var(--rule-strong));
+  box-shadow:
+    var(--shadow-plate),
+    inset 0 0 0 1px rgba(255, 252, 244, 0.8),
+    inset 0 2px 0 0 var(--vermilion-rule);
 }
 
 .trigger,
@@ -50,8 +54,8 @@
   gap: 2px;
   min-width: 0;
   max-width: 100%;
-  min-height: 38px;
-  padding: 6px 11px;
+  min-height: 37px;
+  padding: 5px 11px;
   border: 0;
   border-radius: 1px;
   background: transparent;
@@ -186,22 +190,40 @@
   margin-top: 6px;
   width: min(370px, calc(100vw - 2 * var(--controls-inset, 20px)));
   max-width: 100%;
-  max-height: max(180px, calc(100dvh - var(--header-bottom, 136px) - 76px));
+  max-height: max(220px, calc(100dvh - 184px));
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: var(--rule-strong) transparent;
+  scrollbar-color: #b7a27e #f1e8d6;
   padding: 12px 12px 11px;
   background-color: var(--paper);
   background-image: var(--parchment-sheen);
   border: 1px solid var(--rule-strong);
-  border-top: 2px solid var(--vermilion-rule);
   border-radius: 2px;
   box-shadow:
     var(--shadow-float),
-    inset 0 0 0 1px rgba(255, 252, 244, 0.78);
+    inset 0 0 0 1px rgba(255, 252, 244, 0.78),
+    inset 0 1.5px 0 0 color-mix(in srgb, var(--brass) 45%, transparent);
   animation: panelReveal 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.panel::-webkit-scrollbar {
+  width: 8px;
+}
+
+.panel::-webkit-scrollbar-track {
+  background: #f1e8d6;
+}
+
+.panel::-webkit-scrollbar-thumb {
+  background: #b7a27e;
+  border-radius: 999px;
+  border: 2px solid #f1e8d6;
+}
+
+.panel::-webkit-scrollbar-thumb:hover {
+  background: #9a8058;
 }
 
 @keyframes panelReveal {
@@ -338,6 +360,31 @@
   font-weight: 600;
 }
 
+.motifCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper-inset) 82%, transparent);
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: var(--ink-secondary);
+}
+
+.motifCount[data-empty="true"] {
+  opacity: 0.52;
+}
+
+.motifButton[aria-pressed="true"] .motifCount {
+  background: color-mix(in srgb, var(--geru) 14%, var(--paper));
+  color: var(--geru);
+}
+
 /* Thin tapered archival divider with restrained brass lozenge */
 .divider {
   display: flex;
@@ -378,18 +425,20 @@
 }
 
 .periodButton {
+  flex: 1 1 auto;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  justify-content: center;
+  gap: 6px;
   min-height: 34px;
-  padding: 0 11px;
+  padding: 0 9px;
   border: 1px solid color-mix(in srgb, var(--rule) 90%, transparent);
   border-bottom-width: 2px;
   border-radius: 2px;
   background: color-mix(in srgb, var(--paper) 65%, transparent);
   color: var(--ink);
   font-family: var(--font-ui);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 500;
   letter-spacing: 0.005em;
   line-height: 1.1;
@@ -425,6 +474,14 @@
   font-weight: 600;
 }
 
+.periodButton[data-period="later"][aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--later) 46%, var(--rule));
+  border-bottom-color: var(--later);
+  background: color-mix(in srgb, var(--later) 11%, var(--paper));
+  color: var(--later);
+  font-weight: 600;
+}
+
 .periodSwatch {
   flex: none;
   width: 7px;
@@ -444,10 +501,177 @@
   background: var(--lapis-river);
 }
 
+.swatchLater {
+  background: var(--later);
+}
+
+.periodCount {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--ink-secondary);
+}
+
+.periodCount[data-empty="true"] {
+  opacity: 0.5;
+}
+
+.periodButton[aria-pressed="true"] .periodCount {
+  color: currentColor;
+  opacity: 0.88;
+}
+
 .periodCheck {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
   line-height: 1;
+}
+
+.motifButton:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.sectionEyebrow {
+  display: block;
+  margin: 0 0 5px;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  line-height: 1.15;
+  color: var(--ink-secondary);
+}
+
+.legendYearPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 999px;
+  border: 1px solid var(--brass);
+  background: #fdf6e2;
+  color: #3a2410;
+  font-family: var(--font-ui);
+  font-size: 0.61rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.browseBox {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid color-mix(in srgb, var(--rule) 65%, transparent);
+}
+
+.browseSummary {
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--lapis);
+  cursor: pointer;
+  padding: 3px 0;
+}
+
+.browseList {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 185px;
+  overflow-y: auto;
+  border: 1px solid color-mix(in srgb, var(--rule) 80%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--paper-inset) 55%, var(--paper));
+}
+
+.browseList li + li {
+  border-top: 1px solid color-mix(in srgb, var(--rule) 55%, transparent);
+}
+
+.browseItem {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.browseItem:hover,
+.browseItem:focus-visible {
+  background: color-mix(in srgb, var(--geru) 9%, var(--paper));
+}
+
+.browseItemName {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.browseItemMeta {
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Compact cartographic symbols legend (Capital, Ancient city, Approx. locality, Cluster, Dated) */
+.legendSection {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--rule) 65%, transparent);
+}
+
+.legendHeading {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  line-height: 1.15;
+  color: var(--ink-secondary);
+}
+
+.legendRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.legendGlyph {
+  flex: none;
+  display: block;
 }
 
 /* Result count & reset footer */
@@ -547,20 +771,43 @@
 }
 
 @media (max-width: 859px) {
+  .root {
+    flex: none;
+  }
+
+  .bar {
+    height: 42px;
+    min-height: 42px;
+  }
+
   .trigger {
-    padding: 5px 10px;
+    min-height: 0;
+    height: 100%;
+    padding: 0 9px;
+  }
+
+  .quickReset {
+    min-height: 0;
+    height: 100%;
+    padding: 0 9px;
   }
 
   .triggerLabel {
-    font-size: 0.88rem;
+    font-size: 0.84rem;
   }
 
   .collapsedSummary {
-    padding-left: 0;
+    display: none;
   }
 
   .panel {
-    max-height: max(148px, calc(100dvh - var(--header-bottom, 76px) - 72px));
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    right: 0;
+    margin-top: 0;
+    width: calc(100vw - 2 * var(--controls-inset, 10px));
+    max-height: max(148px, calc(100dvh - var(--header-bottom, 76px) - 96px));
     padding: 10px 10px 9px;
   }
 
@@ -585,6 +832,12 @@
 
   .periodButton {
     min-height: 36px;
+  }
+}
+
+@media (max-width: 479px) {
+  .triggerLabelExtra {
+    display: none;
   }
 }
 

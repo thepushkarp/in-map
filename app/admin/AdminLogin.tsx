@@ -42,7 +42,7 @@ export default function AdminLogin({ configured, configMessage }: Props) {
   return (
     <div className={styles.loginShell}>
       <div className={styles.loginCard}>
-        <p className={styles.loginEyebrow}>Atlas of the Gupta Age</p>
+        <p className={styles.loginEyebrow}>Gupta India</p>
         <h1 className={styles.loginTitle}>Curator Studio</h1>
         <p className={styles.loginHint}>
           Edit sites, map placements, architectural motifs, motives, photos, and bibliography — changes
@@ -82,7 +82,7 @@ export default function AdminLogin({ configured, configMessage }: Props) {
 
         <div className={styles.loginFooter}>
           <Link href="/" className={styles.textLink}>
-            ← Back to Atlas of the Gupta Age
+            ← Back to Gupta India
           </Link>
         </div>
       </div>

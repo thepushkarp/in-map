@@ -1,3 +1,24 @@
+export const AUDIO_ENABLED_STORAGE_KEY = "in-map:music-enabled";
+
+export function isAudioOptedIn(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(AUDIO_ENABLED_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function saveAudioOptIn(enabled: boolean): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (enabled) window.localStorage.setItem(AUDIO_ENABLED_STORAGE_KEY, "1");
+    else window.localStorage.removeItem(AUDIO_ENABLED_STORAGE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 let context: AudioContext | undefined;
 
 async function play(effect: (audio: AudioContext) => void): Promise<boolean> {

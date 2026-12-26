@@ -19,6 +19,7 @@ import {
 } from "@/lib/catalogue";
 import { deepEqual } from "@/lib/catalogue-diff";
 import { isSafeHttpUrl, SOURCE_CODE_RE } from "@/lib/catalogue-validation";
+import { periodBucketForEntry } from "@/lib/motif-families";
 import { MOTIF_LABELS, resolveMotif } from "@/lib/motifs";
 import { SITE_CATEGORIES } from "@/lib/site-icons";
 import MotifPicker from "./MotifPicker";
@@ -120,10 +121,13 @@ function wordCount(text: string): number {
 
 function SiteMiniature({ site }: { site: CatalogueEntry }) {
   const motif = resolveMotif(site);
-  const period = site.factCheck.commissionLabel ? "regional" : "gupta";
-  const periodLabel = site.factCheck.commissionLabel
-    ? `Regional / later (${site.factCheck.commissionLabel})`
-    : "Gupta-period";
+  const period = periodBucketForEntry(site);
+  const periodLabel =
+    period === "gupta"
+      ? "Gupta-period"
+      : period === "regional"
+        ? `Regional contemporary (${site.factCheck.commissionLabel})`
+        : `Later / post-imperial (${site.factCheck.commissionLabel})`;
   const label = `${MOTIF_LABELS[motif]} · ${periodLabel}`;
 
   return (
@@ -261,7 +265,7 @@ export default function SiteEditor({
           s.coordinates,
           Boolean(s.approximateLocation),
           s.factCheck.verdict,
-          Boolean(s.factCheck.commissionLabel),
+          s.factCheck.commissionLabel ?? "",
         ]),
         groupOverrides: catalogue.groupOverrides,
       }),
@@ -323,8 +327,7 @@ export default function SiteEditor({
       if (filterSection !== "all" && String(s.section) !== filterSection) return false;
       if (filterCategory !== "all" && s.category !== filterCategory) return false;
       if (filterVerdict !== "all" && s.factCheck.verdict !== filterVerdict) return false;
-      if (filterCommission === "gupta" && s.factCheck.commissionLabel) return false;
-      if (filterCommission === "regional" && !s.factCheck.commissionLabel) return false;
+      if (filterCommission !== "all" && periodBucketForEntry(s) !== filterCommission) return false;
       if (!q) return true;
       return (
         s.id.toLowerCase().includes(q) ||
@@ -619,6 +622,7 @@ export default function SiteEditor({
     const hasAnyValue = Boolean(
       next.script?.trim() ||
         next.date?.trim() ||
+        next.brahmiText?.trim() ||
         next.originalText.trim() ||
         next.translation.trim() ||
         next.source?.trim(),
@@ -670,7 +674,8 @@ export default function SiteEditor({
     return !deepEqual(base, site);
   };
 
-  const isRegional = Boolean(selectedSite?.factCheck.commissionLabel);
+  const selectedPeriod = selectedSite ? periodBucketForEntry(selectedSite) : "gupta";
+  const isRegional = selectedPeriod !== "gupta";
   const resolvedPhotoPreview = selectedSite?.image
     ? previewImageOverrides[selectedSite.image.src] ?? selectedSite.image.src
     : null;
@@ -715,8 +720,10 @@ export default function SiteEditor({
     filterCommission === "gupta"
       ? "Gupta-period sites only"
       : filterCommission === "regional"
-        ? "Regional / later commissions only"
-        : undefined;
+        ? "Regional contemporaries only"
+        : filterCommission === "later"
+          ? "Later / post-imperial sites only"
+          : undefined;
 
   const currentSiteSection = selectedSite
     ? catalogue.sections.find((sec) => sec.id === selectedSite.section)
@@ -819,8 +826,17 @@ export default function SiteEditor({
                 <option value="gupta" title="Gupta-period sites only">
                   Gupta
                 </option>
-                <option value="regional" title="Regional / later commissions only">
-                  Regional
+                <option
+                  value="regional"
+                  title="Contemporary regional dynasties (Vakataka, Aulikara, Licchavi…)"
+                >
+                  Regional contemporaries
+                </option>
+                <option
+                  value="later"
+                  title="Later & post-imperial sites (Later Gupta, Dakshina Kosala, Pala…)"
+                >
+                  Later / post-imperial
                 </option>
               </select>
             </label>
@@ -1048,7 +1064,7 @@ export default function SiteEditor({
                     >
                       <SiteCategoryIcon
                         category={cat.id}
-                        variant={isRegional ? "regional" : "gupta"}
+                        variant={selectedPeriod}
                         size={26}
                       />
                       <span>{cat.label}</span>
@@ -1999,6 +2015,20 @@ export default function SiteEditor({
                     className={styles.input}
                   />
                 </div>
+              </div>
+              <div className={styles.field}>
+                <label className={styles.fieldLabel} htmlFor="insc-brahmi">
+                  Brahmi script excerpt (optional)
+                </label>
+                <textarea
+                  id="insc-brahmi"
+                  rows={2}
+                  value={selectedSite.inscription?.brahmiText ?? ""}
+                  onChange={(e) => updateInscription({ brahmiText: e.target.value })}
+                  placeholder="Optional Unicode Gupta Brahmi line (U+11000–U+1107F)…"
+                  className={styles.textarea}
+                  style={{ minHeight: 60 }}
+                />
               </div>
               <div className={styles.grid2}>
                 <div className={styles.field}>

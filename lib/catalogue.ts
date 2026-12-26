@@ -1,4 +1,5 @@
 import type { FeatureCollection, Point } from "geojson";
+import { periodBucketForEntry, type PeriodBucket } from "./motif-families";
 import { resolveMotif, type MotifId, type ReusableMotifId } from "./motifs";
 
 export type SiteCategory =
@@ -68,6 +69,8 @@ export type SiteInscription = {
   script?: string;
   /** Date recorded in or assigned to the inscription (e.g. "GE 82 / 401 CE"). */
   date?: string;
+  /** Original inscription excerpt in Unicode Gupta Brahmi script (U+11000–U+1107F). */
+  brahmiText?: string;
   /** Original inscription text (transliteration or original script). */
   originalText: string;
   /** English translation paired alongside the original text. */
@@ -139,6 +142,8 @@ export type SiteGroup = {
   coordinates: [number, number];
   entryIds: string[];
   category: SiteCategory;
+  /** 3-way historical phase bucket for this coordinate group (Gupta wins over regional over later). */
+  periodBucket: PeriodBucket;
   /** True when every entry at this point is flagged as a non-Gupta commission. */
   isNonGupta: boolean;
   /** Number of entries at this point flagged as regional / later commissions. */
@@ -155,6 +160,7 @@ export type SitePointProperties = {
   label: string;
   category: SiteCategory;
   motif?: MotifId;
+  periodBucket: PeriodBucket;
   entryCount: number;
   regionalCount: number;
   isNonGupta: boolean;
@@ -222,6 +228,7 @@ export function buildSitesGeoJson(
           label: group.label,
           category: group.category,
           ...(motif ? { motif } : {}),
+          periodBucket: group.periodBucket,
           entryCount: group.entryIds.length,
           regionalCount: group.regionalCount,
           isNonGupta: group.isNonGupta,
@@ -265,6 +272,12 @@ export function deriveCatalogue(doc: CatalogueDocument): DerivedCatalogue {
     const override = overrides[key];
     const label = override?.label?.trim() || primary.name;
     const category = primary.category;
+    const buckets = items.map((i) => periodBucketForEntry(i));
+    const periodBucket: PeriodBucket = buckets.includes("gupta")
+      ? "gupta"
+      : buckets.includes("regional")
+        ? "regional"
+        : "later";
 
     siteGroups.push({
       id: `group-${primary.id}`,
@@ -273,6 +286,7 @@ export function deriveCatalogue(doc: CatalogueDocument): DerivedCatalogue {
       coordinates: primary.coordinates!,
       entryIds: items.map((i) => i.id),
       category,
+      periodBucket,
       isNonGupta: items.every((i) => Boolean(i.factCheck.commissionLabel)),
       regionalCount: items.filter((i) => Boolean(i.factCheck.commissionLabel)).length,
       isApproximate: items.every((i) => Boolean(i.approximateLocation)),

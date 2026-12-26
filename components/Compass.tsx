@@ -7,14 +7,13 @@ const CARDINALS = [
   { angle: 270, letter: "W", x: 12.2, y: 56.4 },
 ] as const;
 
-const DEGREE_TICKS = Array.from({ length: 32 }, (_, i) => i * 11.25);
+const INTERCARDINALS = [45, 135, 225, 315] as const;
 const COIN_PEARLS = Array.from({ length: 36 }, (_, i) => i * 10);
 const LOTUS_PETALS = Array.from({ length: 8 }, (_, i) => i * 45);
 
 /**
- * Handcrafted archaeological compass rose inspired by classical Indian cartographic plates
- * and Gupta gold coin rosettes on desktop, paired with a slim 44px north medallion on mobile.
- * Both follow `--bearing` on the map root so north stays aligned during rotation.
+ * Beaded Gupta gold-dinar medallion compass on desktop paired with a slim 44px north medallion
+ * on mobile. Both follow `--bearing` on the map root so north stays aligned during rotation.
  */
 export default function Compass({ onReset }: { onReset: () => void }) {
   return (
@@ -26,65 +25,51 @@ export default function Compass({ onReset }: { onReset: () => void }) {
       data-tooltip="Reset map rotation to north"
     >
       <svg className={styles.compassRose} viewBox="0 0 112 112" width="100%" height="100%" aria-hidden="true">
-        {/* Warm parchment instrument disc with double carved sandstone & gold bezel */}
+        {/* Warm parchment medallion with double carved sandstone & gold dinar rim */}
         <circle cx="56" cy="56" r="53.5" fill="var(--paper)" stroke="var(--rule-strong)" strokeWidth="1.2" />
-        <circle cx="56" cy="56" r="50.8" fill="none" stroke="var(--brass)" strokeWidth="1.15" />
-        <circle cx="56" cy="56" r="38.2" fill="none" stroke="var(--rule)" strokeWidth="0.75" />
-        <circle cx="56" cy="56" r="35.6" fill="none" stroke="var(--ink)" strokeOpacity="0.34" strokeWidth="0.55" />
+        <circle cx="56" cy="56" r="50.4" fill="none" stroke="var(--brass)" strokeWidth="1.15" />
+        <circle cx="56" cy="56" r="36.5" fill="none" stroke="var(--rule)" strokeWidth="0.8" />
 
-        {/* Subtle beaded Gupta dinara coin border along inner chapter rim */}
+        {/* Beaded Gupta gold-dinar pearl border along the chapter ring */}
         {COIN_PEARLS.map((angle) => {
           if (angle % 90 === 0) return null;
           return (
             <circle
               key={`pearl-${angle}`}
               cx="56"
-              cy="19.1"
-              r="0.7"
+              cy="17.8"
+              r="0.95"
               fill="var(--brass)"
-              fillOpacity="0.72"
+              fillOpacity="0.82"
               transform={`rotate(${angle} 56 56)`}
             />
           );
         })}
 
-        {/* 32 radial graduation ticks; intercardinals accented in gold */}
-        {DEGREE_TICKS.map((angle) => {
-          if (angle % 90 === 0) return null;
-          const isIntercardinal = angle % 45 === 0;
-          const isMajor = angle % 22.5 === 0;
-          return (
-            <line
-              key={`tick-${angle}`}
-              x1="56"
-              y1={isIntercardinal ? "13.2" : isMajor ? "14.6" : "16"}
-              x2="56"
-              y2="19.5"
-              transform={`rotate(${angle} 56 56)`}
-              stroke={isIntercardinal ? "var(--brass)" : "var(--ink-secondary)"}
-              strokeOpacity={isIntercardinal ? "0.95" : isMajor ? "0.7" : "0.4"}
-              strokeWidth={isIntercardinal ? "1.1" : isMajor ? "0.75" : "0.5"}
-            />
-          );
-        })}
-
-        {/* Delicate ornamental twin-scroll flourishes flanking each cardinal letter */}
-        {[0, 90, 180, 270].map((angle) => (
-          <g key={`flourish-${angle}`} transform={`rotate(${angle} 56 56)`}>
-            <circle cx="48.5" cy="12.5" r="0.85" fill={angle === 0 ? "var(--geru)" : "var(--brass)"} />
-            <circle cx="63.5" cy="12.5" r="0.85" fill={angle === 0 ? "var(--geru)" : "var(--brass)"} />
-          </g>
+        {/* Four subtle intercardinal dikpala markers */}
+        {INTERCARDINALS.map((angle) => (
+          <line
+            key={`tick-${angle}`}
+            x1="56"
+            y1="14.2"
+            x2="56"
+            y2="21.5"
+            transform={`rotate(${angle} 56 56)`}
+            stroke="var(--brass)"
+            strokeWidth="1.15"
+            strokeLinecap="round"
+          />
         ))}
 
-        {/* Slender intercardinal points in carved sandstone & fine ink edge */}
-        {[45, 135, 225, 315].map((angle) => (
+        {/* Slender intercardinal points in carved sandstone */}
+        {INTERCARDINALS.map((angle) => (
           <g key={`inter-${angle}`} transform={`rotate(${angle} 56 56)`}>
-            <path d="M56 29.5 L52.6 52 L56 56 Z" fill="var(--sandstone-deep)" />
+            <path d="M56 30.5 L53 52 L56 56 Z" fill="var(--sandstone-deep)" />
             <path
-              d="M56 29.5 L59.4 52 L56 56 Z"
+              d="M56 30.5 L59 52 L56 56 Z"
               fill="var(--paper-inset)"
               stroke="var(--ink)"
-              strokeOpacity="0.55"
+              strokeOpacity="0.5"
               strokeWidth="0.55"
             />
           </g>
@@ -95,9 +80,9 @@ export default function Compass({ onReset }: { onReset: () => void }) {
           const colour = angle === 0 ? "var(--geru)" : "var(--ink)";
           return (
             <g key={`cardinal-${angle}`} transform={`rotate(${angle} 56 56)`}>
-              <path d="M56 20.5 L49.6 49.6 L56 56 Z" fill={colour} />
+              <path d="M56 21.5 L49.8 49.8 L56 56 Z" fill={colour} />
               <path
-                d="M56 20.5 L62.4 49.6 L56 56 Z"
+                d="M56 21.5 L62.2 49.8 L56 56 Z"
                 fill="var(--paper)"
                 stroke={colour}
                 strokeWidth="0.85"
@@ -107,7 +92,7 @@ export default function Compass({ onReset }: { onReset: () => void }) {
           );
         })}
 
-        {/* Tiny 8-petal Gupta gold lotus / coin rosette hub at center pivot */}
+        {/* 8-petal Gupta gold lotus rosette hub at center pivot */}
         <circle cx="56" cy="56" r="8.2" fill="var(--paper)" stroke="var(--brass)" strokeWidth="0.85" />
         <g>
           {LOTUS_PETALS.map((angle) => (

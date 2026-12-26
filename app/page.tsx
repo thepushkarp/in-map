@@ -14,7 +14,8 @@ export default function Page() {
       {/* First in the DOM so the page title is read before the map; rendered as a freestanding engraved cartouche. */}
       <header className={styles.cartouche}>
         <div className={styles.cartoucheInner}>
-          <h1>Atlas of the Gupta Age</h1>
+          <h1>Gupta India</h1>
+          <p className={styles.atlasPeriod}>319–675 CE</p>
           {/* Sourced Gupta Brahmi excerpt: "Śrī-Candragupta" from the Udayagiri Cave 6 inscription, GE 82 (401 CE), Fleet CII III no. 3, line 2. */}
           <p className={styles.brahmiBanner} aria-hidden="true">
             <span className={styles.brassRule} />
@@ -24,7 +25,7 @@ export default function Page() {
             <span className={styles.brassRule} />
           </p>
           <p className={styles.brahmiCaption}>
-            “Śrī-Candragupta” · Udayagiri Cave 6, GE 82 (401 CE)
+            {"“Śrī-Candragupta” · Udayagiri Cave 6, GE 82 (401\u00A0CE)"}
           </p>
           <span className={styles.cartoucheDiamond} aria-hidden="true" />
         </div>

@@ -127,11 +127,28 @@ describe("catalogue derivation, validation & diffing", () => {
     expect(group.category).toBe("temple");
     expect(group.entryIds).toEqual(["001", "002"]);
     expect(group.isNonGupta).toBe(false);
+    expect(group.periodBucket).toBe("gupta");
     expect(derived.groupTabLabels["002"]).toBe("Pillar 26");
     expect(derived.sitesById.get("001")?.motive).toBe("Buddhist precinct devotional shrine");
     expect(derived.sitesGeoJson.features[0].properties.category).toBe("temple");
     expect(derived.sitesGeoJson.features[0].properties.motif).toBe("sanchi");
+    expect(derived.sitesGeoJson.features[0].properties.periodBucket).toBe("gupta");
     expect(nextSiteId(doc.sites, doc.nextSiteNumber)).toBe("003");
+
+    // Pure regional, pure later, and mixed regional+later groups derive exact 3-way periodBucket
+    const regionalOnly = structuredClone(doc);
+    regionalOnly.sites[0].factCheck = { verdict: "ok", commissionLabel: "Vakataka" };
+    const regionalDerived = deriveCatalogue(regionalOnly);
+    expect(regionalDerived.siteGroups[0].isNonGupta).toBe(true);
+    expect(regionalDerived.siteGroups[0].periodBucket).toBe("regional");
+    expect(regionalDerived.sitesGeoJson.features[0].properties.periodBucket).toBe("regional");
+
+    const laterOnly = structuredClone(doc);
+    laterOnly.sites[0].factCheck = { verdict: "minor", commissionLabel: "Dakshina Kosala" };
+    const laterDerived = deriveCatalogue(laterOnly);
+    expect(laterDerived.siteGroups[0].isNonGupta).toBe(true);
+    expect(laterDerived.siteGroups[0].periodBucket).toBe("later");
+    expect(laterDerived.sitesGeoJson.features[0].properties.periodBucket).toBe("later");
 
     // Deleting the highest site preserves monotonic nextSiteNumber so ID 002 is never reused
     const afterDelete = pruneOrphanGroupOverrides({
@@ -167,6 +184,11 @@ describe("catalogue derivation, validation & diffing", () => {
     doc.sites[0].coordinateSourceUrl = "javascript:alert(1)";
     doc.sites[0].sources.push({ code: "NOPE", detail: "1" });
     doc.sites[0].image!.src = "/sites/../../etc/passwd.jpg";
+    doc.sites[0].inscription = {
+      originalText: "Siddham.",
+      translation: "Perfection.",
+      brahmiText: "Not Brahmi ASCII",
+    };
     doc.sites[1].id = "001";
     doc.sites[1].coordinates = [220, 95];
 
@@ -175,6 +197,7 @@ describe("catalogue derivation, validation & diffing", () => {
     expect(paths).toContain("sites[0].coordinateSourceUrl");
     expect(paths).toContain("sites[0].sources[1].code");
     expect(paths).toContain("sites[0].image.src");
+    expect(paths).toContain("sites[0].inscription.brahmiText");
     expect(paths).toContain("sites[1].id");
     expect(paths).toContain("sites[1].coordinates");
   });
@@ -895,6 +918,7 @@ describe("GitHub Git Data API integration (mocked)", () => {
     withFields.sites[0].inscription = {
       script: "Gupta Brahmi · Sanskrit",
       date: "GE 82 (401 CE)",
+      brahmiText: "𑀲𑀺𑀤𑁆𑀥𑀫𑁆 𑁇 𑀰𑁆𑀭𑀻𑀘𑀦𑁆𑀤𑁆𑀭𑀕𑀼𑀧𑁆𑀢",
       originalText: "siddham ... śrī-candragupta-pādānudhyātasya",
       translation: "Success! ... meditating at the feet of the illustrious Chandragupta.",
       source: "Fleet, CII III, no. 3",
@@ -918,7 +942,7 @@ describe("GitHub Git Data API integration (mocked)", () => {
 
     // Blank inscription normalizes cleanly to undefined
     const blankInsc = structuredClone(baseDoc);
-    blankInsc.sites[0].inscription = { script: " ", originalText: "", translation: "" };
+    blankInsc.sites[0].inscription = { script: " ", brahmiText: "  ", originalText: "", translation: "" };
     expect(normalizeCatalogueDocument(blankInsc).sites[0].inscription).toBeUndefined();
 
     // Detail photo staging + GitHub save + runtime media URL rewriting

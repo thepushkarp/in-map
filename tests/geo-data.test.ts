@@ -105,7 +105,7 @@ describe("physical geo outputs", () => {
     expect(statSync(join(GEO_DIR, "land.geojson")).size).toBeLessThan(3_200_000);
     expect(statSync(join(GEO_DIR, "ocean.geojson")).size).toBeLessThan(3_200_000);
     expect(statSync(join(GEO_DIR, "coastline.geojson")).size).toBeLessThan(650_000);
-    expect(statSync(join(GEO_DIR, "rivers.geojson")).size).toBeLessThan(150_000);
+    expect(statSync(join(GEO_DIR, "rivers.geojson")).size).toBeLessThan(220_000);
   });
 });
 
@@ -248,7 +248,7 @@ describe("rivers.geojson", () => {
     for (const feature of rivers.features) {
       expect(typeof feature.properties.name).toBe("string");
       expect(typeof feature.properties.scalerank).toBe("number");
-      expect(feature.properties.scalerank).toBeLessThanOrEqual(7);
+      expect(feature.properties.scalerank).toBeLessThanOrEqual(9);
       names.add(feature.properties.name);
 
       const lines = linesOf(feature.geometry);
@@ -272,8 +272,16 @@ describe("rivers.geojson", () => {
       "Godävari",
       "Krishna",
       "Mahäna Nadï",
+      "Betwa",
+      "Son",
+      "Ken",
     ]) {
       expect(names.has(majorRiver), `missing major river ${majorRiver}`).toBe(true);
     }
+
+    const taperedFeatures = rivers.features.filter(
+      (f) => typeof (f.properties as { taper?: number }).taper === "number",
+    );
+    expect(taperedFeatures.length).toBeGreaterThan(20);
   });
 });

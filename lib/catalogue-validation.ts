@@ -370,6 +370,27 @@ export function validateSiteEntry(
     } else {
       checkOptionalString(insc.script, `${base}.inscription.script`, "Inscription script", 160, issues);
       checkOptionalString(insc.date, `${base}.inscription.date`, "Inscription date", 160, issues);
+      checkOptionalString(
+        insc.brahmiText,
+        `${base}.inscription.brahmiText`,
+        "Brahmi script excerpt",
+        1000,
+        issues,
+      );
+      if (typeof insc.brahmiText === "string" && insc.brahmiText.trim().length > 0) {
+        const invalidChar = Array.from(insc.brahmiText).find((ch) => {
+          const cp = ch.codePointAt(0) ?? 0;
+          const isBrahmi = cp >= 0x11000 && cp <= 0x1107f;
+          const isAllowedSep = /\s/.test(ch) || ch === "·" || ch === "…" || ch === "-" || ch === "–";
+          return !isBrahmi && !isAllowedSep;
+        });
+        if (invalidChar) {
+          issues.push({
+            path: `${base}.inscription.brahmiText`,
+            message: "Brahmi script excerpt must use Unicode Brahmi characters (U+11000–U+1107F).",
+          });
+        }
+      }
       checkNonEmptyString(
         insc.originalText,
         `${base}.inscription.originalText`,
@@ -533,7 +554,8 @@ export function normalizeCatalogueDocument(doc: CatalogueDocument): CatalogueDoc
 
     const normalizedInscription =
       site.inscription &&
-      (cleanOpt(site.inscription.originalText) ||
+      (cleanOpt(site.inscription.brahmiText) ||
+        cleanOpt(site.inscription.originalText) ||
         cleanOpt(site.inscription.translation) ||
         cleanOpt(site.inscription.script) ||
         cleanOpt(site.inscription.date) ||
@@ -541,6 +563,9 @@ export function normalizeCatalogueDocument(doc: CatalogueDocument): CatalogueDoc
         ? {
             ...(cleanOpt(site.inscription.script) ? { script: cleanOpt(site.inscription.script) } : {}),
             ...(cleanOpt(site.inscription.date) ? { date: cleanOpt(site.inscription.date) } : {}),
+            ...(cleanOpt(site.inscription.brahmiText)
+              ? { brahmiText: cleanOpt(site.inscription.brahmiText) }
+              : {}),
             originalText: (site.inscription.originalText ?? "").trim(),
             translation: (site.inscription.translation ?? "").trim(),
             ...(cleanOpt(site.inscription.source) ? { source: cleanOpt(site.inscription.source) } : {}),

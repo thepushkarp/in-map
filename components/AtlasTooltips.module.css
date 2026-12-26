@@ -1,4 +1,4 @@
-/* Compact dark-ink museum tooltip floating above all map chrome, panels, portals, and lightbox overlays. */
+/* Engraved museum parchment-ivory tooltip floating above all map chrome, panels, portals, and lightbox overlays. */
 .tooltip {
   position: fixed;
   top: 0;
@@ -6,21 +6,24 @@
   z-index: 1000;
   width: max-content;
   max-width: min(296px, calc(100vw - 20px));
-  padding: 5px 9px;
-  border: 1px solid color-mix(in srgb, var(--sandstone, #d6c3a1) 28%, transparent);
-  border-radius: 5px;
-  background: color-mix(in srgb, var(--ink, #1a1612) 94%, #261f18);
-  color: var(--paper, #f7f1e3);
+  padding: 5px 10px;
+  border: 1px solid var(--rule-strong, #9b835b);
+  border-top: 2px solid var(--brass, #b2832b);
+  border-radius: 3px;
+  background-color: var(--paper, #f7f1e3);
+  background-image: var(--parchment-sheen, none);
+  color: var(--ink, #1a1612);
   font-family: var(--font-ui, system-ui, sans-serif);
   font-size: 0.77rem;
   font-weight: 500;
-  line-height: 1.32;
-  letter-spacing: 0.01em;
+  line-height: 1.34;
+  letter-spacing: 0.008em;
   text-align: left;
   overflow-wrap: break-word;
   box-shadow:
-    0 6px 18px rgba(18, 13, 8, 0.28),
-    0 1px 3px rgba(18, 13, 8, 0.18);
+    0 8px 22px rgba(24, 18, 11, 0.2),
+    0 2px 6px rgba(24, 18, 11, 0.12),
+    inset 0 0 0 1px rgba(255, 252, 244, 0.78);
   pointer-events: none;
   user-select: none;
   opacity: 0;

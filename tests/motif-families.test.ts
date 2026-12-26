@@ -2,9 +2,12 @@ import { describe, expect, test } from "bun:test";
 import { GROUP_BY_ID, SITES, SITES_BY_ID } from "../data/sites";
 import type { CatalogueEntry } from "../lib/catalogue";
 import {
+  CONTEMPORARY_REGIONAL_LABELS,
   MOTIF_FAMILIES,
   familyForMotif,
   matchesSiteFilters,
+  periodBucketForCommissionLabel,
+  periodBucketForEntry,
   type MotifFamily,
   type PeriodFilter,
 } from "../lib/motif-families";
@@ -30,17 +33,23 @@ function makeEntry(overrides: Partial<CatalogueEntry>): CatalogueEntry {
 }
 
 describe("motif families & site filtering", () => {
-  test("exhaustively maps all 12 MotifIds (7 family + 5 bespoke) to the 7 families", () => {
+  test("exhaustively maps all 19 MotifIds (7 family + 12 bespoke) to the 7 families", () => {
     const allMotifs: readonly MotifId[] = [...REUSABLE_MOTIF_IDS, ...BESPOKE_MOTIF_IDS];
-    expect(allMotifs).toHaveLength(12);
+    expect(allMotifs).toHaveLength(19);
 
     const expectedByMotif: Record<MotifId, MotifFamily> = {
       shrine: "temples",
       sanchi: "temples",
       bhitargaon: "temples",
       deogarh: "temples",
+      mahabodhi: "temples",
+      nalanda: "temples",
+      nachna: "temples",
+      eran: "temples",
 
       cave: "caves",
+      ajanta: "caves",
+      udayagiri: "caves",
 
       stupa: "stupas",
       dhamekh: "stupas",
@@ -49,6 +58,7 @@ describe("motif families & site filtering", () => {
 
       pillar: "pillars",
       mehrauli: "pillars",
+      allahabad_pillar: "pillars",
 
       slab: "inscriptions",
 
@@ -79,13 +89,20 @@ describe("motif families & site filtering", () => {
     }
   });
 
-  test("assigns all 5 bespoke custom monuments to their architectural families regardless of stored category or motif", () => {
+  test("assigns all 12 bespoke great-site monuments to their architectural families regardless of stored category or motif", () => {
     const bespokeExpectations: readonly [string, MotifId, MotifFamily][] = [
       ["001", "sanchi", "temples"],
+      ["002", "udayagiri", "caves"],
+      ["003", "nachna", "temples"],
       ["004", "bhitargaon", "temples"],
       ["005", "deogarh", "temples"],
+      ["015", "nalanda", "temples"],
+      ["016", "mahabodhi", "temples"],
+      ["029", "eran", "temples"],
       ["050", "mehrauli", "pillars"],
       ["055", "dhamekh", "stupas"],
+      ["093", "ajanta", "caves"],
+      ["130", "allahabad_pillar", "pillars"],
     ];
 
     for (const [id, expectedMotif, expectedFamily] of bespokeExpectations) {
@@ -157,6 +174,7 @@ describe("motif families & site filtering", () => {
     expect(matchesSiteFilters(SITES_BY_ID.get("012")!, ["stupas"], "all")).toBe(true);
     expect(matchesSiteFilters(SITES_BY_ID.get("060")!, ["monasteries"], "all")).toBe(true);
     expect(matchesSiteFilters(SITES_BY_ID.get("048")!, ["caves"], "all")).toBe(true);
+    expect(matchesSiteFilters(SITES_BY_ID.get("130")!, ["pillars"], "all")).toBe(true);
 
     // Legacy entries without explicit motif fall back via defaultMotifForCategory
     expect(matchesSiteFilters(makeEntry({ category: "temple", motif: undefined }), ["temples"], "all")).toBe(
@@ -177,7 +195,38 @@ describe("motif families & site filtering", () => {
     ).toBe(true);
   });
 
-  test("preserves commissionLabel period filtering and composes OR families with AND period", () => {
+  test("splits commissionLabel cleanly into 3 periods (gupta, regional, later) and composes OR families with AND period", () => {
+    expect([...CONTEMPORARY_REGIONAL_LABELS].sort()).toEqual([
+      "Aulikara",
+      "Huna period",
+      "Licchavi",
+      "Pre-Gupta core",
+      "Vakataka",
+      "Western Kshatrapa",
+    ]);
+
+    expect(periodBucketForCommissionLabel(undefined)).toBe("gupta");
+    expect(periodBucketForCommissionLabel("")).toBe("gupta");
+    expect(periodBucketForCommissionLabel("   ")).toBe("gupta");
+
+    for (const label of CONTEMPORARY_REGIONAL_LABELS) {
+      expect(periodBucketForCommissionLabel(label)).toBe("regional");
+    }
+
+    for (const laterLabel of [
+      "Later Gupta",
+      "Dakshina Kosala",
+      "Pratihara-era reuse",
+      "Post-550 / later phase",
+      "Pala-period fabric",
+      "Possibly Pala-period",
+      "Shailodbhava",
+      "Kalachuri",
+      "Gauda",
+    ]) {
+      expect(periodBucketForCommissionLabel(laterLabel)).toBe("later");
+    }
+
     const guptaTemple = makeEntry({
       id: "910",
       motif: "shrine",
@@ -195,46 +244,82 @@ describe("motif families & site filtering", () => {
       motif: "pillar",
       factCheck: { verdict: "ok", commissionLabel: "" },
     });
-    const regionalStupa = makeEntry({
+    const laterStupa = makeEntry({
       id: "913",
       category: "archaeological_site",
       motif: "stupa",
       factCheck: { verdict: "minor", commissionLabel: "Later Gupta" },
     });
+    const laterTemple = makeEntry({
+      id: "914",
+      category: "temple",
+      motif: "shrine",
+      factCheck: { verdict: "ok", commissionLabel: "Dakshina Kosala" },
+    });
 
-    // Period-only filtering
+    expect(periodBucketForEntry(guptaTemple)).toBe("gupta");
+    expect(periodBucketForEntry(regionalCave)).toBe("regional");
+    expect(periodBucketForEntry(guptaPillar)).toBe("gupta");
+    expect(periodBucketForEntry(laterStupa)).toBe("later");
+    expect(periodBucketForEntry(laterTemple)).toBe("later");
+
+    // Period-only filtering across all 4 PeriodFilter values
     expect(matchesSiteFilters(guptaTemple, [], "all")).toBe(true);
     expect(matchesSiteFilters(guptaTemple, [], "gupta")).toBe(true);
     expect(matchesSiteFilters(guptaTemple, [], "regional")).toBe(false);
+    expect(matchesSiteFilters(guptaTemple, [], "later")).toBe(false);
 
     expect(matchesSiteFilters(regionalCave, [], "all")).toBe(true);
     expect(matchesSiteFilters(regionalCave, [], "gupta")).toBe(false);
     expect(matchesSiteFilters(regionalCave, [], "regional")).toBe(true);
+    expect(matchesSiteFilters(regionalCave, [], "later")).toBe(false);
+
+    expect(matchesSiteFilters(laterStupa, [], "all")).toBe(true);
+    expect(matchesSiteFilters(laterStupa, [], "gupta")).toBe(false);
+    expect(matchesSiteFilters(laterStupa, [], "regional")).toBe(false);
+    expect(matchesSiteFilters(laterStupa, [], "later")).toBe(true);
 
     // Empty commissionLabel counts as Gupta
     expect(matchesSiteFilters(guptaPillar, [], "gupta")).toBe(true);
     expect(matchesSiteFilters(guptaPillar, [], "regional")).toBe(false);
+    expect(matchesSiteFilters(guptaPillar, [], "later")).toBe(false);
 
     // OR across selected families, AND with period
     const selected: readonly MotifFamily[] = ["temples", "caves"];
     expect(matchesSiteFilters(guptaTemple, selected, "all")).toBe(true);
     expect(matchesSiteFilters(regionalCave, selected, "all")).toBe(true);
+    expect(matchesSiteFilters(laterTemple, selected, "all")).toBe(true);
     expect(matchesSiteFilters(guptaPillar, selected, "all")).toBe(false);
-    expect(matchesSiteFilters(regionalStupa, selected, "all")).toBe(false);
+    expect(matchesSiteFilters(laterStupa, selected, "all")).toBe(false);
 
     expect(matchesSiteFilters(guptaTemple, selected, "gupta")).toBe(true);
     expect(matchesSiteFilters(regionalCave, selected, "gupta")).toBe(false);
+    expect(matchesSiteFilters(laterTemple, selected, "gupta")).toBe(false);
 
     expect(matchesSiteFilters(guptaTemple, selected, "regional")).toBe(false);
     expect(matchesSiteFilters(regionalCave, selected, "regional")).toBe(true);
-    expect(matchesSiteFilters(regionalStupa, selected, "regional")).toBe(false);
+    expect(matchesSiteFilters(laterTemple, selected, "regional")).toBe(false);
 
-    // Full bundled corpus partitions cleanly across Gupta vs Regional and covers all 7 families
-    const guptaCount = SITES.filter((s) => matchesSiteFilters(s, [], "gupta")).length;
-    const regionalCount = SITES.filter((s) => matchesSiteFilters(s, [], "regional")).length;
-    expect(guptaCount).toBeGreaterThan(0);
-    expect(regionalCount).toBeGreaterThan(0);
-    expect(guptaCount + regionalCount).toBe(SITES.length);
+    expect(matchesSiteFilters(guptaTemple, selected, "later")).toBe(false);
+    expect(matchesSiteFilters(regionalCave, selected, "later")).toBe(false);
+    expect(matchesSiteFilters(laterTemple, selected, "later")).toBe(true);
+    expect(matchesSiteFilters(laterStupa, selected, "later")).toBe(false);
+
+    // Full bundled corpus partitions into exact 3-way buckets (88 gupta + 21 regional + 21 later = 130)
+    const guptaCount = SITES.filter((s) => periodBucketForEntry(s) === "gupta").length;
+    const regionalCount = SITES.filter((s) => periodBucketForEntry(s) === "regional").length;
+    const laterCount = SITES.filter((s) => periodBucketForEntry(s) === "later").length;
+
+    expect(guptaCount).toBe(88);
+    expect(regionalCount).toBe(21);
+    expect(laterCount).toBe(21);
+    expect(guptaCount + regionalCount + laterCount).toBe(130);
+    expect(SITES).toHaveLength(130);
+
+    expect(SITES.filter((s) => matchesSiteFilters(s, [], "gupta"))).toHaveLength(88);
+    expect(SITES.filter((s) => matchesSiteFilters(s, [], "regional"))).toHaveLength(21);
+    expect(SITES.filter((s) => matchesSiteFilters(s, [], "later"))).toHaveLength(21);
+    expect(SITES.filter((s) => matchesSiteFilters(s, [], "all"))).toHaveLength(130);
 
     for (const def of MOTIF_FAMILIES) {
       const count = SITES.filter((s) => matchesSiteFilters(s, [def.id], "all")).length;

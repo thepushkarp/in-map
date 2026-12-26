@@ -4,23 +4,35 @@ import {
   MIN_TOUCH_RADIUS_PX,
   ZOOM_3D_PRELOAD,
   ZOOM_3D_SWITCH,
+  clusterPoints2D,
+  layoutExactYearPills,
   layoutMotifs2D,
   resolveHitIds,
   resolveSceneRenderMode,
   symbolSizeForZoom,
+  type ClusterInputPoint,
+  type ClusterNode2D,
+  type ExactYearPillInput,
   type HitCandidate,
   type ScreenBox,
 } from "./atlas-scene-layout";
+import type { PeriodBucket } from "./motif-families";
 import { drawMotif } from "./motif-symbol";
 import type { MotifId } from "./motifs";
 import { PALETTE } from "./palette";
+
+export type TemporalState = "exact" | "range" | "outside";
 
 export type ScenePoint = {
   id: string;
   coordinates: [number, number];
   motifs: MotifId[];
   isNonGupta: boolean;
+  periodBucket?: PeriodBucket;
+  isGreatSite?: boolean;
   isApproximate: boolean;
+  temporalState?: TemporalState;
+  exactYearLabel?: string;
 };
 
 export type AtlasScene = {
@@ -38,12 +50,22 @@ type ProjectedSite2D = {
   isSelected: boolean;
 };
 
-const GOLD_HALO_OUTER = "#C9922A";
-const GOLD_HALO_INNER = "#F7DC8B";
 const MAX_OVERLAY_DPR = 3;
 
+const ERA_OUTLINE_COLOR: Readonly<Record<PeriodBucket, string>> = {
+  gupta: "#B03622",
+  regional: "#225582",
+  later: "#7A3E65",
+};
+
+const CLUSTER_RIM_COLOR: Readonly<Record<PeriodBucket, string>> = {
+  gupta: "#9E3223",
+  regional: "#1F4A6E",
+  later: "#6E3E5B",
+};
+
 const SPRITE_ART_PX = 120;
-const SPRITE_PAD_PX = 20;
+const SPRITE_PAD_PX = 24;
 const SPRITE_CANVAS_PX = SPRITE_ART_PX + SPRITE_PAD_PX * 2;
 const SPRITE_MEDIUM_PX = SPRITE_CANVAS_PX >> 1;
 const SPRITE_SMALL_PX = SPRITE_MEDIUM_PX >> 1;
@@ -60,9 +82,13 @@ type MapStyleLoadFlag = {
   _loaded?: boolean;
 };
 
-const motifSpriteCache = new Map<MotifId, MotifSpriteMipSet>();
+const motifSpriteCache = new Map<string, MotifSpriteMipSet>();
 let spriteScratchCanvas: HTMLCanvasElement | null = null;
 let spriteScratchCtx: CanvasRenderingContext2D | null = null;
+
+function resolvePeriodBucket(point: ScenePoint): PeriodBucket {
+  return point.periodBucket ?? (point.isNonGupta ? "regional" : "gupta");
+}
 
 function createHalfMip(source: HTMLCanvasElement): HTMLCanvasElement | null {
   const mip = document.createElement("canvas");
@@ -76,8 +102,13 @@ function createHalfMip(source: HTMLCanvasElement): HTMLCanvasElement | null {
   return mip;
 }
 
-function getMotifSprite(motif: MotifId, destDevicePx: number): HTMLCanvasElement | null {
-  let mips = motifSpriteCache.get(motif);
+function getMotifSprite(
+  motif: MotifId,
+  bucket: PeriodBucket,
+  destDevicePx: number,
+): HTMLCanvasElement | null {
+  const cacheKey = `${motif}:${bucket}`;
+  let mips = motifSpriteCache.get(cacheKey);
   if (!mips) {
     if (typeof document === "undefined") return null;
 
@@ -100,6 +131,7 @@ function getMotifSprite(motif: MotifId, destDevicePx: number): HTMLCanvasElement
     const rawCtx = spriteScratchCtx;
     const center = SPRITE_CANVAS_PX * 0.5;
     const artScale = SPRITE_ART_PX / SPRITE_LOGICAL_SIZE;
+    const outlineColor = ERA_OUTLINE_COLOR[bucket];
 
     rawCtx.setTransform(1, 0, 0, 1, 0, 0);
     rawCtx.clearRect(0, 0, SPRITE_CANVAS_PX, SPRITE_CANVAS_PX);
@@ -107,9 +139,9 @@ function getMotifSprite(motif: MotifId, destDevicePx: number): HTMLCanvasElement
     try {
       rawCtx.translate(center, center);
       rawCtx.scale(artScale, artScale);
-      drawMotif(rawCtx, motif, SPRITE_LOGICAL_SIZE);
+      drawMotif(rawCtx, motif, SPRITE_LOGICAL_SIZE, { outlineColor });
     } catch (err) {
-      console.error(`[atlas-scene] failed to pre-render motif sprite "${motif}":`, err);
+      console.error(`[atlas-scene] failed to pre-render motif sprite "${cacheKey}":`, err);
       return null;
     } finally {
       rawCtx.restore();
@@ -137,12 +169,147 @@ function getMotifSprite(motif: MotifId, destDevicePx: number): HTMLCanvasElement
     const medium = createHalfMip(large) ?? large;
     const small = createHalfMip(medium) ?? medium;
     mips = { large, medium, small };
-    motifSpriteCache.set(motif, mips);
+    motifSpriteCache.set(cacheKey, mips);
   }
 
   if (destDevicePx <= SPRITE_SMALL_PX) return mips.small;
   if (destDevicePx <= SPRITE_MEDIUM_PX) return mips.medium;
   return mips.large;
+}
+
+function drawRoundedRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+): void {
+  const rr = Math.min(r, w * 0.5, h * 0.5);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.lineTo(x + w - rr, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+  ctx.lineTo(x + w, y + h - rr);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  ctx.lineTo(x + rr, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+  ctx.lineTo(x, y + rr);
+  ctx.quadraticCurveTo(x, y, x + rr, y);
+  ctx.closePath();
+}
+
+function drawClusterSeal(ctx: CanvasRenderingContext2D, cluster: ClusterNode2D, r: number): void {
+  const { x: cx, y: cy, memberIds, counts } = cluster;
+  const total = memberIds.length;
+
+  ctx.save();
+  try {
+    // 1. Soft parchment seal drop shadow
+    ctx.fillStyle = "rgba(36, 28, 20, 0.24)";
+    ctx.beginPath();
+    ctx.arc(cx + 1.4, cy + 2.1, r + 0.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Warm ivory parchment medallion disc
+    ctx.fillStyle = PALETTE.paper;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 3. Outer era rim: solid for single-era clusters, segmented arc for mixed clusters
+    const entries: [PeriodBucket, number][] = [];
+    if (counts.gupta > 0) entries.push(["gupta", counts.gupta]);
+    if (counts.regional > 0) entries.push(["regional", counts.regional]);
+    if (counts.later > 0) entries.push(["later", counts.later]);
+
+    const rimR = r - 0.6;
+    if (entries.length <= 1) {
+      const bucket = entries[0]?.[0] ?? "gupta";
+      ctx.strokeStyle = CLUSTER_RIM_COLOR[bucket];
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rimR, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      const countSum = entries.reduce((acc, [, n]) => acc + n, 0) || total;
+      let startAngle = -Math.PI * 0.5;
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = "butt";
+      for (const [bucket, bucketCount] of entries) {
+        const sweep = (bucketCount / countSum) * Math.PI * 2;
+        ctx.strokeStyle = CLUSTER_RIM_COLOR[bucket];
+        ctx.beginPath();
+        ctx.arc(cx, cy, rimR, startAngle, startAngle + sweep);
+        ctx.stroke();
+        startAngle += sweep;
+      }
+    }
+
+    // 4. Engraved antique brass outer & inner hairline bezels
+    ctx.strokeStyle = "rgba(166, 122, 50, 0.62)";
+    ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 0.8, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(166, 122, 50, 0.45)";
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.arc(cx, cy, Math.max(3, r - 3.2), 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 5. Crisp bold serif/tabular count
+    const fontPx = Math.max(10, Math.round(r * 0.86));
+    ctx.font = `700 ${fontPx}px Georgia, "Times New Roman", serif`;
+    ctx.fillStyle = "#1A1612";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(total), cx, cy + 0.6);
+  } finally {
+    ctx.restore();
+  }
+}
+
+function drawExactYearPill(
+  ctx: CanvasRenderingContext2D,
+  label: string,
+  anchorX: number,
+  anchorY: number,
+): void {
+  ctx.save();
+  try {
+    ctx.globalAlpha = 1;
+    ctx.font = '700 9.5px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    const textW = ctx.measureText(label).width;
+    const padX = 4.5;
+    const pillW = Math.ceil(textW + padX * 2);
+    const pillH = 14;
+    const pillX = Math.round(anchorX - pillW * 0.5);
+    const pillY = Math.round(anchorY - pillH * 0.5);
+    const radius = pillH * 0.5;
+
+    // Soft drop shadow
+    drawRoundedRectPath(ctx, pillX + 0.8, pillY + 1.2, pillW, pillH, radius);
+    ctx.fillStyle = "rgba(36, 26, 16, 0.24)";
+    ctx.fill();
+
+    // Gilded parchment background
+    drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, radius);
+    ctx.fillStyle = "#FDF6E2";
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.brass;
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+
+    // Crisp dark ink year text
+    ctx.fillStyle = "#3A2410";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, pillX + pillW * 0.5, pillY + pillH * 0.5 + 0.4);
+  } finally {
+    ctx.restore();
+  }
 }
 
 /**
@@ -364,7 +531,12 @@ export function attachScene(map: MapLibreMap): AtlasScene {
     const margin = Math.max(80, baseSize * 2.5);
 
     const projected: ProjectedSite2D[] = [];
+    const projectedById = new Map<string, ProjectedSite2D>();
+    let hasTemporalFilter = false;
     for (const point of points) {
+      if (point.temporalState !== undefined) {
+        hasTemporalFilter = true;
+      }
       const pt = map.project(point.coordinates);
       if (
         !Number.isFinite(pt.x) ||
@@ -376,25 +548,78 @@ export function attachScene(map: MapLibreMap): AtlasScene {
       ) {
         continue;
       }
-      projected.push({
+      const entry: ProjectedSite2D = {
         point,
         px: pt.x,
         py: pt.y,
         isSelected: point.id === selectedId,
+      };
+      projected.push(entry);
+      projectedById.set(point.id, entry);
+    }
+
+    // Separate dimmed "outside" sites when a reign filter is active so they stay subtle
+    // background markers rather than inflating opaque parchment cluster seals.
+    const outsideSites: ProjectedSite2D[] = [];
+    const clusterInputs: ClusterInputPoint[] = [];
+    for (const entry of projected) {
+      const { point, px, py, isSelected } = entry;
+      if (hasTemporalFilter && point.temporalState === "outside" && !isSelected) {
+        outsideSites.push(entry);
+        continue;
+      }
+      clusterInputs.push({
+        id: point.id,
+        x: px,
+        y: py,
+        coordinates: point.coordinates,
+        // Never absorb great sites or exact-dated reign pins into clusters.
+        isGreatSite: Boolean(point.isGreatSite) || point.temporalState === "exact",
+        periodBucket: resolvePeriodBucket(point),
       });
     }
 
-    // Painter's order: north (top) first, south (bottom) last; selected always drawn on top.
-    projected.sort((a, b) => {
-      if (a.isSelected !== b.isSelected) return a.isSelected ? 1 : -1;
-      return a.py - b.py;
+    const clusteredNodes = clusterPoints2D(clusterInputs, zoom, selectedId, {
+      minRadiusPx: width < 600 ? 34 : undefined,
+    });
+
+    type DrawItem2D =
+      | { kind: "site"; entry: ProjectedSite2D; y: number; priority: number }
+      | { kind: "cluster"; cluster: ClusterNode2D; y: number; priority: number };
+
+    const drawItems: DrawItem2D[] = [];
+
+    for (const entry of outsideSites) {
+      drawItems.push({ kind: "site", entry, y: entry.py, priority: 0 });
+    }
+
+    for (const node of clusteredNodes) {
+      if (node.kind === "cluster") {
+        drawItems.push({ kind: "cluster", cluster: node, y: node.y, priority: 1 });
+      } else {
+        const entry = projectedById.get(node.id);
+        if (!entry) continue;
+        const priority = entry.isSelected
+          ? 3
+          : entry.point.temporalState === "exact"
+            ? 2
+            : 1;
+        drawItems.push({ kind: "site", entry, y: entry.py, priority });
+      }
+    }
+
+    // Painter's order: dimmed background first, then north-to-south, exact-dated above range,
+    // and selected always on top.
+    drawItems.sort((a, b) => {
+      if (a.priority !== b.priority) return a.priority - b.priority;
+      return a.y - b.y;
     });
 
     const ctx = shouldDraw ? overlayCtx : null;
     if (ctx) {
       ctx.setTransform(currentDpr, 0, 0, currentDpr, 0, 0);
       ctx.clearRect(0, 0, cssWidth, cssHeight);
-      has2DPixels = projected.length > 0;
+      has2DPixels = drawItems.length > 0;
       ctx.save();
       ctx.globalAlpha = 1;
       ctx.imageSmoothingEnabled = true;
@@ -402,15 +627,44 @@ export function attachScene(map: MapLibreMap): AtlasScene {
     }
 
     const candidates: HitCandidate[] = [];
+    const exactYearPills: ExactYearPillInput[] = [];
     const shadowDx = Math.max(1, baseSize * 0.05);
     const shadowDy = Math.max(1.2, baseSize * 0.065);
 
     try {
-      for (let index = 0; index < projected.length; index++) {
-        const { point, px, py, isSelected } = projected[index];
+      for (let index = 0; index < drawItems.length; index++) {
+        const drawItem = drawItems[index];
+
+        if (drawItem.kind === "cluster") {
+          const { cluster } = drawItem;
+          const r = Math.min(15.5, 10.5 + Math.sqrt(cluster.memberIds.length) * 1.5);
+          candidates.push({
+            id: cluster.id,
+            cx: cluster.x,
+            cy: cluster.y,
+            boxes: [
+              {
+                minX: cluster.x - r,
+                minY: cluster.y - r,
+                maxX: cluster.x + r,
+                maxY: cluster.y + r,
+              },
+            ],
+            order: index,
+          });
+          if (ctx) {
+            drawClusterSeal(ctx, cluster, r);
+          }
+          continue;
+        }
+
+        const { point, px, py, isSelected } = drawItem.entry;
+        // Uniform site sizing across all sites; only the actively selected site gets 1.12x emphasis.
         const siteScale = isSelected ? 1.12 : 1;
         const siteSize = baseSize * siteScale;
         const placements = layoutMotifs2D(point.motifs, siteSize);
+        const bucket = resolvePeriodBucket(point);
+        const eraColor = ERA_OUTLINE_COLOR[bucket];
 
         let minX = Number.POSITIVE_INFINITY;
         let minY = Number.POSITIVE_INFINITY;
@@ -451,125 +705,136 @@ export function attachScene(map: MapLibreMap): AtlasScene {
           cx,
           cy,
           boxes,
-          order: isSelected ? projected.length + index + 1 : index,
+          order: isSelected ? drawItems.length + index + 1 : index,
         });
 
         if (!ctx) continue;
 
+        const siteAlpha = isSelected
+          ? 1
+          : point.temporalState === "outside"
+            ? 0.16
+            : point.temporalState === "range"
+              ? 0.52
+              : 1;
+        const isExact = point.temporalState === "exact";
+
         const groundRx = Math.max(halfW * 0.86, siteSize * 0.46);
         const groundRy = Math.max(halfH * 0.36, siteSize * 0.2);
 
-        // 1. Warm gold selection glow + ground bezel ring
-        if (isSelected) {
-          const haloR = Math.max(halfW, halfH) + Math.max(8, siteSize * 0.32);
-          const grad = ctx.createRadialGradient(
-            cx,
-            cy,
-            Math.min(halfW, halfH) * 0.32,
-            cx,
-            cy,
-            haloR,
-          );
-          grad.addColorStop(0, "rgba(232, 184, 74, 0.42)");
-          grad.addColorStop(0.55, "rgba(218, 165, 58, 0.2)");
-          grad.addColorStop(1, "rgba(212, 155, 44, 0)");
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(cx, cy, haloR, 0, Math.PI * 2);
-          ctx.fill();
+        ctx.save();
+        ctx.globalAlpha = siteAlpha;
+        try {
+          // 1. Approximate-locality dashed brass ground ellipse
+          if (point.isApproximate) {
+            const approxPadX = isSelected ? Math.max(5.5, siteSize * 0.14 + 2.4) : 3.4;
+            const approxPadY = isSelected ? Math.max(3.4, siteSize * 0.08 + 1.6) : 2.1;
+            const approxRx = groundRx + approxPadX;
+            const approxRy = groundRy + approxPadY;
 
-          const selRx = groundRx + Math.max(3.5, siteSize * 0.16);
-          const selRy = groundRy + Math.max(2.2, siteSize * 0.095);
-          ctx.strokeStyle = GOLD_HALO_OUTER;
-          ctx.lineWidth = Math.max(1.8, siteSize * 0.075);
-          ctx.beginPath();
-          ctx.ellipse(cx, baseY, selRx, selRy, 0, 0, Math.PI * 2);
-          ctx.stroke();
+            ctx.fillStyle = "rgba(166, 122, 50, 0.12)";
+            ctx.beginPath();
+            ctx.ellipse(cx, baseY, approxRx, approxRy, 0, 0, Math.PI * 2);
+            ctx.fill();
 
-          ctx.strokeStyle = GOLD_HALO_INNER;
-          ctx.lineWidth = 1;
+            ctx.save();
+            ctx.strokeStyle = PALETTE.brass;
+            ctx.lineWidth = 1.25;
+            ctx.setLineDash([3, 2.5]);
+            ctx.beginPath();
+            ctx.ellipse(cx, baseY, approxRx, approxRy, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 2. Soft SE ground contact shadow beneath the free-standing miniature(s)
+          ctx.fillStyle = "rgba(38, 30, 22, 0.18)";
           ctx.beginPath();
           ctx.ellipse(
-            cx,
-            baseY,
-            Math.max(1, selRx - 1.3),
-            Math.max(1, selRy - 1),
+            cx + shadowDx,
+            baseY + shadowDy,
+            groundRx * 0.92,
+            groundRy * 0.85,
             0,
             0,
             Math.PI * 2,
           );
-          ctx.stroke();
-        }
-
-        // 2. Approximate-locality dashed brass ground ellipse
-        if (point.isApproximate) {
-          const approxPadX = isSelected ? Math.max(6.2, siteSize * 0.16 + 2.8) : 3.4;
-          const approxPadY = isSelected ? Math.max(3.8, siteSize * 0.095 + 1.8) : 2.1;
-          const approxRx = groundRx + approxPadX;
-          const approxRy = groundRy + approxPadY;
-
-          ctx.fillStyle = "rgba(166, 122, 50, 0.12)";
-          ctx.beginPath();
-          ctx.ellipse(cx, baseY, approxRx, approxRy, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.save();
-          ctx.strokeStyle = PALETTE.brass;
-          ctx.lineWidth = 1.25;
-          ctx.setLineDash([3, 2.5]);
+          // 4. Pre-rendered free-standing miniature motif silhouettes with coloured era outline
+          for (const item of placements) {
+            const drawExtent = item.size * SPRITE_EXTENT_RATIO;
+            const sprite = getMotifSprite(item.motif, bucket, drawExtent * currentDpr);
+            const destX = px + item.x;
+            const destY = py + item.y;
+            if (sprite) {
+              ctx.drawImage(
+                sprite,
+                destX - drawExtent * 0.5,
+                destY - drawExtent * 0.5,
+                drawExtent,
+                drawExtent,
+              );
+            } else {
+              ctx.save();
+              ctx.translate(destX, destY);
+              try {
+                drawMotif(ctx, item.motif, item.size, { outlineColor: eraColor });
+              } finally {
+                ctx.restore();
+              }
+            }
+          }
+
+          // 5. Tiny crisp 3-way era-coloured oval base underline
           ctx.beginPath();
-          ctx.ellipse(cx, baseY, approxRx, approxRy, 0, 0, Math.PI * 2);
+          ctx.ellipse(cx, markY, markRx, markRy, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(252, 247, 234, 0.92)";
+          ctx.lineWidth = Math.max(1.3, siteSize * 0.055);
           ctx.stroke();
+          ctx.fillStyle = eraColor;
+          ctx.fill();
+        } finally {
           ctx.restore();
         }
 
-        // 3. Soft SE ground contact shadow beneath the free-standing miniature(s)
-        ctx.fillStyle = "rgba(38, 30, 22, 0.18)";
-        ctx.beginPath();
-        ctx.ellipse(
-          cx + shadowDx,
-          baseY + shadowDy,
-          groundRx * 0.92,
-          groundRy * 0.85,
-          0,
-          0,
-          Math.PI * 2,
-        );
-        ctx.fill();
-
-        // 4. Pre-rendered free-standing miniature motif silhouettes
-        for (const item of placements) {
-          const drawExtent = item.size * SPRITE_EXTENT_RATIO;
-          const sprite = getMotifSprite(item.motif, drawExtent * currentDpr);
-          const destX = px + item.x;
-          const destY = py + item.y;
-          if (sprite) {
-            ctx.drawImage(
-              sprite,
-              destX - drawExtent * 0.5,
-              destY - drawExtent * 0.5,
-              drawExtent,
-              drawExtent,
-            );
-          } else {
-            ctx.save();
-            ctx.translate(destX, destY);
-            try {
-              drawMotif(ctx, item.motif, item.size);
-            } finally {
-              ctx.restore();
-            }
+        // 6. Queue miniature gilded parchment year badge to render above all sites & cluster seals
+        if (isExact && point.exactYearLabel) {
+          const yearLabel = point.exactYearLabel.trim();
+          if (yearLabel.length > 0) {
+            ctx.font = '700 9.5px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            const pillW = Math.ceil(ctx.measureText(yearLabel).width + 9);
+            exactYearPills.push({
+              id: point.id,
+              label: yearLabel,
+              anchorX: cx,
+              anchorY: cy,
+              halfW,
+              minY,
+              maxY,
+              width: pillW,
+              height: 14,
+            });
           }
         }
+      }
 
-        // 5. Tiny crisp Gupta vermilion vs regional indigo oval base underline
-        ctx.beginPath();
-        ctx.ellipse(cx, markY, markRx, markRy, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = "rgba(252, 247, 234, 0.92)";
-        ctx.lineWidth = Math.max(1.3, siteSize * 0.055);
-        ctx.stroke();
-        ctx.fillStyle = point.isNonGupta ? PALETTE.lapis : PALETTE.geru;
-        ctx.fill();
+      if (ctx && exactYearPills.length > 0) {
+        const placedPills = layoutExactYearPills(exactYearPills, { width, height });
+        for (const pill of placedPills) {
+          if (pill.needsLeader) {
+            ctx.save();
+            ctx.globalAlpha = 0.72;
+            ctx.strokeStyle = PALETTE.brass;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(pill.anchorX, pill.anchorY);
+            ctx.lineTo(pill.x, pill.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+          drawExactYearPill(ctx, pill.label, pill.x, pill.y);
+        }
       }
     } finally {
       if (ctx) {

@@ -1,0 +1,1049 @@
+/* Engraved museum parchment Reign Timeline instrument with Gupta gold dinar coin stops. */
+.root {
+  position: absolute;
+  bottom: calc(var(--controls-inset, 20px) + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(660px, calc(100vw - 420px));
+  max-width: min(660px, calc(100vw - 420px));
+  pointer-events: none;
+  transition:
+    bottom 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 180ms ease;
+}
+
+.root[data-expanded="false"] {
+  width: auto;
+  max-width: calc(100vw - 380px);
+}
+
+@media (min-width: 860px) and (max-width: 1260px) {
+  .root[data-expanded="true"] {
+    left: calc(50% + 56px);
+    width: min(620px, calc(100vw - 410px));
+    max-width: min(620px, calc(100vw - 410px));
+  }
+}
+
+/* Collapsed square-cornered engraved parchment trigger + inline reset */
+.collapsedWrap {
+  pointer-events: auto;
+  display: none;
+  align-items: stretch;
+  height: 42px;
+  max-width: 100%;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background-color: var(--paper);
+  background-image: var(--parchment-sheen);
+  box-shadow:
+    var(--shadow-plate),
+    inset 0 0 0 1px rgba(255, 252, 244, 0.78),
+    inset 0 1.5px 0 0 color-mix(in srgb, var(--brass) 45%, transparent);
+}
+
+.root[data-specific="true"] .collapsedWrap {
+  border-color: color-mix(in srgb, var(--vermilion-rule) 48%, var(--rule-strong));
+  box-shadow:
+    var(--shadow-plate),
+    inset 0 0 0 1px rgba(255, 252, 244, 0.78),
+    inset 0 2px 0 0 var(--vermilion-rule);
+}
+
+.collapsedPill {
+  appearance: none;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0 12px 0 8px;
+  border: 0;
+  border-radius: 1px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms ease;
+}
+
+.collapsedPill:hover {
+  background-color: var(--paper-inset);
+}
+
+.collapsedPill:active {
+  background-color: var(--paper-deep);
+}
+
+.collapsedReset {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 100%;
+  min-height: 0;
+  padding: 0 8px;
+  border: 0;
+  border-left: 1px solid var(--rule);
+  background: transparent;
+  color: var(--geru);
+  font-family: var(--font-ui);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms ease;
+}
+
+.collapsedReset:hover {
+  background: color-mix(in srgb, var(--geru) 10%, var(--paper));
+}
+
+.pillMedallion {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 1.5px;
+  border-radius: 50%;
+  border: 1px solid #9c7224;
+  background: linear-gradient(145deg, #ebd083 0%, #b5842c 52%, #7f5918 100%);
+  box-shadow:
+    0 1px 3px rgba(28, 21, 13, 0.22),
+    inset 0 0 0 1px rgba(255, 248, 224, 0.55);
+  overflow: hidden;
+}
+
+.pillMedallion[data-variant="post"] {
+  border-color: #7d596a;
+  background: linear-gradient(145deg, #d7b269 0%, #7d5364 55%, #472a39 100%);
+}
+
+.pillMedallion .coinImg,
+.pillMedallion .medallionSvg {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.pillText {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.pillTitle {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.pillDot {
+  flex: none;
+  color: var(--brass);
+  font-weight: 700;
+}
+
+.pillActive {
+  min-width: 0;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--geru);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pillChevron {
+  flex: none;
+  display: block;
+  color: var(--ink-secondary);
+}
+
+/* Expanded parchment instrument plate */
+.plate {
+  pointer-events: auto;
+  width: 100%;
+  padding: 8px 12px 7px;
+  background-color: var(--paper);
+  background-image: var(--parchment-sheen);
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  box-shadow:
+    var(--shadow-float),
+    inset 0 0 0 1px rgba(255, 252, 244, 0.78),
+    inset 0 1.5px 0 0 color-mix(in srgb, var(--brass) 45%, transparent);
+  animation: plateReveal 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.root[data-specific="true"] .plate {
+  border-color: color-mix(in srgb, var(--vermilion-rule) 42%, var(--rule-strong));
+  box-shadow:
+    var(--shadow-float),
+    inset 0 0 0 1px rgba(255, 252, 244, 0.78),
+    inset 0 2px 0 0 var(--vermilion-rule);
+}
+
+@keyframes plateReveal {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Collapsed by default on all viewports; toggles cleanly via data-expanded */
+.root[data-expanded="false"] .plate {
+  display: none;
+}
+
+.root[data-expanded="false"] .collapsedWrap {
+  display: inline-flex;
+}
+
+.root[data-expanded="true"] .plate {
+  display: block;
+}
+
+.root[data-expanded="true"] .collapsedWrap {
+  display: none;
+}
+
+@media (max-width: 859px) {
+  .root {
+    left: var(--controls-inset, 10px);
+    transform: none;
+    align-items: flex-start;
+    width: auto;
+    max-width: calc(100vw - 148px - var(--controls-inset, 10px));
+    bottom: calc(var(--controls-inset, 10px) + 46px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .collapsedWrap {
+    height: 42px;
+  }
+
+  .pillDot[data-all-eras="true"],
+  .pillActive[data-all-eras="true"] {
+    display: none;
+  }
+
+  .root[data-expanded="false"] {
+    max-width: calc(100vw - 148px - var(--controls-inset, 10px));
+  }
+
+  .root[data-expanded="true"] {
+    left: var(--controls-inset, 10px);
+    right: var(--controls-inset, 10px);
+    width: auto;
+    max-width: calc(100vw - 2 * var(--controls-inset, 10px));
+    bottom: calc(var(--controls-inset, 10px) + 100px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .root[data-expanded="true"] .plate {
+    max-height: max(
+      190px,
+      calc(100dvh - var(--header-bottom, 76px) - 116px - env(safe-area-inset-bottom, 0px))
+    );
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 9px 10px 8px;
+  }
+
+  /* Clear an open mobile site sheet cleanly */
+  :global([data-panel-open="true"]) .root {
+    bottom: calc(
+      var(--sheet-live-height, var(--sheet-height, 42dvh)) + var(--controls-inset, 10px) + 46px
+    );
+  }
+
+  :global([data-panel-open="true"]) .root[data-expanded="true"] {
+    bottom: calc(
+      var(--sheet-live-height, var(--sheet-height, 42dvh)) + var(--controls-inset, 10px) + 100px
+    );
+    max-height: max(
+      140px,
+      calc(
+        100dvh - var(--sheet-live-height, var(--sheet-height, 42dvh)) - var(--header-bottom, 76px) - 112px
+      )
+    );
+  }
+
+  :global([data-sheet-dragging="true"]) .root {
+    transition: opacity 180ms ease;
+  }
+
+  :global([data-sheet-expanded="true"]) .root {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  :global([data-sheet-expanded="true"]) .collapsedPill,
+  :global([data-sheet-expanded="true"]) .plate {
+    pointer-events: none;
+  }
+}
+
+/* Header row */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.headerTitleGroup {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 7px;
+  min-width: 0;
+}
+
+.rulerName {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.dateBadge {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  padding: 1px 6px;
+  border-radius: 2px;
+  border: 1px solid color-mix(in srgb, var(--brass) 45%, var(--rule));
+  background: color-mix(in srgb, var(--brass) 11%, var(--paper));
+  color: #6b4915;
+  white-space: nowrap;
+}
+
+.headerActions {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Approximate empire wash toggle */
+.washToggle {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 25px;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--rule-strong) 82%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--paper) 75%, transparent);
+  color: var(--ink-secondary);
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    opacity 140ms ease;
+}
+
+.washToggle:hover:not([data-muted="true"]) {
+  background: var(--paper-inset);
+  border-color: var(--rule-strong);
+  color: var(--ink);
+}
+
+.washToggle[data-active="true"] {
+  border-color: color-mix(in srgb, var(--vermilion-rule) 50%, var(--brass));
+  background: color-mix(in srgb, var(--reign-fill, var(--brass)) 14%, var(--paper));
+  color: var(--geru);
+}
+
+.washToggle[data-muted="true"] {
+  opacity: 0.52;
+  cursor: default;
+  border-style: dashed;
+  background: transparent;
+}
+
+.washSwatch {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  border: 1px solid color-mix(in srgb, var(--reign-edge, var(--brass)) 85%, transparent);
+  background: color-mix(in srgb, var(--reign-fill, var(--brass)) 28%, transparent);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.washToggle[data-active="true"] .washSwatch {
+  background: color-mix(in srgb, var(--reign-fill, var(--geru)) 68%, transparent);
+  border-color: var(--reign-edge, var(--geru));
+}
+
+.washLabel {
+  line-height: 1;
+}
+
+.allErasButton {
+  appearance: none;
+  min-height: 32px;
+  padding: 0 9px;
+  border: 1px solid color-mix(in srgb, var(--vermilion-rule) 42%, var(--rule-strong));
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--geru) 8%, var(--paper));
+  color: var(--geru);
+  font-family: var(--font-ui);
+  font-size: 0.73rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.allErasButton:hover {
+  background: color-mix(in srgb, var(--geru) 15%, var(--paper));
+  border-color: var(--vermilion-rule);
+}
+
+.collapseButton {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--rule) 90%, transparent);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.collapseButton:hover {
+  background: var(--paper-inset);
+  border-color: var(--rule-strong);
+  color: var(--geru);
+}
+
+.collapseButton:active {
+  background: var(--paper-deep);
+}
+
+/* One-sentence ruler summary */
+.summary {
+  margin: 3px 0 6px;
+  font-family: var(--font-display);
+  font-size: 0.79rem;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--ink-secondary);
+  text-wrap: pretty;
+}
+
+/* Chronology track (319–675 CE) */
+.chronologySection {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ribbon {
+  position: relative;
+  height: 22px;
+  border-radius: 2px;
+  border: 1px solid color-mix(in srgb, var(--rule-strong) 82%, transparent);
+  background: #faf5e8;
+  box-shadow: inset 0 1px 2px rgba(28, 21, 13, 0.08);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.reignSegment {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: transparent;
+}
+
+.reignSegment[data-alt="true"] {
+  background: rgba(166, 134, 82, 0.11);
+}
+
+.reignDivider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 1px;
+  background: rgba(94, 68, 36, 0.52);
+  pointer-events: none;
+}
+
+.reignDivider::before,
+.reignDivider::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  width: 3px;
+  height: 3px;
+  background: rgba(94, 68, 36, 0.62);
+}
+
+.reignDivider::before {
+  top: 0;
+}
+
+.reignDivider::after {
+  bottom: 0;
+}
+
+.centuryRule {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 1px;
+  border-left: 1px dashed rgba(122, 95, 58, 0.42);
+  pointer-events: none;
+}
+
+.outsideShade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  background: rgba(244, 237, 222, 0.58);
+  pointer-events: none;
+}
+
+.activeWindow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 4;
+  background: color-mix(in srgb, var(--reign-fill, var(--brass)) 20%, transparent);
+  border-left: 2px solid var(--vermilion-rule);
+  border-right: 2px solid var(--vermilion-rule);
+  box-shadow: inset 0 0 0 1px rgba(255, 248, 226, 0.45);
+  pointer-events: none;
+  transition:
+    left 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 180ms ease;
+}
+
+.activeWindow[data-all="true"] {
+  background: transparent;
+  border-left-color: transparent;
+  border-right-color: transparent;
+  box-shadow: none;
+}
+
+/* Soft translucent horizontal bands for deduplicated date-range spans */
+.rangeBar {
+  position: absolute;
+  z-index: 1;
+  height: 2.2px;
+  border-radius: 1px;
+  background: #9a6c2f;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+/* Sharp gold vertical ticks for dated inscriptions (371–533 CE) */
+.exactTick {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  z-index: 5;
+  width: 2.5px;
+  transform: translateX(-50%);
+  border-radius: 1px;
+  background: linear-gradient(180deg, #ffe28a 0%, #d49623 52%, #8f5c0d 100%);
+  box-shadow:
+    0 0 0 0.75px rgba(58, 36, 16, 0.55),
+    0 0 3px rgba(196, 150, 58, 0.55);
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+
+.exactTick[data-in-reign="true"] {
+  opacity: 1;
+  box-shadow:
+    0 0 0 0.75px rgba(58, 36, 16, 0.65),
+    0 0 5px rgba(214, 161, 49, 0.82);
+}
+
+.exactTick[data-in-reign="false"] {
+  opacity: 0.28;
+  box-shadow: none;
+}
+
+/* Century scale markings directly below the ribbon */
+.ribbonScale {
+  position: relative;
+  height: 11px;
+  margin-top: 1px;
+}
+
+.scaleMark {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-family: var(--font-ui);
+  font-size: 0.62rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: color-mix(in srgb, var(--ink-secondary) 82%, transparent);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.scaleMark[data-edge="start"] {
+  transform: translateX(0);
+}
+
+.scaleMark[data-edge="end"] {
+  transform: translateX(-100%);
+}
+
+/* Inline legend note & live site counts */
+.metaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-top: 1px;
+}
+
+.legendNote {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-ui);
+  font-size: 0.67rem;
+  line-height: 1.2;
+  color: var(--ink-secondary);
+}
+
+.legendGoldTick {
+  flex: none;
+  width: 2.5px;
+  height: 9px;
+  border-radius: 1px;
+  background: linear-gradient(180deg, #f3d277 0%, #c99227 55%, #8e6112 100%);
+  box-shadow: 0 0 2px rgba(196, 150, 58, 0.5);
+}
+
+.counts {
+  font-family: var(--font-ui);
+  font-size: 0.69rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.counts strong {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Accessible smooth scrubber rail aligned with the centers of the coin stops */
+.scrubberWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 14px;
+  margin: 4px 0 2px;
+}
+
+.scrubberTrack {
+  position: absolute;
+  left: calc(50% / var(--stop-count, 8));
+  right: calc(50% / var(--stop-count, 8));
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--rule-strong) 55%, transparent);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.scrubberFill {
+  display: block;
+  width: var(--scrub-pct, 0%);
+  height: 100%;
+  background: linear-gradient(90deg, var(--brass) 0%, var(--vermilion-rule) 100%);
+  transition: width 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.scrubber {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: calc(100% - (100% / var(--stop-count, 8)) + 14px);
+  height: 14px;
+  margin: 0 auto;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.scrubber:disabled {
+  cursor: not-allowed;
+}
+
+.scrubber::-webkit-slider-runnable-track {
+  height: 2px;
+  background: transparent;
+}
+
+.scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -5px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  border: 1.5px solid var(--paper);
+  background: linear-gradient(135deg, #e7c268 0%, #b2832b 58%, #9e3223 100%);
+  box-shadow:
+    0 0 0 1px #855c18,
+    0 1px 4px rgba(28, 21, 13, 0.28);
+  transition: transform 130ms ease, box-shadow 130ms ease;
+}
+
+.scrubber:hover:not(:disabled)::-webkit-slider-thumb {
+  transform: rotate(45deg) scale(1.14);
+  box-shadow:
+    0 0 0 1px var(--vermilion-rule),
+    0 0 8px rgba(196, 150, 58, 0.65);
+}
+
+.scrubber::-moz-range-track {
+  height: 2px;
+  background: transparent;
+  border: 0;
+}
+
+.scrubber::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  border: 1.5px solid var(--paper);
+  background: linear-gradient(135deg, #e7c268 0%, #b2832b 58%, #9e3223 100%);
+  box-shadow:
+    0 0 0 1px #855c18,
+    0 1px 4px rgba(28, 21, 13, 0.28);
+  transition: transform 130ms ease, box-shadow 130ms ease;
+}
+
+.scrubber:hover:not(:disabled)::-moz-range-thumb {
+  transform: rotate(45deg) scale(1.14);
+}
+
+/* Gold dinar coin stops rail */
+.stopsScrollWrap {
+  position: relative;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.stopsScroll {
+  width: 100%;
+  overflow: visible;
+}
+
+.stopsRail {
+  display: grid;
+  grid-template-columns: repeat(var(--stop-count, 8), minmax(0, 1fr));
+  gap: 2px;
+  align-items: start;
+}
+
+.stopButton {
+  appearance: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  min-width: 0;
+  padding: 3px 1px 2px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms ease;
+}
+
+.stopButton:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--paper-inset) 78%, transparent);
+}
+
+.stopButton:disabled {
+  cursor: not-allowed;
+}
+
+/* Double antique-gold bezel ring */
+.coinBezel {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 2px;
+  border-radius: 50%;
+  border: 1.5px solid #966d24;
+  background: linear-gradient(145deg, #f0d78d 0%, #bc8c32 50%, #7d5717 100%);
+  box-shadow:
+    0 1px 3px rgba(28, 21, 13, 0.22),
+    inset 0 0 0 1px rgba(255, 249, 226, 0.56);
+  transition:
+    transform 170ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 170ms ease,
+    border-color 170ms ease,
+    filter 170ms ease;
+}
+
+.coinBezel[data-variant="all"] {
+  border-color: #9e7834;
+  background: linear-gradient(145deg, #e7d199 0%, #b2832b 52%, #805c1c 100%);
+}
+
+.coinBezel[data-variant="post"] {
+  border-color: #7c5667;
+  background: linear-gradient(145deg, #d7b46a 0%, #835668 52%, #4a2b3b 100%);
+}
+
+.coinInner {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 248, 224, 0.72);
+  background: #c79a43;
+  overflow: hidden;
+}
+
+.coinBezel[data-variant="all"] .coinInner {
+  background: var(--paper);
+}
+
+.coinBezel[data-variant="post"] .coinInner {
+  background: #4c2d3d;
+}
+
+.stopButton:hover:not(:disabled) .coinBezel {
+  transform: scale(1.07) translateY(-1px);
+  box-shadow:
+    0 0 0 1.5px var(--paper),
+    0 0 0 2.5px rgba(196, 150, 58, 0.65),
+    0 3px 7px rgba(28, 21, 13, 0.22);
+}
+
+.coinBezel[data-active="true"] {
+  border-color: #b67f1e;
+  transform: scale(1.14) translateY(-1px);
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 3.5px var(--gold-rosette),
+    0 0 13px rgba(196, 150, 58, 0.62),
+    0 4px 8px rgba(28, 21, 13, 0.24);
+}
+
+.coinBezel[data-variant="post"][data-active="true"] {
+  border-color: #a67c3b;
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 3.5px #b88c3b,
+    0 0 12px rgba(124, 72, 98, 0.45),
+    0 4px 8px rgba(28, 21, 13, 0.24);
+}
+
+.coinImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  user-select: none;
+}
+
+.coinFallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.medallionSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.medallionTextGold {
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  fill: #4f3107;
+}
+
+.medallionTextPlum {
+  font-family: var(--font-ui);
+  font-size: 8.6px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  fill: #f6e7c4;
+}
+
+.stopLabel {
+  display: block;
+  max-width: 100%;
+  font-family: var(--font-ui);
+  font-size: 0.67rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+  color: var(--ink-secondary);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 140ms ease;
+}
+
+.stopButton:hover:not(:disabled) .stopLabel {
+  color: var(--ink);
+}
+
+.stopButton[data-active="true"] .stopLabel {
+  color: var(--geru);
+  font-weight: 700;
+}
+
+/* Compact desktop range (860px–1040px) where width is ~420–600px */
+@media (min-width: 860px) and (max-width: 1040px) {
+  .plate {
+    padding: 7px 9px 6px;
+  }
+
+  .coinBezel {
+    width: 31px;
+    height: 31px;
+  }
+
+  .stopLabel {
+    font-size: 0.62rem;
+  }
+
+  .washLabel {
+    font-size: 0.68rem;
+  }
+}
+
+/* Narrow mobile widths (< 540px): clean 4x2 coin grid with zero horizontal truncation + 40px hit targets */
+@media (max-width: 539px) {
+  .header {
+    align-items: center;
+  }
+
+  .rulerName {
+    font-size: 0.92rem;
+  }
+
+  .summary {
+    font-size: 0.76rem;
+    margin-bottom: 5px;
+  }
+
+  .allErasButton {
+    min-height: 38px;
+    padding: 0 10px;
+  }
+
+  .collapseButton {
+    width: 40px;
+    height: 40px;
+  }
+
+  .stopsScroll {
+    overflow: visible;
+    padding: 3px 0 2px;
+  }
+
+  .stopsRail {
+    min-width: 0;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 8px;
+    column-gap: 4px;
+  }
+
+  .coinBezel {
+    width: 34px;
+    height: 34px;
+  }
+
+  .stopLabel {
+    font-size: 0.68rem;
+  }
+}

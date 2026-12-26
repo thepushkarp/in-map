@@ -129,6 +129,33 @@ const selections: readonly Selection[] = [
   ["117", "detailImage", "Bharateswara Temple, Bhubaneswar 01.jpg", "Carved exterior stonework at Bharateshvara, one of the three Bhubaneswar shrines."],
   ["118", "detailImage", "Parashurameshvara Temple - Bhubaneshwar, Decorated Vimana.jpg", "A sculpted medallion and surrounding relief work on Parashurameshvara’s tower."],
   ["127", "detailImage", "Ashoka Inscription on rock at the foot of Girnar Hill, near Junagadh, photo by D. H. Sykes,1869.jpg", "D. H. Sykes’s 1869 photograph of the inscribed boulder at the foot of Girnar."],
+  // Stage 1 additions & low-resolution primary upgrades
+  ["010", "image", "Temple Remain of Darah village.jpg", "Surviving stone sanctuary walls and carved pillars of the Bhim ki Chauri temple at Darra."],
+  ["013", "image", "Fragmented sculpture of Dakshinamurti Shiva, 6th century CE, Ahichhatra, Gupta Period, National Museum, New Delhi.jpg", "Sixth-century Gupta terracotta Dakshinamurti Shiva panel from the Ahichhatra Shiva temple, now in the National Museum, New Delhi."],
+  ["020", "image", "Bhitari pillar inscription.jpg", "Skandagupta’s Gupta Brahmi inscription recording the Vishnu temple and pillar at Bhitari."],
+  ["030", "image", "Eran Budhagupta pillar built circa 476–495 CE.jpg", "The monolithic sandstone Garuda standard of Budhagupta at Eran."],
+  ["031", "image", "Eran - Monolithic Varaha and ruined Vishnu Temple in background.jpg", "The monolithic Varaha boar at Eran with the ruined Vishnu temple in the background."],
+  ["034", "image", "Ekmukha-linga, circa 5th century CE, Gupta Period, Khoh, Madhya Pradesh, housed in the Allahabad Museum.jpg", "Fifth-century sandstone single-faced Shiva linga from Khoh, now in the Allahabad Museum."],
+  ["038", "image", "0111321 Sondhni Vijayastambha, Mandasor Victory Pillars site, Mandsaur Madhya Pradesh 030.jpg", "Yashodharman’s carved sandstone victory pillar shaft at Sondani, near Mandsaur."],
+  ["040", "image", "Ajaygarh temples.jpg", "Early stone temple remains at Ajaigarh in Panna district."],
+  ["041", "image", "Kunda(MadhyaPradesh)Gupta-Tempel.jpg", "The small flat-roofed fifth-century sandstone shrine at Kunda, near Tigawa."],
+  ["042", "image", "Wallsbayana.jpg", "Hilltop fortifications of Bijayagadh at Bayana, where Vishnuvardhana’s 372 CE sacrificial pillar stands."],
+  ["051", "image", "380 CE Chandragupta II Mathura Lakulisa Pillar Inscription.jpg", "Chandragupta II’s 380 CE Shaiva pillar inscription from Mathura."],
+  ["052", "image", "Bilsad pillar inscription of Kumaragupta in the Year 96.jpg", "Kumaragupta I’s 415 CE pillar inscription recording the Mahasena temple complex at Bilsar."],
+  ["053", "image", "461 CE Kahaum pillar inscription, Kakubha, Jainism, Skandagupta.jpg", "Skandagupta-era inscription of 461 CE on Madra’s Jain pillar at Kahaon."],
+  ["054", "image", "408 CE Gadhwa stone inscription, Sanskrit, Hinduism, Chandragupta II and Kumaragupta.jpg", "Fifth-century Gupta stone inscription recording the charitable foundation at Garhwa."],
+  ["062", "image", "Excavations at Bhita.jpg", "Marshall’s field photograph of the excavated ancient settlement at Bhita."],
+  ["064", "image", "Inscriptions on the Bihar Pillar.jpg", "Cunningham’s survey record of the inscribed sandstone pillar from Bihar Sharif."],
+  ["065", "image", "Son Bhandar Caves, Rajgir.jpg", "Rock-cut façade and entrance of the Son Bhandar Jain caves at Rajgir."],
+  ["069", "image", "Buddhist Stupa at Kesariya at Champaran (east) district of Bihar, India. 30.jpg", "The terraced brick Buddhist stupa rising in stepped tiers at Kesariya."],
+  ["073", "image", "Brick structures on mound at Bangarh at Gangarampur in Dakshin Dinajpur district 39.jpg", "Excavated brick walls and structures across the ancient mound at Bangarh."],
+  ["086", "image", "Head of Buddha Shakyamuni LACMA M.79.8.jpg", "Fourth-century terracotta head of the Buddha excavated from the Devni Mori stupa, now at LACMA."],
+  ["092", "image", "Hidimba Tekdi, Mansar Excavations Site (MNS III).jpg", "Excavated Vakataka brick sanctuary terraces on Hidimba Tekdi (MNS III) at Mansar."],
+  ["120", "image", "473 CE, Mandsaur inscription of the Silk Weavers Guild, now at Gujri Mahal Gwalior, Madhya Pradesh.jpg", "The 473 CE Mandsaur stone inscription of the silk weavers’ guild recording the Dashapura Sun temple, now in Gujari Mahal Museum, Gwalior."],
+  ["124", "image", "534 CE Mandasor stone inscription, Shaivism Well Construction, Yasodharman Vishnuvarhana, Sanskrit.jpg", "Yashodharman-Vishnuvardhana’s Mandasor stone inscription recording Nirdosha’s memorial well."],
+  ["128", "image", "Gwalior Fort, Gwalior, Madhya Pradesh 04.jpg", "The sandstone hilltop plateau of Gwalior Fort, site of Matricheta’s early sixth-century Sun temple."],
+  ["130", "image", "Ashoka Pillar in Allahabad.jpg", "The inscribed sandstone pillar in Allahabad Fort bearing Samudragupta’s Prayaga Prashasti."],
+  ["130", "detailImage", "Allahabad stone pillar inscription of Samudragupta.jpg", "Samudragupta’s Gupta Brahmi Prayaga Prashasti inscription on the Allahabad pillar."],
 ];
 
 function normalizedTitle(title: string): string {
@@ -179,8 +206,13 @@ function attribution(page: CommonsPage, info: WikimediaImage) {
   if (!licence || restricted.test(shortName + " " + terms)) {
     throw new Error("ineligible Commons licence " + JSON.stringify(shortName || terms));
   }
-  // Commons spells the photographer’s surname correctly in the Girnar file title.
-  const artist = read("Artist");
+  // Commons spells the photographer’s surname correctly in the Girnar file title;
+  // anonymous ancient LACMA public-domain works store museum attribution in Credit rather than Artist.
+  const artist =
+    read("Artist") ||
+    (licence === "Public domain" && page.title.includes("LACMA")
+      ? "Los Angeles County Museum of Art (LACMA)"
+      : "");
   const credit = artist === "D.H.Skyes" ? "D. H. Sykes" : artist;
   if (!credit || /<[^>]*>|&(?:#\w+|[a-z]+);/i.test(credit)) {
     throw new Error("missing or malformed Commons author");

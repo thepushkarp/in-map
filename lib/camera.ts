@@ -6,6 +6,12 @@
 export const REGION_BOUNDS: [number, number, number, number] = [66, 6, 97, 36];
 
 /**
+ * [west, south, east, north] framing northern & central India (the Gupta heartland plus Ajanta
+ * and the Deccan) tightly on narrow mobile viewports so half the phone screen isn't empty ocean.
+ */
+export const MOBILE_REGION_BOUNDS: [number, number, number, number] = [69.0, 18.5, 92.0, 31.0];
+
+/**
  * [west, south, east, north] maximum interactive camera bounds (`maxBounds`) for the public atlas
  * and Curator Studio placement map (with `renderWorldCopies={false}`). Strictly inset inside
  * `TERRAIN_BOUNDS` ([30, -8, 136, 48]) and aligned with the regional coastline envelope so viewers
@@ -25,7 +31,10 @@ export const SITE_FOCUS_PITCH = 48;
 /** Maximum interactive pitch (degrees); stays comfortably above focus pitch without horizon clipping. */
 export const MAX_PITCH = 60;
 
-/** Overhead overview pitch and bearing when resetting to the whole subcontinent. */
+/** Gentle tilted 3D relief landing pitch (degrees) looking north toward the Himalayas. */
+export const OPENING_PITCH = 30;
+
+/** Flat overhead (2D) pitch and north-up bearing for the Flat/2D toggle and overview resets. */
 export const OVERVIEW_PITCH = 0;
 export const OVERVIEW_BEARING = 0;
 
@@ -76,6 +85,11 @@ export type FitPadding = {
 
 /** Whether the place panel is a side drawer (true) or a bottom sheet (false) at this width. */
 export const isDesktopWidth = (width: number): boolean => width >= DESKTOP_MIN_WIDTH;
+
+/** Viewport-aware subcontinent framing bounds: full subcontinent on desktop, northern/central heartland on mobile. */
+export function overviewBounds(viewportWidth: number): [number, number, number, number] {
+  return isDesktopWidth(viewportWidth) ? REGION_BOUNDS : MOBILE_REGION_BOUNDS;
+}
 
 /** Viewport-aware fitBounds padding so the subcontinent dominates desktop while clearing mobile chrome. */
 export function overviewFitPadding(viewportWidth: number): FitPadding {
@@ -370,16 +384,19 @@ export type OverviewResetCamera = {
   animate: boolean;
 };
 
-/** Computes camera parameters for resetting the whole subcontinent to overhead north-up view. */
+/**
+ * Computes camera parameters for resetting the subcontinent overview, defaulting to the gentle
+ * 3D relief `OPENING_PITCH` (30°) unless a caller explicitly overrides `pitch` (e.g. `OVERVIEW_PITCH`).
+ */
 export function overviewResetCamera(
   viewportWidth: number,
-  options?: { reducedMotion?: boolean },
+  options?: { reducedMotion?: boolean; pitch?: number },
 ): OverviewResetCamera {
   const motion = cameraMotionOptions(900, options?.reducedMotion);
   return {
-    bounds: REGION_BOUNDS,
+    bounds: overviewBounds(viewportWidth),
     padding: overviewFitPadding(viewportWidth),
-    pitch: OVERVIEW_PITCH,
+    pitch: options?.pitch ?? OPENING_PITCH,
     bearing: OVERVIEW_BEARING,
     ...motion,
   };

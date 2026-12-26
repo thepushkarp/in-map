@@ -6,6 +6,12 @@ export const ZOOM_3D_PRELOAD = 7.4;
 /** Shared zoom threshold for the direct 2D-to-3D switch (2D strictly below z8, 3D at z8+). */
 export const ZOOM_3D_SWITCH = 8;
 
+/** Zoom below which dense ordinary sites cluster into 2D overview medallions. */
+export const ZOOM_CLUSTER_MAX = 6.5;
+
+/** Prefix for synthetic cluster IDs (`cluster:<id1>,<id2>,...`). */
+export const CLUSTER_ID_PREFIX = "cluster:";
+
 export type SceneRenderMode = "2d" | "3d";
 
 /**
@@ -349,4 +355,344 @@ export function projectWorldPointToCssPx(
     x: (ndcX * 0.5 + 0.5) * viewportWidth,
     y: (0.5 - ndcY * 0.5) * viewportHeight,
   };
+}
+
+export type PeriodBucket = "gupta" | "regional" | "later";
+
+export type ClusterInputPoint = {
+  id: string;
+  x: number;
+  y: number;
+  coordinates: [number, number];
+  isGreatSite?: boolean;
+  periodBucket?: PeriodBucket;
+};
+
+export type ClusterCounts = {
+  gupta: number;
+  regional: number;
+  later: number;
+};
+
+export type SiteNode2D = {
+  kind: "site";
+  id: string;
+  x: number;
+  y: number;
+  coordinates: [number, number];
+  isGreatSite?: boolean;
+  periodBucket?: PeriodBucket;
+};
+
+export type ClusterNode2D = {
+  kind: "cluster";
+  id: string;
+  x: number;
+  y: number;
+  coordinates: [number, number];
+  memberIds: string[];
+  counts: ClusterCounts;
+};
+
+export type ClusterResult2D = SiteNode2D | ClusterNode2D;
+
+/**
+ * Parses a synthetic cluster ID (`cluster:<id1>,<id2>,...`) back into its sorted member IDs,
+ * or returns null for non-cluster IDs.
+ */
+export function parseClusterId(id: string): string[] | null {
+  if (!id.startsWith(CLUSTER_ID_PREFIX)) return null;
+  const body = id.slice(CLUSTER_ID_PREFIX.length);
+  if (!body) return null;
+  const memberIds = body.split(",").filter((part) => part.length > 0);
+  return memberIds.length > 0 ? memberIds : null;
+}
+
+function toSiteNode(point: ClusterInputPoint): SiteNode2D {
+  return {
+    kind: "site",
+    id: point.id,
+    x: point.x,
+    y: point.y,
+    coordinates: point.coordinates,
+    isGreatSite: point.isGreatSite,
+    periodBucket: point.periodBucket,
+  };
+}
+
+export type ClusterOptions = {
+  /** Override base overview clustering radius in CSS px (e.g. wider radius on narrow mobile screens). */
+  minRadiusPx?: number;
+};
+
+function clusterSealRadiusPx(memberCount: number): number {
+  return Math.min(15.5, 10.5 + Math.sqrt(memberCount) * 1.5);
+}
+
+/**
+ * Greedily clusters dense ordinary 2D sites below `ZOOM_CLUSTER_MAX` (z6.5) while keeping
+ * great sites, the currently selected site, and singletons unclustered as individual sites.
+ * Runs a second-pass centroid merge so no two overview cluster seals kiss or overlap.
+ * At z6.5+, every point is returned unclustered.
+ */
+export function clusterPoints2D(
+  points: readonly ClusterInputPoint[],
+  zoom: number,
+  selectedId?: string | null,
+  options?: ClusterOptions,
+): ClusterResult2D[] {
+  if (points.length === 0) return [];
+  if (zoom >= ZOOM_CLUSTER_MAX) {
+    return points.map(toSiteNode);
+  }
+
+  const baseOverviewRadius = options?.minRadiusPx ?? 26;
+  const minZoomEndRadius = Math.min(baseOverviewRadius, Math.max(15, baseOverviewRadius * 0.58));
+  const radius =
+    zoom <= 4.5
+      ? baseOverviewRadius
+      : Math.max(
+          minZoomEndRadius,
+          baseOverviewRadius - ((zoom - 4.5) / 2) * (baseOverviewRadius - minZoomEndRadius),
+        );
+  const radiusSq = radius * radius;
+
+  const pinned: SiteNode2D[] = [];
+  const clusterable: ClusterInputPoint[] = [];
+
+  for (const point of points) {
+    if (
+      point.isGreatSite === true ||
+      (selectedId != null && point.id === selectedId) ||
+      !Number.isFinite(point.x) ||
+      !Number.isFinite(point.y)
+    ) {
+      pinned.push(toSiteNode(point));
+    } else {
+      clusterable.push(point);
+    }
+  }
+
+  clusterable.sort((a, b) => {
+    if (a.y !== b.y) return a.y - b.y;
+    if (a.x !== b.x) return a.x - b.x;
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  });
+
+  const used = new Uint8Array(clusterable.length);
+  const singles: SiteNode2D[] = [];
+  const clusters: ClusterNode2D[] = [];
+
+  for (let i = 0; i < clusterable.length; i++) {
+    if (used[i]) continue;
+    used[i] = 1;
+
+    const seed = clusterable[i];
+    const members: ClusterInputPoint[] = [seed];
+
+    for (let j = i + 1; j < clusterable.length; j++) {
+      if (used[j]) continue;
+      const candidate = clusterable[j];
+      const dy = candidate.y - seed.y;
+      if (dy > radius) break;
+      const dx = candidate.x - seed.x;
+      if (dx * dx + dy * dy <= radiusSq) {
+        used[j] = 1;
+        members.push(candidate);
+      }
+    }
+
+    if (members.length === 1) {
+      singles.push(toSiteNode(seed));
+      continue;
+    }
+
+    const memberIds = members
+      .map((m) => m.id)
+      .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+
+    let sumX = 0;
+    let sumY = 0;
+    let sumLng = 0;
+    let sumLat = 0;
+    const counts: ClusterCounts = { gupta: 0, regional: 0, later: 0 };
+
+    for (const member of members) {
+      sumX += member.x;
+      sumY += member.y;
+      sumLng += member.coordinates[0];
+      sumLat += member.coordinates[1];
+      const bucket: PeriodBucket = member.periodBucket ?? "gupta";
+      counts[bucket] += 1;
+    }
+
+    const n = members.length;
+    clusters.push({
+      kind: "cluster",
+      id: `${CLUSTER_ID_PREFIX}${memberIds.join(",")}`,
+      x: sumX / n,
+      y: sumY / n,
+      coordinates: [sumLng / n, sumLat / n],
+      memberIds,
+      counts,
+    });
+  }
+
+  // Second pass: merge any two cluster seals whose rendered circular footprints would kiss or overlap.
+  let merged = true;
+  while (merged && clusters.length > 1) {
+    merged = false;
+    outer: for (let i = 0; i < clusters.length; i++) {
+      const a = clusters[i];
+      const rA = clusterSealRadiusPx(a.memberIds.length);
+      for (let j = i + 1; j < clusters.length; j++) {
+        const b = clusters[j];
+        const rB = clusterSealRadiusPx(b.memberIds.length);
+        const minDist = rA + rB + 4;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        if (dx * dx + dy * dy < minDist * minDist) {
+          const nA = a.memberIds.length;
+          const nB = b.memberIds.length;
+          const total = nA + nB;
+          const memberIds = [...a.memberIds, ...b.memberIds].sort((u, v) =>
+            u < v ? -1 : u > v ? 1 : 0,
+          );
+          clusters[i] = {
+            kind: "cluster",
+            id: `${CLUSTER_ID_PREFIX}${memberIds.join(",")}`,
+            x: (a.x * nA + b.x * nB) / total,
+            y: (a.y * nA + b.y * nB) / total,
+            coordinates: [
+              (a.coordinates[0] * nA + b.coordinates[0] * nB) / total,
+              (a.coordinates[1] * nA + b.coordinates[1] * nB) / total,
+            ],
+            memberIds,
+            counts: {
+              gupta: a.counts.gupta + b.counts.gupta,
+              regional: a.counts.regional + b.counts.regional,
+              later: a.counts.later + b.counts.later,
+            },
+          };
+          clusters.splice(j, 1);
+          merged = true;
+          break outer;
+        }
+      }
+    }
+  }
+
+  return [...clusters, ...singles, ...pinned];
+}
+
+export type ExactYearPillInput = {
+  id: string;
+  label: string;
+  anchorX: number;
+  anchorY: number;
+  halfW: number;
+  minY: number;
+  maxY: number;
+  width: number;
+  height: number;
+};
+
+export type PlacedExactYearPill = {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  anchorX: number;
+  anchorY: number;
+  needsLeader: boolean;
+};
+
+/**
+ * Resolves screen-space collisions among gilded exact-year badges so adjacent dated
+ * monuments (e.g. 380 CE at Mathura and 415 CE at Bilsad) never overlap or clip off-screen.
+ */
+export function layoutExactYearPills(
+  pills: readonly ExactYearPillInput[],
+  viewport: { width: number; height: number },
+  occupiedRects: readonly ScreenBox[] = [],
+): PlacedExactYearPill[] {
+  if (pills.length === 0 || viewport.width <= 0 || viewport.height <= 0) return [];
+
+  const pad = 3;
+  const edge = 8;
+  const placedBoxes: ScreenBox[] = [...occupiedRects];
+  const placed: PlacedExactYearPill[] = [];
+
+  const overlapsAny = (box: ScreenBox): boolean => {
+    for (const obs of placedBoxes) {
+      if (!(box.maxX < obs.minX || box.minX > obs.maxX || box.maxY < obs.minY || box.minY > obs.maxY)) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  for (const pill of pills) {
+    const hw = pill.width * 0.5;
+    const hh = pill.height * 0.5;
+    const minXBound = edge + hw;
+    const maxXBound = Math.max(minXBound, viewport.width - edge - hw);
+    const minYBound = edge + hh;
+    const maxYBound = Math.max(minYBound, viewport.height - edge - hh);
+
+    const baseOffsetX = Math.min(pill.halfW * 0.6, 12);
+    const stepY = pill.height + 4;
+    const candidates: readonly [number, number][] = [
+      [pill.anchorX + baseOffsetX, pill.minY - 5],
+      [pill.anchorX, pill.minY - 6],
+      [pill.anchorX - baseOffsetX - hw * 0.5, pill.minY - 5],
+      [pill.anchorX + pill.halfW + hw + 6, pill.anchorY - 2],
+      [pill.anchorX - pill.halfW - hw - 6, pill.anchorY - 2],
+      [pill.anchorX, pill.maxY + hh + 5],
+      [pill.anchorX + baseOffsetX, pill.maxY + hh + 5],
+      [pill.anchorX - baseOffsetX, pill.maxY + hh + 5],
+      [pill.anchorX + baseOffsetX, pill.minY - 5 - stepY],
+      [pill.anchorX - baseOffsetX, pill.minY - 5 - stepY],
+      [pill.anchorX, pill.minY - 6 - stepY * 2],
+    ];
+
+    let chosenX = clamp(candidates[0][0], minXBound, maxXBound);
+    let chosenY = clamp(candidates[0][1], minYBound, maxYBound);
+
+    for (const [cx, cy] of candidates) {
+      const clampedX = clamp(cx, minXBound, maxXBound);
+      const clampedY = clamp(cy, minYBound, maxYBound);
+      const box: ScreenBox = {
+        minX: clampedX - hw - pad,
+        maxX: clampedX + hw + pad,
+        minY: clampedY - hh - pad,
+        maxY: clampedY + hh + pad,
+      };
+      if (!overlapsAny(box)) {
+        chosenX = clampedX;
+        chosenY = clampedY;
+        break;
+      }
+    }
+
+    placedBoxes.push({
+      minX: chosenX - hw - pad,
+      maxX: chosenX + hw + pad,
+      minY: chosenY - hh - pad,
+      maxY: chosenY + hh + pad,
+    });
+
+    const dist = Math.hypot(chosenX - pill.anchorX, chosenY - pill.anchorY);
+    placed.push({
+      id: pill.id,
+      label: pill.label,
+      x: chosenX,
+      y: chosenY,
+      anchorX: pill.anchorX,
+      anchorY: pill.anchorY,
+      needsLeader: dist > Math.max(24, pill.halfW + hh + 10),
+    });
+  }
+
+  return placed;
 }

@@ -9,9 +9,17 @@ type Props = {
   onReset: () => void;
   /** The scale's distance text. The map writes to it directly on every move, so React never re-renders per frame. */
   scaleLabelRef: RefObject<HTMLSpanElement | null>;
+  /** Optional ref to the 4-division scale bar SVG so its pixel width tracks rounded ground distances. */
+  scaleBarRef?: RefObject<SVGSVGElement | null>;
 };
 
-export default function MapControls({ onZoomIn, onZoomOut, onReset, scaleLabelRef }: Props) {
+export default function MapControls({
+  onZoomIn,
+  onZoomOut,
+  onReset,
+  scaleLabelRef,
+  scaleBarRef,
+}: Props) {
   return (
     <div className={styles.column}>
       <div className={styles.controls} role="group" aria-label="Map zoom">
@@ -45,19 +53,86 @@ export default function MapControls({ onZoomIn, onZoomOut, onReset, scaleLabelRe
         </button>
       </div>
 
-      {/* Classic Survey-of-India alternating 4-division cartographic scale bar matching SCALE_WIDTH_PX (56px). */}
+      {/* Classic Survey-of-India alternating 4-division cartographic scale bar. */}
       <div className={styles.scale} aria-hidden="true">
         <span ref={scaleLabelRef} className={styles.scaleLabel} />
-        <svg className={styles.scaleBarSvg} viewBox="0 0 58 10" width="58" height="10">
-          {/* End risers and fine vermilion midpoint index */}
-          <line x1="1" y1="0.5" x2="1" y2="9.2" stroke="var(--ink)" strokeWidth="1" />
-          <line x1="29" y1="1.5" x2="29" y2="9.2" stroke="var(--geru)" strokeWidth="0.9" />
-          <line x1="57" y1="0.5" x2="57" y2="9.2" stroke="var(--ink)" strokeWidth="1" />
-          {/* Four alternating 14px ink & warm parchment ivory divisions */}
-          <rect x="1" y="4.2" width="14" height="4.2" fill="var(--ink)" stroke="var(--ink)" strokeWidth="0.65" />
-          <rect x="15" y="4.2" width="14" height="4.2" fill="var(--paper)" stroke="var(--ink)" strokeWidth="0.65" />
-          <rect x="29" y="4.2" width="14" height="4.2" fill="var(--ink)" stroke="var(--ink)" strokeWidth="0.65" />
-          <rect x="43" y="4.2" width="14" height="4.2" fill="var(--paper)" stroke="var(--ink)" strokeWidth="0.65" />
+        <svg
+          ref={scaleBarRef}
+          className={styles.scaleBarSvg}
+          viewBox="0 0 100 10"
+          preserveAspectRatio="none"
+          overflow="visible"
+          style={{ width: "72px", height: "10px" }}
+        >
+          {/* Four alternating 25-unit ink & warm parchment ivory divisions */}
+          <rect
+            x="0"
+            y="4.2"
+            width="25"
+            height="4.2"
+            fill="var(--ink)"
+            stroke="var(--ink)"
+            strokeWidth="0.7"
+            vectorEffect="non-scaling-stroke"
+          />
+          <rect
+            x="25"
+            y="4.2"
+            width="25"
+            height="4.2"
+            fill="var(--paper)"
+            stroke="var(--ink)"
+            strokeWidth="0.7"
+            vectorEffect="non-scaling-stroke"
+          />
+          <rect
+            x="50"
+            y="4.2"
+            width="25"
+            height="4.2"
+            fill="var(--ink)"
+            stroke="var(--ink)"
+            strokeWidth="0.7"
+            vectorEffect="non-scaling-stroke"
+          />
+          <rect
+            x="75"
+            y="4.2"
+            width="25"
+            height="4.2"
+            fill="var(--paper)"
+            stroke="var(--ink)"
+            strokeWidth="0.7"
+            vectorEffect="non-scaling-stroke"
+          />
+          {/* Crisp 1px end risers and fine vermilion midpoint index */}
+          <line
+            x1="0"
+            y1="0.5"
+            x2="0"
+            y2="9.2"
+            stroke="var(--ink)"
+            strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
+          />
+          <line
+            x1="50"
+            y1="1.5"
+            x2="50"
+            y2="9.2"
+            stroke="var(--geru)"
+            strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
+          />
+          <line
+            x1="100"
+            y1="0.5"
+            x2="100"
+            y2="9.2"
+            stroke="var(--ink)"
+            strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
+          />
         </svg>
       </div>
     </div>
