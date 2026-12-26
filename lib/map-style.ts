@@ -58,6 +58,10 @@ function buildTharSource() {
     },
   };
 }
+export const EMPIRE_MORPH_SOURCE = "empire-morph";
+export const EMPIRE_MORPH_FILL_LAYER = "empire-morph-fill";
+export const EMPIRE_MORPH_EDGE_BLUR_LAYER = "empire-morph-edge-blur";
+export const EMPIRE_MORPH_EDGE_DASH_LAYER = "empire-morph-edge-dash";
 export const EMPIRE_FILL_LAYER = "empire-fill";
 export const EMPIRE_EDGE_BLUR_LAYER = "empire-edge-blur";
 export const EMPIRE_EDGE_DASH_LAYER = "empire-edge-dash";
@@ -266,6 +270,9 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
       [COASTLINE_SOURCE]: { type: "geojson", data: "/geo/coastline.geojson" },
       [RIVERS_SOURCE]: { type: "geojson", data: "/geo/rivers.geojson" },
       [EMPIRES_SOURCE]: { type: "geojson", data: "/geo/empires.geojson" },
+      // The Gupta extent itself is drawn from this source, so it can slide from one reign's outline
+      // to the next. It starts empty and is filled by the atlas.
+      [EMPIRE_MORPH_SOURCE]: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
       [THAR_SOURCE]: buildTharSource(),
       [TERRAIN_SOURCE]: buildTerrariumSource(),
       [RELIEF_DEM_SOURCE]: buildTerrariumSource(),
@@ -346,6 +353,36 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
           "line-width": 1.6,
           "line-dasharray": [4, 4],
           "line-opacity": 0.52,
+        },
+      },
+      {
+        id: EMPIRE_MORPH_FILL_LAYER,
+        type: "fill",
+        source: EMPIRE_MORPH_SOURCE,
+        paint: { "fill-color": ["get", "fillColor"], "fill-opacity": 0.42 },
+      },
+      {
+        id: EMPIRE_MORPH_EDGE_BLUR_LAYER,
+        type: "line",
+        source: EMPIRE_MORPH_SOURCE,
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": ["get", "edgeColor"],
+          "line-width": ["interpolate", ["linear"], ["zoom"], 3, 14, 7, 24],
+          "line-blur": ["interpolate", ["linear"], ["zoom"], 3, 10, 7, 18],
+          "line-opacity": 0.6,
+        },
+      },
+      {
+        id: EMPIRE_MORPH_EDGE_DASH_LAYER,
+        type: "line",
+        source: EMPIRE_MORPH_SOURCE,
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": ["get", "edgeColor"],
+          "line-width": 1.6,
+          "line-dasharray": [4, 4],
+          "line-opacity": 0.55,
         },
       },
       {

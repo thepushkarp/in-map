@@ -34,21 +34,22 @@ import {
 } from "@/lib/catalogue";
 import {
   ATLAS_BOUNDS,
-  MAX_PITCH,
-  MAX_ZOOM,
-  OPENING_PITCH,
-  OVERVIEW_BEARING,
-  OVERVIEW_PITCH,
-  SITE_FOCUS_PITCH,
   cameraMotionOptions,
   constrainCameraToBounds,
   isDesktopWidth,
   isTiltedPitch,
+  MAX_PITCH,
+  MAX_ZOOM,
   nextTogglePitch,
+  OPENING_PITCH,
+  OVERVIEW_BEARING,
+  OVERVIEW_PITCH,
   overviewBounds,
   overviewFitPadding,
   overviewResetCamera,
   panelOffset,
+  prefersReducedMotion,
+  SITE_FOCUS_PITCH,
   siteFocusCamera,
 } from "@/lib/camera";
 import {
@@ -72,6 +73,7 @@ import {
   EMPIRE_EDGE_BLUR_LAYER,
   EMPIRE_EDGE_DASH_LAYER,
   EMPIRE_FILL_LAYER,
+  EMPIRE_MORPH_SOURCE,
   HILLSHADE_DETAIL_LAYER,
   HILLSHADE_MID_LAYER,
   RELIEF_DEM_SOURCE,
@@ -123,6 +125,14 @@ import {
 } from "@/lib/atlas-guide";
 import { playMonumentChimeSfx } from "@/lib/intro-sfx";
 import { noteSiteOpened } from "@/lib/reader-lists";
+import {
+  alignRing,
+  blendRings,
+  easeInOutCubic,
+  resampleRing,
+  shrinkRing,
+  type Ring,
+} from "@/lib/ring-morph";
 import MapLayers, {
   ALL_SITES_LAYERS,
   POLITICAL_LAYERS,
@@ -524,7 +534,10 @@ function clusterTypeSummary(
 /** The reign shown by "India in the age of the Guptas": the empire at its widest. */
 const PEAK_REIGN_ID: ReignId = "chandragupta-ii";
 const REIGN_PLAY_ORDER: readonly ReignId[] = REIGNS.map((reign) => reign.id).filter((id) => id !== "all");
-const REIGN_PLAY_STEP_MS = 5200;
+const REIGN_PLAY_STEP_MS = 3800;
+/** How long the extent takes to slide from one reign's outline to the next. */
+const EMPIRE_MORPH_MS = 1900;
+const EMPIRE_MORPH_POINTS = 128;
 const INTRO_SEEN_KEY = "gupta-atlas-intro-seen-v1";
 
 function hasSeenIntro(): boolean {
@@ -736,6 +749,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   const layersRef = useRef<LayerState>(ALL_SITES_LAYERS);
   const [cityCard, setCityCard] = useState<City | null>(null);
   const [timelinePlaying, setTimelinePlaying] = useState(false);
+  const [empireRingsReady, setEmpireRingsReady] = useState(false);
   const [timelineExpandSignal, setTimelineExpandSignal] = useState(0);
   const timelinePlayingRef = useRef(false);
   const showBoundaries = layers.boundaries || layers.kingdoms;
@@ -1888,7 +1902,8 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     const reign = REIGNS_BY_ID.get(reignId);
     const activeIds: string[] = [];
     if (reignId !== "all" && reign) {
-      if (layersRef.current.boundaries && reign.empireFeatureId) activeIds.push(reign.empireFeatureId);
+      // The Gupta extent is drawn by the morphing source (see showEmpireExtent); only the
+      // neighbouring kingdoms use this filter.
       if (layersRef.current.kingdoms) {
         for (const nId of reign.neighbourFeatureIds) activeIds.push(nId);
       }
@@ -1902,6 +1917,76 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         map.setFilter(layerId, filterExpr as never);
       }
     }
+  }, []);
+
+  // ── The Gupta extent, sliding from one reign's outline to the next ──
+  const empireRingsRef = useRef<Record<string, { ring: Ring; fillColor: string; edgeColor: string }> | null>(null);
+  const morphStateRef = useRef<{ ring: Ring | null; frame: number }>({ ring: null, frame: 0 });
+
+  const showEmpireExtent = useCallback((map: MapLibreMap, featureId: string | null) => {
+    type MorphSource = { setData: (data: unknown) => void };
+    const source = map.getSource(EMPIRE_MORPH_SOURCE) as unknown as MorphSource | undefined;
+    const rings = empireRingsRef.current;
+    const state = morphStateRef.current;
+    if (!source) return;
+    window.cancelAnimationFrame(state.frame);
+    const target = featureId && rings ? rings[featureId] : undefined;
+    if (!target) {
+      state.ring = null;
+      source.setData({ type: "FeatureCollection", features: [] });
+      return;
+    }
+    const draw = (ring: Ring) =>
+      source.setData({
+        type: "Feature",
+        properties: { fillColor: target.fillColor, edgeColor: target.edgeColor },
+        geometry: { type: "Polygon", coordinates: [ring] },
+      });
+    // From nothing, the extent grows out of its own middle; otherwise it slides from the last outline.
+    const from = state.ring ?? shrinkRing(target.ring, 0.55);
+    const to = state.ring ? alignRing(state.ring, target.ring) : target.ring;
+    if (prefersReducedMotion()) {
+      state.ring = to;
+      draw(blendRings(to, to, 1));
+      return;
+    }
+    const duration = state.ring ? EMPIRE_MORPH_MS : 900;
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min((now - start) / duration, 1);
+      const ring = blendRings(from, to, easeInOutCubic(t));
+      draw(ring);
+      state.ring = ring.slice(0, -1) as Ring;
+      if (t < 1) state.frame = window.requestAnimationFrame(step);
+    };
+    state.frame = window.requestAnimationFrame(step);
+  }, []);
+
+  // Load the outlines once, resampled to the same number of points so any two can be blended.
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/geo/empires.geojson")
+      .then((response) => response.json())
+      .then((data: { features: { properties: { id: string; kind: string; fillColor: string; edgeColor: string }; geometry: { coordinates: number[][][] } }[] }) => {
+        if (cancelled) return;
+        const rings: Record<string, { ring: Ring; fillColor: string; edgeColor: string }> = {};
+        for (const feature of data.features) {
+          if (feature.properties.kind !== "empire") continue;
+          rings[feature.properties.id] = {
+            ring: resampleRing(feature.geometry.coordinates[0], EMPIRE_MORPH_POINTS),
+            fillColor: feature.properties.fillColor,
+            edgeColor: feature.properties.edgeColor,
+          };
+        }
+        empireRingsRef.current = rings;
+        setEmpireRingsReady(true);
+      })
+      .catch(() => {
+        // Without the outlines the extent is simply not drawn.
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const applySatelliteTuning = useCallback(
@@ -1949,7 +2034,12 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     if (!map) return;
     layersRef.current = layers;
     applyEmpireFilter(map);
-  }, [activeReignId, layers, applyEmpireFilter]);
+    const reign = REIGNS_BY_ID.get(activeReignId);
+    showEmpireExtent(
+      map,
+      layers.boundaries && activeReignId !== "all" ? (reign?.empireFeatureId ?? null) : null,
+    );
+  }, [activeReignId, layers, applyEmpireFilter, showEmpireExtent, empireRingsReady, mapReady]);
 
   // Shrink the freestanding title cartouche once the user begins actively exploring.
   const isCompactCartouche =
