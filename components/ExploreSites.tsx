@@ -14,6 +14,9 @@ import styles from "./ExploreSites.module.css";
 const MOTIF_ICON_SIZE = 50;
 
 type Props = {
+  /** Set when a reign is chosen: only that reign's sites are on the map. */
+  reignLabel?: string;
+  onClearReign?: () => void;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   triggerRef: Ref<HTMLButtonElement>;
@@ -57,6 +60,8 @@ function summarizeActiveFilters(
 }
 
 export default function ExploreSites({
+  reignLabel,
+  onClearReign,
   open,
   onOpenChange,
   triggerRef,
@@ -172,6 +177,14 @@ export default function ExploreSites({
 
       {open ? (
         <div id={panelId} className={styles.panel} role="region" aria-label="Site type">
+          {reignLabel ? (
+            <p className={styles.reignNote}>
+              Only sites of the reign of {reignLabel} are on the map.{" "}
+              <button type="button" onClick={onClearReign}>
+                Show all eras
+              </button>
+            </p>
+          ) : null}
           <div
             className={styles.motifGrid}
             role="group"

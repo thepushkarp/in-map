@@ -1474,6 +1474,11 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         : [...selectedFamilies, family];
       setSelectedFamilies(nextFamilies);
       reconcileSelectionWithFilters(nextFamilies, periodFilter);
+      // Choosing a site type means the reader wants to see sites: leave the clean political view,
+      // stop any reign animation, and put the monuments back on the map.
+      setTimelinePlaying(false);
+      const current = layersRef.current;
+      if (!current.monuments || !current.inscriptions) setLayers(ALL_SITES_LAYERS);
     },
     [periodFilter, reconcileSelectionWithFilters, selectedFamilies],
   );
@@ -3509,6 +3514,8 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
             triggerRef={filterTriggerRef}
             selected={selectedFamilies}
             onToggle={toggleFamilyFilter}
+            reignLabel={activeReignId === "all" ? undefined : REIGNS_BY_ID.get(activeReignId)?.label}
+            onClearReign={() => handleSelectReign("all")}
             period={periodFilter}
             onPeriodToggle={togglePeriodFilter}
             familyCounts={familyCounts}
