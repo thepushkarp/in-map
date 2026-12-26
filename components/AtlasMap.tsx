@@ -94,7 +94,7 @@ import {
   type PeriodFilter,
 } from "@/lib/motif-families";
 import { groupMotifs, isGreatSiteGroup, resolveMotif } from "@/lib/motifs";
-import { RandomSiteDeck } from "@/lib/random-site";
+import { filterGroupsForReign, RandomSiteDeck } from "@/lib/random-site";
 import { SCALE_WIDTH_PX, scaleMetrics } from "@/lib/scale";
 import { evaluateSiteForReign, parseSiteDate, type SiteDateInfo } from "@/lib/site-dates";
 import { formatMapSiteLabel } from "@/lib/site-labels";
@@ -925,7 +925,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   const [searchNotice, setSearchNotice] = useState<string | null>(null);
   const searchNoticeTimerRef = useRef<number | null>(null);
   const openerElRef = useRef<HTMLElement | null>(null);
-  const pendingIntroGlideRef = useRef(false);
+  const pendingIntroGlideRef = useRef<"animate" | "instant" | false>(false);
   const sfxEnabledRef = useRef(false);
   const [sheetExpanded, setSheetExpanded] = useState(false);
   if (!selected && sheetExpanded) {
@@ -1056,14 +1056,19 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       randomDeckRef.current = new RandomSiteDeck(filteredSiteGroups);
       return;
     }
-    const activeIds = new Set(
-      scenePoints
-        .filter((pt) => pt.temporalState === "exact" || pt.temporalState === "range")
-        .map((pt) => pt.id),
+    const reign = REIGNS_BY_ID.get(activeReignId);
+    const reignGroups = reign
+      ? filterGroupsForReign(filteredSiteGroups, (id) => {
+          const info = siteDateById.get(id);
+          return info
+            ? evaluateSiteForReign(info, reign.startYear, reign.endYear) !== "outside"
+            : true;
+        })
+      : filteredSiteGroups;
+    randomDeckRef.current = new RandomSiteDeck(
+      reignGroups.length > 0 ? reignGroups : filteredSiteGroups,
     );
-    const reignGroups = filteredSiteGroups.filter((g) => activeIds.has(g.id));
-    randomDeckRef.current = new RandomSiteDeck(reignGroups.length > 0 ? reignGroups : filteredSiteGroups);
-  }, [activeReignId, filteredSiteGroups, scenePoints]);
+  }, [activeReignId, filteredSiteGroups, siteDateById]);
 
   const initialViewState = useMemo(
     () =>
@@ -1348,10 +1353,21 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     }
   }, []);
 
-  /** Reconcile an open selection when filters change so panel, complex list, and scene stay unified. */
+  /** Reconcile open selection & pending arrival bar when filters change so panel, bar, and scene stay unified. */
   const reconcileSelectionWithFilters = useCallback(
     (nextFamilies: readonly MotifFamily[], nextPeriod: PeriodFilter) => {
       setSiteChooser(null);
+      setFocusedArrival((prev) => {
+        if (!prev) return null;
+        if (matchesSiteFilters(prev.entry, nextFamilies, nextPeriod)) return prev;
+        const fullGroup = groupByEntryId.get(prev.entry.id);
+        const replacement = fullGroup?.entryIds
+          .map((id) => sitesById.get(id))
+          .find((entry): entry is CatalogueEntry =>
+            Boolean(entry && matchesSiteFilters(entry, nextFamilies, nextPeriod)),
+          );
+        return replacement ? { ...prev, entry: replacement } : null;
+      });
       const current = selectedRef.current;
       if (!current) return;
       if (matchesSiteFilters(current, nextFamilies, nextPeriod)) return;
@@ -1517,7 +1533,19 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   }, []);
 
   const openRandomSite = useCallback(() => {
-    if (!randomDeckRef.current) randomDeckRef.current = new RandomSiteDeck(filteredSiteGroups);
+    if (!randomDeckRef.current) {
+      const reign = REIGNS_BY_ID.get(activeReignIdRef.current);
+      const pool =
+        activeReignIdRef.current !== "all" && reign
+          ? filterGroupsForReign(filteredSiteGroups, (id) => {
+              const info = siteDateById.get(id);
+              return info
+                ? evaluateSiteForReign(info, reign.startYear, reign.endYear) !== "outside"
+                : true;
+            })
+          : filteredSiteGroups;
+      randomDeckRef.current = new RandomSiteDeck(pool.length > 0 ? pool : filteredSiteGroups);
+    }
     const nextId = randomDeckRef.current.nextEntryId(selectedGroupIdRef.current || null);
     if (!nextId || nextId === selectedRef.current?.id) return;
     const entry = sitesById.get(nextId);
@@ -1528,7 +1556,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     keepControlFocusRef.current = true;
     if (entry) setLiveStatus(`Opened random site: ${entry.name}`);
     select(nextId);
-  }, [filteredSiteGroups, select, sitesById]);
+  }, [filteredSiteGroups, select, siteDateById, sitesById]);
 
   const handleSearchSelectSite = useCallback(
     (id: string) => {
@@ -2008,6 +2036,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       // 1. Compute actual rendered 2D cluster/icon boxes below z6.5 so city & region labels
       // avoid real cluster seals and unclustered icons without being crowded out by hidden sites.
       const softIconBoxes: Rect[] = [];
+      const absorbedClusterMemberIds = new Set<string>();
       if (zoom < ZOOM_CLUSTER_MAX) {
         const currentScenePoints = scenePointsRef.current;
         const pointById = new globalThis.Map<string, ScenePoint>(
@@ -2035,6 +2064,9 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         const halfIcon = symbolSizeForZoom(zoom) * 0.54;
         for (const node of clustered) {
           if (node.kind === "cluster") {
+            for (const memberId of node.memberIds) {
+              absorbedClusterMemberIds.add(memberId);
+            }
             const r = Math.min(15.5, 10.5 + Math.sqrt(node.memberIds.length) * 1.5) + 4;
             softIconBoxes.push({
               left: node.x - r,
@@ -2277,8 +2309,13 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
             })
           : { regions: [], boxes: [] };
 
+      const labelCandidates =
+        zoom < ZOOM_CLUSTER_MAX && absorbedClusterMemberIds.size > 0
+          ? projected.filter((s) => !absorbedClusterMemberIds.has(s.id))
+          : projected;
+
       const next = layoutSiteLabels({
-        sites: projected,
+        sites: labelCandidates,
         zoom,
         pitch,
         selectedGroupId: selGroupId,
@@ -2524,14 +2561,15 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       if (selectedRef.current?.coordinates) {
         focusSite(selectedRef.current);
       } else if (pendingIntroGlideRef.current) {
+        const shouldAnimate = pendingIntroGlideRef.current === "animate";
         pendingIntroGlideRef.current = false;
         const cam = overviewResetCamera(window.innerWidth);
         map.fitBounds(cam.bounds, {
           padding: cam.padding,
           pitch: cam.pitch,
           bearing: cam.bearing,
-          duration: cam.animate ? 2300 : 0,
-          animate: cam.animate,
+          duration: shouldAnimate && cam.animate ? 2300 : 0,
+          animate: shouldAnimate && cam.animate,
         });
       }
     },
@@ -3006,23 +3044,32 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     window.requestAnimationFrame(() => syncSiteLabels());
   }, [syncSiteLabels]);
 
-  const handleIntroPartStart = useCallback(() => {
+  const settleOverviewCamera = useCallback((animate: boolean) => {
     const map = mapRef.current?.getMap();
     if (!map) {
-      pendingIntroGlideRef.current = true;
+      pendingIntroGlideRef.current = animate ? "animate" : "instant";
       return;
     }
     if (selectedRef.current) return;
     pendingIntroGlideRef.current = false;
     const cam = overviewResetCamera(window.innerWidth);
+    const shouldAnimate = animate && cam.animate;
     map.fitBounds(cam.bounds, {
       padding: cam.padding,
       pitch: cam.pitch,
       bearing: cam.bearing,
-      duration: cam.animate ? 2300 : 0,
-      animate: cam.animate,
+      duration: shouldAnimate ? 2300 : 0,
+      animate: shouldAnimate,
     });
   }, []);
+
+  const handleIntroPartStart = useCallback(() => {
+    settleOverviewCamera(true);
+  }, [settleOverviewCamera]);
+
+  const handleIntroSkip = useCallback(() => {
+    settleOverviewCamera(false);
+  }, [settleOverviewCamera]);
 
   const handleMusicPlayingChange = useCallback((isPlaying: boolean) => {
     sfxEnabledRef.current = isPlaying;
@@ -3610,6 +3657,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           progress={loadProgress}
           statusLabel={loadStageLabel}
           onPartStart={handleIntroPartStart}
+          onSkip={handleIntroSkip}
           onComplete={() => setIntroDone(true)}
         />
       ) : null}

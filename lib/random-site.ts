@@ -1,6 +1,27 @@
 import type { SiteGroup } from "./catalogue";
 
 /**
+ * Restricts each site group's `entryIds` to entries matching the active reign so random
+ * draws at multi-phase complexes (e.g. Udayagiri) never open an out-of-reign monument.
+ */
+export function filterGroupsForReign(
+  groups: readonly SiteGroup[],
+  isEntryInReign: (entryId: string) => boolean,
+): SiteGroup[] {
+  const result: SiteGroup[] = [];
+  for (const group of groups) {
+    const matchingIds = group.entryIds.filter(isEntryInReign);
+    if (matchingIds.length === 0) continue;
+    result.push(
+      matchingIds.length === group.entryIds.length
+        ? group
+        : { ...group, entryIds: matchingIds },
+    );
+  }
+  return result;
+}
+
+/**
  * Stateful no-repeat shuffle deck over the located map groups so every location (whether a
  * single shrine or a multi-entry complex like Udayagiri) has equal odds on each cycle.
  */

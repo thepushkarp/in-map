@@ -2,8 +2,9 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { FeatureCollection, Polygon } from "geojson";
-import { SITES, SITES_BY_ID } from "../data/sites";
+import { SITES, SITES_BY_ID, SITE_GROUPS } from "../data/sites";
 import { NEIGHBOUR_LABELS, REIGNS, REIGNS_BY_ID } from "../data/reigns";
+import { filterGroupsForReign, RandomSiteDeck } from "../lib/random-site";
 import { evaluateSiteForReign, parseSiteDate, reignAttributionLabel } from "../lib/site-dates";
 
 type EmpireFeatureProperties = {
@@ -337,5 +338,30 @@ describe("public/geo/empires.geojson", () => {
     expect(insideRing([85.428, 27.716], ringOf("licchavis"))).toBe(true); // Changu Narayan
     expect(insideRing([92.758, 26.631], ringOf("kamarupa"))).toBe(true); // Da Parbatia
     expect(insideRing([75.073, 24.056], ringOf("aulikaras"))).toBe(true); // Dashapura
+  });
+});
+
+describe("filterGroupsForReign + RandomSiteDeck", () => {
+  test("restricts multi-entry complexes like Udayagiri to entries belonging to the active reign", () => {
+    const samudra = REIGNS_BY_ID.get("samudragupta")!;
+    const dateById = new Map(SITES.map((s) => [s.id, parseSiteDate(s)]));
+    const filtered = filterGroupsForReign(SITE_GROUPS, (id) => {
+      const info = dateById.get(id);
+      return info
+        ? evaluateSiteForReign(info, samudra.startYear, samudra.endYear) !== "outside"
+        : false;
+    });
+
+    const udayagiri = filtered.find((g) => g.entryIds.includes("024"));
+    expect(udayagiri).toBeDefined();
+    expect(udayagiri!.entryIds).toEqual(["024"]);
+
+    const deck = new RandomSiteDeck(filtered);
+    for (let i = 0; i < filtered.length * 2; i++) {
+      const drawn = deck.nextEntryId();
+      expect(drawn).not.toBeNull();
+      const info = dateById.get(drawn!)!;
+      expect(evaluateSiteForReign(info, samudra.startYear, samudra.endYear)).not.toBe("outside");
+    }
   });
 });

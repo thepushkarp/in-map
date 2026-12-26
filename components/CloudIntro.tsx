@@ -15,6 +15,8 @@ export type CloudIntroProps = {
   statusLabel?: string;
   /** Called at the exact moment the clouds begin parting so AtlasMap can launch the zoom-in camera glide. */
   onPartStart?: () => void;
+  /** Called when the user explicitly clicks Skip so AtlasMap can snap to the settled overview camera. */
+  onSkip?: () => void;
   /** Called once the intro has completely finished dissolving and can be unmounted. */
   onComplete?: () => void;
 };
@@ -526,6 +528,7 @@ export default function CloudIntro({
   progress,
   statusLabel,
   onPartStart,
+  onSkip,
   onComplete,
 }: CloudIntroProps) {
   const reduced = useSyncExternalStore(
@@ -555,6 +558,12 @@ export default function CloudIntro({
     completed.current = true;
     setPhase("done");
     onComplete?.();
+  };
+
+  const handleSkip = () => {
+    if (completed.current) return;
+    onSkip?.();
+    completeIntro();
   };
 
   const finish = useEffectEvent(() => {
@@ -640,7 +649,7 @@ export default function CloudIntro({
               <button
                 type="button"
                 className={styles.skipButton}
-                onClick={completeIntro}
+                onClick={handleSkip}
               >
                 Skip
               </button>
