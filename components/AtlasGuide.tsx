@@ -312,7 +312,7 @@ export default function AtlasGuide({
                 tabIndex={0}
               >
                 <p className={styles.overviewSubtitle}>
-                  152 monuments, 319–675 CE — temples, caves, stupas, and dated inscriptions.
+                  Monuments and inscriptions, 319–675 CE — temples, caves, stupas, and dated inscriptions.
                 </p>
 
                 <div className={styles.guideGrid}>

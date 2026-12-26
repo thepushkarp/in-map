@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nextSiteNumber": 154,
+  "nextSiteNumber": 155,
   "sections": [
     {
       "id": 1,
@@ -756,6 +756,16 @@
       "code": "WR",
       "citation": "Michael Willis. The Archaeology of Hindu Ritual: Temples and the Establishment of the Gods. Cambridge University Press, 2009.",
       "url": "https://zenodo.org/records/3359644"
+    },
+    {
+      "code": "FUHR",
+      "citation": "A. Führer. The Monumental Antiquities and Inscriptions in the North-Western Provinces and Oudh. Archaeological Survey of India, New Series, vol. II. Allahabad, 1891. Entry on Kalinjar, as reported by the curator; not re-read for this atlas.",
+      "url": "https://archive.org/search?query=Monumental+Antiquities+and+Inscriptions+in+the+North-Western+Provinces+and+Oudh"
+    },
+    {
+      "code": "REZ",
+      "citation": "Syed Ali Nadeem Rezavi. The Medieval Fort of Kalinjar and Its History. Proceedings of the Indian History Congress 63 (2002), p. 1237, as cited in Wikipedia, Kalinjar Fort.",
+      "url": "https://en.wikipedia.org/wiki/Kalinjar_Fort"
     }
   ],
   "sites": [
@@ -8284,6 +8294,46 @@
       "factCheck": {
         "verdict": "minor",
         "openQuestion": "The date rests on a field post on X. No published study was found. The village is not located on the map, so the marker stands at Hamirpur town."
+      }
+    },
+    {
+      "id": "154",
+      "section": 3,
+      "name": "Kalinjar: Patthar Mahal mosque on an earlier temple",
+      "location": "Kalinjar fort, north of the Kot Tirth tank, Banda district, Uttar Pradesh",
+      "category": "temple",
+      "coordinates": [
+        80.4852,
+        24.9997
+      ],
+      "coordinateDisplay": "24.9997, 80.4852",
+      "approximateLocation": true,
+      "coordinateNote": "Centre of Kalinjar fort. The mosque stands inside the fort, just north of the Kot Tirth tank",
+      "coordinateSourceUrl": "https://www.openstreetmap.org/?mlat=24.9997&mlon=80.4852#map=15/24.9997/80.4852",
+      "dating": "Mosque of the time of Islam Shah Suri, after 1545. The earlier temple is reported as Gupta-period on an inscription. Not confirmed",
+      "patron": "Unknown for the temple. The mosque belongs to the reign of Islam Shah Suri",
+      "description": "On the great hill fort of Kalinjar, in Banda district, Uttar Pradesh, a mosque of stone stands just north of the Kot Tirth tank. It is known as the Patthar Mahal mosque, or the mosque of Islam Shah, the son of Sher Shah Suri, who took the fort in 1545. It has a flat roof on square pillars and five blind arches on its back wall. The mosque is reported to stand in the place of an older temple and to be built from its stones. A. Führer, who listed the antiquities of the region in 1891, is said to have recorded here an inscription of the Gupta period, with several others of the eleventh century. The older building may have been a temple of Shiva, the god of this hill, whose worship at Kalinjar is known from seals of the Gupta period. These reports have not been checked against a modern study, so the Gupta date of the first temple is still open.\n\nWhat survives: The mosque of Islam Shah, with its flat roof on square pillars. Nothing of the earlier temple stands on its own.\n\nWhy it matters: If the report is right, a temple of the Gupta period stood on Kalinjar hill, where the worship of Shiva is known from seals of the same age.",
+      "sources": [
+        {
+          "code": "FUHR",
+          "detail": "Kalinjar"
+        },
+        {
+          "code": "REZ",
+          "detail": "p. 1237, mosque of Islam Shah"
+        },
+        {
+          "code": "WP",
+          "detail": "Kalinjar Fort"
+        }
+      ],
+      "illustrationDoc": {
+        "label": "Photographs of Kalinjar fort, Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/Category:Kalinjar_Fort"
+      },
+      "factCheck": {
+        "verdict": "questionable",
+        "openQuestion": "The Gupta date of the earlier temple rests on a nineteenth-century report of an inscription, passed on by the curator. Führer’s entry and the inscription have not been re-read for this atlas."
       }
     }
   ],
