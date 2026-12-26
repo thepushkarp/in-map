@@ -861,11 +861,11 @@
 }
 
 /* In the title bar the selector's panel drops below its button instead of pushing the bar open. */
-.root {
-  position: relative;
-}
-
 @media (min-width: 860px) {
+  .root {
+    position: relative;
+  }
+
   .panel {
     position: absolute;
     top: calc(100% + 8px);

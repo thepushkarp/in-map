@@ -1625,3 +1625,17 @@
     0 0 3px rgba(248, 243, 229, 0.85),
     0 0 8px rgba(248, 243, 229, 0.6);
 }
+
+/* Region and range names always sit on the painted landscape now (they fade out before imagery
+   joins), so they are lettered in ink with a pale halo instead of ivory with a dark shadow. */
+.regionLabel {
+  color: rgba(96, 70, 46, 0.82);
+  text-shadow:
+    0 0 3px rgba(248, 243, 229, 0.9),
+    0 0 9px rgba(248, 243, 229, 0.65);
+}
+
+.regionLabel[data-kind="range"] {
+  font-weight: 600;
+  color: #4a3421;
+}
