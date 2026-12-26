@@ -1615,3 +1615,13 @@
     right: 0;
   }
 }
+
+/* Mountain ranges: spaced capitals in ink, readable on the painted relief. */
+.regionLabel[data-kind="range"] {
+  font-size: clamp(0.7rem, 0.64rem + 0.24vw, 0.86rem);
+  letter-spacing: 0.42em;
+  color: rgba(74, 52, 33, 0.78);
+  text-shadow:
+    0 0 3px rgba(248, 243, 229, 0.85),
+    0 0 8px rgba(248, 243, 229, 0.6);
+}

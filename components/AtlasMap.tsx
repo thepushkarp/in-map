@@ -103,7 +103,7 @@ import { TERRAIN_EXAGGERATION, terrainExaggerationForZoom } from "@/lib/terrain"
 import { buildTerrainSpec } from "@/lib/terrain-style";
 import { webglAvailable } from "@/lib/webgl";
 import { cities, REGIONAL_CITY_MIN_ZOOM, type City } from "@/data/cities";
-import { ANCIENT_REGIONS } from "@/data/regions";
+import { ANCIENT_REGIONS, RANGE_NAMES } from "@/data/regions";
 import { NEIGHBOUR_LABELS_BY_ID, REIGNS, REIGNS_BY_ID, type ReignId } from "@/data/reigns";
 import {
   classifyCityDotVisibility,
@@ -3201,6 +3201,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
             >
               <span
                 className={styles.regionLabel}
+                data-kind={RANGE_NAMES.has(region.name) ? "range" : undefined}
                 aria-hidden="true"
                 style={
                   {

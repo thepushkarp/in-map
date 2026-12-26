@@ -4,37 +4,40 @@
  */
 export const PALETTE = {
   // Base land & richer mineral teal sea with luminous coastal shelf glow
-  land: "#C8CFA8",
-  sea: "#6E9FA8",
-  seaShelf: "#92BCC2",
-  seaGlow: "#BEDAD9",
+  land: "#CBD5AE",
+  sea: "#6598A7",
+  seaShelf: "#8DB9BA",
+  seaGlow: "#AED3CB",
   coastWaterline: "#53808C",
   coastline: "#3C626D",
 
   // Narrow mineral blue river hierarchy
   riverCasing: "#E6E0C8",
-  riverMajor: "#2A627A",
-  riverPrincipal: "#3C738B",
-  riverMinor: "#528397",
+  riverMajor: "#316E80",
+  riverPrincipal: "#3F7C8D",
+  riverMinor: "#5A8E9C",
   riverLabel: "#21495B",
 
+  // Thar desert sand, laid as a soft wash over the lowland tint
+  tharSand: "#E8D8B5",
+
   // Hypsometric physical elevation ramp (muted sage greens 0–250m -> warm ochre -> straw highlands -> umber -> snow)
-  hypsoLowland: "#9EB28E",
-  hypsoCoastalSage: "#A5B893",
-  hypsoLowerPlain: "#B0C19A",
-  hypsoMidPlain: "#BCC99E",
-  hypsoUpperPlain: "#C8D0A5",
-  hypsoPlainTransition: "#D5D4AC",
-  hypsoPlateauLow: "#DFCFA0",
-  hypsoHighlandStraw: "#D7BA83",
-  hypsoUplandOchre: "#C8A16B",
-  hypsoFoothillSienna: "#B48758",
-  hypsoMidUmber: "#9C714D",
-  hypsoHighUmber: "#89654A",
-  hypsoTibetanSteppe: "#A59687",
-  hypsoHighPlateau: "#C6BEB4",
-  hypsoSnowline: "#E7E3DA",
-  hypsoSnowPeak: "#FCFBF7",
+  hypsoLowland: "#BFCDA3",
+  hypsoCoastalSage: "#C5D2A8",
+  hypsoLowerPlain: "#CBD5AE",
+  hypsoMidPlain: "#D0D7B0",
+  hypsoUpperPlain: "#D6D8B0",
+  hypsoPlainTransition: "#DCD5AA",
+  hypsoPlateauLow: "#DBC692",
+  hypsoHighlandStraw: "#D6B77F",
+  hypsoUplandOchre: "#C29F6E",
+  hypsoFoothillSienna: "#B08A60",
+  hypsoMidUmber: "#A07B59",
+  hypsoHighUmber: "#94725B",
+  hypsoTibetanSteppe: "#B3A592",
+  hypsoHighPlateau: "#CFC8BC",
+  hypsoSnowline: "#E8E5DB",
+  hypsoSnowPeak: "#F2F0E7",
 
   // Sculptural multidirectional hillshade (base + warm local detail) & atmospheric 3D horizon
   reliefShadow: "#473526",
