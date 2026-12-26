@@ -332,6 +332,8 @@ describe("public/geo/empires.geojson", () => {
     expect(insideRing([90.976, 23.586], ringOf("gupta-later-imperial"))).toBe(true); // Gunaighar
     expect(insideRing([75.7, 20.553], ringOf("vakatakas"))).toBe(true); // Ajanta
     expect(insideRing([79.336, 21.396], ringOf("vakatakas"))).toBe(true); // Ramtek
+    expect(insideRing([75.38, 19.48], ringOf("vakatakas"))).toBe(true); // Paithan (Pratishthana)
+    expect(insideRing([77.13, 20.11], ringOf("vakatakas"))).toBe(true); // Washim (Vatsagulma)
     expect(insideRing([85.428, 27.716], ringOf("licchavis"))).toBe(true); // Changu Narayan
     expect(insideRing([92.758, 26.631], ringOf("kamarupa"))).toBe(true); // Da Parbatia
     expect(insideRing([75.073, 24.056], ringOf("aulikaras"))).toBe(true); // Dashapura

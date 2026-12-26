@@ -13,6 +13,16 @@ export const TERRAIN_BOUNDS: [number, number, number, number] = [30, -8, 136, 48
  */
 export const TERRAIN_EXAGGERATION = 2.4;
 
+/** Softer vertical exaggeration at close site zoom so upsampled z6 DEM hills don't bulge like pillows. */
+export const TERRAIN_CLOSE_EXAGGERATION = 1.15;
+
+/** Zoom boundary where 3D terrain mesh transitions from country-scale relief to close-range site relief. */
+export const TERRAIN_CLOSE_ZOOM_THRESHOLD = 8.5;
+
+export function terrainExaggerationForZoom(zoom: number): number {
+  return zoom >= TERRAIN_CLOSE_ZOOM_THRESHOLD ? TERRAIN_CLOSE_EXAGGERATION : TERRAIN_EXAGGERATION;
+}
+
 export type TerrainTile = { z: number; x: number; y: number };
 
 /** Include one neighbouring tile on every side for hillshade's edge samples. */

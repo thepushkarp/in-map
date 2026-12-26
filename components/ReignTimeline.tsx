@@ -435,13 +435,14 @@ export function ReignTimeline({
     <section
       className={styles.root}
       style={rootStyle}
+      data-tour-target="reign-timeline"
       data-expanded={isExpanded ? "true" : "false"}
       data-specific={isSpecificReign ? "true" : "false"}
       data-disabled={disabled ? "true" : "false"}
       aria-label="Reign timeline"
     >
       {/* Collapsed engraved parchment plate (default on desktop & mobile) */}
-      <div className={styles.collapsedWrap}>
+      <div className={styles.collapsedWrap} data-tour-target="reign-timeline-pill">
         <button
           type="button"
           className={styles.collapsedPill}
@@ -521,7 +522,7 @@ export function ReignTimeline({
       </div>
 
       {/* Expanded museum parchment instrument */}
-      <div id={drawerId} className={styles.plate}>
+      <div id={drawerId} className={styles.plate} data-tour-target="reign-timeline-plate">
         {/* Header: ruler name, date span, All eras reset, collapse chevron */}
         <div className={styles.header}>
           <div className={styles.headerTitleGroup}>

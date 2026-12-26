@@ -22,6 +22,54 @@ export type CityLabelOptions = {
   coLocatedRadiusPx?: number;
 };
 
+export type CityDotState = "visible" | "dot-hidden" | "hidden";
+
+const CITY_DOT_COLLISION_RADIUS_PX = 7;
+const CAPITAL_DOT_COLLISION_RADIUS_PX = 9;
+const CITY_DOT_OVERVIEW_MAX_ZOOM = 6.5;
+
+/**
+ * Classifies each city's overview dot marker against rendered 2D cluster seals & site icons
+ * so city dots (including the capital emblem) never punch concentric circles through cluster
+ * numerals. Labelled colliding cities keep their text with `dot-hidden`; unlabelled colliding
+ * cities are fully `hidden` until zoomed in (`>= z6.5`) or unobstructed.
+ */
+export function classifyCityDotVisibility(
+  points: readonly { city: City; x: number; y: number }[],
+  placedLabels: readonly CityLabel[],
+  iconObstacles: readonly Rect[],
+  zoom: number,
+): Record<string, CityDotState> {
+  const result: Record<string, CityDotState> = {};
+  if (zoom >= CITY_DOT_OVERVIEW_MAX_ZOOM || iconObstacles.length === 0) {
+    for (const { city } of points) {
+      result[city.name] = "visible";
+    }
+    return result;
+  }
+
+  const labelledNames = new Set(placedLabels.map((item) => item.city.name));
+  for (const { city, x, y } of points) {
+    const radius =
+      city.tier === "capital" ? CAPITAL_DOT_COLLISION_RADIUS_PX : CITY_DOT_COLLISION_RADIUS_PX;
+    const dotRect: Rect = {
+      left: x - radius,
+      right: x + radius,
+      top: y - radius,
+      bottom: y + radius,
+    };
+    const collides = iconObstacles.some((obs) => rectsOverlap(dotRect, obs));
+    if (!collides) {
+      result[city.name] = "visible";
+    } else if (labelledNames.has(city.name)) {
+      result[city.name] = "dot-hidden";
+    } else {
+      result[city.name] = "hidden";
+    }
+  }
+  return result;
+}
+
 /** Principal Gupta-age cities guaranteed soft-obstacle fallback at overview zoom while clearing hard obstacles. */
 export const PRIMARY_OVERVIEW_CITIES: ReadonlySet<string> = new Set([
   "Pataliputra",

@@ -1655,6 +1655,16 @@
         "commissionLabel": "Later Gupta",
         "commissionNote": "Later Gupta / post-imperial Magadha work (after the imperial Gupta period).",
         "openQuestion": "A second reported coordinate 1.1 km WNW of the mapped point needs field verification."
+      },
+      "detailImage": {
+        "src": "/sites/018-detail.jpg",
+        "caption": "Seventh-century dark stone Chakrapurusha (personification of Vishnu’s discus) from Aphsad, now in the Cleveland Museum of Art.",
+        "credit": "Cleveland Museum of Art (Purchase from the J. H. Wade Fund)",
+        "creditUrl": "https://clevelandart.org/art/1945.367",
+        "licence": "CC0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "width": 962,
+        "height": 1400
       }
     },
     {
@@ -2057,6 +2067,16 @@
       "tabLabel": "Jain Cave 20",
       "factCheck": {
         "verdict": "ok"
+      },
+      "detailImage": {
+        "src": "/sites/025-detail.jpg",
+        "caption": "Carved sandstone Naga guardian relief inside Udayagiri Jain Cave 20.",
+        "credit": "Photo Dharma",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:038_Cave_20,_Naga_(33567161063).jpg",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "width": 546,
+        "height": 1400
       }
     },
     {
@@ -2428,6 +2448,16 @@
           "catalogueSays": "A memorial monument of Goparaja",
           "correction": "The 510–511 CE epitaph is cut on an older pillar of the Saka king Sridharavarman (Mirashi, CII IV no. 119)"
         }
+      },
+      "detailImage": {
+        "src": "/sites/032-detail.jpg",
+        "caption": "Carved relief panel on Goparaja’s memorial pillar at Eran showing the hero and his wife beneath a lotus rosette.",
+        "credit": "Anonymous (SIDDHAM / Zenodo)",
+        "creditUrl": "https://doi.org/10.5281/zenodo.2671655",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "width": 1400,
+        "height": 1050
       }
     },
     {
@@ -2458,16 +2488,26 @@
       ],
       "image": {
         "src": "/sites/033.jpg",
-        "caption": "General view from the east, 2007 field documentation.",
+        "caption": "General view of the Behti Math temple from the east, 2007 field documentation.",
         "credit": "Archaeological Survey of India",
         "creditUrl": "https://doi.org/10.5281/zenodo.16782473",
         "licence": "CC BY 4.0",
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "width": 800,
-        "height": 600
+        "width": 1400,
+        "height": 1050
       },
       "factCheck": {
         "verdict": "ok"
+      },
+      "detailImage": {
+        "src": "/sites/033-detail.jpg",
+        "caption": "Carved Gupta sandstone pillar capital with kirtimukha masks and foliate scrollwork at Behti Math.",
+        "credit": "Archaeological Survey of India",
+        "creditUrl": "https://doi.org/10.5281/zenodo.16782473",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "width": 1400,
+        "height": 1050
       }
     },
     {
@@ -2516,6 +2556,15 @@
       },
       "factCheck": {
         "verdict": "ok"
+      },
+      "detailImage": {
+        "src": "/sites/034-detail.jpg",
+        "caption": "Carved doorjamb attendant figure and fluted Gupta temple column at Nakti-ki-Talai, Khoh.",
+        "credit": "Archaeological Survey of India, Western Circle Progress Report 1919–20, pl. XXX",
+        "creditUrl": "https://archive.org/details/in.gov.ignca.6629",
+        "licence": "Public domain",
+        "width": 1400,
+        "height": 1082
       }
     },
     {
@@ -2818,6 +2867,16 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1400,
         "height": 1050
+      },
+      "detailImage": {
+        "src": "/sites/040-detail.jpg",
+        "caption": "Carved sandstone pillars and sanctum doorway inside the early temple complex at Ajaigarh.",
+        "credit": "Aminesh.aryan",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Ajaygarh_temples_interior.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "width": 1400,
+        "height": 1050
       }
     },
     {
@@ -2913,6 +2972,15 @@
       },
       "factCheck": {
         "verdict": "ok"
+      },
+      "detailImage": {
+        "src": "/sites/042-detail.jpg",
+        "caption": "Fleet’s 1888 plate of Vishnuvardhana’s 372 CE Bijayagadh sacrificial pillar inscription.",
+        "credit": "John Faithfull Fleet (1888)",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Bijayagadhpillar_inscription_of_Vishnuvardhana.jpg",
+        "licence": "Public domain",
+        "width": 1257,
+        "height": 410
       }
     },
     {
@@ -3134,13 +3202,13 @@
       ],
       "image": {
         "src": "/sites/048.jpg",
-        "caption": "The Buddhist cave inscription in situ.",
+        "caption": "The 417 CE Buddhist cave inscription of Naravarman’s reign in situ at Bihar Kotra.",
         "credit": "Dániel Balogh",
         "creditUrl": "https://doi.org/10.5281/zenodo.1888312",
         "licence": "CC BY 4.0",
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "width": 800,
-        "height": 408
+        "width": 1400,
+        "height": 714
       },
       "factCheck": {
         "verdict": "error",
@@ -3148,6 +3216,16 @@
           "catalogueSays": "Maker unknown",
           "correction": "The year-474 cave inscription names Saṅghila, disciple of Bhadanta Dāsa"
         }
+      },
+      "detailImage": {
+        "src": "/sites/048-detail.jpg",
+        "caption": "Inked rubbing of the Bihar Kotra stone inscription recording the monastic dedication.",
+        "credit": "Dániel Balogh",
+        "creditUrl": "https://doi.org/10.5281/zenodo.1805948",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "width": 1400,
+        "height": 695
       }
     },
     {
@@ -3336,15 +3414,25 @@
       ],
       "image": {
         "src": "/sites/052.jpg",
+        "caption": "Excavated entrance steps and standing inscribed sandstone pillars of Kumaragupta I’s 415 CE Mahasena temple at Bilsar.",
+        "credit": "Archaeological Survey of India",
+        "creditUrl": "https://doi.org/10.5281/zenodo.5771671",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "width": 1400,
+        "height": 960
+      },
+      "factCheck": {
+        "verdict": "ok"
+      },
+      "detailImage": {
+        "src": "/sites/052-detail.jpg",
         "caption": "Kumaragupta I’s 415 CE pillar inscription recording the Mahasena temple complex at Bilsar.",
         "credit": "John Faithfull Fleet C.I.E (1847 – 21 February 1917)",
         "creditUrl": "https://commons.wikimedia.org/wiki/File:Bilsad_pillar_inscription_of_Kumaragupta_in_the_Year_96.jpg",
         "licence": "Public domain",
         "width": 1400,
         "height": 1022
-      },
-      "factCheck": {
-        "verdict": "ok"
       }
     },
     {
@@ -4291,6 +4379,16 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1400,
         "height": 934
+      },
+      "detailImage": {
+        "src": "/sites/071-detail.jpg",
+        "caption": "Sixth-century terracotta clay sealing of the Maukhari dynasty recovered from the monastic excavations at Telhara.",
+        "credit": "Anonymous (SIDDHAM / Zenodo)",
+        "creditUrl": "https://doi.org/10.5281/zenodo.810759",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "width": 976,
+        "height": 1142
       }
     },
     {
@@ -4497,6 +4595,16 @@
       "factCheck": {
         "verdict": "minor",
         "openQuestion": "Mapped at Hili railway station per the catalogue; the mound itself lies roughly 3 km northeast (approx. 25.298, 89.030)."
+      },
+      "detailImage": {
+        "src": "/sites/075-detail.jpg",
+        "caption": "Both sides of the 448 CE Baigram copper-plate charter recording land endowment for the temple of Govindasvamin.",
+        "credit": "Ministry of Culture",
+        "creditUrl": "https://doi.org/10.5281/zenodo.5708533",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "width": 1308,
+        "height": 1400
       }
     },
     {
@@ -6738,17 +6846,27 @@
       ],
       "image": {
         "src": "/sites/119.jpg",
+        "caption": "The 423 CE Gangdhar stone inscription slab of Mayurakshaka recording the temples of Vishnu and the Mothers.",
+        "credit": "Dániel Balogh",
+        "creditUrl": "https://doi.org/10.5281/zenodo.1888588",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "width": 939,
+        "height": 1400
+      },
+      "factCheck": {
+        "verdict": "ok",
+        "commissionLabel": "Aulikara",
+        "commissionNote": "Aulikara / Manavayani regional work in Malwa, not a direct imperial Gupta commission."
+      },
+      "detailImage": {
+        "src": "/sites/119-detail.jpg",
         "caption": "Fleet’s inscription plate, documenting the two temples and well.",
         "credit": "John Faithfull Fleet (1847 –1917)",
         "creditUrl": "https://commons.wikimedia.org/wiki/File:Gangdhar_inscription_of_Vishvavarman.jpg",
         "licence": "Public domain",
         "width": 884,
         "height": 1356
-      },
-      "factCheck": {
-        "verdict": "ok",
-        "commissionLabel": "Aulikara",
-        "commissionNote": "Aulikara / Manavayani regional work in Malwa, not a direct imperial Gupta commission."
       }
     },
     {
@@ -6826,18 +6944,28 @@
       ],
       "image": {
         "src": "/sites/121.jpg",
-        "caption": "The foundation inscription, now at Gwalior.",
+        "caption": "The 467 CE Mandsaur stone inscription of Dattabhata recording the Lokottara monastery stupa and public works, now at Gwalior.",
         "credit": "Dániel Balogh",
         "creditUrl": "https://doi.org/10.5281/zenodo.1914136",
         "licence": "CC BY 4.0",
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "width": 800,
-        "height": 420
+        "width": 1400,
+        "height": 734
       },
       "factCheck": {
         "verdict": "minor",
         "commissionLabel": "Aulikara",
         "commissionNote": "Aulikara / Manavayani regional work in Malwa, not a direct imperial Gupta commission."
+      },
+      "detailImage": {
+        "src": "/sites/121-detail.jpg",
+        "caption": "Inked rubbing of Dattabhata’s 467 CE Mandsaur inscription.",
+        "credit": "Dániel Balogh",
+        "creditUrl": "https://doi.org/10.5281/zenodo.1913932",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "width": 1400,
+        "height": 779
       }
     },
     {
@@ -6864,18 +6992,28 @@
       ],
       "image": {
         "src": "/sites/122.jpg",
-        "caption": "Gauri’s temple inscription, now at Udaipur.",
+        "caption": "The 491 CE Chhoti Sadri stone inscription of Gauri recording the goddess temple, now at Udaipur.",
         "credit": "Dániel Balogh",
         "creditUrl": "https://doi.org/10.5281/zenodo.1915158",
         "licence": "CC BY 4.0",
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "width": 800,
-        "height": 533
+        "width": 1400,
+        "height": 933
       },
       "factCheck": {
         "verdict": "ok",
         "commissionLabel": "Aulikara",
         "commissionNote": "Aulikara / Manavayani regional work in Malwa, not a direct imperial Gupta commission."
+      },
+      "detailImage": {
+        "src": "/sites/122-detail.jpg",
+        "caption": "Inked rubbing of Gauri’s 491 CE Chhoti Sadri goddess temple inscription.",
+        "credit": "Dániel Balogh",
+        "creditUrl": "https://doi.org/10.5281/zenodo.1914717",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "width": 1400,
+        "height": 933
       }
     },
     {
@@ -6902,18 +7040,28 @@
       ],
       "image": {
         "src": "/sites/123.jpg",
-        "caption": "Inscribed slab from Risthal, now at Sitamau.",
+        "caption": "The 515 CE Risthal stone inscription of Prakashadharman recording the reservoir and Shiva temple, now at Sitamau.",
         "credit": "Dániel Balogh",
         "creditUrl": "https://doi.org/10.5281/zenodo.2102367",
         "licence": "CC BY 4.0",
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "width": 800,
-        "height": 533
+        "width": 1400,
+        "height": 933
       },
       "factCheck": {
         "verdict": "ok",
         "commissionLabel": "Aulikara",
         "commissionNote": "Aulikara / Manavayani regional work in Malwa, not a direct imperial Gupta commission."
+      },
+      "detailImage": {
+        "src": "/sites/123-detail.jpg",
+        "caption": "Inked rubbing of Prakashadharman’s 515 CE Risthal inscription.",
+        "credit": "Dániel Balogh",
+        "creditUrl": "https://doi.org/10.5281/zenodo.2102211",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "width": 1400,
+        "height": 933
       }
     },
     {
@@ -6952,6 +7100,16 @@
         "verdict": "minor",
         "commissionLabel": "Aulikara",
         "commissionNote": "Aulikara / Manavayani regional work in Malwa, not a direct imperial Gupta commission."
+      },
+      "detailImage": {
+        "src": "/sites/124-detail.jpg",
+        "caption": "Inked rubbing of Yashodharman-Vishnuvardhana’s 533 CE Mandasor inscription recording Nirdosha’s memorial well.",
+        "credit": "Dániel Balogh",
+        "creditUrl": "https://doi.org/10.5281/zenodo.2103077",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "width": 1400,
+        "height": 1064
       }
     },
     {
@@ -6982,16 +7140,26 @@
       ],
       "image": {
         "src": "/sites/125.jpg",
-        "caption": "Inscribed slab of the five brothers at Tumbavana.",
-        "credit": "Zippymarmalade",
-        "creditUrl": "https://commons.wikimedia.org/wiki/File:Kumaragupta_Tumain_Inscription..jpg",
-        "licence": "CC BY-SA 3.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-        "width": 500,
-        "height": 161
+        "caption": "The 435 CE Tumain inscription of the five brothers during Kumaragupta I’s reign, now in the Gujari Mahal Museum, Gwalior.",
+        "credit": "Deepak-nsk",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Tumain_inscription_of_the_time_of_Kumaragupta,_Gujari_Mahal_Museum,_Gwalior.jpg",
+        "licence": "CC0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "width": 1400,
+        "height": 476
       },
       "factCheck": {
         "verdict": "ok"
+      },
+      "detailImage": {
+        "src": "/sites/125-detail.jpg",
+        "caption": "Carved sandstone torso of Shiva attributed to Tumain (ancient Tumbavana), National Museum, New Delhi.",
+        "credit": "Michael Willis",
+        "creditUrl": "https://doi.org/10.5281/zenodo.430558",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "width": 940,
+        "height": 1400
       }
     },
     {
@@ -7135,6 +7303,15 @@
         "verdict": "ok",
         "commissionLabel": "Huna period",
         "commissionNote": "Dated to the reign of the Huna ruler Mihirakula, after the retreat of Gupta authority in Malwa."
+      },
+      "detailImage": {
+        "src": "/sites/128-detail.jpg",
+        "caption": "Fleet’s 1888 plate of the Gwalior stone inscription of Mihirakula recording Matricheta’s hilltop Sun temple.",
+        "credit": "John Faithfull Fleet (1888)",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Mihirakula_inscription.jpg",
+        "licence": "Public domain",
+        "width": 1400,
+        "height": 325
       }
     },
     {
@@ -7165,16 +7342,26 @@
       ],
       "image": {
         "src": "/sites/129.jpg",
-        "caption": "Vainyagupta’s charter recording the monastery.",
+        "caption": "Obverse of Vainyagupta’s 507 CE Gunaighar copper-plate charter recording the Avalokiteshvara monastery.",
         "credit": "Bangladesh National Museum",
         "creditUrl": "https://doi.org/10.5281/zenodo.5710520",
         "licence": "CC BY 4.0",
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "width": 800,
-        "height": 535
+        "width": 1400,
+        "height": 935
       },
       "factCheck": {
         "verdict": "ok"
+      },
+      "detailImage": {
+        "src": "/sites/129-detail.jpg",
+        "caption": "Reverse of Vainyagupta’s 507 CE Gunaighar copper-plate charter showing the cast bronze seal attachment.",
+        "credit": "Bangladesh National Museum",
+        "creditUrl": "https://doi.org/10.5281/zenodo.5710545",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "width": 1400,
+        "height": 901
       }
     },
     {

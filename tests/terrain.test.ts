@@ -28,7 +28,16 @@ import {
   midHillshadeExaggerationExpression,
   satelliteOpacityExpression,
 } from "../lib/map-style";
-import { TERRAIN_BOUNDS, TERRAIN_MAX_ZOOM, TERRAIN_PATH, terrainTiles } from "../lib/terrain";
+import {
+  TERRAIN_BOUNDS,
+  TERRAIN_CLOSE_EXAGGERATION,
+  TERRAIN_CLOSE_ZOOM_THRESHOLD,
+  TERRAIN_EXAGGERATION,
+  TERRAIN_MAX_ZOOM,
+  TERRAIN_PATH,
+  terrainExaggerationForZoom,
+  terrainTiles,
+} from "../lib/terrain";
 import {
   SANCHI_DETAIL_CENTER,
   TERRAIN_DETAIL_BOUNDS,
@@ -320,9 +329,9 @@ test("multi-zoom relief sources, hillshade crossfades, color-relief fade, and 3D
     ["linear"],
     ["zoom"],
     8.5, 0,
-    9.4, 0.24,
-    11, 0.3,
-    12.5, 0.32,
+    9.4, 0.16,
+    11, 0.2,
+    12.5, 0.22,
   ]);
 });
 
@@ -429,7 +438,19 @@ test("historical satellite layer sits between base and mid/local hillshade benea
     9.5, 0.94,
   ]);
 
-  const satLayer = style.layers[satIdx] as { minzoom?: number; layout?: { visibility?: string } };
+  const satLayer = style.layers[satIdx] as {
+    minzoom?: number;
+    layout?: { visibility?: string };
+    paint?: { "raster-fade-duration"?: number; "raster-saturation"?: number };
+  };
   expect(satLayer.minzoom).toBe(0);
   expect(satLayer.layout?.visibility).toBe("visible");
+  expect(satLayer.paint?.["raster-fade-duration"]).toBe(0);
+  expect(satLayer.paint?.["raster-saturation"]).toBe(-0.12);
+
+  // 3D terrain mesh softens exaggeration at close range (>= z8.5) to prevent clay-pillow hills.
+  expect(terrainExaggerationForZoom(4.2)).toBe(TERRAIN_EXAGGERATION);
+  expect(terrainExaggerationForZoom(TERRAIN_CLOSE_ZOOM_THRESHOLD - 0.1)).toBe(TERRAIN_EXAGGERATION);
+  expect(terrainExaggerationForZoom(TERRAIN_CLOSE_ZOOM_THRESHOLD)).toBe(TERRAIN_CLOSE_EXAGGERATION);
+  expect(terrainExaggerationForZoom(12.5)).toBe(TERRAIN_CLOSE_EXAGGERATION);
 });

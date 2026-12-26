@@ -169,7 +169,7 @@ function createSharedGroundAssets(): SharedGroundAssets {
       const r = s * 0.455;
       ctx.strokeStyle = rimHex;
       ctx.globalAlpha = alpha;
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(c, c, r, 0, Math.PI * 2);
       ctx.stroke();
@@ -178,17 +178,17 @@ function createSharedGroundAssets(): SharedGroundAssets {
     return tex;
   };
 
-  const guptaTex = makeThinRimTexture("#B03622", 0.72);
-  const regionalTex = makeThinRimTexture("#225582", 0.78);
-  const laterTex = makeThinRimTexture("#7A3E65", 0.78);
+  const guptaTex = makeThinRimTexture("#B03622", 0.48);
+  const regionalTex = makeThinRimTexture("#225582", 0.52);
+  const laterTex = makeThinRimTexture("#7A3E65", 0.52);
 
   // Preserved dashed brass ring for approximate-locality sites.
   const approxTex = makeCanvasTexture(256, (ctx, s) => {
     const c = s * 0.5;
     const r = s * 0.455;
     ctx.strokeStyle = PALETTE.brass;
-    ctx.globalAlpha = 0.78;
-    ctx.lineWidth = 3.5;
+    ctx.globalAlpha = 0.58;
+    ctx.lineWidth = 3;
     ctx.setLineDash([12, 9]);
     ctx.beginPath();
     ctx.arc(c, c, r, 0, Math.PI * 2);

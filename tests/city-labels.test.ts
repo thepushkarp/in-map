@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { cities } from "../data/cities";
 import { ANCIENT_REGIONS } from "../data/regions";
-import { layoutCityLabels } from "../lib/city-labels";
+import { classifyCityDotVisibility, layoutCityLabels } from "../lib/city-labels";
 import { rectsOverlap } from "../lib/hits";
 
 const city = cities.find((item) => item.name === "Dashapura")!;
@@ -150,4 +150,58 @@ test("keeps primary Gupta cities like Ujjayini labelled over soft icon obstacles
     measure,
   );
   expect(placedWithHard).toEqual([]);
+});
+
+test("suppresses colliding city dots (including capital) at overview while preserving unobstructed and close-zoom dots", () => {
+  const pataliputra = cities.find((item) => item.name === "Pataliputra")!;
+  const dashapura = cities.find((item) => item.name === "Dashapura")!;
+  const mathura = cities.find((item) => item.name === "Mathura")!;
+  const ujjayini = cities.find((item) => item.name === "Ujjayini")!;
+
+  const pts = [
+    { city: pataliputra, x: 100, y: 100 },
+    { city: dashapura, x: 200, y: 100 },
+    { city: mathura, x: 300, y: 100 },
+    { city: ujjayini, x: 400, y: 100 },
+  ];
+  // Cluster seals overlap Pataliputra, Dashapura, and Mathura; Ujjayini is in clear space.
+  const clusterObstacles = [
+    { left: 85, right: 115, top: 85, bottom: 115 },
+    { left: 185, right: 215, top: 85, bottom: 115 },
+    { left: 285, right: 315, top: 85, bottom: 115 },
+  ];
+  // Pataliputra and Mathura have placed labels; Dashapura does not.
+  const placedLabels = [
+    {
+      city: pataliputra,
+      text: "Pataliputra",
+      dx: 0,
+      dy: -24,
+      box: { left: 60, right: 140, top: 68, bottom: 84 },
+    },
+    {
+      city: mathura,
+      text: "Mathura",
+      dx: 30,
+      dy: 0,
+      box: { left: 310, right: 360, top: 92, bottom: 108 },
+    },
+  ];
+
+  const overview = classifyCityDotVisibility(pts, placedLabels, clusterObstacles, 4.3);
+  expect(overview.Pataliputra).toBe("dot-hidden");
+  expect(overview.Dashapura).toBe("hidden");
+  expect(overview.Mathura).toBe("dot-hidden");
+  expect(overview.Ujjayini).toBe("visible");
+
+  // Unobstructed capital dot stays visible at overview zoom.
+  const clearCapital = classifyCityDotVisibility(pts, placedLabels, clusterObstacles.slice(1), 4.3);
+  expect(clearCapital.Pataliputra).toBe("visible");
+
+  // At close zoom (z >= 6.5), all city dots stay visible.
+  const closeZoom = classifyCityDotVisibility(pts, placedLabels, clusterObstacles, 7.0);
+  expect(closeZoom.Pataliputra).toBe("visible");
+  expect(closeZoom.Dashapura).toBe("visible");
+  expect(closeZoom.Mathura).toBe("visible");
+  expect(closeZoom.Ujjayini).toBe("visible");
 });

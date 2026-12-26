@@ -84,3 +84,17 @@
     height: 40px;
   }
 }
+
+@media (max-width: 480px) {
+  .button {
+    width: 36px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 375px) {
+  .button {
+    width: 34px;
+    height: 40px;
+  }
+}

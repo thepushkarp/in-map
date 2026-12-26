@@ -204,6 +204,11 @@
   box-shadow: 0 0 0 1px #2b241d;
 }
 
+.cityPoint[data-dot-hidden="true"]::before,
+.cityPoint[data-dot-hidden="true"]::after {
+  display: none;
+}
+
 .cityLabel {
   display: block;
   position: absolute;
@@ -981,6 +986,7 @@
 }
 
 .creditsButton,
+.guideButton,
 .randomButton,
 .creditsClose {
   display: grid;
@@ -991,6 +997,7 @@
 }
 
 .creditsButton,
+.guideButton,
 .randomButton {
   width: 42px;
   height: 42px;
@@ -1018,13 +1025,15 @@
   cursor: not-allowed;
 }
 
-.creditsButton[aria-expanded="true"] {
+.creditsButton[aria-expanded="true"],
+.guideButton[aria-expanded="true"] {
   border-color: var(--vermilion-rule);
   background: var(--paper-inset);
   color: var(--geru);
 }
 
 .creditsButton:hover,
+.guideButton:hover,
 .creditsClose:hover,
 .randomButton:hover:not(:disabled) {
   background: var(--paper-inset);
@@ -1091,6 +1100,7 @@
 }
 
 .creditsButton:active,
+.guideButton:active,
 .randomButton:active:not(:disabled) {
   background: var(--paper-deep);
 }
@@ -1331,7 +1341,7 @@
 
   .bottomBar {
     gap: 4px;
-    max-width: calc(100vw - 134px - 2 * var(--controls-inset));
+    max-width: calc(100vw - 114px - 2 * var(--controls-inset));
   }
 
   .labeledBarButton {
@@ -1342,6 +1352,7 @@
   }
 
   .creditsButton,
+  .guideButton,
   .randomButton {
     width: 40px;
     height: 40px;
@@ -1378,6 +1389,37 @@
   .waterbodyLabel {
     font-size: 0.74rem;
     letter-spacing: 0.08em;
+  }
+}
+
+@media (max-width: 480px) {
+  .bottomBar {
+    gap: 3px;
+    max-width: calc(100vw - 108px - 2 * var(--controls-inset));
+  }
+
+  .labeledBarButton {
+    padding: 0 7px;
+    gap: 3px;
+    font-size: 0.72rem;
+  }
+
+  .creditsButton,
+  .guideButton {
+    width: 36px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 375px) {
+  .labeledBarButton {
+    padding: 0 6px;
+  }
+
+  .creditsButton,
+  .guideButton {
+    width: 34px;
+    height: 40px;
   }
 }
 

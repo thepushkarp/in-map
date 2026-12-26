@@ -98,13 +98,13 @@ export function buildSatelliteLayer(): RasterLayerSpecification {
     },
     paint: {
       "raster-opacity": satelliteOpacityExpression(),
-      "raster-saturation": -0.08,
+      "raster-saturation": -0.12,
       "raster-contrast": 0.06,
       "raster-brightness-min": 0.06,
       "raster-brightness-max": 0.98,
       "raster-hue-rotate": 0,
       "raster-resampling": "linear",
-      "raster-fade-duration": 180,
+      "raster-fade-duration": 0,
     },
   };
 }
@@ -129,9 +129,9 @@ export function detailHillshadeExaggerationExpression(): ExpressionSpecification
     ["linear"],
     ["zoom"],
     8.5, 0,
-    9.4, 0.24,
-    11, 0.3,
-    12.5, 0.32,
+    9.4, 0.16,
+    11, 0.2,
+    12.5, 0.22,
   ];
 }
 

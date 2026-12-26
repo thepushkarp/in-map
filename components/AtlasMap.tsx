@@ -99,17 +99,29 @@ import { SCALE_WIDTH_PX, scaleMetrics } from "@/lib/scale";
 import { evaluateSiteForReign, parseSiteDate, type SiteDateInfo } from "@/lib/site-dates";
 import { formatMapSiteLabel } from "@/lib/site-labels";
 import { transformTerrainRequest } from "@/lib/terrain-detail";
+import { TERRAIN_EXAGGERATION, terrainExaggerationForZoom } from "@/lib/terrain";
+import { buildTerrainSpec } from "@/lib/terrain-style";
 import { webglAvailable } from "@/lib/webgl";
 import { cities, type City } from "@/data/cities";
 import { ANCIENT_REGIONS } from "@/data/regions";
 import { NEIGHBOUR_LABELS_BY_ID, REIGNS, REIGNS_BY_ID, type ReignId } from "@/data/reigns";
 import {
+  classifyCityDotVisibility,
   layoutCityLabels,
+  type CityDotState,
   type CityLabel,
   type CityLabelSiteObstacle,
 } from "@/lib/city-labels";
+import {
+  hasGuideBypassParam,
+  hasSeenAtlasGuide,
+  markAtlasGuideSeen,
+  shouldAutoOpenAtlasGuide,
+  type AtlasGuideMode,
+} from "@/lib/atlas-guide";
 import { playMonumentChimeSfx } from "@/lib/intro-sfx";
 import AmbientMusic from "./AmbientMusic";
+import AtlasGuide from "./AtlasGuide";
 import CloudIntro from "./CloudIntro";
 import Compass from "./Compass";
 import Credits from "./Credits";
@@ -896,6 +908,12 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   const groupLabel = selected ? (selectedGroup?.label ?? null) : null;
 
   const [creditsOpen, setCreditsOpen] = useState(false);
+  const [guideMode, setGuideMode] = useState<AtlasGuideMode | null>(null);
+  const [guideStep, setGuideStep] = useState(0);
+  const [restoreGuideFocus, setRestoreGuideFocus] = useState(false);
+  const guideButtonRef = useRef<HTMLButtonElement>(null);
+  const guideAutoCheckedRef = useRef(false);
+  const [initialHasSite] = useState(() => Boolean(siteId));
   const [mapReady, setMapReady] = useState(false);
   const [landLoaded, setLandLoaded] = useState(false);
   const [riversLoaded, setRiversLoaded] = useState(false);
@@ -918,6 +936,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   const [liveStatus, setLiveStatus] = useState<string>("");
   const [visibleSiteLabels, setVisibleSiteLabels] = useState<readonly PlacedSiteLabel[]>([]);
   const [cityLabels, setCityLabels] = useState<CityLabel[]>([]);
+  const [cityDotStates, setCityDotStates] = useState<Record<string, CityDotState>>({});
   const cityMeasureRef = useRef<HTMLSpanElement>(null);
   const [visibleRegionLabels, setVisibleRegionLabels] = useState<readonly PlacedRegionLabel[]>([]);
   const [visibleRiverLabels, setVisibleRiverLabels] = useState<readonly PlacedRiverLabel[]>([]);
@@ -1373,7 +1392,40 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     [periodFilter, reconcileSelectionWithFilters, selectedFamilies],
   );
 
+  const closeGuide = useCallback(() => {
+    markAtlasGuideSeen();
+    setGuideMode(null);
+    setGuideStep(0);
+  }, []);
+
+  // Automatically present the Reader's Key overview once on first visit after the clouds part.
+  useEffect(() => {
+    if (!introDone || guideAutoCheckedRef.current) return;
+    const timer = window.setTimeout(() => {
+      guideAutoCheckedRef.current = true;
+      const canOpen = shouldAutoOpenAtlasGuide({
+        introDone: true,
+        hasInitialSite: initialHasSite,
+        hasSeen: hasSeenAtlasGuide(),
+        hasBypassParam: hasGuideBypassParam(window.location.search),
+        hasSelectedSite: selectedRef.current !== null,
+        hasActiveOverlay:
+          creditsOpenRef.current || filtersOpenRef.current || siteChooserRef.current !== null,
+      });
+      if (canOpen) {
+        setRestoreGuideFocus(false);
+        setGuideStep(0);
+        setGuideMode("overview");
+      }
+    }, 480);
+    return () => window.clearTimeout(timer);
+  }, [introDone, initialHasSite]);
+
   const handleSelectReign = useCallback((id: ReignId) => {
+    setGuideMode((prev) => {
+      if (prev !== null) markAtlasGuideSeen();
+      return null;
+    });
     setFocusedArrival(null);
     setActiveReignId(id);
     const reign = REIGNS_BY_ID.get(id);
@@ -1391,6 +1443,10 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
 
   const handleFiltersOpenChange = useCallback((open: boolean) => {
     if (open) {
+      setGuideMode((prev) => {
+        if (prev !== null) markAtlasGuideSeen();
+        return null;
+      });
       setCreditsOpen(false);
       setSiteChooser(null);
     }
@@ -1683,7 +1739,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       }
       if (map.getLayer(SATELLITE_LAYER)) {
         map.setPaintProperty(SATELLITE_LAYER, "raster-brightness-max", 0.98);
-        map.setPaintProperty(SATELLITE_LAYER, "raster-saturation", -0.08);
+        map.setPaintProperty(SATELLITE_LAYER, "raster-saturation", -0.12);
         map.setPaintProperty(SATELLITE_LAYER, "raster-contrast", 0.06);
       }
       if (map.getLayer(HILLSHADE_MID_LAYER)) {
@@ -1701,7 +1757,15 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         );
       }
       applyEmpireFilter(map);
-      syncZoom(map.getZoom());
+      const currentZoomVal = map.getZoom();
+      const activeTerrain = map.getTerrain();
+      if (activeTerrain) {
+        const targetExag = terrainExaggerationForZoom(currentZoomVal);
+        if ((activeTerrain.exaggeration ?? TERRAIN_EXAGGERATION) !== targetExag) {
+          map.setTerrain(buildTerrainSpec(targetExag));
+        }
+      }
+      syncZoom(currentZoomVal);
     },
     [applyEmpireFilter, syncZoom],
   );
@@ -1742,6 +1806,13 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     (map: MapLibreMap) => {
       const zoom = map.getZoom();
       const pitched = isTiltedPitch(map.getPitch());
+      const activeTerrain = map.getTerrain();
+      if (activeTerrain) {
+        const targetExag = terrainExaggerationForZoom(zoom);
+        if ((activeTerrain.exaggeration ?? TERRAIN_EXAGGERATION) !== targetExag) {
+          map.setTerrain(buildTerrainSpec(targetExag));
+        }
+      }
       syncZoom(zoom);
       syncScale(map.getCenter().lat, zoom, pitched);
       rootRef.current?.style.setProperty("--bearing", `${-map.getBearing()}deg`);
@@ -2161,10 +2232,20 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         zoom >= ZOOM_CLUSTER_MAX ? { siteObstacles } : { softObstacles: softIconBoxes },
       );
 
-      // 3. Pass all city dots + placed city label boxes + political labels as hard obstacles.
+      const nextCityDotStates = classifyCityDotVisibility(
+        cityPoints,
+        nextCities,
+        zoom < ZOOM_CLUSTER_MAX ? softIconBoxes : [],
+        zoom,
+      );
+
+      // 3. Pass visible city dots + placed city label boxes + political labels as hard obstacles.
+      const visibleCityDotBoxes = cityDotBoxes.filter(
+        (_, i) => nextCityDotStates[cityPoints[i].city.name] === "visible",
+      );
       const cityObstacles: Rect[] = [
         ...politicalObstacles,
-        ...cityDotBoxes,
+        ...visibleCityDotBoxes,
         ...nextCities.map((item) => item.box),
       ];
 
@@ -2290,6 +2371,17 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           ? prev
           : nextCities,
       );
+      setCityDotStates((prev) => {
+        const nextKeys = Object.keys(nextCityDotStates);
+        const prevKeys = Object.keys(prev);
+        if (
+          prevKeys.length === nextKeys.length &&
+          nextKeys.every((k) => prev[k] === nextCityDotStates[k])
+        ) {
+          return prev;
+        }
+        return nextCityDotStates;
+      });
       setVisibleRiverLabels((prev) => {
         if (
           prev.length === nextRivers.length &&
@@ -3066,6 +3158,8 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           ))}
           {cities.map((city) => {
             const label = cityLabels.find((item) => item.city === city);
+            const dotState = cityDotStates[city.name] ?? "visible";
+            if (dotState === "hidden" && !label) return null;
             return (
               <Marker
                 key={city.name}
@@ -3077,6 +3171,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
                 <span
                   className={styles.cityPoint}
                   data-tier={city.tier}
+                  data-dot-hidden={dotState === "dot-hidden" ? "true" : undefined}
                   aria-hidden="true"
                 >
                   {label && (
@@ -3134,13 +3229,13 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         aria-label="Search and filter sites"
         inert={selected !== null || !introDone}
       >
-        <div className={styles.topControlsRow}>
+        <div className={styles.topControlsRow} data-tour-target="search-filter">
           <SiteSearch
             sites={sites}
             cities={cities}
             onSelectSite={handleSearchSelectSite}
             onSelectCity={handleSearchSelectCity}
-            disabled={selected !== null || !introDone}
+            disabled={selected !== null || !introDone || guideMode !== null}
           />
           <ExploreSites
             open={filtersOpen}
@@ -3216,12 +3311,13 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         siteDates={siteDatesList}
         exactCount={timelineCounts.exactCount}
         rangeCount={timelineCounts.rangeCount}
-        disabled={selected !== null || !introDone}
+        disabled={selected !== null || !introDone || guideMode !== null}
       />
 
       <div
         ref={bottomBarRef}
         className={styles.bottomBar}
+        data-tour-target="bottom-tools"
         inert={selected !== null || !introDone}
       >
         <button
@@ -3301,10 +3397,49 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           onPlayingChange={handleMusicPlayingChange}
         />
 
+        <button
+          ref={guideButtonRef}
+          type="button"
+          className={styles.guideButton}
+          aria-label="Atlas guide and tour"
+          aria-haspopup="dialog"
+          aria-expanded={guideMode !== null}
+          data-tooltip={guideMode ? "Close atlas guide" : "How to navigate & 4-step tour"}
+          onClick={() => {
+            if (guideMode) {
+              closeGuide();
+            } else {
+              setRestoreGuideFocus(true);
+              setCreditsOpen(false);
+              setFiltersOpen(false);
+              setSiteChooser(null);
+              setHoverPreview(null);
+              setGuideStep(0);
+              setGuideMode("overview");
+            }
+          }}
+        >
+          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+            <circle cx="10" cy="10" r="8" stroke="currentColor" strokeWidth="1.6" fill="none" />
+            <path
+              d="M7.9 7.8a2.2 2.2 0 1 1 3.3 1.9c-.8.45-1.2.95-1.2 1.85"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <circle cx="10" cy="14.1" r="1.05" fill="currentColor" />
+          </svg>
+        </button>
+
         <Credits
           open={creditsOpen}
           onOpenChange={(open) => {
             if (open) {
+              setGuideMode((prev) => {
+                if (prev !== null) markAtlasGuideSeen();
+                return null;
+              });
               setSiteChooser(null);
               setFiltersOpen(false);
             }
@@ -3447,6 +3582,26 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           onClose={() => setSiteChooser(null)}
         />
       ) : null}
+
+      <AtlasGuide
+        mode={selected === null ? guideMode : null}
+        stepIndex={guideStep}
+        onChangeStep={setGuideStep}
+        onStartTour={() => {
+          setFiltersOpen(false);
+          setCreditsOpen(false);
+          setSiteChooser(null);
+          setHoverPreview(null);
+          setGuideStep(0);
+          setGuideMode("tour");
+        }}
+        onBackToOverview={() => {
+          setGuideStep(0);
+          setGuideMode("overview");
+        }}
+        onClose={closeGuide}
+        returnFocusToRef={restoreGuideFocus ? guideButtonRef : undefined}
+      />
 
       {!introDone ? (
         <CloudIntro
