@@ -1,6 +1,6 @@
 # Gupta India
 
-An interactive 3D physical map of **130 catalogue entries at 115 locations** across the Indian subcontinent — temples, rock-cut caves, inscriptions, and archaeological sites from the Gupta period and regional / later traditions (319–675 CE).
+An interactive 3D physical map of **152 catalogue entries** across the Indian subcontinent — temples, rock-cut caves, inscriptions, and archaeological sites from the Gupta period and regional / later traditions (319–675 CE).
 
 Next.js (App Router), React 19, MapLibre GL 6.16, Three.js (lazy-loaded for close-range 3D miniatures), bun.
 
