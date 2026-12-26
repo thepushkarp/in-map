@@ -102,7 +102,7 @@ import { transformTerrainRequest } from "@/lib/terrain-detail";
 import { TERRAIN_EXAGGERATION, terrainExaggerationForZoom } from "@/lib/terrain";
 import { buildTerrainSpec } from "@/lib/terrain-style";
 import { webglAvailable } from "@/lib/webgl";
-import { cities, type City } from "@/data/cities";
+import { cities, REGIONAL_CITY_MIN_ZOOM, type City } from "@/data/cities";
 import { ANCIENT_REGIONS } from "@/data/regions";
 import { NEIGHBOUR_LABELS_BY_ID, REIGNS, REIGNS_BY_ID, type ReignId } from "@/data/reigns";
 import {
@@ -627,6 +627,16 @@ const NEIGHBOUR_LABEL_CANDIDATES: Readonly<Record<string, readonly [number, numb
     [74.3, 24.4],
     [75.2, 24.5],
     [74.4, 23.5],
+  ],
+  yaudheyas: [
+    [75.8, 29.7],
+    [75.4, 30.4],
+    [76.2, 29.0],
+  ],
+  nagas: [
+    [78.0, 24.9],
+    [77.6, 25.8],
+    [78.6, 23.8],
   ],
 };
 
@@ -2241,6 +2251,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       // 2. Place ancient cities FIRST (capital Pataliputra first) with co-located site exclusion
       // and soft avoidance of rendered cluster circles while clearing empire/neighbour labels.
       const cityPoints = cities
+        .filter((city) => city.tier !== "regional" || zoom >= REGIONAL_CITY_MIN_ZOOM)
         .map((city) => {
           const pt = map.project(city.coordinates);
           return { city, x: pt.x, y: pt.y };
@@ -3209,6 +3220,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           {cities.map((city) => {
             const label = cityLabels.find((item) => item.city === city);
             const dotState = cityDotStates[city.name] ?? "visible";
+            if (city.tier === "regional" && currentZoom < REGIONAL_CITY_MIN_ZOOM) return null;
             if (dotState === "hidden" && !label) return null;
             return (
               <Marker

@@ -12,8 +12,13 @@ const measure = (text: string) => ({ width: text.length * 7, height: 16 });
 test("assigns capital tier exclusively to Pataliputra first and exports ancient regions", () => {
   expect(cities[0]?.name).toBe("Pataliputra");
   expect(cities[0]?.tier).toBe("capital");
-  expect(cities.slice(1).every((c) => c.tier === "major")).toBe(true);
-  expect(cities.length).toBe(10);
+  expect(cities.slice(1).every((c) => c.tier !== "capital")).toBe(true);
+  expect(cities.slice(1, 10).every((c) => c.tier === "major")).toBe(true);
+  expect(cities.length).toBe(32);
+  expect(new Set(cities.map((c) => c.name)).size).toBe(cities.length);
+  // Regional centres follow every capital/major city so the first tiers keep label priority.
+  const firstRegional = cities.findIndex((c) => c.tier === "regional");
+  expect(cities.slice(firstRegional).every((c) => c.tier === "regional")).toBe(true);
 
   expect(ANCIENT_REGIONS.map((r) => r.name)).toEqual([
     "MAGADHA",

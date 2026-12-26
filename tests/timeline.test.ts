@@ -270,7 +270,7 @@ describe("public/geo/empires.geojson", () => {
   test("ships compact, valid right-hand-wound polygons matching all reign and neighbour IDs", () => {
     expect(statSync(EMPIRES_PATH).size).toBeLessThan(60_000);
     expect(empires.type).toBe("FeatureCollection");
-    expect(empires.features.length).toBe(11);
+    expect(empires.features.length).toBe(13);
 
     const byId = new Map(empires.features.map((f) => [f.properties.id, f]));
 
@@ -338,6 +338,10 @@ describe("public/geo/empires.geojson", () => {
     expect(insideRing([85.428, 27.716], ringOf("licchavis"))).toBe(true); // Changu Narayan
     expect(insideRing([92.758, 26.631], ringOf("kamarupa"))).toBe(true); // Da Parbatia
     expect(insideRing([75.073, 24.056], ringOf("aulikaras"))).toBe(true); // Dashapura
+    expect(insideRing([78.24, 25.783], ringOf("nagas"))).toBe(true); // Padmavati (Pawaya)
+    expect(insideRing([76.817, 29.967], ringOf("yaudheyas"))).toBe(true); // Thanesar country
+    expect(insideRing([73.03, 26.35], ringOf("gupta-chandragupta-ii"))).toBe(false); // Marwar left outside
+    expect(insideRing([90.976, 23.586], ringOf("gupta-samudragupta"))).toBe(false); // Samatata was a frontier tributary
   });
 });
 
