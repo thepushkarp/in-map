@@ -1,0 +1,125 @@
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(248, 241, 223, 0.97);
+  transition: background-color 1400ms ease;
+}
+
+/* When the map is drawn the veil thins, and the map comes into view behind the words. */
+.veil[data-ready="true"] {
+  background: rgba(248, 241, 223, 0.6);
+}
+
+.card {
+  width: min(560px, 100%);
+  padding: 34px 36px 30px;
+  border: 1px solid var(--brass);
+  border-radius: 3px;
+  background: var(--paper);
+  box-shadow: 0 18px 48px rgba(41, 36, 31, 0.22);
+  color: var(--ink);
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: clamp(2.4rem, 7vw, 3.6rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.period {
+  margin: 6px 0 0;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--ink-secondary);
+}
+
+.brahmi {
+  display: inline-block;
+  margin: 16px 0 4px;
+  padding: 4px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--brass);
+  background: transparent;
+  font-family: var(--font-brahmi), "Noto Sans Brahmi", sans-serif;
+  font-size: clamp(1.5rem, 4.6vw, 2rem);
+  line-height: 1.4;
+  color: var(--geru);
+  cursor: pointer;
+}
+
+.brahmi:hover {
+  background: color-mix(in srgb, var(--geru) 8%, var(--paper));
+}
+
+.lead {
+  margin: 16px auto 0;
+  max-width: 30em;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  line-height: 1.55;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.primary,
+.secondary {
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 2px;
+  font-family: var(--font-ui);
+  font-size: 0.96rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary {
+  border: 1px solid var(--geru);
+  background: var(--geru);
+  color: var(--paper);
+}
+
+.secondary {
+  border: 1px solid var(--teal, #214948);
+  background: transparent;
+  color: var(--teal, #214948);
+}
+
+.primary:focus-visible,
+.secondary:focus-visible,
+.brahmi:focus-visible {
+  outline: 2px solid var(--teal, #214948);
+  outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  .card {
+    padding: 26px 18px 22px;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .veil {
+    transition: none;
+  }
+}

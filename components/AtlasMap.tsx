@@ -49,7 +49,6 @@ import {
   overviewFitPadding,
   overviewResetCamera,
   panelOffset,
-  prefersReducedMotion,
   siteFocusCamera,
 } from "@/lib/camera";
 import {
@@ -130,8 +129,9 @@ import MapLayers, {
   type LayerState,
 } from "./MapLayers";
 import NowPlaying from "./NowPlaying";
+import OpeningScreen from "./OpeningScreen";
 import AtlasGuide from "./AtlasGuide";
-import CloudIntro from "./CloudIntro";
+import { OPEN_BRAHMI_EVENT } from "./BrahmiExplorer";
 import Compass from "./Compass";
 import Credits from "./Credits";
 import ExploreSites from "./ExploreSites";
@@ -501,7 +501,7 @@ const INTRO_SEEN_KEY = "gupta-atlas-intro-seen-v1";
 
 function hasSeenIntro(): boolean {
   try {
-    return window.localStorage.getItem(INTRO_SEEN_KEY) === "1";
+    return window.sessionStorage.getItem(INTRO_SEEN_KEY) === "1";
   } catch {
     return false;
   }
@@ -509,7 +509,7 @@ function hasSeenIntro(): boolean {
 
 function markIntroSeen(): void {
   try {
-    window.localStorage.setItem(INTRO_SEEN_KEY, "1");
+    window.sessionStorage.setItem(INTRO_SEEN_KEY, "1");
   } catch {
     // Private browsing: the reveal simply plays again next time.
   }
@@ -707,6 +707,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   const [layers, setLayers] = useState<LayerState>(ALL_SITES_LAYERS);
   const layersRef = useRef<LayerState>(ALL_SITES_LAYERS);
   const [timelinePlaying, setTimelinePlaying] = useState(false);
+  const [timelineExpandSignal, setTimelineExpandSignal] = useState(0);
   const timelinePlayingRef = useRef(false);
   const showBoundaries = layers.boundaries || layers.kingdoms;
   const politicalView = isPoliticalView(layers);
@@ -982,14 +983,13 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   const guideAutoCheckedRef = useRef(false);
   const [initialHasSite] = useState(() => Boolean(siteId));
   const [mapReady, setMapReady] = useState(false);
-  const [landLoaded, setLandLoaded] = useState(false);
-  const [riversLoaded, setRiversLoaded] = useState(false);
-  const [reliefLoaded, setReliefLoaded] = useState(false);
+  const [, setLandLoaded] = useState(false);
+  const [, setRiversLoaded] = useState(false);
+  const [, setReliefLoaded] = useState(false);
   const [satelliteReady, setSatelliteReady] = useState(false);
-  // The cloud reveal plays once. Direct links, repeat visits and reduced-motion readers go straight to the map.
-  const [skipIntro] = useState(
-    () => Boolean(siteId) || prefersReducedMotion() || hasSeenIntro(),
-  );
+  // The opening screen greets each new visit. Direct links to a site, and reloads in the same
+  // browser session, go straight to the map.
+  const [skipIntro] = useState(() => Boolean(siteId) || hasSeenIntro());
   const [introDone, setIntroDone] = useState(skipIntro);
   const [focusedArrival, setFocusedArrival] = useState<FocusedArrivalState | null>(null);
   const [searchNotice, setSearchNotice] = useState<string | null>(null);
@@ -1020,25 +1020,6 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     key: number;
     camera: RestoredCamera | null;
   }>({ key: 0, camera: null });
-
-  const { loadProgress, loadStageLabel } = useMemo(() => {
-    if (mapReady && satelliteReady) {
-      return { loadProgress: 100, loadStageLabel: "Parting the clouds…" };
-    }
-    if (mapReady) {
-      return {
-        loadProgress: reliefLoaded ? 90 : 80,
-        loadStageLabel: "Settling terrain & imagery…",
-      };
-    }
-    if (landLoaded && riversLoaded) {
-      return { loadProgress: 66, loadStageLabel: "Carving relief & hillshade…" };
-    }
-    if (landLoaded) {
-      return { loadProgress: 44, loadStageLabel: "Charting rivers & coastlines…" };
-    }
-    return { loadProgress: 18, loadStageLabel: "Charting the subcontinent…" };
-  }, [landLoaded, mapReady, reliefLoaded, riversLoaded, satelliteReady]);
 
   const mapRef = useRef<MapRef>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -3192,10 +3173,6 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     });
   }, []);
 
-  const handleIntroPartStart = useCallback(() => {
-    settleOverviewCamera(true);
-  }, [settleOverviewCamera]);
-
   const handleIntroSkip = useCallback(() => {
     settleOverviewCamera(false);
   }, [settleOverviewCamera]);
@@ -3551,6 +3528,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         }}
         isPlaying={timelinePlaying}
         onTogglePlay={toggleTimelinePlay}
+        expandSignal={timelineExpandSignal}
         disabled={selected !== null || !introDone || guideMode !== null}
       />
 
@@ -3873,14 +3851,25 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       />
 
       {!introDone ? (
-        <CloudIntro
+        <OpeningScreen
           mapReady={mapReady && satelliteReady}
-          skip={skipIntro}
-          progress={loadProgress}
-          statusLabel={loadStageLabel}
-          onPartStart={handleIntroPartStart}
-          onSkip={handleIntroSkip}
-          onComplete={() => setIntroDone(true)}
+          siteCount={sites.length}
+          onExplore={() => {
+            handleIntroSkip();
+            setIntroDone(true);
+          }}
+          onJourney={() => {
+            handleIntroSkip();
+            setIntroDone(true);
+            setTimelineExpandSignal((value) => value + 1);
+            handleTimelineExpandedChange();
+            toggleTimelinePlay();
+          }}
+          onOpenBrahmi={() => {
+            handleIntroSkip();
+            setIntroDone(true);
+            window.dispatchEvent(new Event(OPEN_BRAHMI_EVENT));
+          }}
         />
       ) : null}
     </div>

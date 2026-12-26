@@ -27,6 +27,8 @@ export type ReignTimelineProps = {
   /** True while the atlas is stepping through the reigns by itself. */
   isPlaying: boolean;
   onTogglePlay: () => void;
+  /** Each change opens the panel (used when a journey is started from elsewhere). */
+  expandSignal?: number;
   disabled?: boolean;
 };
 
@@ -256,12 +258,20 @@ export function ReignTimeline({
   onShowBoundariesChange,
   isPlaying,
   onTogglePlay,
+  expandSignal = 0,
   disabled = false,
 }: ReignTimelineProps) {
   const drawerId = useId();
   const [isExpanded, setIsExpanded] = useState(false);
   const [failedCoins, setFailedCoins] = useState<Partial<Record<ReignId, boolean>>>({});
   const stopButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  // Opened from outside (a journey started on the opening screen): adopt the request during render.
+  const [seenExpandSignal, setSeenExpandSignal] = useState(expandSignal);
+  if (expandSignal !== seenExpandSignal) {
+    setSeenExpandSignal(expandSignal);
+    setIsExpanded(true);
+  }
 
   const handleToggleDrawer = useCallback(() => {
     const next = !isExpanded;
