@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nextSiteNumber": 131,
+  "nextSiteNumber": 153,
   "sections": [
     {
       "id": 1,
@@ -195,6 +195,11 @@
       "url": "https://whc.unesco.org/en/list/1056/"
     },
     {
+      "code": "BPED",
+      "citation": "Asiatic Society of Bangladesh. Banglapedia: National Encyclopedia of Bangladesh. Article named in the citation note.",
+      "url": "https://en.banglapedia.org/"
+    },
+    {
       "code": "CAS",
       "citation": "Anne Casile. “The Archaeological Remains of Rāmgarh Hill: A Report.” European Association for South Asian Archaeology and Art. Regional field survey, site maps and illustrated gazetteer.",
       "url": "https://easaa.org/wp-content/uploads/2018/01/03-casile.pdf"
@@ -218,6 +223,11 @@
       "code": "CHAUK",
       "citation": "Archaeological Survey of India and National Monuments Authority. Sarnath archaeological precinct. See also the property’s official documentation and plans distinguishing Chaukhandi.",
       "url": "https://whc.unesco.org/en/list/927/"
+    },
+    {
+      "code": "CHG",
+      "citation": "M. R. Majmudar, ed. Chronology of Gujarat: Historical and Cultural. Baroda, Maharaja Sayajirao University, 1960.",
+      "url": "https://jainqq.org/pagetext/Chronology_of_Gujarat/006799/314"
     },
     {
       "code": "CI",
@@ -381,6 +391,11 @@
       "code": "IRON",
       "citation": "R. Balasubramaniam. Study of the Delhi iron pillar and its Udayagiri setting. Indian Institute of Technology Kanpur, author’s paper.",
       "url": "https://home.iitk.ac.in/~bala/journalpaper/journal/journalpaper_50.pdf"
+    },
+    {
+      "code": "JAA",
+      "citation": "A. Ghosh, ed. Jaina Art and Architecture, vol. 1. New Delhi, Bharatiya Jnanpith, 1974.",
+      "url": "https://jainqq.org/explore/011012/197"
     },
     {
       "code": "JUN",
@@ -7504,6 +7519,786 @@
       },
       "factCheck": {
         "verdict": "ok"
+      }
+    },
+    {
+      "id": "131",
+      "section": 2,
+      "name": "Eran stone inscription of Samudragupta",
+      "location": "Found a little to the west of the ruined Varaha temple, Eran, Sagar, Madhya Pradesh. Now in the Indian Museum, Kolkata",
+      "category": "inscription",
+      "coordinates": [
+        78.1727,
+        24.09385
+      ],
+      "coordinateDisplay": "24.09385, 78.1727",
+      "coordinateNote": "Eran group point. The slab is now in the Indian Museum, Kolkata",
+      "dating": "Reign of Samudragupta, about 335–375 CE. The stone carries no date",
+      "patron": "Samudragupta",
+      "description": "This is a broken slab of red sandstone from Eran in Sagar district, Madhya Pradesh. It was found a little to the west of the ruined Varaha temple. It belongs to the reign of the Gupta emperor Samudragupta, in the fourth century CE. It is now kept in the Indian Museum at Kolkata.\n\nMuch of the text is lost. The lines that survive praise Samudragupta and his victories. They also speak of an image of Vishnu set up in a temple at Eran. This is the only stone record of Samudragupta apart from the Allahabad pillar. It shows that Eran mattered to the Guptas a hundred years before Budhagupta’s pillar was raised here.",
+      "sources": [
+        {
+          "code": "FLEET",
+          "detail": "Eran stone inscription of Samudragupta; plate at p. 20"
+        },
+        {
+          "code": "WP",
+          "detail": "Eran; Samudragupta"
+        }
+      ],
+      "illustrationDoc": {
+        "label": "Plate from Fleet (1888), on Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Eran_inscription_of_Samudragupta.jpg"
+      },
+      "tabLabel": "Inscription of Samudragupta",
+      "factCheck": {
+        "verdict": "minor",
+        "openQuestion": "The facts here are from summary articles. Check them in Fleet’s edition."
+      }
+    },
+    {
+      "id": "132",
+      "section": 2,
+      "name": "Durjanpur Jain images of Ramagupta",
+      "location": "Durjanpur (Durjanpura), a village near Vidisha, Madhya Pradesh. The images were reported in the museum at Vidisha",
+      "category": "inscription",
+      "coordinates": [
+        77.80632,
+        23.52081
+      ],
+      "coordinateDisplay": "23.52081, 77.80632",
+      "approximateLocation": true,
+      "coordinateNote": "Vidisha city (OpenStreetMap). Durjanpur village is near the city and is not located",
+      "coordinateSourceUrl": "https://www.openstreetmap.org/?mlat=23.52081&mlon=77.80632#map=13/23.52081/77.80632",
+      "dating": "Late fourth century CE on the first editor’s dating. Disputed",
+      "patron": "Maharajadhiraja Ramagupta, on the advice of the Jain monk Chelu-kshamana",
+      "description": "These are three stone images of Jain Tirthankaras from Durjanpur, a village near Vidisha in Madhya Pradesh. They were found in 1969, when a field was being cleared with a bulldozer. Two of them show Chandraprabha and one shows Pushpadanta.\n\nEach image has an inscription on its base. It says that the image was made by order of Maharajadhiraja Ramagupta. He did this on the advice of a Jain monk named Chelu-kshamana. Many scholars identify this king with Ramagupta, the elder brother of Chandragupta II. Before this find, he was known only from a play and from coins. Some scholars place the inscriptions later.",
+      "sources": [
+        {
+          "code": "GAI",
+          "detail": "edition of the three image inscriptions"
+        },
+        {
+          "code": "CI",
+          "detail": "political history, Ramagupta"
+        },
+        {
+          "code": "JAA",
+          "detail": "vol. 1, Durjanpur images"
+        },
+        {
+          "code": "WP",
+          "detail": "Ramagupta"
+        }
+      ],
+      "factCheck": {
+        "verdict": "minor",
+        "extraNote": "G. S. Gai, who edited the inscriptions in 1969, placed them in the fourth century. He took the king to be the elder brother of Chandragupta II. D. C. Sircar dated them later. Another view holds that this Ramagupta was a later Gupta king.",
+        "openQuestion": "The village of Durjanpur is not located on the map. Check Gai’s edition for the find-spot."
+      }
+    },
+    {
+      "id": "133",
+      "section": 2,
+      "name": "Sanchi rail inscription of Gupta year 93",
+      "location": "On the stone railing of the Great Stupa, just left of the east gate, Sanchi, Raisen, Madhya Pradesh. In place",
+      "category": "inscription",
+      "coordinates": [
+        77.73965,
+        23.47944
+      ],
+      "coordinateDisplay": "23.47944, 77.73965",
+      "coordinateNote": "Sanchi group point. The inscription is on the railing of the Great Stupa, by the east gate",
+      "dating": "Gupta year 93, fourth day of Bhadrapada, 412–413 CE",
+      "patron": "Amrakardava, son of Undana, an officer who owed his position to Chandragupta II",
+      "description": "This inscription is cut on the stone railing of the Great Stupa at Sanchi in Raisen district, Madhya Pradesh. It is just to the left of the eastern gate. It is dated in the year 93 of the Gupta era, which is 412–413 CE. This was near the end of the reign of the Gupta emperor Chandragupta II.\n\nThe inscription records a gift by Amrakardava, an officer who served the emperor. He gave a village and twenty-five gold coins to the Buddhist monastery. The text calls the place Kakanadabota. The income was to feed five monks every day and to keep a lamp burning. The record also gives Chandragupta II another name, Devaraja. A second Gupta inscription at Sanchi is dated in the year 131, which is 450–451 CE.",
+      "sources": [
+        {
+          "code": "FLEET",
+          "detail": "pp. 32–34"
+        },
+        {
+          "code": "CI",
+          "detail": "no. 9"
+        },
+        {
+          "code": "SIDD",
+          "detail": "IN00012"
+        },
+        {
+          "code": "WP",
+          "detail": "Sanchi inscription of Chandragupta II"
+        }
+      ],
+      "illustrationDoc": {
+        "label": "Photograph of the inscription, Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Sanchi,_inscription_of_Chandragupta_II.jpg"
+      },
+      "tabLabel": "Rail inscription of year 93",
+      "factCheck": {
+        "verdict": "ok"
+      }
+    },
+    {
+      "id": "134",
+      "section": 3,
+      "name": "Mathura and Govindnagar dated images",
+      "location": "Mathura city and the Govindnagar mound, Mathura, Uttar Pradesh. Two of the images are in the Government Museum, Mathura (nos. 76-25 and 82-240)",
+      "category": "inscription",
+      "coordinates": [
+        77.659482,
+        27.507494
+      ],
+      "coordinateDisplay": "27.507494, 77.659482",
+      "approximateLocation": true,
+      "coordinateNote": "Siddham OB00060, the Govindnagar pedestal. The other images are from Mathura city and their find-spots are not measured",
+      "coordinateSourceUrl": "https://siddham.network/object/ob00060/",
+      "dating": "Gupta years 113 to 161, 432–481 CE",
+      "patron": "The Buddhist monk Yashadinna for the Buddha of year 115. The other donors are not listed here",
+      "description": "Mathura in Uttar Pradesh was the leading centre of stone sculpture in the Gupta period. Several images found here carry dates in the Gupta era. Two of them are kept in the Government Museum at Mathura.\n\nA Jain image is dated in the year 113, which is 432–433 CE. A standing Buddha from the Govindnagar mound is dated in the year 115, which is 434–435 CE. It was set up by a Buddhist monk named Yashadinna. Other images are dated in the years 125 and 135. All of these belong to the reign of Kumaragupta I. A pedestal from Govindnagar is dated in the year 161, which is 480–481 CE, in the reign of Budhagupta. It is the only proof that Budhagupta’s rule reached Mathura.",
+      "sources": [
+        {
+          "code": "SIDD",
+          "detail": "IN00073 and IN00066; OB00060"
+        },
+        {
+          "code": "WP",
+          "detail": "Kumaragupta I; Budhagupta"
+        }
+      ],
+      "illustrationDoc": {
+        "label": "Buddha of Gupta year 115, Government Museum, Mathura (Wikimedia Commons)",
+        "url": "https://commons.wikimedia.org/wiki/File:Standing_Buddha_Set-up_by_Buddist_Monk_Yasadinna_-_434_CE_-_Govind_Nagar_-_ACCN_76-25_-_Government_Museum_-_Mathura_2013-02-23_5548.JPG"
+      },
+      "factCheck": {
+        "verdict": "minor",
+        "openQuestion": "The donors of the images of years 113, 125 and 135 were not checked."
+      }
+    },
+    {
+      "id": "135",
+      "section": 3,
+      "name": "Karamdanda linga inscription",
+      "location": "Bharadhi Dih mound near Karamdanda village, about 12 miles from Faizabad on the Shahganj road, Ayodhya district, Uttar Pradesh",
+      "category": "inscription",
+      "coordinates": [
+        82.01662,
+        26.674149
+      ],
+      "coordinateDisplay": "26.674149, 82.01662",
+      "coordinateNote": "Siddham OB00023. Epigraphia Indica prints 26°40′N 82°4′E, a rounded figure about 5 km away",
+      "coordinateSourceUrl": "https://siddham.network/object/ob00023/",
+      "dating": "Gupta year 117, tenth day of Karttika, 436 CE",
+      "patron": "Prithivishena, minister and later army commander of Kumaragupta I",
+      "description": "This is a stone Shiva linga with an inscription on its eight-sided base. It was dug out of a mound called Bharadhi Dih, near Karamdanda village in Ayodhya district, Uttar Pradesh. The inscription is dated in the year 117 of the Gupta era, which is 436 CE. This was during the reign of the Gupta emperor Kumaragupta I.\n\nThe inscription records a gift for the worship of Shiva under the name Prithivishvara. The donor was Prithivishena. He was first a minister of Kumaragupta I and later became a commander of the army. His father, Shikharasvamin, had been a minister of Chandragupta II. The find was first reported in 1908.",
+      "sources": [
+        {
+          "code": "EPI",
+          "detail": "vol. X, pp. 70–72"
+        },
+        {
+          "code": "CI",
+          "detail": "no. 21"
+        },
+        {
+          "code": "SIDD",
+          "detail": "OB00023"
+        }
+      ],
+      "illustrationDoc": {
+        "label": "Kern Institute photograph of the linga (Zenodo)",
+        "url": "https://zenodo.org/records/5707562"
+      },
+      "factCheck": {
+        "verdict": "ok"
+      }
+    },
+    {
+      "id": "136",
+      "section": 3,
+      "name": "Mankuwar Buddha image",
+      "location": "Mankuwar (Mankuar), Karchhana tahsil, near Bhita, Prayagraj district, Uttar Pradesh. Now in the State Museum, Lucknow",
+      "category": "inscription",
+      "coordinates": [
+        81.810082,
+        25.299862
+      ],
+      "coordinateDisplay": "25.299862, 81.810082",
+      "coordinateNote": "Siddham OB00027, a point for Mankuwar village",
+      "coordinateSourceUrl": "https://siddham.network/object/ob00027/",
+      "dating": "Gupta year 129, 448–449 CE",
+      "patron": "The Buddhist monk Buddhamitra",
+      "description": "This is a seated stone image of the Buddha from Mankuwar, near Bhita in Prayagraj district, Uttar Pradesh. An inscription on its base is dated in the year 129 of the Gupta era, which is 448–449 CE. The image is now kept in the State Museum at Lucknow.\n\nThe inscription says that the image was set up by a Buddhist monk named Buddhamitra, in the reign of Kumaragupta. It calls the king only Maharaja, and not Maharajadhiraja, the usual title of the Gupta emperors. Scholars have discussed why the lower title is used. The image is one of the few Buddha figures of the Gupta period that carry an exact date.",
+      "sources": [
+        {
+          "code": "CI",
+          "detail": "no. 25"
+        },
+        {
+          "code": "FLEET",
+          "detail": "no. 11"
+        },
+        {
+          "code": "SIDD",
+          "detail": "IN00029 and OB00027"
+        }
+      ],
+      "illustrationDoc": {
+        "label": "Photograph of the image, Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Mankuwar_Buddha_with_background.jpg"
+      },
+      "factCheck": {
+        "verdict": "ok"
+      }
+    },
+    {
+      "id": "137",
+      "section": 7,
+      "name": "Damodarpur copper plates",
+      "location": "Damodarpur village, Dinajpur district, Bangladesh. The plates are in the Varendra Research Museum, Rajshahi",
+      "category": "inscription",
+      "coordinates": [
+        88.711069,
+        25.505149
+      ],
+      "coordinateDisplay": "25.505149, 88.711069",
+      "coordinateNote": "Siddham OB00024, a point for Damodarpur village",
+      "coordinateSourceUrl": "https://siddham.network/object/ob00024/",
+      "dating": "Gupta years 124 and 128 (443–448 CE, Kumaragupta I). Year 163 (482–483 CE) and one undated plate, of Budhagupta’s time. Year 224 (543–544 CE, Vishnugupta)",
+      "patron": "Private buyers of land. The fifth plate was issued for Amritadeva, a man from Ayodhya",
+      "description": "These are five copper plates found at Damodarpur in Dinajpur district, Bangladesh. They record sales of land in the province of Pundravardhana under the Gupta emperors. The first two are dated 443 and 448 CE, in the reign of Kumaragupta I. Two belong to the reign of Budhagupta. The last is dated 543 CE.\n\nOne plate of Budhagupta’s time is about land bought to build two temples and two store-rooms. They were for the gods Kokamukhasvamin and Shvetavarahasvamin, who were forms of Vishnu. The last plate belongs to the reign of Vishnugupta. It is the latest dated record of the imperial Guptas. The plates are kept in the Varendra Research Museum at Rajshahi.",
+      "sources": [
+        {
+          "code": "EPI",
+          "detail": "vol. XV, pp. 113–145; vol. XVII, p. 193"
+        },
+        {
+          "code": "CI",
+          "detail": "plate of year 224"
+        },
+        {
+          "code": "SIDD",
+          "detail": "OB00024, OB00042 and OB00051"
+        }
+      ],
+      "illustrationDoc": {
+        "label": "Plate of the year 224, Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Damodarpur_copper_plate_of_Vishnugupta_Year_224_%3D_542-543_CE.jpg"
+      },
+      "factCheck": {
+        "verdict": "ok",
+        "extraNote": "The date of the fifth plate was first read as 214, and the king was taken to be Bhanugupta. K. N. Dikshit corrected the date to 224. The revised Corpus assigns the plate to Vishnugupta."
+      }
+    },
+    {
+      "id": "138",
+      "section": 7,
+      "name": "Paharpur copper plate",
+      "location": "Found in 1927 in the north-east corner of the monastery at Paharpur, Naogaon, Bangladesh",
+      "category": "inscription",
+      "coordinates": [
+        88.97694,
+        25.03111
+      ],
+      "coordinateDisplay": "25.03111, 88.97694",
+      "coordinateNote": "Paharpur monastery (Wikipedia, Somapura Mahavihara)",
+      "coordinateSourceUrl": "https://en.wikipedia.org/wiki/Somapura_Mahavihara",
+      "dating": "Gupta year 159, 478–479 CE",
+      "patron": "The Brahmin Nathasharman and his wife Rami",
+      "description": "This copper plate was found in 1927 at Paharpur in Naogaon district, Bangladesh. It lay in a corner of the great Buddhist monastery, which was built about three hundred years later. The plate is dated in the year 159 of the Gupta era, which is 478–479 CE.\n\nIt records a gift of land by a Brahmin named Nathasharman and his wife Rami. The gift was for a Jain teacher named Guhanandin and his followers at a place called Vata-Gohali. This shows that Jains were settled here in the Gupta period, before the Buddhist monastery was built. Vata-Gohali is thought to be a village close to Paharpur.",
+      "sources": [
+        {
+          "code": "EPI",
+          "detail": "vol. XX, p. 62"
+        },
+        {
+          "code": "TRS",
+          "detail": "list of inscriptions, no. 28"
+        },
+        {
+          "code": "WP",
+          "detail": "Somapura Mahavihara"
+        }
+      ],
+      "factCheck": {
+        "verdict": "ok"
+      }
+    },
+    {
+      "id": "139",
+      "section": 4,
+      "name": "Dhanaidaha, Kalaikuri–Sultanpur and Jagadishpur copper plates",
+      "location": "North Bengal, now Bangladesh. Dhanaidaha is in Natore district. The Jagadishpur plate is from Rajshahi district and is kept in the Varendra Research Museum (no. 2911)",
+      "category": "inscription",
+      "coordinates": [
+        89.12002,
+        24.23013
+      ],
+      "coordinateDisplay": "24.23013, 89.12002",
+      "approximateLocation": true,
+      "coordinateNote": "Dhanaidaha, Baraigram, Natore (OpenStreetMap). One marker for three plates. The other two find-spots are not located",
+      "coordinateSourceUrl": "https://www.openstreetmap.org/?mlat=24.23013&mlon=89.12002#map=13/24.23013/89.12002",
+      "dating": "Gupta year 113 (432–433 CE), year 120 (439–440 CE) and year 128 (447–448 CE)",
+      "patron": "Private buyers and donors of land",
+      "description": "These are three copper plates from north Bengal, now in Bangladesh. They belong to the reign of the Gupta emperor Kumaragupta I. The Dhanaidaha plate is dated 432 CE, the Kalaikuri–Sultanpur plate 439 CE and the Jagadishpur plate 447 CE.\n\nLike the Damodarpur plates, they record sales and gifts of land. They are among the earliest Gupta records found in Bengal. They show that Gupta officers were governing this region by the 430s. The Jagadishpur plate is kept in the Varendra Research Museum at Rajshahi.",
+      "sources": [
+        {
+          "code": "TRS",
+          "detail": "list of inscriptions"
+        },
+        {
+          "code": "WP",
+          "detail": "Kumaragupta I"
+        }
+      ],
+      "illustrationDoc": {
+        "label": "Jagadishpur plate, Durham University",
+        "url": "https://stories.durham.ac.uk/VRM_25-objects-5/"
+      },
+      "factCheck": {
+        "verdict": "minor",
+        "openQuestion": "The find-spots of the Kalaikuri–Sultanpur and Jagadishpur plates are not located."
+      }
+    },
+    {
+      "id": "140",
+      "section": 3,
+      "name": "Sarnath dated Buddha images",
+      "location": "Found in the excavations at Sarnath, Varanasi, Uttar Pradesh. Now in the Sarnath Museum",
+      "category": "inscription",
+      "coordinates": [
+        83.023543,
+        25.379482
+      ],
+      "coordinateDisplay": "25.379482, 83.023543",
+      "coordinateNote": "Sarnath Archaeological Museum (OpenStreetMap), where the images are kept. They were found in the excavated area just to the north",
+      "coordinateSourceUrl": "https://www.openstreetmap.org/?mlat=25.379482&mlon=83.023543#map=13/25.379482/83.023543",
+      "dating": "Gupta year 154 (473–474 CE, Kumaragupta II) and year 157 (476–477 CE, Budhagupta)",
+      "patron": "The Buddhist monk Abhayamitra",
+      "description": "These are three standing stone images of the Buddha found at Sarnath, near Varanasi in Uttar Pradesh. They are kept in the Sarnath Museum. Each has a dated inscription on its base.\n\nOne image is dated in the year 154 of the Gupta era, which is 473–474 CE, in the reign of Kumaragupta II. Two are dated in the year 157, which is 476–477 CE, in the reign of Budhagupta. All three were gifts of a Buddhist monk named Abhayamitra. He made them for the good of his parents, his teachers and all people. These dates are the main evidence for the order of the Gupta emperors after Skandagupta.",
+      "sources": [
+        {
+          "code": "TRS",
+          "detail": "ASI Annual Report 1914–15, pp. 124–125"
+        },
+        {
+          "code": "SIDD",
+          "detail": "IN00041 and OB00037"
+        },
+        {
+          "code": "WP",
+          "detail": "Budhagupta; Kumaragupta II"
+        }
+      ],
+      "illustrationDoc": {
+        "label": "Buddha of Gupta year 154, Sarnath Museum (Wikimedia Commons)",
+        "url": "https://commons.wikimedia.org/wiki/File:Buddha,_standing,_inscribed_Gift_of_Abhayamira_in_154_GE_474_CE_in_the_reign_of_Kumaragupta_II_Sarnath_Museum.jpg"
+      },
+      "factCheck": {
+        "verdict": "minor",
+        "openQuestion": "The facts here are from summary articles and Sharma’s list. Check the ASI Annual Report 1914–15."
+      }
+    },
+    {
+      "id": "141",
+      "section": 3,
+      "name": "Varanasi pillar of Budhagupta’s time",
+      "location": "Varanasi, Uttar Pradesh. Standard accounts give the find-spot as Rajghat and the present place as Bharat Kala Bhavan",
+      "category": "inscription",
+      "coordinates": [
+        83.04035,
+        25.33024
+      ],
+      "coordinateDisplay": "25.33024, 83.04035",
+      "approximateLocation": true,
+      "coordinateNote": "Rajghat locality, Varanasi (OpenStreetMap). The find-spot is not confirmed",
+      "coordinateSourceUrl": "https://www.openstreetmap.org/?mlat=25.33024&mlon=83.04035#map=13/25.33024/83.04035",
+      "dating": "28th day of Margashirsha, Gupta year 159, 478 CE",
+      "patron": "Damasvamini, a woman",
+      "description": "This is a stone pillar from Varanasi in Uttar Pradesh. Its inscription is dated in the year 159 of the Gupta era, which is 478 CE. This was during the reign of the Gupta emperor Budhagupta.\n\nThe inscription says that the pillar was set up by a woman named Damasvamini. It also gives the name of her father and of her home town. Together with the Sarnath images, it shows that Budhagupta ruled the Varanasi region in the late 470s.",
+      "sources": [
+        {
+          "code": "CI",
+          "detail": "translation"
+        },
+        {
+          "code": "TRS",
+          "detail": "JRASB Letters XV (1949), p. 5"
+        }
+      ],
+      "factCheck": {
+        "verdict": "minor",
+        "openQuestion": "The find-spot at Rajghat and the present place in Bharat Kala Bhavan were not checked."
+      }
+    },
+    {
+      "id": "142",
+      "section": 2,
+      "name": "Shankarpur copper plate",
+      "location": "Shankarpur, Sidhi district, Madhya Pradesh. Now in the Rani Durgawati Museum, Jabalpur",
+      "category": "inscription",
+      "coordinates": [
+        81.87611,
+        24.10139
+      ],
+      "coordinateDisplay": "24.10139, 81.87611",
+      "coordinateNote": "Siddham OB00061 (24°6′5″N 81°52′34″E)",
+      "coordinateSourceUrl": "https://siddham.network/object/ob00061/",
+      "dating": "Gupta year 168, 487–488 CE",
+      "patron": "Maharaja Harivarman, in the reign of Budhagupta",
+      "description": "This is a copper plate found at Shankarpur in Sidhi district, Madhya Pradesh. It is kept in the Rani Durgawati Museum at Jabalpur. It is dated in the year 168 of the Gupta era, which is 487–488 CE.\n\nThe plate records the gift of a village by a local ruler, Maharaja Harivarman. It says that this was done in the reign of Budhagupta. It is the latest known record of that emperor. Harivarman is the first king named in the family list of the Maukharis. The plate therefore gives a firm date for the beginning of that line.",
+      "sources": [
+        {
+          "code": "SIDD",
+          "detail": "OB00061"
+        }
+      ],
+      "illustrationDoc": {
+        "label": "Photograph of the plate (Zenodo)",
+        "url": "https://zenodo.org/records/376142"
+      },
+      "factCheck": {
+        "verdict": "ok"
+      }
+    },
+    {
+      "id": "143",
+      "section": 4,
+      "name": "Nalanda and Gaya copper plates of Samudragupta (spurious)",
+      "location": "Nalanda and Gaya, Bihar",
+      "category": "inscription",
+      "coordinates": [
+        85.44389,
+        25.13667
+      ],
+      "coordinateDisplay": "25.13667, 85.44389",
+      "approximateLocation": true,
+      "coordinateNote": "Nalanda site point (UNESCO, N25 8 12 E85 26 38). The marker also stands for the Gaya plate",
+      "coordinateSourceUrl": "https://whc.unesco.org/en/list/1502",
+      "dating": "They claim regnal years 5 and 9 of Samudragupta. Most scholars treat them as spurious",
+      "patron": "Said to be written by order of an officer named Gopasvamin",
+      "description": "These are two copper plates in the name of the Gupta emperor Samudragupta. One was found at Nalanda and the other at Gaya, both in Bihar. They are dated in the fifth and ninth years of his reign.\n\nBoth plates say that they were written by order of an officer named Gopasvamin. Most scholars do not accept them as records of Samudragupta’s own time. One reason is that they call him the restorer of the horse sacrifice. The Allahabad pillar, which is later, does not make this claim. They may be later copies of damaged grants.",
+      "sources": [
+        {
+          "code": "EPI",
+          "detail": "vol. XXV, p. 50"
+        },
+        {
+          "code": "TRS",
+          "detail": "list of inscriptions"
+        },
+        {
+          "code": "WP",
+          "detail": "Samudragupta"
+        }
+      ],
+      "factCheck": {
+        "verdict": "minor",
+        "extraNote": "Most scholars treat both plates as spurious. One suggestion is that genuine grants were damaged and issued again under Chandragupta II.",
+        "openQuestion": "The marker stands at Nalanda. The find-spot of the Gaya plate is not located."
+      }
+    },
+    {
+      "id": "144",
+      "section": 3,
+      "name": "Tosham rock inscription",
+      "location": "Rock face on Tosham hill, above Tosham town, Bhiwani district, Haryana. In place",
+      "category": "inscription",
+      "coordinates": [
+        75.92,
+        28.88
+      ],
+      "coordinateDisplay": "28.88, 75.92",
+      "approximateLocation": true,
+      "coordinateNote": "Tosham town point (Wikipedia). The rock on the hill has no published coordinate",
+      "coordinateSourceUrl": "https://en.wikipedia.org/wiki/Tosham",
+      "dating": "Fourth or fifth century CE, on the script",
+      "patron": "The teacher Somatrata",
+      "description": "This inscription is cut on a rock face on Tosham hill, above the town of Tosham in Bhiwani district, Haryana. It belongs to the fourth or fifth century CE. A wheel, the emblem of Vishnu, is carved on the same rock.\n\nThe inscription begins with praise of Vishnu. It then records the work of a religious teacher named Somatrata. He made a water tank, a house above it and a second tank for the use of the god. It also names four earlier members of his family. They were teachers of the Satvata tradition, an early form of Vaishnavism. Ruins of brick buildings lie near the rock.",
+      "sources": [
+        {
+          "code": "FLEET",
+          "detail": "p. 269"
+        },
+        {
+          "code": "SIDD",
+          "detail": "IN00111"
+        },
+        {
+          "code": "WR",
+          "detail": "Tosham"
+        },
+        {
+          "code": "WP",
+          "detail": "Tosham rock inscription"
+        }
+      ],
+      "illustrationDoc": {
+        "label": "Photograph of the rock, Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Tosham_rock.JPG"
+      },
+      "factCheck": {
+        "verdict": "ok"
+      }
+    },
+    {
+      "id": "145",
+      "section": 4,
+      "name": "Susunia rock inscription",
+      "location": "Susunia hill, about 12 miles north-west of Bankura town, Bankura district, West Bengal. In place",
+      "category": "inscription",
+      "coordinates": [
+        86.9945,
+        23.3975
+      ],
+      "coordinateDisplay": "23.3975, 86.9945",
+      "coordinateNote": "Point given for the inscription in Wikivoyage",
+      "coordinateSourceUrl": "https://en.wikivoyage.org/wiki/Susunia",
+      "dating": "Fourth century CE, on the script",
+      "patron": "Chandravarman, son of Simhavarman, ruler of Pushkarana",
+      "description": "This is a short inscription cut on the rock of Susunia hill in Bankura district, West Bengal. It belongs to the fourth century CE. It is one of the oldest inscriptions found in Bengal.\n\nThe inscription names Chandravarman, the son of Simhavarman and ruler of a place called Pushkarana. Many scholars identify him with the Chandravarman who was defeated by Samudragupta, as the Allahabad pillar records. If this is right, Susunia shows who ruled western Bengal just before the Guptas. Pushkarana is usually identified with the village of Pokharna, about 25 miles to the north-east.",
+      "sources": [
+        {
+          "code": "EPI",
+          "detail": "vol. XIII, p. 133"
+        },
+        {
+          "code": "BPED",
+          "detail": "Chandravarman"
+        }
+      ],
+      "illustrationDoc": {
+        "label": "Photographs of the inscription, Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/Category:Stone_Inscription,_Susunia_hill"
+      },
+      "factCheck": {
+        "verdict": "ok",
+        "commissionLabel": "Regional",
+        "extraNote": "H. P. Shastri, the first editor, placed Pushkarana at Pokharan in Rajasthan. He linked this king with the Chandra of the Mehrauli pillar. D. C. Sircar took him to be a local ruler of south-west Bengal and identified Pushkarana with Pokharna on the Damodar. The second view is now the usual one."
+      }
+    },
+    {
+      "id": "146",
+      "section": 4,
+      "name": "Barabar and Nagarjuni cave inscriptions of Anantavarman",
+      "location": "Barabar and Nagarjuni hills, Jehanabad district, Bihar. In place",
+      "category": "cave",
+      "coordinates": [
+        85.063,
+        25.005
+      ],
+      "coordinateDisplay": "25.005, 85.063",
+      "coordinateNote": "Barabar group point (Wikipedia). Gopika cave is at 25.00917, 85.07833 and Vadathika cave at 25.01139, 85.07694",
+      "coordinateSourceUrl": "https://en.wikipedia.org/wiki/Barabar_Caves",
+      "dating": "Fifth or sixth century CE for the inscriptions. The caves are of the third century BCE",
+      "patron": "Anantavarman, a chief of the Maukhari family",
+      "description": "The Barabar and Nagarjuni caves are cut into granite hills in Jehanabad district, Bihar. They were made in the third century BCE, in the Mauryan period. Many centuries later, a chief named Anantavarman of the Maukhari family placed Hindu images in three of them.\n\nHe left three Sanskrit inscriptions, which are placed in the fifth or sixth century CE. One is above the doorway of the Lomas Rishi cave. It says that he set up an image of Krishna there. The other two are in the Gopika and Vadathika caves on Nagarjuni hill. They show how old Mauryan caves were used again in the Gupta period and after.",
+      "sources": [
+        {
+          "code": "FLEET",
+          "detail": "cave inscriptions of Anantavarman"
+        },
+        {
+          "code": "WP",
+          "detail": "Barabar Caves"
+        }
+      ],
+      "illustrationDoc": {
+        "label": "Gopika cave inscription, Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Gopika_cave_inscription,_Sanskrit,_Shaktism,_Anantavarman,_Gupta_script.jpg"
+      },
+      "factCheck": {
+        "verdict": "minor",
+        "commissionLabel": "Regional",
+        "openQuestion": "The inscription numbers in Fleet’s volume were not checked."
+      }
+    },
+    {
+      "id": "147",
+      "section": 5,
+      "name": "Kura inscription of Toramana",
+      "location": "Kura (Khura), Salt Range, Punjab, Pakistan. Now at Lahore",
+      "category": "inscription",
+      "coordinates": [
+        72.22077,
+        32.52727
+      ],
+      "coordinateDisplay": "32.52727, 72.22077",
+      "approximateLocation": true,
+      "coordinateNote": "Khura village, Khushab, in the Salt Range (OpenStreetMap). That this is the find-spot is not confirmed",
+      "coordinateSourceUrl": "https://www.openstreetmap.org/?mlat=32.52727&mlon=72.22077#map=13/32.52727/72.22077",
+      "dating": "About 495–500 CE",
+      "patron": "Rotta Siddhavriddhi",
+      "description": "This stone inscription was found at Kura in the Salt Range of Punjab, Pakistan. It is now kept at Lahore. It belongs to about 495–500 CE, in the reign of the Huna king Toramana.\n\nIt records the gift of a Buddhist monastery by a man named Rotta Siddhavriddhi. The monastery was meant for monks of the Mahishasaka school. The donor wished the merit of the gift to be shared by the king and his family. The record belongs with the Eran boar inscription, which is also dated in Toramana’s reign.",
+      "sources": [
+        {
+          "code": "WP",
+          "detail": "Toramana"
+        }
+      ],
+      "illustrationDoc": {
+        "label": "Photograph of the inscription, Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Kura_inscription_of_Toramana.jpg"
+      },
+      "factCheck": {
+        "verdict": "minor",
+        "commissionLabel": "Regional",
+        "openQuestion": "The village of Kura is not securely located. The facts here are from the Wikipedia article on Toramana."
+      }
+    },
+    {
+      "id": "148",
+      "section": 3,
+      "name": "Mandor carved monoliths",
+      "location": "Mandor, the old capital of Marwar, near Jodhpur, Rajasthan. The monoliths were moved to the museum at Jodhpur",
+      "category": "archaeological_site",
+      "coordinates": [
+        73.0331,
+        26.3535
+      ],
+      "coordinateDisplay": "26.3535, 73.0331",
+      "approximateLocation": true,
+      "coordinateNote": "Mandore point (Wikipedia). The exact find-spot is not given",
+      "coordinateSourceUrl": "https://en.wikipedia.org/wiki/Mandore",
+      "dating": "Early fifth century CE, on style",
+      "patron": "Unknown",
+      "description": "Mandor is an old town near Jodhpur in Rajasthan. It was the capital of Marwar before Jodhpur was founded. Its ancient name was Mandavyapura. Inscriptions of the early Gupta period, found near a cave here, show that the town existed in the fourth century CE.\n\nExcavations in 1909–10 uncovered two tall stone slabs carved with scenes from the childhood of Krishna. They are about nine feet high. The Archaeological Survey of India places them in the early fifth century on the basis of their style. They are among the earliest carvings of the Krishna story in Rajasthan. They were later moved to the museum at Jodhpur.",
+      "sources": [
+        {
+          "code": "MANDOR",
+          "detail": "site note"
+        },
+        {
+          "code": "CHG",
+          "detail": "p. 314"
+        }
+      ],
+      "factCheck": {
+        "verdict": "ok"
+      }
+    },
+    {
+      "id": "149",
+      "section": 6,
+      "name": "Deogarh fort: Varaha temple and Nahar Ghati",
+      "location": "South-east corner of Deogarh fort and the cliff above the Betwa, Deogarh, Lalitpur, Uttar Pradesh",
+      "category": "temple",
+      "coordinates": [
+        78.238,
+        24.526
+      ],
+      "coordinateDisplay": "24.526, 78.238",
+      "approximateLocation": true,
+      "coordinateNote": "Deogarh village point (Wikipedia). The fort hill has no separate published point",
+      "coordinateSourceUrl": "https://en.wikipedia.org/wiki/Deogarh,_Uttar_Pradesh",
+      "dating": "Sixth century CE for the Mother Goddesses of Nahar Ghati. Seventh century for the Varaha temple",
+      "patron": "Unknown",
+      "description": "The Dashavatara temple is not the only early monument at Deogarh in Lalitpur district, Uttar Pradesh. More remains lie inside the fort on the hill and on the cliffs along the Betwa river.\n\nA ruined Varaha temple stands on a high platform in the south-east corner of the fort. It is placed in the seventh century CE. Only a door frame and a pillar remain in place. Its main image has been moved to the sculpture shed. At Nahar Ghati, niches cut in the cliff hold Shiva lingas and images of gods. A row of seated Mother Goddesses here belongs to the sixth century. An inscription of the Gupta period is also cut on this cliff.",
+      "sources": [
+        {
+          "code": "SIDD",
+          "detail": "Deogarh inscription of Svamibhata"
+        },
+        {
+          "code": "WP",
+          "detail": "Deogarh, Uttar Pradesh"
+        }
+      ],
+      "factCheck": {
+        "verdict": "questionable",
+        "commissionLabel": "Regional",
+        "openQuestion": "The seventh-century date of the Varaha temple comes from Wikipedia alone. Check Williams, The Art of Gupta India."
+      }
+    },
+    {
+      "id": "150",
+      "section": 4,
+      "name": "Sultanganj, find-spot of the copper Buddha",
+      "location": "Sultanganj, Bhagalpur district, Bihar. The statue is in the Birmingham Museum and Art Gallery, England",
+      "category": "archaeological_site",
+      "coordinates": [
+        86.73674,
+        25.2458
+      ],
+      "coordinateDisplay": "25.2458, 86.73674",
+      "approximateLocation": true,
+      "coordinateNote": "Sultanganj town (OpenStreetMap). The find-spot is not located",
+      "coordinateSourceUrl": "https://www.openstreetmap.org/?mlat=25.2458&mlon=86.73674#map=13/25.2458/86.73674",
+      "dating": "500–700 CE on the museum’s dating",
+      "patron": "Unknown",
+      "description": "Sultanganj is a town in Bhagalpur district, Bihar. In 1861, men building a railway found a large copper statue of the Buddha buried here. It is 2.3 metres high and weighs more than 500 kilograms. It is the largest copper figure of the Buddha that survives from that age.\n\nThe statue shows the Buddha standing. It was cast in pure copper by the lost-wax method. Its date is debated. Older books placed it around 400 CE. The museum now dates it between 500 and 700 CE, and a scientific test points to 600–650 CE. The statue was taken to England and is kept in the Birmingham Museum and Art Gallery.",
+      "sources": [
+        {
+          "code": "WP",
+          "detail": "Sultanganj Buddha"
+        }
+      ],
+      "illustrationDoc": {
+        "label": "Photograph of the statue, Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:The_Sultanganj_Buddha.jpg"
+      },
+      "factCheck": {
+        "verdict": "minor",
+        "commissionLabel": "Regional",
+        "extraNote": "Vincent Smith placed the statue around 400 CE. Later scholars moved it as late as 800 CE. A radiocarbon test points to 600–650 CE. The museum uses 500–700 CE. On the later dates the statue falls after the imperial Guptas.",
+        "openQuestion": "The find-spot within Sultanganj is not located."
+      }
+    },
+    {
+      "id": "151",
+      "section": 5,
+      "name": "Shamlaji",
+      "location": "Shamlaji, on the Meshwo river, Aravalli district, Gujarat",
+      "category": "archaeological_site",
+      "coordinates": [
+        73.38694,
+        23.68806
+      ],
+      "coordinateDisplay": "23.68806, 73.38694",
+      "approximateLocation": true,
+      "coordinateNote": "Shamlaji town point (Wikipedia)",
+      "coordinateSourceUrl": "https://en.wikipedia.org/wiki/Shamlaji",
+      "dating": "Sixth century CE for the sculpture workshop",
+      "patron": "Unknown",
+      "description": "Shamlaji is a temple town on the Meshwo river in Aravalli district, Gujarat. It lies about two kilometres from the Buddhist site of Devni Mori. In the sixth century CE it was an important Hindu centre.\n\nA workshop of sculptors is believed to have worked here. They carved images in a bluish stone. Most of these have been moved to museums at Vadodara and Mumbai. A standing image of Ganesha of the late Gupta period is still worshipped in a small shrine near the river.",
+      "sources": [
+        {
+          "code": "WP",
+          "detail": "Shamlaji"
+        }
+      ],
+      "factCheck": {
+        "verdict": "minor",
+        "commissionLabel": "Regional",
+        "openQuestion": "The facts here are from the Wikipedia article on Shamlaji. Check a printed source."
+      }
+    },
+    {
+      "id": "152",
+      "section": 5,
+      "name": "Kanheri and Jogeshwari caves",
+      "location": "Kanheri, Sanjay Gandhi National Park, and Jogeshwari, both in Mumbai, Maharashtra",
+      "category": "cave",
+      "coordinates": [
+        72.90639,
+        19.20833
+      ],
+      "coordinateDisplay": "19.20833, 72.90639",
+      "coordinateNote": "Kanheri Caves (Wikipedia). The Jogeshwari cave is at 19.1391, 72.8568",
+      "coordinateSourceUrl": "https://en.wikipedia.org/wiki/Kanheri_Caves",
+      "dating": "An inscription of 494–495 CE at Kanheri. Sixth century for Jogeshwari",
+      "patron": "Unknown",
+      "description": "Kanheri is a large group of Buddhist caves in the hills on the northern side of Mumbai, Maharashtra. Work went on here from the first to the tenth century CE. An inscription of 494–495 CE names the Traikutaka dynasty. Some of the caves and carvings are placed in the sixth century.\n\nThe Jogeshwari cave lies in the same city. It is a large Hindu cave of the sixth century. Neither site was made under the Guptas, but both belong to the same period as the Elephanta cave.",
+      "sources": [
+        {
+          "code": "WP",
+          "detail": "Kanheri Caves; Jogeshwari Caves"
+        }
+      ],
+      "factCheck": {
+        "verdict": "minor",
+        "commissionLabel": "Regional",
+        "openQuestion": "The facts here are from Wikipedia. One marker stands for both caves."
       }
     }
   ],
