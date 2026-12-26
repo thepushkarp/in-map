@@ -270,7 +270,7 @@ describe("public/geo/empires.geojson", () => {
   test("ships compact, valid right-hand-wound polygons matching all reign and neighbour IDs", () => {
     expect(statSync(EMPIRES_PATH).size).toBeLessThan(60_000);
     expect(empires.type).toBe("FeatureCollection");
-    expect(empires.features.length).toBe(23);
+    expect(empires.features.length).toBe(30);
 
     const byId = new Map(empires.features.map((f) => [f.properties.id, f]));
 

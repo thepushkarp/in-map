@@ -1246,3 +1246,25 @@
 .root[data-compact="true"] .reignsHint {
   display: none;
 }
+
+/* In the smaller box the name gets a line to itself, so it is never cut short by the buttons. */
+.root[data-compact="true"] .header {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+.root[data-compact="true"] .headerTitleGroup {
+  flex: 1 0 100%;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.root[data-compact="true"] .headerActions {
+  flex: 1 0 100%;
+  justify-content: flex-start;
+}
+
+.root[data-compact="true"] .allErasButton {
+  display: none;
+}

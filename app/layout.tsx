@@ -10,18 +10,19 @@ import {
 import AtlasTooltips from "@/components/AtlasTooltips";
 import "./globals.css";
 
+// `subsets` only chooses which files are fetched ahead of time; the Latin Extended letters used in
+// transliteration (ā, ī, ś, ṣ …) still load when a page needs them. Keeping the list to "latin"
+// roughly halves the font download that the first view waits on.
 const display = Spectral({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600"],
+  subsets: ["latin"],
+  weight: ["400", "600"],
   style: ["normal", "italic"],
   variable: "--font-spectral",
   display: "swap",
 });
 
 const ui = Source_Sans_3({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
+  subsets: ["latin"],
   variable: "--font-source-sans",
   display: "swap",
 });
@@ -35,7 +36,7 @@ const brahmi = Noto_Sans_Brahmi({
 
 // Main title.
 const title = Cormorant_Garamond({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   weight: ["600"],
   variable: "--font-cormorant",
   display: "swap",
@@ -43,16 +44,17 @@ const title = Cormorant_Garamond({
 
 // Names on the map: cities, rivers, seas, regions.
 const mapLabels = EB_Garamond({
-  subsets: ["latin", "latin-ext"],
-  weight: ["500", "600"],
+  subsets: ["latin"],
   style: ["normal", "italic"],
   variable: "--font-eb-garamond",
   display: "swap",
 });
 
+// Used for a handful of words only, so it is fetched when one of them is on screen.
 const devanagari = Noto_Serif_Devanagari({
   subsets: ["devanagari"],
-  weight: ["400", "600"],
+  weight: ["400"],
+  preload: false,
   variable: "--font-noto-devanagari",
   display: "swap",
 });

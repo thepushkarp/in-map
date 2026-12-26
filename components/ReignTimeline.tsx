@@ -277,6 +277,16 @@ export function ReignTimeline({
   // The reader can slide the box to the left or right edge and shrink it, to uncover the map.
   const [dock, setDock] = useState<"left" | "center" | "right">("center");
   const [compact, setCompact] = useState(false);
+  // When the reigns start playing, the box makes itself small and steps aside so the map can be watched.
+  const [seenPlaying, setSeenPlaying] = useState(isPlaying);
+  if (seenPlaying !== isPlaying) {
+    setSeenPlaying(isPlaying);
+    if (isPlaying) {
+      setCompact(true);
+      // Out of the middle of the map, unless the reader has already placed it.
+      setDock((current) => (current === "center" ? "left" : current));
+    }
+  }
   const [failedCoins, setFailedCoins] = useState<Partial<Record<ReignId, boolean>>>({});
   const stopButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
 

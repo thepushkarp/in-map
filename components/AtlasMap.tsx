@@ -79,6 +79,8 @@ import {
   RELIEF_DEM_SOURCE,
   RIVERS_SOURCE,
   SATELLITE_CONTRAST,
+  SATELLITE_FAR_LAYER,
+  SATELLITE_FAR_SOURCE,
   SATELLITE_LAYER,
   SATELLITE_SATURATION,
   SATELLITE_SOURCE,
@@ -104,7 +106,7 @@ import { evaluateSiteForReign, parseSiteDate, type SiteDateInfo } from "@/lib/si
 import { formatMapSiteLabel } from "@/lib/site-labels";
 import { transformTerrainRequest } from "@/lib/terrain-detail";
 import { TERRAIN_EXAGGERATION, terrainExaggerationForZoom } from "@/lib/terrain";
-import { buildTerrainSpec } from "@/lib/terrain-style";
+import { buildTerrainSpec, TERRAIN_MESH_OFF_ZOOM, TERRAIN_MESH_ON_ZOOM } from "@/lib/terrain-style";
 import { webglAvailable } from "@/lib/webgl";
 import { cities, REGIONAL_CITY_MIN_ZOOM, type City } from "@/data/cities";
 import { ANCIENT_REGIONS, RANGE_NAMES } from "@/data/regions";
@@ -534,6 +536,16 @@ function clusterTypeSummary(
 /** The reign shown by "India in the age of the Guptas": the empire at its widest. */
 const PEAK_REIGN_ID: ReignId = "chandragupta-ii";
 const REIGN_PLAY_ORDER: readonly ReignId[] = REIGNS.map((reign) => reign.id).filter((id) => id !== "all");
+function politicalCaptionTitle(reignId: ReignId): string {
+  if (reignId === PEAK_REIGN_ID) return "The Gupta empire at its height";
+  if (reignId === "chandragupta-i") return "The Gupta kingdom under Chandragupta I";
+  if (reignId === "later-imperial") return "The empire of the later Guptas";
+  if (reignId === "post-imperial") return "After the empire";
+  return `The Gupta empire under ${REIGNS_BY_ID.get(reignId)?.label ?? ""}`;
+}
+
+/** West, south, east, north: the frame for the political maps (Gandhara to Kamarupa, Kashmir to Lanka). */
+const POLITICAL_BOUNDS: [number, number, number, number] = [66.5, 5.5, 96.5, 36.5];
 const REIGN_PLAY_STEP_MS = 3800;
 /** How long the extent takes to slide from one reign's outline to the next. */
 const EMPIRE_MORPH_MS = 1900;
@@ -558,6 +570,14 @@ function markIntroSeen(): void {
 
 // Built once: a new style object would make the map re-diff its whole style.
 const MAP_STYLE = buildMapStyle();
+/**
+ * Very dense screens (most phones) would otherwise draw three times as many pixels per frame for
+ * little visible gain: every name on the map is ordinary text drawn above the canvas.
+ */
+const MAP_PIXEL_RATIO =
+  typeof window === "undefined"
+    ? 1
+    : Math.min(window.devicePixelRatio || 1, isDesktopWidth(window.innerWidth) ? 2 : 1.6);
 // Shared WebGL2 context options (MapLibre v6 API) so 3D miniatures and map edges render with MSAA.
 const CANVAS_CONTEXT_ATTRIBUTES = { antialias: true };
 
@@ -675,6 +695,41 @@ const EMPIRE_LABEL_CANDIDATES: Readonly<Record<string, readonly [number, number]
 
 /** Candidate anchors per neighbouring kingdom keeping clear of river & city lettering. */
 const NEIGHBOUR_LABEL_CANDIDATES: Readonly<Record<string, readonly [number, number][]>> = {
+  "western-gangas": [
+    [76.6, 11.9],
+    [77.1, 12.6],
+    [76.2, 11.3],
+  ],
+  salankayanas: [
+    [81.2, 16.5],
+    [82.2, 16.2],
+    [80.6, 17.0],
+  ],
+  vishnukundins: [
+    [80.9, 16.6],
+    [82.0, 16.2],
+    [80.2, 17.1],
+  ],
+  kalinga: [
+    [84.3, 18.6],
+    [85.0, 18.1],
+    [83.8, 19.2],
+  ],
+  samatata: [
+    [91.9, 22.8],
+    [92.4, 22.3],
+    [91.6, 23.3],
+  ],
+  anuradhapura: [
+    [80.7, 7.8],
+    [81.6, 7.4],
+    [80.7, 8.6],
+  ],
+  traikutakas: [
+    [73.0, 19.6],
+    [72.4, 19.1],
+    [73.4, 20.2],
+  ],
   vakatakas: [
     [78.0, 19.6],
     [77.2, 20.1],
@@ -1565,6 +1620,22 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
 
   const getSiteName = useCallback((id: string) => sitesById.get(id)?.name, [sitesById]);
 
+  // The political maps are shown flat and north-up, with the whole subcontinent in view, so every
+  // kingdom of the time can be read at once and the Gupta extent can be watched as it changes.
+  const frameSubcontinent = useCallback(() => {
+    const map = mapRef.current?.getMap();
+    if (!map) return;
+    const wide = isDesktopWidth(window.innerWidth);
+    map.fitBounds(POLITICAL_BOUNDS, {
+      padding: wide
+        ? { top: 96, bottom: 84, left: 40, right: 40 }
+        : { top: 120, bottom: 150, left: 12, right: 12 },
+      pitch: 0,
+      bearing: 0,
+      duration: prefersReducedMotion() ? 0 : 1100,
+    });
+  }, []);
+
   const togglePolitical = useCallback(() => {
     setTimelinePlaying(false);
     if (isPoliticalView(layersRef.current)) {
@@ -1572,8 +1643,10 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       return;
     }
     setLayers(POLITICAL_LAYERS);
-    if (activeReignIdRef.current === "all") handleSelectReign(PEAK_REIGN_ID);
-  }, [handleSelectReign]);
+    // "India in the age of the Guptas" always opens on the empire at its height.
+    handleSelectReign(PEAK_REIGN_ID);
+    frameSubcontinent();
+  }, [handleSelectReign, frameSubcontinent]);
 
   const toggleLayer = useCallback(
     (id: LayerId) => {
@@ -1592,10 +1665,11 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       return;
     }
     setLayers(POLITICAL_LAYERS);
+    frameSubcontinent();
     const at = REIGN_PLAY_ORDER.indexOf(activeReignIdRef.current);
     if (at === -1 || at === REIGN_PLAY_ORDER.length - 1) handleSelectReign(REIGN_PLAY_ORDER[0]);
     setTimelinePlaying(true);
-  }, [handleSelectReign]);
+  }, [handleSelectReign, frameSubcontinent]);
 
   useEffect(() => {
     timelinePlayingRef.current = timelinePlaying;
@@ -1919,6 +1993,23 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     }
   }, []);
 
+  // The 3D terrain mesh is costly to load and to draw, and adds nothing to the wide view of the
+  // subcontinent or to the flat political maps, so it is on only once the reader has zoomed in.
+  const syncTerrainMesh = useCallback((map: MapLibreMap) => {
+    const zoom = map.getZoom();
+    const active = map.getTerrain();
+    const political = isPoliticalView(layersRef.current);
+    const want = !political && zoom >= (active ? TERRAIN_MESH_OFF_ZOOM : TERRAIN_MESH_ON_ZOOM);
+    if (!want) {
+      if (active) map.setTerrain(null);
+      return;
+    }
+    const targetExag = terrainExaggerationForZoom(zoom);
+    if (!active || (active.exaggeration ?? TERRAIN_EXAGGERATION) !== targetExag) {
+      map.setTerrain(buildTerrainSpec(targetExag));
+    }
+  }, []);
+
   // ── The Gupta extent, sliding from one reign's outline to the next ──
   const empireRingsRef = useRef<Record<string, { ring: Ring; fillColor: string; edgeColor: string }> | null>(null);
   const morphStateRef = useRef<{ ring: Ring | null; frame: number }>({ ring: null, frame: 0 });
@@ -1996,10 +2087,11 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       } catch {
         // Sky may not be ready before style load completes; retried on load/styledata.
       }
-      if (map.getLayer(SATELLITE_LAYER)) {
-        map.setPaintProperty(SATELLITE_LAYER, "raster-brightness-max", 1);
-        map.setPaintProperty(SATELLITE_LAYER, "raster-saturation", SATELLITE_SATURATION);
-        map.setPaintProperty(SATELLITE_LAYER, "raster-contrast", SATELLITE_CONTRAST);
+      for (const imageryLayer of [SATELLITE_FAR_LAYER, SATELLITE_LAYER]) {
+        if (!map.getLayer(imageryLayer)) continue;
+        map.setPaintProperty(imageryLayer, "raster-brightness-max", 1);
+        map.setPaintProperty(imageryLayer, "raster-saturation", SATELLITE_SATURATION);
+        map.setPaintProperty(imageryLayer, "raster-contrast", SATELLITE_CONTRAST);
       }
       if (map.getLayer(HILLSHADE_MID_LAYER)) {
         map.setPaintProperty(
@@ -2017,16 +2109,10 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       }
       applyEmpireFilter(map);
       const currentZoomVal = map.getZoom();
-      const activeTerrain = map.getTerrain();
-      if (activeTerrain) {
-        const targetExag = terrainExaggerationForZoom(currentZoomVal);
-        if ((activeTerrain.exaggeration ?? TERRAIN_EXAGGERATION) !== targetExag) {
-          map.setTerrain(buildTerrainSpec(targetExag));
-        }
-      }
+      syncTerrainMesh(map);
       syncZoom(currentZoomVal);
     },
-    [applyEmpireFilter, syncZoom],
+    [applyEmpireFilter, syncTerrainMesh, syncZoom],
   );
 
   useEffect(() => {
@@ -2034,12 +2120,13 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     if (!map) return;
     layersRef.current = layers;
     applyEmpireFilter(map);
+    syncTerrainMesh(map);
     const reign = REIGNS_BY_ID.get(activeReignId);
     showEmpireExtent(
       map,
       layers.boundaries && activeReignId !== "all" ? (reign?.empireFeatureId ?? null) : null,
     );
-  }, [activeReignId, layers, applyEmpireFilter, showEmpireExtent, empireRingsReady, mapReady]);
+  }, [activeReignId, layers, applyEmpireFilter, showEmpireExtent, syncTerrainMesh, empireRingsReady, mapReady]);
 
   // Shrink the freestanding title cartouche once the user begins actively exploring.
   const isCompactCartouche =
@@ -2071,13 +2158,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     (map: MapLibreMap) => {
       const zoom = map.getZoom();
       const pitched = isTiltedPitch(map.getPitch());
-      const activeTerrain = map.getTerrain();
-      if (activeTerrain) {
-        const targetExag = terrainExaggerationForZoom(zoom);
-        if ((activeTerrain.exaggeration ?? TERRAIN_EXAGGERATION) !== targetExag) {
-          map.setTerrain(buildTerrainSpec(targetExag));
-        }
-      }
+      syncTerrainMesh(map);
       syncZoom(zoom);
       syncScale(map.getCenter().lat, zoom, pitched);
       rootRef.current?.style.setProperty("--bearing", `${-map.getBearing()}deg`);
@@ -2085,7 +2166,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       setCurrentZoom((prev) => (Math.abs(prev - zoom) >= 0.2 ? zoom : prev));
       setIsZoomedPastOverview((prev) => (prev ? zoom >= 4.9 : zoom >= 5.2));
     },
-    [syncZoom, syncScale],
+    [syncTerrainMesh, syncZoom, syncScale],
   );
 
   const constrainLiveCamera = useCallback(
@@ -2789,7 +2870,10 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       // emitted while registering the custom scene layer cannot re-enter revealIfLandReady.
       revealedMapRef.current = map;
       setMapReady(true);
-      if (map.getSource(SATELLITE_SOURCE) && map.isSourceLoaded(SATELLITE_SOURCE)) {
+      if (
+        (map.getSource(SATELLITE_FAR_SOURCE) && map.isSourceLoaded(SATELLITE_FAR_SOURCE)) ||
+        (map.getSource(SATELLITE_SOURCE) && map.isSourceLoaded(SATELLITE_SOURCE))
+      ) {
         setSatelliteReady(true);
       }
       ensureScene(map);
@@ -2862,7 +2946,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         if (event.sourceId === STARTUP_SOURCE) setLandLoaded(true);
         else if (event.sourceId === RIVERS_SOURCE) setRiversLoaded(true);
         else if (event.sourceId === RELIEF_DEM_SOURCE) setReliefLoaded(true);
-        else if (event.sourceId === SATELLITE_SOURCE) {
+        else if (event.sourceId === SATELLITE_SOURCE || event.sourceId === SATELLITE_FAR_SOURCE) {
           setSatelliteReady(true);
           event.target.triggerRepaint();
         }
@@ -3366,6 +3450,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           renderWorldCopies={false}
           maxZoom={MAX_ZOOM}
           maxPitch={MAX_PITCH}
+          pixelRatio={MAP_PIXEL_RATIO}
           maxTileCacheSize={512}
           cursor={cursor}
           dragRotate
@@ -3693,6 +3778,23 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         onTogglePolitical={togglePolitical}
         disabled={selected !== null || !introDone}
       />
+
+      {politicalView && introDone && selected === null && activeReignId !== "all" ? (
+        <div className={styles.politicalCaption} role="status" aria-live="polite">
+          <span className={styles.politicalCaptionTitle}>{politicalCaptionTitle(activeReignId)}</span>
+          <span className={styles.politicalCaptionSub}>
+            {REIGNS_BY_ID.get(activeReignId)?.dateRange} · with the kingdoms of the time
+          </span>
+          {timelinePlaying ? (
+            <span
+              key={activeReignId}
+              className={styles.politicalCaptionProgress}
+              style={{ animationDuration: `${REIGN_PLAY_STEP_MS}ms` }}
+              aria-hidden="true"
+            />
+          ) : null}
+        </div>
+      ) : null}
 
       <ReignTimeline
         reigns={REIGNS}
