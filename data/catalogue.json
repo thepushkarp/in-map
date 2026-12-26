@@ -1048,7 +1048,7 @@
         24.42836
       ],
       "coordinateDisplay": "24.42836, 80.64156",
-      "coordinateNote": "mapped site or complex",
+      "coordinateNote": "Temple site point (Wikipedia). UNESCO gives 24.45417, 80.68972, which is about 1 km from the village pillar",
       "coordinateSourceUrl": "https://en.wikipedia.org/wiki/Bhumara_Temple",
       "dating": "Late fifth or early sixth century CE",
       "patron": "Unknown",
@@ -1154,7 +1154,7 @@
         23.93305
       ],
       "coordinateDisplay": "23.93305, 80.25375",
-      "coordinateNote": "protected-monument map, N-MP-163",
+      "coordinateNote": "protected-monument map, N-MP-163. UNESCO’s coordinate for this component falls on Deori town in Sagar district, about 140 km away",
       "dating": "Sixth century CE, relative to Bhumara",
       "patron": "Unknown",
       "description": "The Vamana temple is a ruined temple at Marha Deori, near the source of the Ken river in Katni district, Madhya Pradesh. It belongs to the sixth century CE. It is believed to have been dedicated to Vamana, the dwarf form of Vishnu.\n\nThe temple stood on a platform. Its roof is thought to have risen in steps that became smaller towards the top. Today only parts of the building remain. A broken image and several carved stones have been found here.",
@@ -2518,11 +2518,13 @@
       "category": "temple",
       "motif": "shrine",
       "coordinates": [
-        80.72,
-        24.36
+        80.73999,
+        24.3681
       ],
-      "coordinateDisplay": "24.36, 80.72",
-      "coordinateNote": "Khoh village on the plateau, rounded locality only. Original temple position unverified",
+      "coordinateDisplay": "24.3681, 80.73999",
+      "approximateLocation": true,
+      "coordinateNote": "Khoh village, Unchahara tehsil, Satna (OpenStreetMap). Original temple position unverified",
+      "coordinateSourceUrl": "https://www.openstreetmap.org/?mlat=24.3681&mlon=80.73999#map=14/24.3681/80.73999",
       "dating": "Fifth century CE, architectural sculpture",
       "patron": "Unknown",
       "description": "These are the remains of a Shiva temple at Khoh, near Unchehara in Satna district, Madhya Pradesh. They belong to the fifth century CE, during the Gupta period.\n\nThe temple itself has not survived. A Shiva linga with a single face carved on it was found here, along with other carved stones. Figures of attendants were also found in the area. Some of these are now kept in museums. The original plan of the temple is not known.",
@@ -2840,6 +2842,7 @@
         24.9
       ],
       "coordinateDisplay": "24.90, 80.26",
+      "approximateLocation": true,
       "coordinateNote": "Ajaigarh town and fort approach, rounded locality only",
       "dating": "Gupta period in the historic notification, attribution unconfirmed",
       "patron": "Unknown",
@@ -2883,15 +2886,17 @@
       "id": "041",
       "section": 2,
       "name": "Kunda flat-roofed shrine near Tigawa",
-      "location": "About 3 miles east of Tigawa, Bahoriband area, Katni, Madhya Pradesh",
+      "location": "Kunda village, about 3 km north-east of Tigawa, Bahoriband area, Katni, Madhya Pradesh",
       "category": "temple",
       "motif": "shrine",
       "coordinates": [
-        80.12,
-        23.69
+        80.09172,
+        23.70632
       ],
-      "coordinateDisplay": "23.69, 80.12",
-      "coordinateNote": "approximate approach, inferred from distance east of Tigawa",
+      "coordinateDisplay": "23.70632, 80.09172",
+      "approximateLocation": true,
+      "coordinateNote": "Centre of Kunda village, Bahoriband tehsil, Katni (OpenStreetMap). The shrine itself is not mapped",
+      "coordinateSourceUrl": "https://www.openstreetmap.org/?mlat=23.70632&mlon=80.09172#map=14/23.70632/80.09172",
       "dating": "Fifth century CE, formal comparison with Tigawa and early temple plinths",
       "patron": "Unknown",
       "description": "This is a very small stone shrine at Kunda, near Tigawa in Katni district, Madhya Pradesh. It was built in the fifth century CE, during the Gupta period.\n\nThe shrine has a single square room with a flat roof. The room is only about 1.75 metres wide on each side. The outer walls are plain. A porch once stood in front, but it is now lost. The shrine is similar to the early temples at Tigawa and Sanchi.",
@@ -3067,6 +3072,7 @@
         25.26
       ],
       "coordinateDisplay": "25.26, 75.94",
+      "approximateLocation": true,
       "coordinateNote": "Rangpur stretch of the Chambal, rounded. Original building location unknown",
       "dating": "Fourth–fifth centuries CE for the group, on sculptural grounds",
       "patron": "Unknown",
@@ -3655,12 +3661,11 @@
       "category": "archaeological_site",
       "motif": "monastery",
       "coordinates": [
-        83.0251,
-        25.378
+        83.0228,
+        25.3813
       ],
-      "coordinateDisplay": "25.37800, 83.02510",
-      "coordinateNote": "mapped site or complex",
-      "coordinateSourceUrl": "https://en.wikipedia.org/wiki/Sarnath",
+      "coordinateDisplay": "25.3813, 83.0228",
+      "coordinateNote": "Main shrine, just north of the Dharmarajika stupa. Estimated from the site plan, not measured",
       "dating": "Chiefly fifth–sixth centuries CE for construction of the main shrine and early Monastery V",
       "patron": "Unknown",
       "description": "These are the remains of a large temple and a monastery at Sarnath, near Varanasi in Uttar Pradesh. They belong mainly to the fifth and sixth centuries CE, during the Gupta period.\n\nThe main shrine is traditionally known as the Mulagandhakuti. It had very thick brick walls and small chapels around it. Monastery V was a residence for Buddhist monks. The modern Mulagandha Kuti Vihara at Sarnath is a different building. It was built in the twentieth century.",
@@ -5323,6 +5328,7 @@
         20.9523
       ],
       "coordinateDisplay": "20.9523, 79.4611",
+      "approximateLocation": true,
       "coordinateNote": "Mandhal town, exact hillock position unverified",
       "dating": "Late fourth–fifth centuries CE",
       "patron": "Unknown for the excavated buildings. Rudrasena II and his queen are linked to local foundations in Bakker’s interpretation",
@@ -5919,6 +5925,7 @@
         19.48
       ],
       "coordinateDisplay": "19.48, 75.38",
+      "approximateLocation": true,
       "coordinateNote": "Paithan settlement locator. See excavation plan, fig. 4.5, for the two temples",
       "dating": "North shrine fifth century CE or earlier. North and south temples rebuilt in successive phases",
       "patron": "Unknown",
@@ -6529,7 +6536,7 @@
       "id": "113",
       "section": 6,
       "name": "Makanganj pair of stone temples",
-      "location": "Makanganj, historical Mandsaur district, Madhya Pradesh",
+      "location": "Makanganj. Krishna Deva gives Mandsaur district, Madhya Pradesh. The only village of this name found is in Begun tehsil, Chittorgarh, Rajasthan",
       "category": "temple",
       "motif": "shrine",
       "coordinates": [
@@ -6537,11 +6544,12 @@
         25.13945
       ],
       "coordinateDisplay": "25.13945, 74.94520",
-      "coordinateNote": "Makhangunj (Makanganj) village, Bichhor Gram Panchayat, Begun tehsil, Chittorgarh (historic Mandsaur/Gwalior State border tract), ~2.4 miles NNE of Bichhor; exact field ruin footprint unmapped",
+      "approximateLocation": true,
+      "coordinateNote": "Identification uncertain. Makhangunj (Makanganj) village, Bichhor Gram Panchayat, Begun tehsil, Chittorgarh (historic Mandsaur/Gwalior State border tract), ~2.4 miles NNE of Bichhor; exact field ruin footprint unmapped",
       "coordinateSourceUrl": "https://www.openstreetmap.org/?mlat=25.13945&mlon=74.94520#map=15/25.13945/74.94520",
       "dating": "Approximately seventh century CE, inscriptional script and morphology",
       "patron": "Unknown",
-      "description": "These are two early stone temples at Makanganj in the old Mandsaur district of Madhya Pradesh. They belong to about the seventh century CE, after the Gupta period.\n\nThe first temple has a carved niche on its back wall and a stone slab with an inscription. The second has a square shrine. Part of its stepped roof still survives. These temples show how builders slowly moved from flat roofs to towers.",
+      "description": "These are two early stone temples at Makanganj. The book that describes them places Makanganj in Mandsaur district, Madhya Pradesh. The only village of this name found so far is in Chittorgarh district, Rajasthan. They belong to about the seventh century CE, after the Gupta period.\n\nThe first temple has a carved niche on its back wall and a stone slab with an inscription. The second has a square shrine. Part of its stepped roof still survives. These temples show how builders slowly moved from flat roofs to towers.",
       "sources": [
         {
           "code": "KD",
@@ -6565,15 +6573,17 @@
       "id": "114",
       "section": 6,
       "name": "Baraho Varaha shrine and early architectural fragments",
-      "location": "Baraho, about 7 km east of Pawai and southwest of Nachna, Panna, Madhya Pradesh",
+      "location": "Baraho village, about 12 km east of Pawai and south-west of Nachna, Panna, Madhya Pradesh",
       "category": "temple",
       "motif": "shrine",
       "coordinates": [
-        80.16,
-        24.27
+        80.27412,
+        24.29679
       ],
-      "coordinateDisplay": "24.27, 80.16",
-      "coordinateNote": "Pawai town is the approach reference. The sanctuary lies about 7 km east. See field map 1",
+      "coordinateDisplay": "24.29679, 80.27412",
+      "approximateLocation": true,
+      "coordinateNote": "Baraho village, Pawai tehsil, Panna (OpenStreetMap). The shrine stands on the edge of the village and its exact spot is not measured",
+      "coordinateSourceUrl": "https://www.openstreetmap.org/?mlat=24.29679&mlon=80.27412#map=14/24.29679/80.27412",
       "dating": "Early members in the Gupta tradition, Varaha generally seventh–eighth century, much rebuilding around the tenth century",
       "patron": "Unknown",
       "description": "This is a small shrine at Baraho, near Pawai in Panna district, Madhya Pradesh. It stands beside a pond at the foot of a hill. It has a large stone image of Varaha, the boar form of Vishnu. The image is usually placed in the seventh or eighth century CE.\n\nSome carved stones at the site are older and follow the Gupta style. Most of the other carvings belong to around the tenth century, during the Pratihara period. Marks made by the stone workers can also be seen on some of the blocks.",
