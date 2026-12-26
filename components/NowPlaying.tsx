@@ -9,8 +9,6 @@ export const NOW_PLAYING_TRACK = {
   src: "/audio/bansuri-venu.mp3",
   artwork: "/coins/samudragupta-lyrist-dinar.jpg",
   artworkAlt: "Gold dinar of Samudragupta showing the king seated on a couch, playing a lyre",
-  recordingCredit: "Recording: “Bass Bansuri (Veṇu)” by Prithoo, public domain.",
-  artworkCredit: "Coin photo: SpeakingArch, Wikimedia Commons, CC BY-SA 4.0 (resized).",
 } as const;
 
 const DEFAULT_VOLUME = 0.35;
@@ -216,8 +214,8 @@ export default function NowPlaying({
             className={styles.coin}
             src={NOW_PLAYING_TRACK.artwork}
             alt={NOW_PLAYING_TRACK.artworkAlt}
-            width={112}
-            height={112}
+            width={64}
+            height={64}
             loading="lazy"
             decoding="async"
           />
@@ -319,10 +317,7 @@ export default function NowPlaying({
           </label>
         </div>
 
-        <p className={styles.credit}>
-          {failed ? "The recording could not be loaded. " : null}
-          {NOW_PLAYING_TRACK.recordingCredit} {NOW_PLAYING_TRACK.artworkCredit}
-        </p>
+        {failed ? <p className={styles.credit}>The recording could not be loaded.</p> : null}
       </section>
     </div>
   );

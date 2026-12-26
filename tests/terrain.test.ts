@@ -433,10 +433,9 @@ test("historical satellite layer sits between base and mid/local hillshade benea
     "interpolate",
     ["linear"],
     ["zoom"],
-    6.2, 0,
-    7.6, 0.42,
-    9.5, 0.86,
-    11, 0.94,
+    3, 0.74,
+    6.5, 0.84,
+    9.5, 0.94,
   ]);
 
   const satLayer = style.layers[satIdx] as {
@@ -447,7 +446,7 @@ test("historical satellite layer sits between base and mid/local hillshade benea
   expect(satLayer.minzoom).toBe(0);
   expect(satLayer.layout?.visibility).toBe("visible");
   expect(satLayer.paint?.["raster-fade-duration"]).toBe(0);
-  expect(satLayer.paint?.["raster-saturation"]).toBe(-0.12);
+  expect(satLayer.paint?.["raster-saturation"]).toBe(0.16);
 
   // 3D terrain mesh softens exaggeration at close range (>= z8.5) to prevent clay-pillow hills.
   expect(terrainExaggerationForZoom(4.2)).toBe(TERRAIN_EXAGGERATION);

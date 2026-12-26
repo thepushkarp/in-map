@@ -1,5 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans_Brahmi, Source_Sans_3, Spectral } from "next/font/google";
+import {
+  Cormorant_Garamond,
+  EB_Garamond,
+  Noto_Sans_Brahmi,
+  Noto_Serif_Devanagari,
+  Source_Sans_3,
+  Spectral,
+} from "next/font/google";
 import AtlasTooltips from "@/components/AtlasTooltips";
 import "./globals.css";
 
@@ -23,6 +30,30 @@ const brahmi = Noto_Sans_Brahmi({
   subsets: ["brahmi"],
   weight: "400",
   variable: "--font-brahmi",
+  display: "swap",
+});
+
+// Main title.
+const title = Cormorant_Garamond({
+  subsets: ["latin", "latin-ext"],
+  weight: ["600"],
+  variable: "--font-cormorant",
+  display: "swap",
+});
+
+// Names on the map: cities, rivers, seas, regions.
+const mapLabels = EB_Garamond({
+  subsets: ["latin", "latin-ext"],
+  weight: ["500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-eb-garamond",
+  display: "swap",
+});
+
+const devanagari = Noto_Serif_Devanagari({
+  subsets: ["devanagari"],
+  weight: ["400", "600"],
+  variable: "--font-noto-devanagari",
   display: "swap",
 });
 
@@ -60,7 +91,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${ui.variable} ${brahmi.variable}`}>
+    <html lang="en" className={`${display.variable} ${ui.variable} ${brahmi.variable} ${title.variable} ${mapLabels.variable} ${devanagari.variable}`}>
       <head>
         <link rel="preconnect" href="https://server.arcgisonline.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://services.arcgisonline.com" crossOrigin="anonymous" />

@@ -77,7 +77,9 @@ import {
   HILLSHADE_MID_LAYER,
   RELIEF_DEM_SOURCE,
   RIVERS_SOURCE,
+  SATELLITE_CONTRAST,
   SATELLITE_LAYER,
+  SATELLITE_SATURATION,
   SATELLITE_SOURCE,
   STARTUP_SOURCE,
   buildMapStyle,
@@ -1807,9 +1809,9 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         // Sky may not be ready before style load completes; retried on load/styledata.
       }
       if (map.getLayer(SATELLITE_LAYER)) {
-        map.setPaintProperty(SATELLITE_LAYER, "raster-brightness-max", 0.98);
-        map.setPaintProperty(SATELLITE_LAYER, "raster-saturation", -0.12);
-        map.setPaintProperty(SATELLITE_LAYER, "raster-contrast", 0.06);
+        map.setPaintProperty(SATELLITE_LAYER, "raster-brightness-max", 1);
+        map.setPaintProperty(SATELLITE_LAYER, "raster-saturation", SATELLITE_SATURATION);
+        map.setPaintProperty(SATELLITE_LAYER, "raster-contrast", SATELLITE_CONTRAST);
       }
       if (map.getLayer(HILLSHADE_MID_LAYER)) {
         map.setPaintProperty(

@@ -14,26 +14,27 @@
   --boundary: #746854;
 
   /* Parchment ivory, carved sandstone & near-black manuscript ink */
-  --paper: #f8f3e5;
+  --paper: #f8f1df;
   --paper-inset: #ede3cf;
   --paper-deep: #e2d4ba;
-  --sandstone: #d6c3a1;
+  --sandstone: #d8bc91;
   --sandstone-deep: #a58d63;
-  --ink: #392c21;
+  --ink: #29241f;
   --ink-secondary: #52493d;
   --rule: #d0bfa0;
   --rule-strong: #9b835b;
 
   /* Mineral pigments & ornamental metals */
-  --geru: #973c25;
+  --geru: #953824;
   --vermilion-rule: #ad3726;
   --regional: #385266;
   --later: #6e3e5b;
   --later-soft: #855270;
   --selection-halo: #a6343a;
-  --brass: #b58a43;
+  --brass: #bf934f;
   --gold-rosette: #c4963a;
-  --lapis: #1b3b5a;
+  --lapis: #214948;
+  --teal: #214948;
   --green-earth: #6f8056;
 
   /* Shared semantic aliases (keeps Curator Studio and shared components cohesive) */
@@ -44,12 +45,8 @@
   --moss: var(--ink-secondary);
 
   /* Subtle archival paper sheen and warm umber museum elevation shadows */
-  --parchment-sheen: linear-gradient(
-    180deg,
-    rgba(255, 252, 244, 0.72) 0%,
-    rgba(247, 241, 227, 0) 48%,
-    rgba(181, 154, 108, 0.13) 100%
-  );
+  /* Panels are flat ivory: no aged-paper gradient. The variable stays so older rules keep working. */
+  --parchment-sheen: none;
   --shadow-plate:
     0 3px 14px rgba(28, 21, 13, 0.15),
     0 1px 3px rgba(28, 21, 13, 0.08);
@@ -60,6 +57,9 @@
   /* --font-spectral and --font-source-sans are set on <html> by next/font and hold its self-hosted
      family names. Wrapping them here preserves those hashed names with restrained fallbacks. */
   --font-display: var(--font-spectral), Georgia, serif;
+  --font-title: var(--font-cormorant), var(--font-spectral), Georgia, serif;
+  --font-map: var(--font-eb-garamond), var(--font-spectral), Georgia, serif;
+  --font-devanagari: var(--font-noto-devanagari), "Noto Serif Devanagari", serif;
   --font-ui: var(--font-source-sans), system-ui, sans-serif;
 
   /* Layout metrics — kept in strict sync with lib/camera.ts and lib/sheet.ts */

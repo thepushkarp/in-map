@@ -82,6 +82,10 @@ export const SATELLITE_TILE_URLS: string[] = [
   "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
 ];
 
+/** Slightly richer than the raw imagery, so forests, deserts and snow read at a glance. */
+export const SATELLITE_SATURATION = 0.16;
+export const SATELLITE_CONTRAST = 0.1;
+
 export type MapSurfaceMode = "satellite";
 
 /** Returns normalized imagery presence (always 1 in satellite-only view). */
@@ -95,12 +99,11 @@ export function satelliteOpacityExpression(): ExpressionSpecification {
     "interpolate",
     ["linear"],
     ["zoom"],
-    // The painted landscape (elevation tints and hillshade) carries the overview.
-    // Imagery joins only when the reader is close enough for it to show a site's setting.
-    6.2, 0,
-    7.6, 0.42,
-    9.5, 0.86,
-    11, 0.94,
+    // Imagery gives the land its real greens, browns and snow from the first view;
+    // the elevation tints and hillshade underneath keep the relief readable.
+    3, 0.74,
+    6.5, 0.84,
+    9.5, 0.94,
   ];
 }
 
@@ -131,10 +134,10 @@ export function buildSatelliteLayer(): RasterLayerSpecification {
     },
     paint: {
       "raster-opacity": satelliteOpacityExpression(),
-      "raster-saturation": -0.12,
-      "raster-contrast": 0.06,
-      "raster-brightness-min": 0.06,
-      "raster-brightness-max": 0.98,
+      "raster-saturation": SATELLITE_SATURATION,
+      "raster-contrast": SATELLITE_CONTRAST,
+      "raster-brightness-min": 0.04,
+      "raster-brightness-max": 1,
       "raster-hue-rotate": 0,
       "raster-resampling": "linear",
       "raster-fade-duration": 0,

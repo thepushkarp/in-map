@@ -333,3 +333,117 @@
     transition: none;
   }
 }
+
+/* ── Compact player ─────────────────────────────────────────────────────────────────────────
+   A small tab and a small panel: the music is an accompaniment, not a feature of the page.
+   The recording and coin-photo credits are listed under Credits in the menu. */
+.tab {
+  min-height: 34px;
+  padding: 0 10px;
+  gap: 6px;
+  font-size: 0.76rem;
+}
+
+.tab svg {
+  width: 14px;
+  height: 14px;
+}
+
+.panel {
+  width: min(292px, calc(100vw - 2 * var(--controls-inset, 20px)));
+  padding: 12px 14px 12px;
+}
+
+.eyebrow {
+  margin-bottom: 4px;
+  font-size: 0.6rem;
+}
+
+.close {
+  top: 2px;
+  right: 2px;
+  width: 40px;
+  height: 40px;
+}
+
+.head {
+  align-items: center;
+  gap: 10px;
+  padding-right: 30px;
+}
+
+.titles {
+  padding-top: 0;
+}
+
+.title {
+  font-size: 1.05rem;
+}
+
+.artist {
+  margin-top: 2px;
+  font-size: 0.82rem;
+}
+
+.coin {
+  width: 56px;
+  height: 56px;
+  margin-top: 0;
+  border-width: 1.5px;
+  box-shadow: 0 0 0 3px rgba(191, 147, 79, 0.2);
+}
+
+.seek {
+  margin-top: 6px;
+}
+
+.times {
+  font-size: 0.72rem;
+}
+
+.controls {
+  grid-template-columns: 36px 36px 46px 36px minmax(0, 1fr);
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.small {
+  width: 36px;
+  height: 36px;
+}
+
+.small svg {
+  width: 20px;
+  height: 20px;
+}
+
+.play {
+  width: 46px;
+  height: 46px;
+}
+
+.play svg {
+  width: 20px;
+  height: 20px;
+}
+
+.credit {
+  margin-top: 8px;
+}
+
+@media (max-width: 859px) {
+  .root {
+    left: auto;
+    right: 10px;
+    align-items: flex-end;
+  }
+
+  .panel {
+    width: min(292px, calc(100vw - 20px));
+  }
+
+  .coin {
+    width: 56px;
+    height: 56px;
+  }
+}
