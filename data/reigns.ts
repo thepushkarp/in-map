@@ -15,7 +15,17 @@ export type NeighbourId =
   | "licchavis"
   | "aulikaras"
   | "yaudheyas"
-  | "nagas";
+  | "nagas"
+  | "kadambas"
+  | "pallavas"
+  | "kidarites"
+  | "hunas"
+  | "maitrakas"
+  | "maukharis"
+  | "pushyabhutis"
+  | "later-guptas"
+  | "gauda"
+  | "chalukyas";
 
 export type ReignStop = {
   id: ReignId;
@@ -68,7 +78,15 @@ export const REIGNS: readonly ReignStop[] = [
     coinSrc: "/coins/chandragupta-i.jpg",
     coinCaption: "Gold dinar depicting Chandragupta I and Queen Kumaradevi",
     empireFeatureId: "gupta-chandragupta-i",
-    neighbourFeatureIds: ["vakatakas", "western-kshatrapas", "kamarupa", "licchavis", "yaudheyas", "nagas"],
+    neighbourFeatureIds: [
+      "vakatakas",
+      "western-kshatrapas",
+      "kamarupa",
+      "licchavis",
+      "yaudheyas",
+      "nagas",
+      "pallavas",
+    ],
     summary:
       "Chandragupta I united Magadha with the Licchavi kingdom by marriage and began the Gupta era in 319 CE.",
     fillColor: "#D97B29",
@@ -84,7 +102,14 @@ export const REIGNS: readonly ReignStop[] = [
     coinSrc: "/coins/samudragupta.jpg",
     coinCaption: "Gold dinar of Samudragupta",
     empireFeatureId: "gupta-samudragupta",
-    neighbourFeatureIds: ["vakatakas", "western-kshatrapas", "kamarupa", "licchavis"],
+    neighbourFeatureIds: [
+      "vakatakas",
+      "western-kshatrapas",
+      "kamarupa",
+      "licchavis",
+      "pallavas",
+      "kadambas",
+    ],
     summary:
       "Harishena's inscription on the Allahabad pillar lists the northern kings Samudragupta annexed and the southern rulers who paid him tribute.",
     fillColor: "#D45E2A",
@@ -100,7 +125,14 @@ export const REIGNS: readonly ReignStop[] = [
     coinSrc: "/coins/chandragupta-ii.jpg",
     coinCaption: "Archer-type gold dinar of Chandragupta II",
     empireFeatureId: "gupta-chandragupta-ii",
-    neighbourFeatureIds: ["vakatakas", "kamarupa", "licchavis"],
+    neighbourFeatureIds: [
+      "vakatakas",
+      "kamarupa",
+      "licchavis",
+      "pallavas",
+      "kadambas",
+      "kidarites",
+    ],
     summary:
       "Chandragupta II took western Malwa and Gujarat from the Western Kshatrapas and left dated cave inscriptions at Udayagiri in 401 CE.",
     fillColor: "#C84628",
@@ -116,7 +148,15 @@ export const REIGNS: readonly ReignStop[] = [
     coinSrc: "/coins/kumaragupta-i.jpg",
     coinCaption: "Gold dinar of Kumaragupta I",
     empireFeatureId: "gupta-kumaragupta-i",
-    neighbourFeatureIds: ["vakatakas", "kamarupa", "licchavis", "aulikaras"],
+    neighbourFeatureIds: [
+      "vakatakas",
+      "kamarupa",
+      "licchavis",
+      "aulikaras",
+      "pallavas",
+      "kadambas",
+      "kidarites",
+    ],
     summary:
       "Stone temples and dated copper-plate land grants survive from Malwa to north Bengal across Kumaragupta I's forty-year reign.",
     fillColor: "#C23F2B",
@@ -132,7 +172,15 @@ export const REIGNS: readonly ReignStop[] = [
     coinSrc: "/coins/skandagupta.jpg",
     coinCaption: "Archer-type gold dinar of Skandagupta",
     empireFeatureId: "gupta-skandagupta",
-    neighbourFeatureIds: ["vakatakas", "kamarupa", "licchavis", "aulikaras"],
+    neighbourFeatureIds: [
+      "vakatakas",
+      "kamarupa",
+      "licchavis",
+      "aulikaras",
+      "pallavas",
+      "kadambas",
+      "hunas",
+    ],
     summary:
       "Inscriptions at Junagadh and Bhitari record the breach and repair of the Sudarshana dam in Gupta years 136 to 138 (455–457 CE), and Skandagupta's defeat of the Hunas.",
     fillColor: "#CC5429",
@@ -148,7 +196,16 @@ export const REIGNS: readonly ReignStop[] = [
     coinSrc: "/coins/later-imperial.jpg",
     coinCaption: "Gold dinar of Narasimhagupta Baladitya",
     empireFeatureId: "gupta-later-imperial",
-    neighbourFeatureIds: ["vakatakas", "kamarupa", "licchavis", "aulikaras"],
+    neighbourFeatureIds: [
+      "vakatakas",
+      "kamarupa",
+      "licchavis",
+      "aulikaras",
+      "pallavas",
+      "kadambas",
+      "hunas",
+      "maitrakas",
+    ],
     summary:
       "Budhagupta, Narasimhagupta and later rulers held Magadha and Bengal while Huna invasions and regional dynasties redrew central India.",
     fillColor: "#D48838",
@@ -164,7 +221,17 @@ export const REIGNS: readonly ReignStop[] = [
     coinSrc: null,
     coinCaption: null,
     empireFeatureId: null,
-    neighbourFeatureIds: ["kamarupa", "licchavis"],
+    neighbourFeatureIds: [
+      "kamarupa",
+      "licchavis",
+      "pallavas",
+      "chalukyas",
+      "maitrakas",
+      "maukharis",
+      "pushyabhutis",
+      "later-guptas",
+      "gauda",
+    ],
     summary:
       "After imperial coinage ended around 550 CE, builders in Bihar, Malwa, Odisha and Chhattisgarh kept working in Gupta architectural forms.",
     fillColor: "#B87A40",
@@ -219,8 +286,67 @@ export const NEIGHBOUR_LABELS: readonly NeighbourLabel[] = [
     coordinates: [78.0, 24.9],
     note: "Naga kings ruled from Padmavati and nearby cities until Samudragupta uprooted them, as the Allahabad pillar records.",
   },
+  {
+    id: "kadambas",
+    name: "Kadambas",
+    coordinates: [75.0, 14.6],
+    note: "Kings of Banavasi in Karnataka, from about 345 CE. The Guptas had a marriage tie with them.",
+  },
+  {
+    id: "pallavas",
+    name: "Pallavas",
+    coordinates: [79.5, 12.9],
+    note: "Kings of Kanchi. Vishnugopa of Kanchi is among the southern rulers named on the Allahabad pillar.",
+  },
+  {
+    id: "kidarites",
+    name: "Kidarites",
+    coordinates: [72.4, 33.4],
+    note: "Rulers of Gandhara and the Punjab in the late fourth and fifth centuries, after the Kushans.",
+  },
+  {
+    id: "hunas",
+    name: "Hunas",
+    coordinates: [73.4, 31.9],
+    note: "The Alchon Hunas. Skandagupta threw back their invasion; under Toramana and Mihirakula they held the Punjab and, for a time, Malwa and Gwalior.",
+  },
+  {
+    id: "maitrakas",
+    name: "Maitrakas",
+    coordinates: [71.3, 21.8],
+    note: "Rulers of Valabhi in Saurashtra from about 470 CE, at first as Gupta generals.",
+  },
+  {
+    id: "maukharis",
+    name: "Maukharis",
+    coordinates: [80.7, 26.9],
+    note: "Kings of Kanyakubja in the sixth century, the leading power of the Ganga plain after the Guptas.",
+  },
+  {
+    id: "pushyabhutis",
+    name: "Pushyabhutis",
+    coordinates: [76.9, 29.9],
+    note: "The family of Sthanvishvara, from which Harsha rose to rule north India from 606 CE.",
+  },
+  {
+    id: "later-guptas",
+    name: "Later Guptas",
+    coordinates: [85.3, 25.0],
+    note: "A separate family that ruled Magadha after the imperial line. Adityasena’s inscription at Aphsad belongs to them.",
+  },
+  {
+    id: "gauda",
+    name: "Gauda",
+    coordinates: [88.3, 24.2],
+    note: "Kingdom of Bengal under Shashanka in the early seventh century, with its capital at Karnasuvarna.",
+  },
+  {
+    id: "chalukyas",
+    name: "Chalukyas",
+    coordinates: [75.9, 16.3],
+    note: "Kings of Badami in the Deccan from 543 CE.",
+  },
 ];
 
-export const NEIGHBOUR_LABELS_BY_ID: ReadonlyMap<NeighbourId, NeighbourLabel> = new Map(
-  NEIGHBOUR_LABELS.map((item) => [item.id, item]),
-);
+export const NEIGHBOUR_LABELS_BY_ID: ReadonlyMap<NeighbourId, NeighbourLabel> =
+  new Map(NEIGHBOUR_LABELS.map((item) => [item.id, item]));
