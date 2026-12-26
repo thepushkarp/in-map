@@ -27,6 +27,8 @@ import { parseSiteDate, reignAttributionLabel } from "@/lib/site-dates";
 import PhotoLightbox, { type LightboxPhoto } from "./PhotoLightbox";
 import SiteCategoryIcon from "./SiteCategoryIcon";
 import { isSiteSaved, toggleSavedSite } from "@/lib/reader-lists";
+import CompareDialog from "./CompareDialog";
+import FirstUseHint from "./FirstUseHint";
 import styles from "./PlacePanel.module.css";
 
 export type SheetMetrics = {
@@ -55,6 +57,8 @@ type Props = {
   onPrevEntry: () => void;
   onNextEntry: () => void;
   onSheetMetricsChange?: (metrics: SheetMetrics) => void;
+  /** Every entry of the atlas, for choosing a second monument to compare with. */
+  allSites?: readonly CatalogueEntry[];
   onClose: () => void;
 };
 
@@ -371,6 +375,7 @@ export default function PlacePanel({
   onPrevEntry,
   onNextEntry,
   onSheetMetricsChange,
+  allSites,
   onClose,
 }: Props) {
   const modalRef = useRef<HTMLDivElement>(null);
@@ -379,6 +384,7 @@ export default function PlacePanel({
   const activeComplexPillRef = useRef<HTMLButtonElement | null>(null);
   const inscriptionCardRef = useRef<HTMLElement | null>(null);
   const inscriptionDetailsRef = useRef<HTMLDetailsElement | null>(null);
+  const [compareOpen, setCompareOpen] = useState(false);
   const previousId = useRef(entry?.id ?? null);
   const pointerDownOnBackdropRef = useRef(false);
   const lightboxTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -659,6 +665,17 @@ export default function PlacePanel({
               </div>
 
               <SaveSiteButton key={shown.id} id={shown.id} name={shown.name} />
+              {allSites ? (
+                <button
+                  type="button"
+                  className={styles.saveBtn}
+                  data-compare="true"
+                  data-tooltip="Set this monument beside another"
+                  onClick={() => setCompareOpen(true)}
+                >
+                  Compare
+                </button>
+              ) : null}
 
               <button
                 type="button"
@@ -714,6 +731,10 @@ export default function PlacePanel({
 
             {/* Scrollable exhibition stage: 2 vivid images prominently centered first, then description */}
             <div ref={scrollRef} key={shown.id} className={styles.scrollBody}>
+              <FirstUseHint id="site-panel" className={styles.panelHint}>
+                Use the arrows on the photograph to see more. Save keeps this monument in your list,
+                and Compare sets it beside another.
+              </FirstUseHint>
               {/* 1. Name, date and place */}
               <div className={styles.titleWrap}>
                 <div className={styles.titleBlock}>
@@ -1158,6 +1179,9 @@ export default function PlacePanel({
         ) : null}
       </section>
 
+      {shown && compareOpen && allSites ? (
+        <CompareDialog sites={allSites} firstId={shown.id} onClose={() => setCompareOpen(false)} />
+      ) : null}
       {shown && lightboxPhotoId && lightboxPhotos.length > 0 ? (
         <PhotoLightbox
           siteName={shown.name}
