@@ -3145,7 +3145,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     sfxEnabledRef.current = isPlaying;
   }, []);
 
-  if (failure) return <MapFailure reason={failure} />;
+  if (failure) return <MapFailure reason={failure} sites={sites} />;
 
   return (
     <div
