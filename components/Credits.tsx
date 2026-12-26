@@ -109,6 +109,7 @@ export default function Credits({ open: controlledOpen, onOpenChange }: Props = 
           <circle cx="10" cy="6.2" r="1.15" fill="currentColor" />
           <path d="M10 9v5.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
+        <span className={styles.barButtonText}>Credits</span>
       </button>
     </div>
   );

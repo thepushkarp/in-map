@@ -120,7 +120,7 @@ import {
   type AtlasGuideMode,
 } from "@/lib/atlas-guide";
 import { playMonumentChimeSfx } from "@/lib/intro-sfx";
-import AmbientMusic from "./AmbientMusic";
+import NowPlaying from "./NowPlaying";
 import AtlasGuide from "./AtlasGuide";
 import CloudIntro from "./CloudIntro";
 import Compass from "./Compass";
@@ -483,6 +483,24 @@ const WATERBODY_LABELS: readonly { name: string; coordinates: [number, number] }
 
 /** How long the map may take to start before it is declared failed; slow connections need several seconds. */
 const LOAD_TIMEOUT_MS = 30_000;
+const AUTO_OPEN_GUIDE = false;
+const INTRO_SEEN_KEY = "gupta-atlas-intro-seen-v1";
+
+function hasSeenIntro(): boolean {
+  try {
+    return window.localStorage.getItem(INTRO_SEEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markIntroSeen(): void {
+  try {
+    window.localStorage.setItem(INTRO_SEEN_KEY, "1");
+  } catch {
+    // Private browsing: the reveal simply plays again next time.
+  }
+}
 
 // Built once: a new style object would make the map re-diff its whole style.
 const MAP_STYLE = buildMapStyle();
@@ -918,6 +936,9 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   const groupLabel = selected ? (selectedGroup?.label ?? null) : null;
 
   const [creditsOpen, setCreditsOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [nowPlayingOpen, setNowPlayingOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [guideMode, setGuideMode] = useState<AtlasGuideMode | null>(null);
   const [guideStep, setGuideStep] = useState(0);
   const guideModeRef = useRef<AtlasGuideMode | null>(guideMode);
@@ -929,7 +950,10 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   const [riversLoaded, setRiversLoaded] = useState(false);
   const [reliefLoaded, setReliefLoaded] = useState(false);
   const [satelliteReady, setSatelliteReady] = useState(false);
-  const [skipIntro] = useState(() => Boolean(siteId) || prefersReducedMotion());
+  // The cloud reveal plays once. Direct links, repeat visits and reduced-motion readers go straight to the map.
+  const [skipIntro] = useState(
+    () => Boolean(siteId) || prefersReducedMotion() || hasSeenIntro(),
+  );
   const [introDone, setIntroDone] = useState(skipIntro);
   const [focusedArrival, setFocusedArrival] = useState<FocusedArrivalState | null>(null);
   const [searchNotice, setSearchNotice] = useState<string | null>(null);
@@ -1450,7 +1474,8 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           filtersOpenRef.current ||
           siteChooserRef.current !== null,
       });
-      if (canOpen) {
+      // The guide no longer opens by itself; it is one tap away in the menu.
+      if (canOpen && AUTO_OPEN_GUIDE) {
         setGuideStep(0);
         setGuideMode("overview");
       }
@@ -1486,6 +1511,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       });
       setCreditsOpen(false);
       setSiteChooser(null);
+      setMenuOpen(false);
     }
     setFiltersOpen(open);
   }, []);
@@ -3085,6 +3111,32 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     settleOverviewCamera(false);
   }, [settleOverviewCamera]);
 
+  useEffect(() => {
+    if (introDone) markIntroSeen();
+  }, [introDone]);
+
+  // The menu closes on Escape or on a press anywhere outside it.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (bottomBarRef.current?.contains(target) || menuButtonRef.current?.contains(target)) return;
+      setMenuOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || creditsOpenRef.current) return;
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
+
   const handleMusicPlayingChange = useCallback((isPlaying: boolean) => {
     sfxEnabledRef.current = isPlaying;
   }, []);
@@ -3319,6 +3371,26 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         </div>
       </nav>
 
+      <button
+        ref={menuButtonRef}
+        type="button"
+        className={styles.menuButton}
+        aria-label="Menu"
+        aria-haspopup="true"
+        aria-expanded={menuOpen}
+        aria-controls="atlas-menu"
+        data-tour-target="bottom-tools"
+        disabled={selected !== null || !introDone}
+        onClick={() => {
+          setFiltersOpen(false);
+          setMenuOpen((value) => !value);
+        }}
+      >
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+          <path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        </svg>
+      </button>
+
       {/* Brief toast when search clears active filters or reign view */}
       {searchNotice ? (
         <div className={styles.searchNotice} role="status" aria-live="polite">
@@ -3378,15 +3450,22 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
 
       <div
         ref={bottomBarRef}
+        id="atlas-menu"
         className={styles.bottomBar}
-        data-tour-target="bottom-tools"
+        data-menu="true"
+        data-open={menuOpen}
+        role="group"
+        aria-label="Menu"
         inert={selected !== null || !introDone}
       >
         <button
           type="button"
           className={styles.labeledBarButton}
           disabled={reignEligibleGroups.length === 0}
-          onClick={openRandomSite}
+          onClick={() => {
+            setMenuOpen(false);
+            openRandomSite();
+          }}
           aria-label="Visit a random site"
           data-tooltip={
             reignEligibleGroups.length === 0
@@ -3452,14 +3531,25 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
               <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
             </svg>
           )}
-          <span className={styles.barButtonText}>{isTilted ? "3D" : "2D"}</span>
+          <span className={styles.barButtonText}>{isTilted ? "3D view" : "2D view"}</span>
         </button>
 
-        <AmbientMusic
-          ready={introDone}
-          ducked={selected !== null}
-          onPlayingChange={handleMusicPlayingChange}
-        />
+        <button
+          type="button"
+          className={`${styles.labeledBarButton} ${styles.menuNowPlaying}`}
+          aria-expanded={nowPlayingOpen}
+          onClick={() => {
+            setMenuOpen(false);
+            setNowPlayingOpen(true);
+          }}
+        >
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M8.5 14.2V5.4l7.5-1.6v8.8" />
+            <circle cx="6.2" cy="14.5" r="2.2" />
+            <circle cx="13.7" cy="12.9" r="2.2" />
+          </svg>
+          <span className={styles.barButtonText}>Now Playing</span>
+        </button>
 
         <button
           ref={guideButtonRef}
@@ -3470,6 +3560,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           aria-expanded={guideMode !== null}
           data-tooltip={guideMode ? "Close atlas guide" : "How to navigate & 4-step tour"}
           onClick={() => {
+            setMenuOpen(false);
             if (guideMode) {
               closeGuide();
             } else {
@@ -3493,6 +3584,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
             />
             <circle cx="10" cy="14.1" r="1.05" fill="currentColor" />
           </svg>
+          <span className={styles.barButtonText}>Guide</span>
         </button>
 
         <Credits
@@ -3510,6 +3602,14 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           }}
         />
       </div>
+
+      <NowPlaying
+        open={nowPlayingOpen}
+        onOpenChange={setNowPlayingOpen}
+        ducked={selected !== null}
+        onPlayingChange={handleMusicPlayingChange}
+        disabled={selected !== null || !introDone}
+      />
 
       <p className={styles.srOnly} role="status" aria-live="polite">
         {liveStatus}

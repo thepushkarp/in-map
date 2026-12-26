@@ -1458,3 +1458,160 @@
   ) {
   visibility: hidden;
 }
+
+/* ── Title-bar tools ──────────────────────────────────────────────────────────────────────────
+   The search box, the Site type selector and the menu button sit on the right of the ivory title
+   bar. The old bottom-left instrument bar is now the menu that drops from that button. */
+.root {
+  --header-h: 74px;
+}
+
+.menuButton {
+  position: absolute;
+  top: calc((var(--header-h) - 44px) / 2);
+  right: var(--controls-inset);
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background-color: var(--paper);
+  background-image: var(--parchment-sheen);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.menuButton:hover,
+.menuButton[aria-expanded="true"] {
+  border-color: var(--geru);
+  color: var(--geru);
+}
+
+.menuButton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.root .bottomBar[data-menu="true"] {
+  top: calc(var(--header-h) + 8px);
+  bottom: auto;
+  left: auto;
+  right: var(--controls-inset);
+  z-index: 23;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  width: 212px;
+  max-width: calc(100vw - 2 * var(--controls-inset));
+  padding: 6px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  background-color: var(--paper);
+  background-image: var(--parchment-sheen);
+  box-shadow: var(--shadow-float);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.root .bottomBar[data-menu="true"][data-open="false"] {
+  display: none;
+}
+
+.bottomBar[data-menu="true"] .labeledBarButton,
+.bottomBar[data-menu="true"] .guideButton,
+.bottomBar[data-menu="true"] .creditsButton {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 11px;
+  width: 100%;
+  height: 44px;
+  padding: 0 11px;
+  border-color: transparent;
+  border-radius: 2px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.bottomBar[data-menu="true"] .labeledBarButton:hover:not(:disabled),
+.bottomBar[data-menu="true"] .guideButton:hover,
+.bottomBar[data-menu="true"] .creditsButton:hover,
+.bottomBar[data-menu="true"] .labeledBarButton[data-active="true"] {
+  background: var(--paper-inset);
+  border-color: var(--rule);
+}
+
+.bottomBar[data-menu="true"] svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.bottomBar[data-menu="true"] .creditsPopover {
+  top: 0;
+  bottom: auto;
+  left: auto;
+  right: calc(100% + 10px);
+}
+
+/* On a wide screen the player has its own tab at the bottom left, so the menu does not repeat it. */
+.bottomBar[data-menu="true"] .menuNowPlaying {
+  display: none;
+}
+
+@media (min-width: 860px) {
+  .filterStripWrap {
+    top: 0;
+    left: auto;
+    right: calc(var(--controls-inset) + 54px);
+    height: var(--header-h);
+    flex-direction: row;
+    align-items: center;
+    max-width: none;
+    max-height: none;
+  }
+
+  .topControlsRow {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .compass {
+    top: calc(var(--header-h) + var(--controls-inset));
+  }
+}
+
+@media (max-width: 859px) {
+  .root {
+    --header-h: 56px;
+  }
+
+  .menuButton {
+    right: 8px;
+  }
+
+  .root .bottomBar[data-menu="true"] {
+    right: 8px;
+  }
+
+  .bottomBar[data-menu="true"] .menuNowPlaying {
+    display: flex;
+  }
+
+  .bottomBar[data-menu="true"] .creditsPopover {
+    top: calc(100% + 8px);
+    right: 0;
+  }
+}

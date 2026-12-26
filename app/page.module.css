@@ -1,197 +1,127 @@
-/* Freestanding engraved paper atlas cartouche inset from the corner. */
-.cartouche {
+/* Slim ivory title bar across the top of the atlas, closed by a thin bronze double rule. */
+.siteHeader {
   position: fixed;
-  top: 20px;
-  left: 50%;
-  transform: translateX(-50%);
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: 5;
-  width: clamp(280px, 34vw, 372px);
-  padding: 4px;
-  background: var(--paper);
-  border: 1px solid var(--rule-strong);
-  border-radius: 3px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  height: 74px;
+  padding: 0 20px;
+  background-color: var(--paper);
+  background-image: var(--parchment-sheen);
+  border-bottom: 1px solid var(--brass);
+  box-shadow:
+    0 3px 0 -1px var(--paper),
+    0 4px 0 -1px color-mix(in srgb, var(--brass) 70%, transparent),
+    0 6px 16px rgba(53, 39, 17, 0.14);
   color: var(--ink);
-  pointer-events: none;
-  box-shadow: 0 3px 14px rgba(53, 39, 17, 0.11);
 }
 
-.cartoucheInner {
-  position: relative;
-  padding: 0.68rem 1rem 0.65rem;
-  border: 1px solid var(--rule);
-  border-radius: 2px;
-  text-align: center;
+.brand {
+  min-width: 0;
 }
 
-/* Engraved corner ticks on the inner cartouche frame */
-.cartoucheInner::before,
-.cartoucheInner::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  pointer-events: none;
-  background:
-    linear-gradient(var(--brass), var(--brass)) top left / 7px 1.5px no-repeat,
-    linear-gradient(var(--brass), var(--brass)) top left / 1.5px 7px no-repeat,
-    linear-gradient(var(--brass), var(--brass)) top right / 7px 1.5px no-repeat,
-    linear-gradient(var(--brass), var(--brass)) top right / 1.5px 7px no-repeat,
-    linear-gradient(var(--brass), var(--brass)) bottom left / 7px 1.5px no-repeat,
-    linear-gradient(var(--brass), var(--brass)) bottom left / 1.5px 7px no-repeat,
-    linear-gradient(var(--brass), var(--brass)) bottom right / 7px 1.5px no-repeat,
-    linear-gradient(var(--brass), var(--brass)) bottom right / 1.5px 7px no-repeat;
-}
-
-.cartoucheInner::after {
-  display: none;
-}
-
-.cartouche h1 {
+.siteHeader h1 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.05vw, 1.88rem);
+  font-size: 1.62rem;
   font-weight: 600;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   line-height: 1.1;
   color: var(--ink);
-  text-wrap: balance;
+  white-space: nowrap;
 }
 
 .atlasPeriod {
-  margin: 0.2rem 0 0;
+  margin: 3px 0 0;
   font-family: var(--font-ui);
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
   color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.brahmiBanner {
-  margin: 0.34rem 0 0.22rem;
+.brahmiLink {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
-  line-height: 1.15;
+  gap: 1px;
+  padding: 5px 14px;
+  border-radius: 3px;
+  color: inherit;
+  text-decoration: none;
+  text-align: center;
 }
 
-.brassRule {
-  flex: 0 1 38px;
-  height: 1px;
-  background: var(--brass);
-  opacity: 0.72;
+.brahmiLink:hover .brahmiCaption {
+  color: var(--geru);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.brahmiLink:focus-visible {
+  outline: 2px solid var(--geru);
+  outline-offset: 1px;
 }
 
 .brahmi {
   font-family: var(--font-brahmi), "Noto Sans Brahmi", sans-serif;
-  font-size: 1.15rem;
+  font-size: 1.28rem;
+  line-height: 1.25;
   letter-spacing: 0;
   color: var(--geru);
 }
 
 .brahmiCaption {
-  margin: 0;
   font-family: var(--font-ui);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 500;
   letter-spacing: 0.01em;
+  line-height: 1.25;
   color: var(--ink-secondary);
-  line-height: 1.3;
+  white-space: nowrap;
 }
 
-/* Restrained brass lozenge interrupting the bottom engraved border */
-.cartoucheDiamond {
-  position: absolute;
-  bottom: -4px;
-  left: 50%;
-  width: 6px;
-  height: 6px;
-  background: var(--brass);
-  outline: 2px solid var(--paper);
-  transform: translateX(-50%) rotate(45deg);
+/* The atlas places its search box, site-type selector and menu button over this part of the bar. */
+.toolsSpace {
+  min-width: 0;
 }
 
-/* Compact exploring state once the user zooms in, picks a reign, or opens filters */
-.cartouche[data-compact="true"] {
-  width: clamp(280px, 34vw, 372px);
-}
+/* Below this width the search box needs the room, so the excerpt gives way. */
+@media (max-width: 1099px) {
+  .siteHeader {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
 
-.cartouche[data-compact="true"] .cartoucheInner {
-  padding: 0.38rem 0.82rem 0.4rem;
-}
-
-.cartouche[data-compact="true"] h1 {
-  font-size: clamp(1.1rem, 1.38vw, 1.24rem);
-  letter-spacing: -0.02em;
-}
-
-.cartouche[data-compact="true"] .atlasPeriod {
-  margin-top: 0.1rem;
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
-}
-
-.cartouche[data-compact="true"] .brahmiBanner,
-.cartouche[data-compact="true"] .brahmiCaption,
-.cartouche[data-compact="true"] .cartoucheDiamond {
-  display: none;
+  .brahmiLink {
+    display: none;
+  }
 }
 
 @media (max-width: 859px) {
-  .cartouche {
-    top: 10px;
-    left: 10px;
-    right: 10px;
-    width: auto;
-    transform: none;
+  .siteHeader {
+    grid-template-columns: minmax(0, 1fr) 52px;
+    height: 56px;
+    padding: 0 12px;
+    gap: 8px;
   }
 
-  .cartouche[data-compact="true"] {
-    left: 10px;
-    right: 10px;
-    width: auto;
-    transform: none;
-  }
-
-  .cartouche[data-compact="true"] .cartoucheInner {
-    padding: 0.3rem 0.68rem 0.32rem;
-  }
-
-  .cartouche[data-compact="true"] h1 {
-    font-size: clamp(0.98rem, 4.4vw, 1.12rem);
-  }
-
-  .cartouche[data-compact="true"] .atlasPeriod {
-    margin-top: 0.08rem;
-    font-size: 0.62rem;
-  }
-
-  .cartoucheInner {
-    padding: 0.42rem 0.78rem 0.48rem;
-  }
-
-  .cartouche h1 {
-    font-size: clamp(1.125rem, 5.4vw, 1.4rem);
-    letter-spacing: -0.02em;
+  .siteHeader h1 {
+    font-size: 1.22rem;
   }
 
   .atlasPeriod {
-    margin-top: 0.14rem;
-    font-size: 0.66rem;
-    letter-spacing: 0.12em;
-  }
-
-  .brahmiBanner {
-    margin: 0.18rem 0 0;
-    gap: 0.4rem;
-  }
-
-  .brassRule {
-    flex: 0 1 26px;
-  }
-
-  .brahmi {
-    font-size: 0.9rem;
+    margin-top: 1px;
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
   }
 }
