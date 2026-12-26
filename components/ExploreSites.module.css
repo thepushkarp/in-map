@@ -859,3 +859,20 @@
     letter-spacing: -0.005em;
   }
 }
+
+/* In the title bar the selector's panel drops below its button instead of pushing the bar open. */
+@media (min-width: 860px) {
+  .root {
+    position: relative;
+  }
+
+  .panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    margin-top: 0;
+    max-width: none;
+    max-height: max(220px, calc(100dvh - var(--header-bottom, 74px) - 40px));
+    z-index: 12;
+  }
+}

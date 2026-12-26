@@ -17,7 +17,7 @@ export const CREDITS: readonly Credit[] = [
     subject: "Gupta sites catalogue",
     source: "Architecture of the Gupta Age",
     href: "https://whc.unesco.org/en/tentativelists/6805/",
-    note: "130 entries; UNESCO Tentative List 6805, ASI & Siddham references",
+    note: "UNESCO Tentative List 6805, ASI & Siddham references",
   },
   {
     subject: "Political extents by reign",
@@ -44,6 +44,12 @@ export const CREDITS: readonly Credit[] = [
     note: "Public Domain, CC0 & CC BY-SA museum numismatic photographs",
   },
   {
+    subject: "Physical geography",
+    source: "Modern terrain, rivers and coastlines",
+    href: "https://www.naturalearthdata.com/",
+    note: "shown for orientation only; river courses and coastlines have changed since the Gupta period",
+  },
+  {
     subject: "Land, coastlines and rivers",
     source: "Natural Earth",
     href: "https://www.naturalearthdata.com/",
@@ -61,9 +67,15 @@ export const CREDITS: readonly Credit[] = [
     note: "Esri, Maxar, Earthstar Geographics, and the GIS User Community",
   },
   {
-    subject: "Ambient music",
+    subject: "Music (Now Playing)",
     source: "Bass Bansuri (Veṇu) — Prithoo",
     href: "https://commons.wikimedia.org/wiki/File:Bansuri_sample_E_bass.ogg",
-    note: "Unaccompanied bamboo flute · Public Domain",
+    note: "Unaccompanied bamboo flute · Public Domain; shown in the player as “Tunes before war”",
+  },
+  {
+    subject: "Player artwork",
+    source: "Samudragupta lyrist dinar — photo by SpeakingArch",
+    href: "https://commons.wikimedia.org/wiki/File:Samudragupta-Lyrist-Dinar.jpg",
+    note: "CC BY-SA 4.0; resized, and shown in a round frame",
   },
 ];

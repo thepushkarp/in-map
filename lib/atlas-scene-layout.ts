@@ -426,7 +426,8 @@ export type ClusterOptions = {
 };
 
 function clusterSealRadiusPx(memberCount: number): number {
-  return Math.min(15.5, 10.5 + Math.sqrt(memberCount) * 1.5);
+  // Seals are 36–42 px across, so the number inside stays easy to read and to tap.
+  return Math.min(21, 17.2 + Math.sqrt(memberCount) * 0.9);
 }
 
 /**

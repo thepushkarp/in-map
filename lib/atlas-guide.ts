@@ -39,9 +39,9 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: "bottom-tools",
-    title: "Random jump, 3D tilt & guide",
-    body: "Use Random to discover a site, toggle 3D / 2D perspective (two-finger drag/twist on touch, right-drag on desktop), toggle sound, or tap ? anytime to reopen this guide.",
-    preferredSide: "top",
+    title: "Menu: Random, 3D view & guide",
+    body: "Open the menu for Random to discover a site, for the 3D / 2D view (two-finger drag or twist on touch, right-drag on desktop), and to reopen this guide or read the credits. Music is under Now Playing.",
+    preferredSide: "bottom",
   },
 ];
 

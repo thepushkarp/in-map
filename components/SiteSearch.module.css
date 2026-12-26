@@ -340,3 +340,10 @@
     max-height: min(260px, calc(100dvh - var(--header-bottom, 76px) - 104px));
   }
 }
+
+/* Width of the search box when it sits in the title bar. */
+@media (min-width: 860px) {
+  .root {
+    width: clamp(190px, 21vw, 300px);
+  }
+}

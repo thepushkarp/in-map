@@ -172,6 +172,81 @@ function summarizePrimarySource(
   return entry.sources.length > 1 ? `${trimmed} +${entry.sources.length - 1}` : trimmed;
 }
 
+const LABELLED_PARAGRAPHS = [
+  "What survives",
+  "Look closely",
+  "What the inscription says",
+  "Why it matters",
+] as const;
+
+type NarrativeBlock = { label: (typeof LABELLED_PARAGRAPHS)[number] | null; text: string };
+
+/** Splits a description into its opening text and its labelled closing paragraphs. */
+export function narrativeBlocks(paragraphs: readonly string[]): NarrativeBlock[] {
+  return paragraphs.map((para) => {
+    const label = LABELLED_PARAGRAPHS.find((name) => para.startsWith(`${name}:`));
+    return label
+      ? { label, text: para.slice(label.length + 1).trim() }
+      : { label: null, text: para };
+  });
+}
+
+/** One large photograph at a time, with arrows and a counter when the entry has two. */
+function PhotoCarousel({
+  main,
+  detail,
+  siteName,
+  onInspect,
+}: {
+  main: SiteImage;
+  detail: SiteImage;
+  siteName: string;
+  onInspect: (id: "main" | "detail", trigger: HTMLButtonElement | null) => void;
+}) {
+  const [index, setIndex] = useState(0);
+  const photos = [
+    { photo: main, id: "main" as const, role: "Monument view" },
+    { photo: detail, id: "detail" as const, role: "Second view" },
+  ];
+  const current = photos[index];
+  const step = () => setIndex((value) => (value + 1) % photos.length);
+
+  return (
+    <div className={styles.carousel} role="group" aria-label="Photographs">
+      <GalleryPlate
+        key={current.id}
+        photo={current.photo}
+        id={current.id}
+        siteName={siteName}
+        roleLabel={current.role}
+        sizes="(max-width: 859px) 94vw, 480px"
+        indexLabel={`${index + 1} / ${photos.length}`}
+        onInspect={onInspect}
+      />
+      <button
+        type="button"
+        className={styles.carouselPrev}
+        aria-label="Previous photograph"
+        onClick={step}
+      >
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+          <path d="M12.5 4.8 7.3 10l5.2 5.2" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        className={styles.carouselNext}
+        aria-label="Next photograph"
+        onClick={step}
+      >
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+          <path d="m7.5 4.8 5.2 5.2-5.2 5.2" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
 function GalleryPlate({
   photo,
   id,
@@ -280,6 +355,7 @@ export default function PlacePanel({
   const scrollRef = useRef<HTMLDivElement>(null);
   const activeComplexPillRef = useRef<HTMLButtonElement | null>(null);
   const inscriptionCardRef = useRef<HTMLElement | null>(null);
+  const inscriptionDetailsRef = useRef<HTMLDetailsElement | null>(null);
   const previousId = useRef(entry?.id ?? null);
   const pointerDownOnBackdropRef = useRef(false);
   const lightboxTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -610,72 +686,8 @@ export default function PlacePanel({
 
             {/* Scrollable exhibition stage: 2 vivid images prominently centered first, then description */}
             <div ref={scrollRef} key={shown.id} className={styles.scrollBody}>
-              {/* 1. Prominent Dual-Image Exhibition Gallery */}
-              {hasTwoPhotos && shownMainImage && shownDetailImage ? (
-                <div className={styles.galleryDual}>
-                  <GalleryPlate
-                    photo={shownMainImage}
-                    id="main"
-                    siteName={shown.name}
-                    roleLabel="Monument view"
-                    sizes="(max-width: 859px) 88vw, 540px"
-                    indexLabel="1 / 2"
-                    onInspect={openLightbox}
-                  />
-                  <GalleryPlate
-                    photo={shownDetailImage}
-                    id="detail"
-                    siteName={shown.name}
-                    roleLabel="Second view"
-                    sizes="(max-width: 859px) 88vw, 460px"
-                    indexLabel="2 / 2"
-                    onInspect={openLightbox}
-                  />
-                </div>
-              ) : hasOnePhoto && (shownMainImage || shownDetailImage) ? (
-                <div className={styles.gallerySingle}>
-                  <GalleryPlate
-                    photo={(shownMainImage ?? shownDetailImage)!}
-                    id={shownMainImage ? "main" : "detail"}
-                    siteName={shown.name}
-                    roleLabel="Monument view"
-                    sizes="(max-width: 859px) 94vw, 960px"
-                    onInspect={openLightbox}
-                  />
-                </div>
-              ) : (
-                <div className={styles.galleryFallback}>
-                  <div className={styles.fallbackMotif}>
-                    <MotifCanvas motif={resolveMotif(shown)} size={96} />
-                  </div>
-                  {shown.excludedImageNotice || shown.illustrationDoc ? (
-                    <div className={styles.fallbackCopy}>
-                      {shown.excludedImageNotice ? (
-                        <p className={styles.fallbackLead}>{shown.excludedImageNotice}</p>
-                      ) : null}
-                      {shown.illustrationDoc ? (
-                        <p className={styles.fallbackDoc}>
-                          Documentation:{" "}
-                          {shown.illustrationDoc.url ? (
-                            <a
-                              href={shown.illustrationDoc.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              {shown.illustrationDoc.label} ↗
-                            </a>
-                          ) : (
-                            shown.illustrationDoc.label
-                          )}
-                        </p>
-                      ) : null}
-                    </div>
-                  ) : null}
-                </div>
-              )}
-
-              {/* 2. Monument Title, Dating & Locality Header */}
-              <div className={styles.contentWrap}>
+              {/* 1. Name, date and place */}
+              <div className={styles.titleWrap}>
                 <div className={styles.titleBlock}>
                   <div className={styles.titleRow}>
                     {entryFamily ? (
@@ -732,6 +744,7 @@ export default function PlacePanel({
                           type="button"
                           className={styles.inscriptionJump}
                           onClick={() => {
+                            if (inscriptionDetailsRef.current) inscriptionDetailsRef.current.open = true;
                             inscriptionCardRef.current?.scrollIntoView({
                               behavior: "smooth",
                               block: "start",
@@ -815,17 +828,83 @@ export default function PlacePanel({
                     );
                   })() : null}
                 </div>
+              </div>
 
+              {/* 2. One large photograph, with a counter and arrows when there are two */}
+              {hasTwoPhotos && shownMainImage && shownDetailImage ? (
+                <PhotoCarousel
+                  key={shown.id}
+                  main={shownMainImage}
+                  detail={shownDetailImage}
+                  siteName={shown.name}
+                  onInspect={openLightbox}
+                />
+              ) : hasOnePhoto && (shownMainImage || shownDetailImage) ? (
+                <div className={styles.gallerySingle}>
+                  <GalleryPlate
+                    photo={(shownMainImage ?? shownDetailImage)!}
+                    id={shownMainImage ? "main" : "detail"}
+                    siteName={shown.name}
+                    roleLabel="Monument view"
+                    sizes="(max-width: 859px) 94vw, 480px"
+                    onInspect={openLightbox}
+                  />
+                </div>
+              ) : (
+                <div className={styles.galleryFallback}>
+                  <div className={styles.fallbackMotif}>
+                    <MotifCanvas motif={resolveMotif(shown)} size={96} />
+                  </div>
+                  {shown.excludedImageNotice || shown.illustrationDoc ? (
+                    <div className={styles.fallbackCopy}>
+                      {shown.excludedImageNotice ? (
+                        <p className={styles.fallbackLead}>{shown.excludedImageNotice}</p>
+                      ) : null}
+                      {shown.illustrationDoc ? (
+                        <p className={styles.fallbackDoc}>
+                          Documentation:{" "}
+                          {shown.illustrationDoc.url ? (
+                            <a
+                              href={shown.illustrationDoc.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {shown.illustrationDoc.label} ↗
+                            </a>
+                          ) : (
+                            shown.illustrationDoc.label
+                          )}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </div>
+              )}
+
+              <div className={styles.contentWrap}>
                 {/* 3. Two-Column Editorial Narrative & Curatorial Metadata */}
                 <div className={styles.editorialGrid}>
                   <div className={styles.narrativeCol}>
                     <div className={styles.description}>
-                      {paragraphs.map((para, idx) => (
-                        <p key={idx}>{para}</p>
-                      ))}
+                      {narrativeBlocks(paragraphs).map((block, idx) =>
+                        block.label ? (
+                          <section
+                            key={idx}
+                            className={styles.labelled}
+                            data-kind={block.label === "What the inscription says" ? "quote" : undefined}
+                          >
+                            <h3 className={styles.labelHeading}>{block.label}</h3>
+                            <p>{block.text}</p>
+                          </section>
+                        ) : (
+                          <p key={idx}>{block.text}</p>
+                        ),
+                      )}
                     </div>
 
                     {shown.inscription ? (
+                      <details ref={inscriptionDetailsRef} className={styles.detailsBox}>
+                      <summary>Inscription and translation</summary>
                       <section
                         ref={inscriptionCardRef}
                         id="monument-inscription"
@@ -872,11 +951,18 @@ export default function PlacePanel({
                           </p>
                         ) : null}
                       </section>
+                      </details>
                     ) : null}
                   </div>
 
                   <aside className={styles.factsCol} aria-label="Historical facts and sources">
+                    <details className={styles.detailsBox}>
+                    <summary>Dating and patronage</summary>
                     <dl className={styles.factsList}>
+                      <div className={styles.factItem}>
+                        <dt>Dating</dt>
+                        <dd>{shown.dating}</dd>
+                      </div>
                       {isUnknownPatron ? (
                         isPlainUnknownPatron ? (
                           <div className={styles.factItemCompact}>
@@ -925,6 +1011,7 @@ export default function PlacePanel({
                         <dd>№ {shown.id}</dd>
                       </div>
                     </dl>
+                    </details>
 
                     {showDisclaimer ? (
                       <aside

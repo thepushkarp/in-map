@@ -13,6 +13,7 @@ import type { City } from "@/data/cities";
 import type { CatalogueEntry } from "@/lib/catalogue";
 import { familyForEntry, periodBucketForEntry } from "@/lib/motif-families";
 import SiteCategoryIcon from "./SiteCategoryIcon";
+import { expandSearchQuery, normalizeSearchText } from "@/lib/search-aliases";
 import styles from "./SiteSearch.module.css";
 
 const FEATURED_SITE_IDS: readonly string[] = ["093", "001", "022", "005", "130"];
@@ -39,14 +40,7 @@ export type AtlasSearchResult =
       score: number;
     };
 
-function normalizeText(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim();
-}
+const normalizeText = normalizeSearchText;
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -88,8 +82,36 @@ export function searchAtlas(
   cities: readonly City[],
   limit = 10,
 ): AtlasSearchResult[] {
-  const normQuery = normalizeText(query);
-  if (!normQuery || limit <= 0) return [];
+  const base = normalizeText(query);
+  if (!base || limit <= 0) return [];
+
+  // Search the query as typed, then its other spellings (ancient or modern name, Hindi,
+  // scholarly transliteration), and keep the best score for each place.
+  const best = new Map<string, AtlasSearchResult>();
+  expandSearchQuery(base).forEach((variant, index) => {
+    for (const result of searchOnce(variant, sites, cities)) {
+      const score = index === 0 ? result.score : result.score - 15;
+      const previous = best.get(result.id);
+      if (!previous || score > previous.score) best.set(result.id, { ...result, score });
+    }
+  });
+
+  const results = [...best.values()];
+  results.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    const nameA = a.kind === "site" ? a.site.name : a.city.name;
+    const nameB = b.kind === "site" ? b.site.name : b.city.name;
+    if (nameA.length !== nameB.length) return nameA.length - nameB.length;
+    return nameA.localeCompare(nameB);
+  });
+  return results.slice(0, limit);
+}
+
+function searchOnce(
+  normQuery: string,
+  sites: readonly CatalogueEntry[],
+  cities: readonly City[],
+): AtlasSearchResult[] {
 
   const tokens = normQuery.split(" ").filter(Boolean);
   const wordBoundaryRe = new RegExp(`(?:^|[\\s\\-\u2013\u2014,/(\\[])${escapeRegExp(normQuery)}`);
@@ -181,6 +203,19 @@ export function searchAtlas(
       datingScore,
     );
 
+    // Inscriptions can be found by their own words: the text, its translation and the description.
+    if (score === 0 && normQuery.length >= 4) {
+      const inscriptionText = normalizeText(
+        [
+          site.inscription?.originalText ?? "",
+          site.inscription?.translation ?? "",
+          site.inscription?.source ?? "",
+        ].join(" "),
+      );
+      if (inscriptionText.includes(normQuery)) score = 150;
+      else if (normalizeText(site.description).includes(normQuery)) score = 110;
+    }
+
     if (score === 0 && tokens.length > 1) {
       const combined = normalizeText(
         [
@@ -209,15 +244,7 @@ export function searchAtlas(
     }
   }
 
-  results.sort((a, b) => {
-    if (b.score !== a.score) return b.score - a.score;
-    const nameA = a.kind === "site" ? a.site.name : a.city.name;
-    const nameB = b.kind === "site" ? b.site.name : b.city.name;
-    if (nameA.length !== nameB.length) return nameA.length - nameB.length;
-    return nameA.localeCompare(nameB);
-  });
-
-  return results.slice(0, limit);
+  return results;
 }
 
 function isEditableElement(target: EventTarget | null): boolean {

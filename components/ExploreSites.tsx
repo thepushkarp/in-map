@@ -13,40 +13,6 @@ import styles from "./ExploreSites.module.css";
 
 const MOTIF_ICON_SIZE = 50;
 
-const PERIOD_OPTIONS: readonly {
-  readonly id: PeriodBucket;
-  readonly label: string;
-  readonly swatchClass: string;
-  readonly activeTip: string;
-  readonly inactiveTip: string;
-}[] = [
-  {
-    id: "gupta",
-    label: "Gupta",
-    swatchClass: styles.swatchGupta,
-    activeTip: "Showing Gupta-period sites — click to show all periods",
-    inactiveTip: "Filter to Gupta-period sites",
-  },
-  {
-    id: "regional",
-    label: "Regional",
-    swatchClass: styles.swatchRegional,
-    activeTip:
-      "Contemporary regional dynasties (Vakataka, Aulikara, Licchavi, Western Kshatrapa…) — active, click to show all periods",
-    inactiveTip:
-      "Contemporary regional dynasties (Vakataka, Aulikara, Licchavi, Western Kshatrapa…)",
-  },
-  {
-    id: "later",
-    label: "Post-Gupta",
-    swatchClass: styles.swatchLater,
-    activeTip:
-      "Post-Gupta & later sites (Later Gupta, Dakshina Kosala, Pala, Pratihara, Shailodbhava…) — active, click to show all periods",
-    inactiveTip:
-      "Post-Gupta & later sites (Later Gupta, Dakshina Kosala, Pala, Pratihara, Shailodbhava…)",
-  },
-];
-
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -97,9 +63,7 @@ export default function ExploreSites({
   selected,
   onToggle,
   period,
-  onPeriodToggle,
   familyCounts,
-  periodCounts,
   total,
   locationCount,
   count,
@@ -114,10 +78,10 @@ export default function ExploreSites({
   const siteWord = total === 1 ? "monument" : "monuments";
 
   const triggerTooltip = open
-    ? "Close site filters"
+    ? "Close the site types"
     : hasActiveFilters && summary
-      ? `Filter sites — ${summary.full} (${count} of ${total} ${siteWord})`
-      : `Filter ${total} atlas ${siteWord} by monument type or period`;
+      ? `Site type — ${summary.full} (${count} of ${total} ${siteWord})`
+      : `Choose which kinds of site to show (${total} ${siteWord})`;
 
   return (
     <div className={styles.root}>
@@ -160,7 +124,7 @@ export default function ExploreSites({
               />
             </svg>
             <span className={styles.triggerLabel}>
-              Filter<span className={styles.triggerLabelExtra}> sites</span>
+              Site type
             </span>
             <span
               className={styles.triggerCount}
@@ -207,7 +171,7 @@ export default function ExploreSites({
       </div>
 
       {open ? (
-        <div id={panelId} className={styles.panel} role="region" aria-label="Explore sites">
+        <div id={panelId} className={styles.panel} role="region" aria-label="Site type">
           <div
             className={styles.motifGrid}
             role="group"
@@ -245,45 +209,6 @@ export default function ExploreSites({
                   {familyCount !== undefined ? (
                     <span className={styles.motifCount} data-empty={familyCount === 0}>
                       {familyCount}
-                    </span>
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className={styles.divider} aria-hidden="true">
-            <span className={styles.dividerGem} />
-          </div>
-
-          <span className={styles.sectionEyebrow}>Patronage &amp; era</span>
-          <div className={styles.periodGroup} role="group" aria-label="Patronage and era">
-            {PERIOD_OPTIONS.map((option) => {
-              const active = period === option.id;
-              const periodCount = periodCounts?.[option.id];
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  className={styles.periodButton}
-                  data-period={option.id}
-                  aria-pressed={active}
-                  data-tooltip={active ? option.activeTip : option.inactiveTip}
-                  onClick={() => onPeriodToggle(option.id)}
-                >
-                  <span
-                    className={`${styles.periodSwatch} ${option.swatchClass}`}
-                    aria-hidden="true"
-                  />
-                  <span>{option.label}</span>
-                  {periodCount !== undefined ? (
-                    <span className={styles.periodCount} data-empty={periodCount === 0}>
-                      {periodCount}
-                    </span>
-                  ) : null}
-                  {active ? (
-                    <span className={styles.periodCheck} aria-hidden="true">
-                      ✓
                     </span>
                   ) : null}
                 </button>
@@ -442,10 +367,10 @@ export default function ExploreSites({
                 type="button"
                 className={styles.resetButton}
                 aria-label="Reset all site filters"
-                data-tooltip="Clear all monument type and period filters"
+                data-tooltip="Show every site type again"
                 onClick={onReset}
               >
-                Reset filters
+                Reset
               </button>
             </div>
           ) : (
@@ -468,7 +393,7 @@ export default function ExploreSites({
                   type="button"
                   className={styles.resetButton}
                   aria-label="Reset all site filters"
-                  data-tooltip="Clear all monument type and period filters"
+                  data-tooltip="Show every site type again"
                   onClick={onReset}
                 >
                   Reset

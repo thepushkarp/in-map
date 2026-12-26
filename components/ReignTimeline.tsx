@@ -8,7 +8,6 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent,
-  type MouseEvent,
 } from "react";
 import type { ReignId, ReignStop } from "@/data/reigns";
 import type { SiteDateInfo } from "@/lib/site-dates";
@@ -22,21 +21,15 @@ export type ReignTimelineProps = {
   siteDates: readonly { id: string; info: SiteDateInfo }[];
   exactCount: number;
   rangeCount: number;
+  /** Whether the approximate territory outlines are drawn for the chosen reign. Off at first. */
+  showBoundaries: boolean;
+  onShowBoundariesChange: (show: boolean) => void;
   disabled?: boolean;
 };
 
 const TIMELINE_START_YEAR = 319;
 const TIMELINE_END_YEAR = 675;
 const TIMELINE_SPAN = TIMELINE_END_YEAR - TIMELINE_START_YEAR;
-const RANGE_LANE_COUNT = 5;
-
-const CENTURY_MARKS: readonly { year: number; label: string }[] = [
-  { year: 319, label: "319 CE" },
-  { year: 400, label: "400" },
-  { year: 500, label: "500" },
-  { year: 600, label: "600" },
-  { year: 675, label: "675 CE" },
-];
 
 const STOP_SHORT_LABELS: Readonly<Record<ReignId, string>> = {
   all: "All",
@@ -58,22 +51,6 @@ const COIN_MONOGRAMS: Readonly<Record<ReignId, string>> = {
   skandagupta: "Sk",
   "later-imperial": "LG",
   "post-imperial": "550+",
-};
-
-type RangeBarDatum = {
-  key: string;
-  leftPct: number;
-  widthPct: number;
-  lane: number;
-  rangeStart: number;
-  rangeEnd: number;
-  count: number;
-};
-
-type ExactTickDatum = {
-  key: string;
-  year: number;
-  leftPct: number;
 };
 
 function yearToPercent(year: number): number {
@@ -270,9 +247,10 @@ export function ReignTimeline({
   activeReignId,
   onSelectReign,
   onExpandedChange,
-  siteDates,
   exactCount,
   rangeCount,
+  showBoundaries,
+  onShowBoundariesChange,
   disabled = false,
 }: ReignTimelineProps) {
   const drawerId = useId();
@@ -296,73 +274,6 @@ export function ReignTimeline({
   }, [reigns, activeReignId]);
 
   const activeReign = reigns[activeIndex];
-
-  const { rangeBars, exactTicks } = useMemo(() => {
-    const spanMap = new Map<string, { rangeStart: number; rangeEnd: number; count: number }>();
-    const exacts: ExactTickDatum[] = [];
-
-    for (const item of siteDates) {
-      const { id, info } = item;
-      if (info.isExact && info.exactYears.length > 0) {
-        for (const year of info.exactYears) {
-          exacts.push({
-            key: `${id}-${year}`,
-            year,
-            leftPct: yearToPercent(year),
-          });
-        }
-      } else {
-        const spanKey = `${info.rangeStart}-${info.rangeEnd}`;
-        const existing = spanMap.get(spanKey);
-        if (existing) {
-          existing.count += 1;
-        } else {
-          spanMap.set(spanKey, {
-            rangeStart: info.rangeStart,
-            rangeEnd: info.rangeEnd,
-            count: 1,
-          });
-        }
-      }
-    }
-
-    const sortedSpans = Array.from(spanMap.entries()).sort(
-      ([, a], [, b]) => a.rangeStart - b.rangeStart || a.rangeEnd - b.rangeEnd,
-    );
-    const ranges: RangeBarDatum[] = sortedSpans.map(([key, span], index) => {
-      const leftPct = yearToPercent(span.rangeStart);
-      const rightPct = yearToPercent(span.rangeEnd);
-      return {
-        key,
-        leftPct,
-        widthPct: Math.max(1.4, rightPct - leftPct),
-        lane: index % RANGE_LANE_COUNT,
-        rangeStart: span.rangeStart,
-        rangeEnd: span.rangeEnd,
-        count: span.count,
-      };
-    });
-
-    return { rangeBars: ranges, exactTicks: exacts };
-  }, [siteDates]);
-
-  const reignSegments = useMemo(
-    () =>
-      reigns
-        .filter((reign) => reign.id !== "all")
-        .map((reign, idx) => {
-          const leftPct = yearToPercent(reign.startYear);
-          const rightPct = yearToPercent(reign.endYear);
-          return {
-            id: reign.id,
-            startYear: reign.startYear,
-            leftPct,
-            widthPct: Math.max(1.2, rightPct - leftPct),
-            alt: idx % 2 === 1,
-          };
-        }),
-    [reigns],
-  );
 
   const handleStopKeyDown = useCallback(
     (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -389,38 +300,12 @@ export function ReignTimeline({
     [disabled, onSelectReign, reigns],
   );
 
-  const handleRibbonClick = useCallback(
-    (event: MouseEvent<HTMLDivElement>) => {
-      if (disabled || reigns.length === 0) return;
-      const rect = event.currentTarget.getBoundingClientRect();
-      if (rect.width <= 0) return;
-      const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
-      const clickedYear = Math.round(TIMELINE_START_YEAR + ratio * TIMELINE_SPAN);
-      const match = reigns.find(
-        (reign) =>
-          reign.id !== "all" &&
-          clickedYear >= reign.startYear &&
-          clickedYear <= reign.endYear,
-      );
-      if (match) {
-        onSelectReign(match.id);
-      }
-    },
-    [disabled, onSelectReign, reigns],
-  );
-
   if (!activeReign) {
     return null;
   }
 
   const maxIndex = Math.max(1, reigns.length - 1);
   const scrubPercent = (activeIndex / maxIndex) * 100;
-
-  const activeWindowLeft = yearToPercent(activeReign.startYear);
-  const activeWindowWidth = Math.max(
-    1.6,
-    yearToPercent(activeReign.endYear) - activeWindowLeft,
-  );
 
   const rootStyle = {
     "--stop-count": String(reigns.length),
@@ -573,143 +458,39 @@ export function ReignTimeline({
         {/* Concise historical summary */}
         <p className={styles.summary}>{activeReign.summary}</p>
 
-        {/* Chronology ribbon (319–675 CE): alternating reign bands, crisp reign dividers, soft range spans, sharp gold ticks */}
-        <div className={styles.chronologySection}>
-          <div
-            className={styles.ribbon}
-            onClick={handleRibbonClick}
-            data-tooltip="319–675 CE site chronology — click any reign band to jump to that period"
-          >
-            {/* Alternating subtle parchment bands showing each reign's proportional span */}
-            {reignSegments.map((seg) => (
-              <span
-                key={`seg-${seg.id}`}
-                className={styles.reignSegment}
-                data-alt={seg.alt ? "true" : "false"}
-                style={{ left: `${seg.leftPct}%`, width: `${seg.widthPct}%` }}
-                aria-hidden="true"
-              />
-            ))}
-
-            {/* Soft translucent bars for deduplicated estimated date-range intervals */}
-            {rangeBars.map((bar) => {
-              const inReign =
-                activeReign.id === "all" ||
-                (bar.rangeStart <= activeReign.endYear &&
-                  bar.rangeEnd >= activeReign.startYear);
-              const density = Math.min(0.24, 0.08 + Math.log2(bar.count + 1) * 0.045);
-              return (
-                <span
-                  key={bar.key}
-                  className={styles.rangeBar}
-                  data-in-reign={inReign ? "true" : "false"}
-                  style={{
-                    left: `${bar.leftPct}%`,
-                    width: `${bar.widthPct}%`,
-                    top: `${3 + bar.lane * 3.4}px`,
-                    opacity: inReign ? density : density * 0.35,
-                  }}
-                  aria-hidden="true"
-                />
-              );
-            })}
-
-            {/* Crisp vertical reign-boundary demarcation lines (335, 375, 415, 455, 467, 550) */}
-            {reignSegments.slice(1).map((seg) => (
-              <span
-                key={`div-${seg.id}`}
-                className={styles.reignDivider}
-                style={{ left: `${seg.leftPct}%` }}
-                aria-hidden="true"
-              />
-            ))}
-
-            {/* Century reference ticks (400, 500, 600 CE) */}
-            {CENTURY_MARKS.slice(1, -1).map((mark) => (
-              <span
-                key={mark.year}
-                className={styles.centuryRule}
-                style={{ left: `${yearToPercent(mark.year)}%` }}
-                aria-hidden="true"
-              />
-            ))}
-
-            {/* Dim outside spans when a specific reign is selected */}
-            {isSpecificReign && activeWindowLeft > 0 ? (
-              <span
-                className={styles.outsideShade}
-                style={{ left: "0%", width: `${activeWindowLeft}%` }}
-                aria-hidden="true"
-              />
-            ) : null}
-            {isSpecificReign && activeWindowLeft + activeWindowWidth < 100 ? (
-              <span
-                className={styles.outsideShade}
-                style={{
-                  left: `${activeWindowLeft + activeWindowWidth}%`,
-                  width: `${Math.max(0, 100 - activeWindowLeft - activeWindowWidth)}%`,
-                }}
-                aria-hidden="true"
-              />
-            ) : null}
-
-            {/* Active reign time window highlight */}
+        {/* A plain range in place of the old chronology ribbon, with counts and the boundary switch */}
+        <div className={styles.rangeSection}>
+          <div className={styles.rangeTrack} aria-hidden="true">
             <span
-              className={styles.activeWindow}
-              data-all={activeReign.id === "all" ? "true" : "false"}
+              className={styles.rangeFill}
               style={{
-                left: `${activeWindowLeft}%`,
-                width: `${activeWindowWidth}%`,
+                left: `${yearToPercent(activeReign.startYear)}%`,
+                width: `${Math.max(yearToPercent(activeReign.endYear) - yearToPercent(activeReign.startYear), 1.5)}%`,
               }}
-              aria-hidden="true"
             />
-
-            {/* Crisp vertical gold ticks for dated inscriptions (371–533 CE) */}
-            {exactTicks.map((tick) => {
-              const inReign =
-                activeReign.id === "all" ||
-                (tick.year >= activeReign.startYear && tick.year <= activeReign.endYear);
-              return (
-                <span
-                  key={tick.key}
-                  className={styles.exactTick}
-                  data-in-reign={inReign ? "true" : "false"}
-                  style={{ left: `${tick.leftPct}%` }}
-                  aria-hidden="true"
-                />
-              );
-            })}
           </div>
-
-          <div className={styles.ribbonScale} aria-hidden="true">
-            {CENTURY_MARKS.map((mark) => (
-              <span
-                key={mark.year}
-                className={styles.scaleMark}
-                data-edge={
-                  mark.year === TIMELINE_START_YEAR
-                    ? "start"
-                    : mark.year === TIMELINE_END_YEAR
-                      ? "end"
-                      : "mid"
-                }
-                style={{ left: `${yearToPercent(mark.year)}%` }}
-              >
-                {mark.label}
-              </span>
-            ))}
+          <div className={styles.rangeEnds} aria-hidden="true">
+            <span>319 CE</span>
+            <span>675 CE</span>
           </div>
-
-          <div className={styles.metaRow}>
-            <span className={styles.legendNote}>
-              <span className={styles.legendGoldTick} aria-hidden="true" />
-              Gold: dated inscriptions (371–533 CE) · Faded: estimated ranges
-            </span>
-            <span className={styles.counts} aria-live="polite">
-              <strong>{exactCount}</strong> dated inscriptions · <strong>{rangeCount}</strong>{" "}
-              date ranges
-            </span>
-          </div>
+          <p className={styles.counts} aria-live="polite">
+            <strong>{exactCount}</strong> securely dated · <strong>{rangeCount}</strong> may overlap
+            {activeReign.id === "all" ? " the period" : " this reign"}
+          </p>
+          <label className={styles.boundaryToggle}>
+            <input
+              type="checkbox"
+              checked={showBoundaries}
+              disabled={activeReign.id === "all"}
+              onChange={(event) => onShowBoundariesChange(event.target.checked)}
+            />
+            <span>Show approximate boundaries</span>
+          </label>
+          <p className={styles.uncertainty}>
+            {activeReign.id === "all"
+              ? "Choose a ruler to see how many sites fall in that reign. Boundaries can then be switched on."
+              : "Boundaries are approximate. No surveyed frontier survives: the outlines follow inscriptions, coin finds and modern historical maps, and a ruler’s reach changed within a reign."}
+          </p>
         </div>
 
         {/* Gold dinar coin stops (primary chronological selector with full keyboard support) */}

@@ -433,9 +433,10 @@ test("historical satellite layer sits between base and mid/local hillshade benea
     "interpolate",
     ["linear"],
     ["zoom"],
-    3, 0.82,
-    6.5, 0.88,
-    9.5, 0.94,
+    6.2, 0,
+    7.6, 0.42,
+    9.5, 0.86,
+    11, 0.94,
   ]);
 
   const satLayer = style.layers[satIdx] as {

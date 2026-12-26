@@ -26,6 +26,11 @@ test("assigns capital tier exclusively to Pataliputra first and exports ancient 
     "SAURASHTRA",
     "VANGA",
     "DAKSHINAPATHA",
+    "HIMALAYA",
+    "HINDU KUSH",
+    "VINDHYA",
+    "ARAVALLI",
+    "WESTERN GHATS",
   ]);
   for (const region of ANCIENT_REGIONS) {
     expect(region.minZoom).toBe(3.4);

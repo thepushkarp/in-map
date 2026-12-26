@@ -28,6 +28,36 @@ export const RIVERS_SOURCE = "rivers";
 export const SATELLITE_SOURCE = "satellite";
 export const SATELLITE_LAYER = "satellite-imagery";
 export const EMPIRES_SOURCE = "empires";
+export const THAR_SOURCE = "thar-desert";
+
+/** Rough outline of the Thar desert (for tinting only; not a boundary of anything). */
+const THAR_OUTER: [number, number][] = [
+  [70.0, 24.7], [69.5, 25.9], [69.6, 27.2], [70.3, 28.3], [71.5, 29.2], [72.9, 29.7],
+  [74.2, 29.4], [75.0, 28.5], [75.2, 27.3], [74.6, 26.2], [73.6, 25.3], [72.3, 24.7],
+  [71.0, 24.4], [70.0, 24.7],
+];
+const THAR_CENTRE: [number, number] = [72.4, 27.1];
+const THAR_INNER: [number, number][] = THAR_OUTER.map(([lng, lat]) => [
+  THAR_CENTRE[0] + (lng - THAR_CENTRE[0]) * 0.68,
+  THAR_CENTRE[1] + (lat - THAR_CENTRE[1]) * 0.68,
+]);
+
+const THAR_OPACITY: ExpressionSpecification = ["interpolate", ["linear"], ["zoom"], 3, 0.34, 7, 0.26, 9.5, 0];
+
+function buildTharSource() {
+  const ring = (name: string, coordinates: [number, number][]) => ({
+    type: "Feature" as const,
+    properties: { ring: name },
+    geometry: { type: "Polygon" as const, coordinates: [coordinates] },
+  });
+  return {
+    type: "geojson" as const,
+    data: {
+      type: "FeatureCollection" as const,
+      features: [ring("outer", THAR_OUTER), ring("inner", THAR_INNER)],
+    },
+  };
+}
 export const EMPIRE_FILL_LAYER = "empire-fill";
 export const EMPIRE_EDGE_BLUR_LAYER = "empire-edge-blur";
 export const EMPIRE_EDGE_DASH_LAYER = "empire-edge-dash";
@@ -65,9 +95,12 @@ export function satelliteOpacityExpression(): ExpressionSpecification {
     "interpolate",
     ["linear"],
     ["zoom"],
-    3, 0.82,
-    6.5, 0.88,
-    9.5, 0.94,
+    // The painted landscape (elevation tints and hillshade) carries the overview.
+    // Imagery joins only when the reader is close enough for it to show a site's setting.
+    6.2, 0,
+    7.6, 0.42,
+    9.5, 0.86,
+    11, 0.94,
   ];
 }
 
@@ -230,6 +263,7 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
       [COASTLINE_SOURCE]: { type: "geojson", data: "/geo/coastline.geojson" },
       [RIVERS_SOURCE]: { type: "geojson", data: "/geo/rivers.geojson" },
       [EMPIRES_SOURCE]: { type: "geojson", data: "/geo/empires.geojson" },
+      [THAR_SOURCE]: buildTharSource(),
       [TERRAIN_SOURCE]: buildTerrariumSource(),
       [RELIEF_DEM_SOURCE]: buildTerrariumSource(),
       [RELIEF_MID_DEM_SOURCE]: buildMidTerrariumSource(),
@@ -255,6 +289,21 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
         paint: { "fill-color": PALETTE.land },
       },
       buildColorReliefLayer(),
+      // Thar desert: elevation alone cannot tell it from the river plains, so it gets its own sand wash.
+      {
+        id: "thar-sand-outer",
+        type: "fill",
+        source: THAR_SOURCE,
+        filter: ["==", ["get", "ring"], "outer"],
+        paint: { "fill-color": PALETTE.tharSand, "fill-opacity": THAR_OPACITY, "fill-antialias": false },
+      },
+      {
+        id: "thar-sand-inner",
+        type: "fill",
+        source: THAR_SOURCE,
+        filter: ["==", ["get", "ring"], "inner"],
+        paint: { "fill-color": PALETTE.tharSand, "fill-opacity": THAR_OPACITY, "fill-antialias": false },
+      },
       buildHillshadeLayer(),
       buildSatelliteLayer(),
       buildMidHillshadeLayer(),
