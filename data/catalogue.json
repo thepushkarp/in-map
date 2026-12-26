@@ -280,6 +280,10 @@
       "url": "https://siddham.network/object/ob00041/"
     },
     {
+      "code": "EPI",
+      "citation": "Epigraphia Indica. Archaeological Survey of India. Volume and page are given in the citation note."
+    },
+    {
       "code": "ER",
       "citation": "Alexander Cunningham. Archaeological Survey of India Reports, vol. X. Eran, site plan, shrines, boar and column.",
       "url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Annual_Report_of_the_Archaeological_Survey_of_India_Vol_10.pdf"
@@ -293,6 +297,10 @@
       "code": "GA",
       "citation": "“Gadhwa Inscription.” Digital transcription with references to editions and the charitable foundation. Compare the several Gadhwa records in CII III.",
       "url": "https://indike.org/pramana/inp.epigraphy.north.gupta.gadhwa-inscription"
+    },
+    {
+      "code": "GAI",
+      "citation": "G. S. Gai. Edition of the three Jain image inscriptions of Ramagupta from Durjanpur. Journal of the Oriental Institute, Baroda, 1969."
     },
     {
       "code": "GOK",
@@ -475,6 +483,11 @@
       "url": "https://mapcarta.com/14873420"
     },
     {
+      "code": "MANDOR",
+      "citation": "Archaeological Survey of India, Jaipur Circle. Mandor Fort. Site note on the Krishna-lila monoliths found in 1909–10.",
+      "url": "https://asijaipurcircle.nic.in/Mandor%20Fort.html"
+    },
+    {
       "code": "MAR",
       "citation": "Pramod Chandra. “A Vāmana Temple at Maṛhiā and Some Reflections on Gupta Architecture.” Artibus Asiae. Dedicated study of the surviving sculptured and architectural evidence.",
       "url": "https://graph.architexturez.net/doc/10-2307/3249549"
@@ -610,6 +623,11 @@
       "url": "https://ignca.gov.in/Asi_data/88329.pdf"
     },
     {
+      "code": "RT",
+      "citation": "K. V. Ramesh and S. P. Tewari. A Copper-Plate Hoard of the Gupta Period from Bagh, Madhya Pradesh. New Delhi, Archaeological Survey of India, 1990.",
+      "url": "https://zenodo.org/records/1215604"
+    },
+    {
       "code": "SARN",
       "citation": "UNESCO World Heritage Centre. Ancient Buddhist Site of Sarnath. Property 927, description and nomination documents.",
       "url": "https://whc.unesco.org/en/list/927/"
@@ -618,6 +636,11 @@
       "code": "SG",
       "citation": "John Marshall. A Guide to Sanchi. Calcutta, 1918. Terrace monuments and numbered site plan.",
       "url": "https://archive.org/details/in.ernet.dli.2015.15692"
+    },
+    {
+      "code": "SIDD",
+      "citation": "Siddham: The Asian Inscription Database. Record named by its number in the citation note.",
+      "url": "https://siddham.network/"
     },
     {
       "code": "SIR",
@@ -670,6 +693,11 @@
       "url": "https://betastate.bihar.gov.in/yac/pdf/Telhara-%28Nalanda%29-Excavation-Report.pdf"
     },
     {
+      "code": "TRS",
+      "citation": "Tej Ram Sharma. Personal and Geographical Names in the Gupta Inscriptions. Delhi, 1978. List of inscriptions with dates and references.",
+      "url": "https://images.dh.uni-koeln.de/sanskrit/pgn/tit_029.pdf"
+    },
+    {
       "code": "TUM",
       "citation": "M. B. Garde. “Tumain Inscription of Kumaragupta and Ghatotkachagupta.” Epigraphia Indica XXVI, no. 11, pp. 115– 18, with plate.",
       "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Epigraphia_Indica_Vol_26.pdf"
@@ -698,6 +726,11 @@
       "code": "VT",
       "citation": "M. S. Vats. The Gupta Temple at Deogarh. Memoirs of the Archaeological Survey of India 70, 1952. Plans, carvings and reconstruction.",
       "url": "https://archive.org/details/tdl.23931-the-gupta-temple-at-deogarh"
+    },
+    {
+      "code": "WP",
+      "citation": "Wikipedia, The Free Encyclopedia. Article named in the citation note. Used for summary facts until the printed edition is checked.",
+      "url": "https://en.wikipedia.org/"
     },
     {
       "code": "WR",
@@ -834,7 +867,7 @@
       "coordinateSourceUrl": "https://whc.unesco.org/en/tentativelists/6805/",
       "dating": "Fifth century CE, often placed in its second half",
       "patron": "Unknown",
-      "description": "The Parvati temple is a stone temple at Nachna in Panna district, Madhya Pradesh. It was built in the fifth century CE, during the Gupta period. The name Parvati temple came into use later. It is not certain which god was first worshipped here.\n\nThe temple has two storeys. A covered path runs around the lower shrine, so that devotees can walk around it. Stone windows with small openings let light into this path. The base is carved to look like rocky hills with animals.",
+      "description": "The Parvati temple is a stone temple at Nachna in Panna district, Madhya Pradesh. It was built in the fifth century CE, during the Gupta period. The name Parvati temple came into use later. It is not certain which god was first worshipped here.\n\nThe temple has two storeys. A covered path runs around the lower shrine, so that devotees can walk around it. Stone windows with small openings let light into this path. The base is carved to look like rocky hills with animals.\n\nTwo short rock inscriptions were found at Nachna and at Ganj nearby. They belong to about 470–490 CE. They name a chief called Vyaghradeva, who declares his loyalty to the Vakataka king Prithivishena. They suggest that this area looked to the Vakatakas, and not to the Guptas, at that time.",
       "sources": [
         {
           "code": "U",
@@ -847,6 +880,14 @@
         {
           "code": "NZ",
           "detail": "Nachne fieldwork"
+        },
+        {
+          "code": "WP",
+          "detail": "Nachna Hindu temples"
+        },
+        {
+          "code": "FLEET",
+          "detail": "Nachna and Ganj inscriptions of Vyaghradeva"
         }
       ],
       "image": {
@@ -1456,7 +1497,7 @@
       "coordinateSourceUrl": "https://whc.unesco.org/en/tentativelists/6805/",
       "dating": "Late sixth century CE for phase V, with earlier and later structures",
       "patron": "Unknown",
-      "description": "Temple 3 is the largest and most famous structure at the ruins of Nalanda Mahavihara in Bihar. Nalanda was a great Buddhist centre of learning. The temple was rebuilt many times. Each new temple was built over the older one, so it became larger and higher.\n\nThe fifth phase belongs to the late sixth century CE, after the main period of Gupta rule. Its corner towers can still be seen. They have niches with stucco images of the Buddha. Staircases from different phases are also visible.",
+      "description": "Temple 3 is the largest and most famous structure at the ruins of Nalanda Mahavihara in Bihar. Nalanda was a great Buddhist centre of learning. The temple was rebuilt many times. Each new temple was built over the older one, so it became larger and higher.\n\nThe fifth phase belongs to the late sixth century CE, after the main period of Gupta rule. Its corner towers can still be seen. They have niches with stucco images of the Buddha. Staircases from different phases are also visible. Clay seals of five Gupta emperors of the late fifth and sixth centuries were found in the ruins. They are Narasimhagupta, Kumaragupta, Budhagupta, Vainyagupta and Vishnugupta.",
       "sources": [
         {
           "code": "U",
@@ -1469,6 +1510,10 @@
         {
           "code": "NL",
           "detail": "archaeological sequence"
+        },
+        {
+          "code": "TRS",
+          "detail": "Nalanda seals"
         }
       ],
       "image": {
@@ -1739,7 +1784,7 @@
       "coordinateNote": "Siddham pillar point, excavations nearby",
       "dating": "Mid-fifth century CE for the inscription, within Skandagupta’s reign",
       "patron": "Skandagupta for the image dedication and village grant. Temple builder unknown",
-      "description": "Bhitari is a village near Saidpur in Ghazipur district, Uttar Pradesh. It is known for a sandstone pillar set up by the Gupta emperor Skandagupta in the middle of the fifth century CE.\n\nThe pillar has an important inscription. It says that Skandagupta installed an image of Vishnu here. He also gave a village to support its worship, in honour of his father. The inscription also mentions his fight against the Hunas. Brick remains found around the pillar show that a temple stood here. It is not certain who built each part of it.",
+      "description": "Bhitari is a village near Saidpur in Ghazipur district, Uttar Pradesh. It is known for a sandstone pillar set up by the Gupta emperor Skandagupta in the middle of the fifth century CE.\n\nThe pillar has an important inscription. It says that Skandagupta installed an image of Vishnu here. He also gave a village to support its worship, in honour of his father. The inscription also mentions his fight against the Hunas. Brick remains found around the pillar show that a temple stood here. It is not certain who built each part of it. A seal of copper and silver found here gives the family line down to Kumaragupta III.",
       "sources": [
         {
           "code": "U",
@@ -1752,6 +1797,10 @@
         {
           "code": "CI",
           "detail": "Bhitari pillar record"
+        },
+        {
+          "code": "TRS",
+          "detail": "Bhitari seal of Kumaragupta III"
         }
       ],
       "image": {
@@ -2527,7 +2576,7 @@
       "coordinateSourceUrl": "https://www.openstreetmap.org/?mlat=24.3681&mlon=80.73999#map=14/24.3681/80.73999",
       "dating": "Fifth century CE, architectural sculpture",
       "patron": "Unknown",
-      "description": "These are the remains of a Shiva temple at Khoh, near Unchehara in Satna district, Madhya Pradesh. They belong to the fifth century CE, during the Gupta period.\n\nThe temple itself has not survived. A Shiva linga with a single face carved on it was found here, along with other carved stones. Figures of attendants were also found in the area. Some of these are now kept in museums. The original plan of the temple is not known.",
+      "description": "These are the remains of a Shiva temple at Khoh, near Unchehara in Satna district, Madhya Pradesh. They belong to the fifth century CE, during the Gupta period.\n\nThe temple itself has not survived. A Shiva linga with a single face carved on it was found here, along with other carved stones. Figures of attendants were also found in the area. Some of these are now kept in museums. The original plan of the temple is not known.\n\nKhoh is also known for a group of copper plates found in the valley. They record gifts of villages by two local families of rulers, the Parivrajakas and the Uchchakalpas, between 475 and 534 CE. Two of the plates give villages for the worship of a goddess named Pishtapuri. The Parivrajaka plates say that they were issued while the Gupta kings held sovereignty.",
       "sources": [
         {
           "code": "HG",
@@ -2544,6 +2593,14 @@
         {
           "code": "KHG",
           "detail": "Khoh epigraphic locality"
+        },
+        {
+          "code": "FLEET",
+          "detail": "Khoh copper plates, nos. 21–31"
+        },
+        {
+          "code": "WP",
+          "detail": "Parivrajaka dynasty; Uchchhakalpa dynasty"
         }
       ],
       "image": {
@@ -2639,7 +2696,7 @@
       "coordinateSourceUrl": "https://en.wikipedia.org/wiki/Bagh_Caves",
       "dating": "Chiefly fifth–sixth centuries CE",
       "patron": "Unknown for the individual excavations. Subandhu is recorded as an endower",
-      "description": "The Bagh Caves are a group of nine Buddhist caves in Dhar district, Madhya Pradesh. They were cut into a sandstone cliff above the Baghini river. Most of them belong to the fifth and sixth centuries CE.\n\nThe caves served as monasteries. They have pillared halls, small rooms for monks and shrines. Some of the caves have collapsed. Cave 4 is known as the Rang Mahal, or palace of colours, because of its beautiful wall paintings. In 1982, many of the paintings were removed to protect them. They are now kept in the museum at Gwalior. A copper plate found here records a gift made to the monastery by a ruler named Subandhu.",
+      "description": "The Bagh Caves are a group of nine Buddhist caves in Dhar district, Madhya Pradesh. They were cut into a sandstone cliff above the Baghini river. Most of them belong to the fifth and sixth centuries CE.\n\nThe caves served as monasteries. They have pillared halls, small rooms for monks and shrines. Some of the caves have collapsed. Cave 4 is known as the Rang Mahal, or palace of colours, because of its beautiful wall paintings. In 1982, many of the paintings were removed to protect them. They are now kept in the museum at Gwalior. A copper plate found here records a gift made to the monastery by a ruler named Subandhu. A hoard of copper plates of the Gupta period was also found at Bagh, and it was published by the Archaeological Survey of India in 1990.",
       "sources": [
         {
           "code": "BAG",
@@ -2648,6 +2705,10 @@
         {
           "code": "BC",
           "detail": "central Indian cave groups"
+        },
+        {
+          "code": "RT",
+          "detail": "copper-plate hoard"
         }
       ],
       "image": {
@@ -4937,7 +4998,7 @@
       "coordinateSourceUrl": "https://www.wikidata.org/wiki/Q19343066",
       "dating": "Gupta occupation and brick building phase, on a site occupied much earlier",
       "patron": "Unknown",
-      "description": "Basarh is the site of ancient Vaishali in Bihar. The main mound is known as Raja Vishal ka Garh, or the fort of King Vishal. People lived here from very early times. An important group of remains belongs to the Gupta period.\n\nExcavations uncovered brick rooms and a large number of clay seals. The seals show that this was an important centre of government. One of them belonged to Queen Dhruvasvamini, the wife of the Gupta emperor Chandragupta II. Much of the brickwork found here has since disappeared.",
+      "description": "Basarh is the site of ancient Vaishali in Bihar. The main mound is known as Raja Vishal ka Garh, or the fort of King Vishal. People lived here from very early times. An important group of remains belongs to the Gupta period.\n\nExcavations uncovered brick rooms and a large number of clay seals. The seals show that this was an important centre of government. One of them belonged to Queen Dhruvasvamini, the wife of the Gupta emperor Chandragupta II. Other seals found here name the Gupta princes Govindagupta and Ghatotkachagupta. Much of the brickwork found here has since disappeared.",
       "sources": [
         {
           "code": "CRIT",
@@ -4946,6 +5007,10 @@
         {
           "code": "PAT",
           "detail": "Vaishali landscape"
+        },
+        {
+          "code": "TRS",
+          "detail": "Basarh seals of Govindagupta and Ghatotkachagupta"
         }
       ],
       "image": {
@@ -6285,7 +6350,7 @@
       "coordinateNote": "protected monument N-MP-285",
       "dating": "Fifth century CE, inscription and sculpture",
       "patron": "Unknown. The inscription names a local ruler, Maharaja Jayatsena",
-      "description": "This is a rock-cut shrine of the Mother Goddesses in Vidisha district, Madhya Pradesh. It lies at the foot of Gyannath hill, between the villages of Badoh and Pathari. It belongs to the fifth century CE, during the Gupta period.\n\nA row of Mother Goddesses is carved on the rock. A Sanskrit inscription below them names a local king called Jayatsena. The Garuda pillar in Pathari village is a separate monument. It belongs to the ninth century CE.",
+      "description": "This is a rock-cut shrine of the Mother Goddesses in Vidisha district, Madhya Pradesh. It lies at the foot of Gyannath hill, between the villages of Badoh and Pathari. It belongs to the fifth century CE, during the Gupta period.\n\nA row of Mother Goddesses is carved on the rock. A Sanskrit inscription below them names a local king called Jayatsena. It may belong to the reign of Kumaragupta I. The Garuda pillar in Pathari village is a separate monument. It belongs to the ninth century CE.",
       "sources": [
         {
           "code": "PATH",
@@ -6294,6 +6359,10 @@
         {
           "code": "CAS",
           "detail": "regional sites"
+        },
+        {
+          "code": "SIDD",
+          "detail": "Badoh-Pathari panel inscription; Balogh, Indo-Iranian Journal 62 (2019), 191–226"
         }
       ],
       "image": {
