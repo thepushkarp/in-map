@@ -122,6 +122,13 @@ import {
   type AtlasGuideMode,
 } from "@/lib/atlas-guide";
 import { playMonumentChimeSfx } from "@/lib/intro-sfx";
+import MapLayers, {
+  ALL_SITES_LAYERS,
+  POLITICAL_LAYERS,
+  isPoliticalView,
+  type LayerId,
+  type LayerState,
+} from "./MapLayers";
 import NowPlaying from "./NowPlaying";
 import AtlasGuide from "./AtlasGuide";
 import CloudIntro from "./CloudIntro";
@@ -486,6 +493,10 @@ const WATERBODY_LABELS: readonly { name: string; coordinates: [number, number] }
 /** How long the map may take to start before it is declared failed; slow connections need several seconds. */
 const LOAD_TIMEOUT_MS = 30_000;
 const AUTO_OPEN_GUIDE = false;
+/** The reign shown by "India in the age of the Guptas": the empire at its widest. */
+const PEAK_REIGN_ID: ReignId = "chandragupta-ii";
+const REIGN_PLAY_ORDER: readonly ReignId[] = REIGNS.map((reign) => reign.id).filter((id) => id !== "all");
+const REIGN_PLAY_STEP_MS = 5200;
 const INTRO_SEEN_KEY = "gupta-atlas-intro-seen-v1";
 
 function hasSeenIntro(): boolean {
@@ -692,7 +703,18 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [activeReignId, setActiveReignId] = useState<ReignId>("all");
 
-  const hasActiveFilters = selectedFamilies.length > 0 || periodFilter !== "all";
+  // Map layers. Territory outlines stay off until the reader asks for them.
+  const [layers, setLayers] = useState<LayerState>(ALL_SITES_LAYERS);
+  const layersRef = useRef<LayerState>(ALL_SITES_LAYERS);
+  const [timelinePlaying, setTimelinePlaying] = useState(false);
+  const timelinePlayingRef = useRef(false);
+  const showBoundaries = layers.boundaries || layers.kingdoms;
+  const politicalView = isPoliticalView(layers);
+  const hasActiveFilters =
+    selectedFamilies.length > 0 ||
+    periodFilter !== "all" ||
+    !layers.monuments ||
+    !layers.inscriptions;
   const activeReign = useMemo(
     () => REIGNS_BY_ID.get(activeReignId) ?? REIGNS[0],
     [activeReignId],
@@ -743,21 +765,33 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
 
   const filteredSites = useMemo(() => {
     if (!hasActiveFilters) return sites;
-    return sites.filter((entry) => matchesSiteFilters(entry, selectedFamilies, periodFilter));
-  }, [hasActiveFilters, periodFilter, selectedFamilies, sites]);
+    return sites.filter((entry) => {
+      const isInscription = familyForEntry(entry) === "inscriptions";
+      if (isInscription ? !layers.inscriptions : !layers.monuments) return false;
+      return matchesSiteFilters(entry, selectedFamilies, periodFilter);
+    });
+  }, [hasActiveFilters, layers.inscriptions, layers.monuments, periodFilter, selectedFamilies, sites]);
 
   const filteredSiteIdSet = useMemo(
     () => new Set(filteredSites.map((s) => s.id)),
     [filteredSites],
   );
 
+  const countedSites = useMemo(
+    () =>
+      selectedFamilies.length > 0 || periodFilter !== "all"
+        ? sites.filter((entry) => matchesSiteFilters(entry, selectedFamilies, periodFilter))
+        : sites,
+    [periodFilter, selectedFamilies, sites],
+  );
+
   const siteDatesList = useMemo(
     () =>
-      filteredSites.map((entry) => ({
+      countedSites.map((entry) => ({
         id: entry.id,
         info: siteDateById.get(entry.id) ?? parseSiteDate(entry),
       })),
-    [filteredSites, siteDateById],
+    [countedSites, siteDateById],
   );
 
   const timelineCounts = useMemo(() => {
@@ -939,9 +973,6 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
 
   const [creditsOpen, setCreditsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  // Territory outlines are a secondary layer: they stay off until the reader asks for them.
-  const [showBoundaries, setShowBoundaries] = useState(false);
-  const showBoundariesRef = useRef(false);
   const [nowPlayingOpen, setNowPlayingOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [guideMode, setGuideMode] = useState<AtlasGuideMode | null>(null);
@@ -1501,6 +1532,56 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     }
   }, []);
 
+  const togglePolitical = useCallback(() => {
+    setTimelinePlaying(false);
+    if (isPoliticalView(layersRef.current)) {
+      setLayers(ALL_SITES_LAYERS);
+      return;
+    }
+    setLayers(POLITICAL_LAYERS);
+    if (activeReignIdRef.current === "all") handleSelectReign(PEAK_REIGN_ID);
+  }, [handleSelectReign]);
+
+  const toggleLayer = useCallback(
+    (id: LayerId) => {
+      const next = { ...layersRef.current, [id]: !layersRef.current[id] };
+      setLayers(next);
+      if ((id === "boundaries" || id === "kingdoms") && next[id] && activeReignIdRef.current === "all") {
+        handleSelectReign(PEAK_REIGN_ID);
+      }
+    },
+    [handleSelectReign],
+  );
+
+  const toggleTimelinePlay = useCallback(() => {
+    if (timelinePlayingRef.current) {
+      setTimelinePlaying(false);
+      return;
+    }
+    setLayers(POLITICAL_LAYERS);
+    const at = REIGN_PLAY_ORDER.indexOf(activeReignIdRef.current);
+    if (at === -1 || at === REIGN_PLAY_ORDER.length - 1) handleSelectReign(REIGN_PLAY_ORDER[0]);
+    setTimelinePlaying(true);
+  }, [handleSelectReign]);
+
+  useEffect(() => {
+    timelinePlayingRef.current = timelinePlaying;
+  }, [timelinePlaying]);
+
+  // While playing, the atlas moves to the next reign every few seconds and stops at the last one.
+  useEffect(() => {
+    if (!timelinePlaying) return;
+    const timer = window.setInterval(() => {
+      const at = REIGN_PLAY_ORDER.indexOf(activeReignIdRef.current);
+      if (at === -1 || at >= REIGN_PLAY_ORDER.length - 1) {
+        setTimelinePlaying(false);
+        return;
+      }
+      handleSelectReign(REIGN_PLAY_ORDER[at + 1]);
+    }, REIGN_PLAY_STEP_MS);
+    return () => window.clearInterval(timer);
+  }, [handleSelectReign, timelinePlaying]);
+
   const clearFilters = useCallback(() => {
     setSiteChooser(null);
     setFocusedArrival(null);
@@ -1786,9 +1867,11 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     const reignId = activeReignIdRef.current;
     const reign = REIGNS_BY_ID.get(reignId);
     const activeIds: string[] = [];
-    if (reignId !== "all" && reign && showBoundariesRef.current) {
-      if (reign.empireFeatureId) activeIds.push(reign.empireFeatureId);
-      for (const nId of reign.neighbourFeatureIds) activeIds.push(nId);
+    if (reignId !== "all" && reign) {
+      if (layersRef.current.boundaries && reign.empireFeatureId) activeIds.push(reign.empireFeatureId);
+      if (layersRef.current.kingdoms) {
+        for (const nId of reign.neighbourFeatureIds) activeIds.push(nId);
+      }
     }
     const filterExpr =
       activeIds.length > 0
@@ -1844,9 +1927,9 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   useEffect(() => {
     const map = mapRef.current?.getMap();
     if (!map) return;
-    showBoundariesRef.current = showBoundaries;
+    layersRef.current = layers;
     applyEmpireFilter(map);
-  }, [activeReignId, showBoundaries, applyEmpireFilter]);
+  }, [activeReignId, layers, applyEmpireFilter]);
 
   // Shrink the freestanding title cartouche once the user begins actively exploring.
   const isCompactCartouche =
@@ -3217,7 +3300,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
               </span>
             </Marker>
           ))}
-          {showBoundaries && placedEmpireLabel ? (
+          {layers.boundaries && placedEmpireLabel ? (
             <Marker
               longitude={placedEmpireLabel.coordinates[0]}
               latitude={placedEmpireLabel.coordinates[1]}
@@ -3239,7 +3322,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
               </span>
             </Marker>
           ) : null}
-          {(showBoundaries ? placedNeighbourLabels : []).map((neighbour) => (
+          {(layers.kingdoms ? placedNeighbourLabels : []).map((neighbour) => (
             <Marker
               key={neighbour.id}
               longitude={neighbour.coordinates[0]}
@@ -3252,7 +3335,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
               </span>
             </Marker>
           ))}
-          {visibleRiverLabels.map((river) => (
+          {(politicalView ? [] : visibleRiverLabels).map((river) => (
             <Marker
               key={river.name}
               longitude={river.coordinates[0]}
@@ -3279,6 +3362,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           {cities.map((city) => {
             const label = cityLabels.find((item) => item.city === city);
             const dotState = cityDotStates[city.name] ?? "visible";
+            if (!layers.cities) return null;
             if (city.tier === "regional" && currentZoom < REGIONAL_CITY_MIN_ZOOM) return null;
             if (dotState === "hidden" && !label) return null;
             return (
@@ -3444,6 +3528,14 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
 
       <Compass onReset={resetNorth} />
 
+      <MapLayers
+        layers={layers}
+        onToggleLayer={toggleLayer}
+        political={politicalView}
+        onTogglePolitical={togglePolitical}
+        disabled={selected !== null || !introDone}
+      />
+
       <ReignTimeline
         reigns={REIGNS}
         activeReignId={activeReignId}
@@ -3453,7 +3545,12 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         exactCount={timelineCounts.exactCount}
         rangeCount={timelineCounts.rangeCount}
         showBoundaries={showBoundaries}
-        onShowBoundariesChange={setShowBoundaries}
+        onShowBoundariesChange={(show) => {
+          setTimelinePlaying(false);
+          setLayers(show ? POLITICAL_LAYERS : ALL_SITES_LAYERS);
+        }}
+        isPlaying={timelinePlaying}
+        onTogglePlay={toggleTimelinePlay}
         disabled={selected !== null || !introDone || guideMode !== null}
       />
 

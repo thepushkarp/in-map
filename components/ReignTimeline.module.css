@@ -1117,3 +1117,26 @@
   color: var(--ink-secondary);
   text-wrap: pretty;
 }
+
+.playButton {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--geru);
+  border-radius: 2px;
+  background: var(--geru);
+  color: var(--paper);
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.playButton[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--geru);
+}

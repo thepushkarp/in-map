@@ -1773,3 +1773,51 @@
 .root .compassCompact {
   display: block;
 }
+
+/* Names of the empire and the kingdoms around it: ink on an ivory plate, so they read on any ground. */
+.root .empireMapLabel {
+  padding: 4px 12px 5px;
+  border: 1px solid #953824;
+  border-radius: 2px;
+  background: #f8f1df;
+  box-shadow: 0 2px 8px rgba(41, 36, 31, 0.28);
+  color: #29241f;
+  text-shadow: none;
+}
+
+.root .empireMapLabel strong {
+  font-family: var(--font-map);
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #953824;
+  text-shadow: none;
+}
+
+.root .empireMapLabel small {
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  font-style: normal;
+  color: #4b4238;
+  text-shadow: none;
+  opacity: 1;
+}
+
+.root .neighbourMapLabel {
+  padding: 2px 9px 3px;
+  border: 1px solid #214948;
+  border-radius: 2px;
+  background: #f8f1df;
+  box-shadow: 0 2px 6px rgba(41, 36, 31, 0.24);
+  font-family: var(--font-map);
+  font-size: 1.04rem;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #214948;
+  text-shadow: none;
+  opacity: 1;
+}
+
+/* The compass moves below the title bar on the right; the side controls take the left. */
