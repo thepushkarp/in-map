@@ -1538,6 +1538,8 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     }
   }, []);
 
+  const getSiteName = useCallback((id: string) => sitesById.get(id)?.name, [sitesById]);
+
   const togglePolitical = useCallback(() => {
     setTimelinePlaying(false);
     if (isPoliticalView(layersRef.current)) {
@@ -3599,6 +3601,8 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         isPlaying={timelinePlaying}
         onTogglePlay={toggleTimelinePlay}
         expandSignal={timelineExpandSignal}
+        getSiteName={getSiteName}
+        onOpenSite={select}
         disabled={selected !== null || !introDone || guideMode !== null}
       />
 
