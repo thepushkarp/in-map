@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nextSiteNumber": 153,
+  "nextSiteNumber": 154,
   "sections": [
     {
       "id": 1,
@@ -63,6 +63,11 @@
       "code": "ALL",
       "citation": "Siddham: The Asian Inscription Database. Allahabad pillar of Samudragupta, object OB00001 and inscription IN00001. Text, bibliography and object history.",
       "url": "https://siddham.network/object/ob00001/"
+    },
+    {
+      "code": "AMMAN",
+      "citation": "historiakayasthas (@historiakayasth). Field post with photographs of the temple at Amman, Hamirpur, Himachal Pradesh. X, 25 October 2026. Not a published study.",
+      "url": "https://x.com/historiakayasth/status/2114072653107781776"
     },
     {
       "code": "APS",
@@ -2904,58 +2909,6 @@
           "catalogueSays": "Boundary pillar, builder unknown",
           "correction": "Śivadāsa, son of the headman Vāsu, raised a memorial post (bala-yaṣṭi). Sircar refuted Fleet's \"boundary\" reading"
         }
-      }
-    },
-    {
-      "id": "040",
-      "section": 2,
-      "name": "Ajaigarh pair of temples traditionally ascribed to the Guptas",
-      "location": "Ajaigarh, Panna, Madhya Pradesh. Exact protected plots unverified",
-      "category": "temple",
-      "motif": "shrine",
-      "coordinates": [
-        80.26,
-        24.9
-      ],
-      "coordinateDisplay": "24.90, 80.26",
-      "approximateLocation": true,
-      "coordinateNote": "Ajaigarh town and fort approach, rounded locality only",
-      "dating": "Gupta period in the historic notification, attribution unconfirmed",
-      "patron": "Unknown",
-      "description": "This entry refers to two temples at Ajaigarh in Panna district, Madhya Pradesh. A government notice of 1953 lists them as temples of the Gupta period.\n\nThe notice does not give their names or describe their plan. It is therefore not certain which buildings at Ajaigarh it refers to. No further details about them are known.",
-      "sources": [
-        {
-          "code": "AJA",
-          "detail": "protected-monument register, no. 6"
-        }
-      ],
-      "illustrationDoc": {
-        "label": "Protection record for the pair. Individual photographs unidentified.",
-        "url": "https://nma.gov.in/WriteReadData/RTF1984/1682685344.pdf"
-      },
-      "image": {
-        "src": "/sites/040.jpg",
-        "caption": "Early stone temple remains at Ajaigarh in Panna district.",
-        "credit": "Aminesh.aryan",
-        "creditUrl": "https://commons.wikimedia.org/wiki/File:Ajaygarh_temples.jpg",
-        "licence": "CC BY-SA 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-        "width": 1400,
-        "height": 1050
-      },
-      "detailImage": {
-        "src": "/sites/040-detail.jpg",
-        "caption": "Carved sandstone pillars and sanctum doorway inside the early temple complex at Ajaigarh.",
-        "credit": "Aminesh.aryan",
-        "creditUrl": "https://commons.wikimedia.org/wiki/File:Ajaygarh_temples_interior.jpg",
-        "licence": "CC BY-SA 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-        "width": 1400,
-        "height": 1050
-      },
-      "factCheck": {
-        "verdict": "questionable",
-        "extraNote": "The 1953 ASI notification lacks a confirmed field match and may duplicate nearby Nachna; treat as unconfirmed pending field identification."
       }
     },
     {
@@ -8299,6 +8252,38 @@
         "verdict": "minor",
         "commissionLabel": "Regional",
         "openQuestion": "The facts here are from Wikipedia. One marker stands for both caves."
+      }
+    },
+    {
+      "id": "153",
+      "section": 5,
+      "name": "Amman stone temple",
+      "location": "Amman village, Hamirpur district, Himachal Pradesh",
+      "category": "temple",
+      "coordinates": [
+        76.54106,
+        31.69255
+      ],
+      "coordinateDisplay": "31.69255, 76.54106",
+      "approximateLocation": true,
+      "coordinateNote": "Hamirpur town (OpenStreetMap). Amman village is not located on the map, so the marker stands at the district town",
+      "coordinateSourceUrl": "https://www.openstreetmap.org/?mlat=31.69255&mlon=76.54106#map=13/31.69255/76.54106",
+      "dating": "About the fifth century CE on a field report of 2026. No published study was found",
+      "patron": "Unknown",
+      "description": "This is a small stone temple in the village of Amman in Hamirpur district, Himachal Pradesh. A field report of 2026 places it in the Gupta period, in about the fifth century CE. On that dating it would be the oldest standing temple in the Himalayas.\n\nThe shrine is built of cut stone and has a tower above the sanctum. The top of the tower is damaged. Its crowning stone is said to have fallen in 1905. The villagers have kept the temple in worship. They have painted its walls and built a modern pavilion over it. No detailed study of the building has been published, so its date still needs to be confirmed.",
+      "sources": [
+        {
+          "code": "AMMAN",
+          "detail": "post and replies"
+        }
+      ],
+      "illustrationDoc": {
+        "label": "Field photographs, post on X",
+        "url": "https://x.com/historiakayasth/status/2114072653107781776"
+      },
+      "factCheck": {
+        "verdict": "minor",
+        "openQuestion": "The date rests on a field post on X. No published study was found. The village is not located on the map, so the marker stands at Hamirpur town."
       }
     }
   ],
