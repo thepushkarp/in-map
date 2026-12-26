@@ -1487,3 +1487,11 @@
   border-color: var(--geru);
   color: var(--geru);
 }
+
+.saveBtn[data-compare="true"] {
+  margin-left: 0;
+}
+
+.panelHint {
+  margin: 12px 20px 0;
+}

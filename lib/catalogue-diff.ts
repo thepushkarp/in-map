@@ -46,6 +46,7 @@ const COMPARED_SITE_FIELDS: readonly (keyof CatalogueEntry)[] = [
   "illustrationDoc",
   "image",
   "detailImage",
+  "extraImages",
   "inscription",
   "excludedImageNotice",
   "tabLabel",

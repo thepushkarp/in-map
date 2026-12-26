@@ -12,6 +12,7 @@ import {
 import { NEIGHBOUR_LABELS_BY_ID, type ReignId, type ReignStop } from "@/data/reigns";
 import { RULER_PROFILES } from "@/data/rulers";
 import { evaluateSiteForReign } from "@/lib/site-dates";
+import FirstUseHint from "./FirstUseHint";
 import RulerPanel, { type RulerTab } from "./RulerPanel";
 import type { SiteDateInfo } from "@/lib/site-dates";
 import styles from "./ReignTimeline.module.css";
@@ -445,6 +446,10 @@ export function ReignTimeline({
 
       {/* Expanded museum parchment instrument */}
       <div id={drawerId} className={styles.plate} data-tour-target="reign-timeline-plate">
+        <FirstUseHint id="reigns" className={styles.reignsHint}>
+          Choose a coin to see that reign. “Play the reigns” steps through them one after another.
+        </FirstUseHint>
+
         {/* Header: ruler name, date span, All eras reset, collapse chevron */}
         <div className={styles.header}>
           <div className={styles.headerTitleGroup}>

@@ -137,6 +137,8 @@ import { OPEN_BRAHMI_EVENT } from "./BrahmiExplorer";
 import Compass from "./Compass";
 import Credits from "./Credits";
 import ExploreSites from "./ExploreSites";
+import FirstUseHint from "./FirstUseHint";
+import Genealogy from "./Genealogy";
 import MapControls from "./MapControls";
 import MapFailure, { type MapFailureReason } from "./MapFailure";
 import { MotifCanvas } from "./MotifCanvas";
@@ -1002,6 +1004,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   const [creditsOpen, setCreditsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [listsOpen, setListsOpen] = useState(false);
+  const [genealogyOpen, setGenealogyOpen] = useState(false);
   const [nowPlayingOpen, setNowPlayingOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [guideMode, setGuideMode] = useState<AtlasGuideMode | null>(null);
@@ -3734,6 +3737,23 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         </button>
 
         <button
+          type="button"
+          className={styles.labeledBarButton}
+          onClick={() => {
+            setMenuOpen(false);
+            setGenealogyOpen(true);
+          }}
+        >
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="10" cy="4.5" r="2" />
+            <circle cx="4.5" cy="15.5" r="2" />
+            <circle cx="15.5" cy="15.5" r="2" />
+            <path d="M10 6.5v4M4.5 13.5v-3h11v3" />
+          </svg>
+          <span className={styles.barButtonText}>Family tree</span>
+        </button>
+
+        <button
           ref={guideButtonRef}
           type="button"
           className={styles.guideButton}
@@ -3794,6 +3814,23 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           }}
           onClose={() => setListsOpen(false)}
         />
+      ) : null}
+
+      {genealogyOpen ? (
+        <Genealogy
+          onSelectReign={(id) => {
+            handleSelectReign(id);
+            setTimelineExpandSignal((value) => value + 1);
+          }}
+          onClose={() => setGenealogyOpen(false)}
+        />
+      ) : null}
+
+      {introDone && selected === null && !politicalView ? (
+        <FirstUseHint id="map" className={styles.mapHint}>
+          Press a numbered seal to open a group of sites. Press a monument, then press it again, to
+          read about it.
+        </FirstUseHint>
       ) : null}
 
       <NowPlaying
@@ -3925,6 +3962,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         onSelectEntry={select}
         onPrevEntry={onPrevEntry}
         onNextEntry={onNextEntry}
+        allSites={sites}
         onSheetMetricsChange={handleSheetMetricsChange}
         onClose={() => select(null)}
       />

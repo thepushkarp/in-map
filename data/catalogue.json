@@ -766,6 +766,11 @@
       "code": "REZ",
       "citation": "Syed Ali Nadeem Rezavi. The Medieval Fort of Kalinjar and Its History. Proceedings of the Indian History Congress 63 (2002), p. 1237, as cited in Wikipedia, Kalinjar Fort.",
       "url": "https://en.wikipedia.org/wiki/Kalinjar_Fort"
+    },
+    {
+      "code": "KALASI",
+      "citation": "Archaeological Survey of India. Notice board “Patthar Mahal Masjid” at the monument, Kalinjar fort, read from a photograph in the Kalinjar series on Wikimedia Commons.",
+      "url": "https://commons.wikimedia.org/wiki/Category:Kalinjar_Fort"
     }
   ],
   "sites": [
@@ -8299,8 +8304,8 @@
     {
       "id": "154",
       "section": 3,
-      "name": "Kalinjar: Patthar Mahal mosque on an earlier temple",
-      "location": "Kalinjar fort, north of the Kot Tirth tank, Banda district, Uttar Pradesh",
+      "name": "Kalinjar: Patthar Mahal mosque, built of Gupta-period and later temple stones",
+      "location": "Kalinjar fort, north side of the Koti-tirth tank, Banda district, Uttar Pradesh",
       "category": "temple",
       "coordinates": [
         80.4852,
@@ -8308,15 +8313,15 @@
       ],
       "coordinateDisplay": "24.9997, 80.4852",
       "approximateLocation": true,
-      "coordinateNote": "Centre of Kalinjar fort. The mosque stands inside the fort, just north of the Kot Tirth tank",
+      "coordinateNote": "Centre of Kalinjar fort. The mosque stands inside the fort, on the north side of the Koti-tirth tank",
       "coordinateSourceUrl": "https://www.openstreetmap.org/?mlat=24.9997&mlon=80.4852#map=15/24.9997/80.4852",
-      "dating": "Mosque of the time of Islam Shah Suri, after 1545. The earlier temple is reported as Gupta-period on an inscription. Not confirmed",
-      "patron": "Unknown for the temple. The mosque belongs to the reign of Islam Shah Suri",
-      "description": "On the great hill fort of Kalinjar, in Banda district, Uttar Pradesh, a mosque of stone stands just north of the Kot Tirth tank. It is known as the Patthar Mahal mosque, or the mosque of Islam Shah, the son of Sher Shah Suri, who took the fort in 1545. It has a flat roof on square pillars and five blind arches on its back wall. The mosque is reported to stand in the place of an older temple and to be built from its stones. A. Führer, who listed the antiquities of the region in 1891, is said to have recorded here an inscription of the Gupta period, with several others of the eleventh century. The older building may have been a temple of Shiva, the god of this hill, whose worship at Kalinjar is known from seals of the Gupta period. These reports have not been checked against a modern study, so the Gupta date of the first temple is still open.\n\nWhat survives: The mosque of Islam Shah, with its flat roof on square pillars. Nothing of the earlier temple stands on its own.\n\nWhy it matters: If the report is right, a temple of the Gupta period stood on Kalinjar hill, where the worship of Shiva is known from seals of the same age.",
+      "dating": "Mosque built in 1545 from older temple stones. The site notice dates the reused pieces to the Gupta, Pratihara and Chandela periods",
+      "patron": "Unknown for the older shrines. The mosque was built by Islam Shah Suri",
+      "description": "On the great hill fort of Kalinjar, in Banda district, Uttar Pradesh, a low stone mosque stands on the north side of the Koti-tirth tank. It is known as the Patthar Mahal. Islam Shah, the son of Sher Shah Suri, built it in 1545 to mark the taking of Kalinjar and his own coronation. He did not quarry new stone. The builders used carved pillars, brackets and blocks taken from the older buildings around the tank, and the notice of the Archaeological Survey at the site dates these pieces to the Gupta, Pratihara and Chandela periods. Many inscriptions have been found in the mosque. Four in Devanagari letters and one in Persian are counted as important, the longest being a Sanskrit eulogy of Pratap Rudradeva of the Vikrama year 1543, and pilgrims also cut their names and dates on the stones. The older buildings were probably temples of Shiva, the god of this hill, whose worship at Kalinjar is known from seals of the Gupta period.\n\nWhat survives: The mosque itself, a flat-roofed hall on reused pillars. Some of its bays are now closed with dry stone.\n\nLook closely: The pillars and brackets of the front are of different shapes and dates. One reused shaft inside carries an inscription in several lines.\n\nWhy it matters: Its reused stones are what is left on the spot of the temples that stood by the Koti-tirth, some of them of the Gupta period.",
       "sources": [
         {
-          "code": "FUHR",
-          "detail": "Kalinjar"
+          "code": "KALASI",
+          "detail": "notice board at the mosque"
         },
         {
           "code": "REZ",
@@ -8325,15 +8330,57 @@
         {
           "code": "WP",
           "detail": "Kalinjar Fort"
+        },
+        {
+          "code": "FUHR",
+          "detail": "said to record a Gupta-period inscription here; not traced"
         }
       ],
-      "illustrationDoc": {
-        "label": "Photographs of Kalinjar fort, Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/Category:Kalinjar_Fort"
+      "image": {
+        "src": "/sites/154.jpg",
+        "caption": "The Patthar Mahal mosque: a flat-roofed hall on reused temple pillars.",
+        "credit": "Ms Sarah Welch",
+        "creditUrl": "https://commons.wikimedia.org/wiki/Category:Kalinjar_Fort",
+        "licence": "CC0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "width": 1280,
+        "height": 960
       },
+      "detailImage": {
+        "src": "/sites/154-detail.jpg",
+        "caption": "A reused pillar shaft inside the mosque, with an inscription in several lines.",
+        "credit": "Ms Sarah Welch",
+        "creditUrl": "https://commons.wikimedia.org/wiki/Category:Kalinjar_Fort",
+        "licence": "CC0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "width": 960,
+        "height": 1280
+      },
+      "extraImages": [
+        {
+          "src": "/sites/154-extra1.jpg",
+          "caption": "The notice of the Archaeological Survey of India at the mosque, in Hindi and English.",
+          "credit": "Ms Sarah Welch",
+          "creditUrl": "https://commons.wikimedia.org/wiki/Category:Kalinjar_Fort",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "width": 1280,
+          "height": 960
+        },
+        {
+          "src": "/sites/154-extra2.jpg",
+          "caption": "The front of the mosque, with pillars and brackets of different shapes.",
+          "credit": "Ms Sarah Welch",
+          "creditUrl": "https://commons.wikimedia.org/wiki/Category:Kalinjar_Fort",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "width": 1280,
+          "height": 960
+        }
+      ],
       "factCheck": {
-        "verdict": "questionable",
-        "openQuestion": "The Gupta date of the earlier temple rests on a nineteenth-century report of an inscription, passed on by the curator. Führer’s entry and the inscription have not been re-read for this atlas."
+        "verdict": "minor",
+        "openQuestion": "The site notice says the reused pieces include work of the Gupta period, but does not say which. No published study of them was read for this atlas, and the Gupta-period inscription said to be listed by A. Führer (1891) was not traced."
       }
     }
   ],

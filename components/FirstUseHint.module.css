@@ -1,0 +1,28 @@
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 7px 8px 7px 12px;
+  border: 1px solid var(--teal, #214948);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--teal, #214948) 7%, var(--paper));
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.dismiss {
+  flex: none;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--teal, #214948);
+  border-radius: 2px;
+  background: var(--teal, #214948);
+  color: var(--paper);
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}

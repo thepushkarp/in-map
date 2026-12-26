@@ -16,6 +16,7 @@ import {
   type CatalogueEntry,
   type SectionInfo,
   type SiteImage,
+  type SitePhotoId,
   type SourceReference,
 } from "@/lib/catalogue";
 import { isDesktopWidth } from "@/lib/camera";
@@ -26,6 +27,8 @@ import { parseSiteDate, reignAttributionLabel } from "@/lib/site-dates";
 import PhotoLightbox, { type LightboxPhoto } from "./PhotoLightbox";
 import SiteCategoryIcon from "./SiteCategoryIcon";
 import { isSiteSaved, toggleSavedSite } from "@/lib/reader-lists";
+import CompareDialog from "./CompareDialog";
+import FirstUseHint from "./FirstUseHint";
 import styles from "./PlacePanel.module.css";
 
 export type SheetMetrics = {
@@ -54,6 +57,8 @@ type Props = {
   onPrevEntry: () => void;
   onNextEntry: () => void;
   onSheetMetricsChange?: (metrics: SheetMetrics) => void;
+  /** Every entry of the atlas, for choosing a second monument to compare with. */
+  allSites?: readonly CatalogueEntry[];
   onClose: () => void;
 };
 
@@ -218,25 +223,20 @@ export function narrativeBlocks(paragraphs: readonly string[]): NarrativeBlock[]
   });
 }
 
-/** One large photograph at a time, with arrows and a counter when the entry has two. */
+/** One large photograph at a time, with arrows and a counter when the entry has several. */
 function PhotoCarousel({
-  main,
-  detail,
+  photos,
   siteName,
   onInspect,
 }: {
-  main: SiteImage;
-  detail: SiteImage;
+  photos: readonly { id: SitePhotoId; role: string; photo: SiteImage }[];
   siteName: string;
-  onInspect: (id: "main" | "detail", trigger: HTMLButtonElement | null) => void;
+  onInspect: (id: SitePhotoId, trigger: HTMLButtonElement | null) => void;
 }) {
   const [index, setIndex] = useState(0);
-  const photos = [
-    { photo: main, id: "main" as const, role: "Monument view" },
-    { photo: detail, id: "detail" as const, role: "Second view" },
-  ];
-  const current = photos[index];
-  const step = () => setIndex((value) => (value + 1) % photos.length);
+  const current = photos[index] ?? photos[0];
+  const step = (delta: number) =>
+    setIndex((value) => (value + delta + photos.length) % photos.length);
 
   return (
     <div className={styles.carousel} role="group" aria-label="Photographs">
@@ -254,7 +254,7 @@ function PhotoCarousel({
         type="button"
         className={styles.carouselPrev}
         aria-label="Previous photograph"
-        onClick={step}
+        onClick={() => step(-1)}
       >
         <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
           <path d="M12.5 4.8 7.3 10l5.2 5.2" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
@@ -264,7 +264,7 @@ function PhotoCarousel({
         type="button"
         className={styles.carouselNext}
         aria-label="Next photograph"
-        onClick={step}
+        onClick={() => step(1)}
       >
         <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
           <path d="m7.5 4.8 5.2 5.2-5.2 5.2" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
@@ -284,12 +284,12 @@ function GalleryPlate({
   onInspect,
 }: {
   photo: SiteImage;
-  id: "main" | "detail";
+  id: SitePhotoId;
   siteName: string;
   roleLabel: string;
   sizes: string;
   indexLabel?: string;
-  onInspect: (id: "main" | "detail", trigger: HTMLButtonElement | null) => void;
+  onInspect: (id: SitePhotoId, trigger: HTMLButtonElement | null) => void;
 }) {
   const isPortrait = photo.height > photo.width;
 
@@ -375,6 +375,7 @@ export default function PlacePanel({
   onPrevEntry,
   onNextEntry,
   onSheetMetricsChange,
+  allSites,
   onClose,
 }: Props) {
   const modalRef = useRef<HTMLDivElement>(null);
@@ -383,6 +384,7 @@ export default function PlacePanel({
   const activeComplexPillRef = useRef<HTMLButtonElement | null>(null);
   const inscriptionCardRef = useRef<HTMLElement | null>(null);
   const inscriptionDetailsRef = useRef<HTMLDetailsElement | null>(null);
+  const [compareOpen, setCompareOpen] = useState(false);
   const previousId = useRef(entry?.id ?? null);
   const pointerDownOnBackdropRef = useRef(false);
   const lightboxTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -391,7 +393,7 @@ export default function PlacePanel({
   const [shownSiblings, setShownSiblings] = useState(siblings);
   const [shownGroupLabel, setShownGroupLabel] = useState(groupLabel);
   const [shownIndex, setShownIndex] = useState(currentIndex);
-  const [lightboxPhotoId, setLightboxPhotoId] = useState<"main" | "detail" | null>(null);
+  const [lightboxPhotoId, setLightboxPhotoId] = useState<SitePhotoId | null>(null);
 
   if (
     entry &&
@@ -534,13 +536,16 @@ export default function PlacePanel({
     if (shownDetailImage) {
       items.push({ id: "detail", label: "Detail & second view", image: shownDetailImage });
     }
+    (shown?.extraImages ?? []).forEach((image, index) => {
+      items.push({ id: `extra${index}`, label: `Further view ${index + 1}`, image });
+    });
     return items;
-  }, [shownDetailImage, shownMainImage]);
+  }, [shown?.extraImages, shownDetailImage, shownMainImage]);
 
   const hasTwoPhotos = Boolean(shownMainImage && shownDetailImage);
   const hasOnePhoto = Boolean(shownMainImage || shownDetailImage);
 
-  const openLightbox = useCallback((id: "main" | "detail", trigger: HTMLButtonElement | null) => {
+  const openLightbox = useCallback((id: SitePhotoId, trigger: HTMLButtonElement | null) => {
     lightboxTriggerRef.current = trigger;
     setLightboxPhotoId(id);
   }, []);
@@ -660,6 +665,17 @@ export default function PlacePanel({
               </div>
 
               <SaveSiteButton key={shown.id} id={shown.id} name={shown.name} />
+              {allSites ? (
+                <button
+                  type="button"
+                  className={styles.saveBtn}
+                  data-compare="true"
+                  data-tooltip="Set this monument beside another"
+                  onClick={() => setCompareOpen(true)}
+                >
+                  Compare
+                </button>
+              ) : null}
 
               <button
                 type="button"
@@ -715,6 +731,10 @@ export default function PlacePanel({
 
             {/* Scrollable exhibition stage: 2 vivid images prominently centered first, then description */}
             <div ref={scrollRef} key={shown.id} className={styles.scrollBody}>
+              <FirstUseHint id="site-panel" className={styles.panelHint}>
+                Use the arrows on the photograph to see more. Save keeps this monument in your list,
+                and Compare sets it beside another.
+              </FirstUseHint>
               {/* 1. Name, date and place */}
               <div className={styles.titleWrap}>
                 <div className={styles.titleBlock}>
@@ -863,8 +883,11 @@ export default function PlacePanel({
               {hasTwoPhotos && shownMainImage && shownDetailImage ? (
                 <PhotoCarousel
                   key={shown.id}
-                  main={shownMainImage}
-                  detail={shownDetailImage}
+                  photos={lightboxPhotos.map((item) => ({
+                    id: item.id,
+                    role: item.id === "main" ? "Monument view" : "Second view",
+                    photo: item.image,
+                  }))}
                   siteName={shown.name}
                   onInspect={openLightbox}
                 />
@@ -1156,6 +1179,9 @@ export default function PlacePanel({
         ) : null}
       </section>
 
+      {shown && compareOpen && allSites ? (
+        <CompareDialog sites={allSites} firstId={shown.id} onClose={() => setCompareOpen(false)} />
+      ) : null}
       {shown && lightboxPhotoId && lightboxPhotos.length > 0 ? (
         <PhotoLightbox
           siteName={shown.name}

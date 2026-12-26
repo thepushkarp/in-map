@@ -1910,3 +1910,14 @@
   line-height: 1.35;
   color: var(--geru);
 }
+
+.mapHint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--controls-inset, 20px) + 58px + env(safe-area-inset-bottom, 0px));
+  z-index: 6;
+  width: max-content;
+  max-width: min(520px, calc(100vw - 24px));
+  transform: translateX(-50%);
+  box-shadow: var(--shadow-plate);
+}

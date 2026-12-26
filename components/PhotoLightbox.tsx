@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { SiteImage } from "@/lib/catalogue";
+import type { SiteImage, SitePhotoId } from "@/lib/catalogue";
 import styles from "./PhotoLightbox.module.css";
 
 export type LightboxPhoto = {
-  id: "main" | "detail";
+  id: SitePhotoId;
   label: string;
   image: SiteImage;
 };
@@ -14,8 +14,8 @@ export type LightboxPhoto = {
 type Props = {
   siteName: string;
   photos: readonly LightboxPhoto[];
-  activeId: "main" | "detail";
-  onSelectId: (id: "main" | "detail") => void;
+  activeId: SitePhotoId;
+  onSelectId: (id: SitePhotoId) => void;
   onClose: () => void;
 };
 

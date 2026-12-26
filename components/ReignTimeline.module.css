@@ -1165,3 +1165,7 @@
 .rulerAction:hover {
   background: color-mix(in srgb, var(--teal, #214948) 8%, var(--paper));
 }
+
+.reignsHint {
+  margin-bottom: 8px;
+}

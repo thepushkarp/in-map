@@ -1,0 +1,150 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: rgba(41, 36, 31, 0.5);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: min(760px, 100%);
+  max-height: min(92dvh, 900px);
+  border: 1px solid var(--brass);
+  border-radius: 3px;
+  background: var(--paper);
+  box-shadow: 0 18px 48px rgba(41, 36, 31, 0.34);
+  color: var(--ink);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 8px 10px 20px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.36rem;
+  font-weight: 600;
+}
+
+.lead {
+  margin: 2px 0 0;
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tree {
+  margin: 0;
+  padding: 16px 20px 6px;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.generation {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding-bottom: 22px;
+}
+
+/* A short stroke links each generation to the next. */
+.generation:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 1px;
+  height: 16px;
+  background: var(--brass);
+}
+
+.person {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: min(220px, 100%);
+  padding: 8px 12px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+}
+
+.person[data-ruler="true"] {
+  border-color: var(--geru);
+  cursor: pointer;
+}
+
+.person[data-ruler="true"]:hover {
+  background: color-mix(in srgb, var(--geru) 8%, var(--paper));
+}
+
+.person[data-uncertain="true"] {
+  border-style: dotted;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.person[data-ruler="true"] .name {
+  color: var(--geru);
+}
+
+.spouse,
+.note {
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: var(--ink-secondary);
+}
+
+.spouse {
+  color: var(--teal, #214948);
+  font-weight: 600;
+}
+
+.foot {
+  margin: 0;
+  padding: 10px 20px 14px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.person:focus-visible,
+.close:focus-visible {
+  outline: 2px solid var(--teal, #214948);
+  outline-offset: 2px;
+}
