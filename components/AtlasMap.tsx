@@ -143,9 +143,7 @@ import MapLayers, {
   type LayerState,
 } from "./MapLayers";
 import NowPlaying from "./NowPlaying";
-import OpeningScreen from "./OpeningScreen";
 import AtlasGuide from "./AtlasGuide";
-import { OPEN_BRAHMI_EVENT } from "./BrahmiExplorer";
 import Compass from "./Compass";
 import Credits from "./Credits";
 import ExploreSites from "./ExploreSites";
@@ -778,9 +776,13 @@ function rectOverlapArea(a: Rect, b: Rect): number {
 type AtlasMapProps = {
   catalogue: CatalogueDocument;
   versionHash: string;
+  /** True once the opening screen has begun to open onto the map. */
+  openingRevealed?: boolean;
+  /** Called when the map is drawn and ready to be shown. */
+  onMapDrawn?: () => void;
 };
 
-export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
+export default function AtlasMap({ catalogue, versionHash, openingRevealed = false, onMapDrawn }: AtlasMapProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const derived = useMemo(() => deriveCatalogue(catalogue), [catalogue]);
@@ -3386,13 +3388,25 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     });
   }, []);
 
-  const handleIntroSkip = useCallback(() => {
-    settleOverviewCamera(false);
-  }, [settleOverviewCamera]);
-
   useEffect(() => {
     if (introDone) markIntroSeen();
   }, [introDone]);
+
+  // The opening screen (outside this component) waits for the map to be drawn, then opens. As it
+  // opens, the map glides in from its distant starting view to the whole subcontinent.
+  const mapDrawn = mapReady && satelliteReady;
+  useEffect(() => {
+    if (mapDrawn) onMapDrawn?.();
+  }, [mapDrawn, onMapDrawn]);
+
+  const [seenOpeningRevealed, setSeenOpeningRevealed] = useState(false);
+  if (openingRevealed && !seenOpeningRevealed) {
+    setSeenOpeningRevealed(true);
+    if (!introDone) setIntroDone(true);
+  }
+  useEffect(() => {
+    if (seenOpeningRevealed && !skipIntro) settleOverviewCamera(true);
+  }, [seenOpeningRevealed, skipIntro, settleOverviewCamera]);
 
   // Keep the reader's "recently explored" list.
   const selectedId = selected?.id ?? null;
@@ -4199,28 +4213,6 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         returnFocusToRef={guideButtonRef}
       />
 
-      {!introDone ? (
-        <OpeningScreen
-          mapReady={mapReady && satelliteReady}
-          siteCount={sites.length}
-          onExplore={() => {
-            handleIntroSkip();
-            setIntroDone(true);
-          }}
-          onJourney={() => {
-            handleIntroSkip();
-            setIntroDone(true);
-            setTimelineExpandSignal((value) => value + 1);
-            handleTimelineExpandedChange();
-            toggleTimelinePlay();
-          }}
-          onOpenBrahmi={() => {
-            handleIntroSkip();
-            setIntroDone(true);
-            window.dispatchEvent(new Event(OPEN_BRAHMI_EVENT));
-          }}
-        />
-      ) : null}
     </div>
   );
 }

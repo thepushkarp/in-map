@@ -1,126 +1,643 @@
-.veil {
+/* The opening of the atlas: a dark hall, a gold dinar, the monuments of the age in gold line, and
+   the years running back to 319 CE. The curtain then opens from the centre onto the map. */
+
+@property --iris {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: -16vmax;
+}
+
+.root {
+  --gold: #d9b56d;
+  --gold-bright: #f6e7c1;
+  --gold-deep: #a67c3a;
+  --ivory: #f1e6cf;
+  --progress: 0;
+  --iris: -16vmax;
+  --iris-x: 50%;
+  --iris-y: 44%;
+
   position: fixed;
   inset: 0;
-  z-index: 30;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: rgba(248, 241, 223, 0.97);
-  transition: background-color 1400ms ease;
+  z-index: 3000;
+  overflow: hidden;
+  cursor: default;
+  user-select: none;
 }
 
-/* When the map is drawn the veil thins, and the map comes into view behind the words. */
-.veil[data-ready="true"] {
-  background: rgba(248, 241, 223, 0.6);
+/* A returning reader, or one who followed a link to a single site, goes straight to the map. The
+   attribute is set by a small script in the page head, before the first paint. */
+:global(html[data-intro="skip"]) .root {
+  display: none;
 }
 
-.card {
-  width: min(560px, 100%);
-  padding: 34px 36px 30px;
-  border: 1px solid var(--brass);
-  border-radius: 3px;
-  background: var(--paper);
-  box-shadow: 0 18px 48px rgba(41, 36, 31, 0.22);
-  color: var(--ink);
+.veil {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background:
+    radial-gradient(60% 46% at 50% 40%, rgba(191, 147, 79, 0.2) 0%, rgba(191, 147, 79, 0) 70%),
+    radial-gradient(120% 95% at 50% 38%, #2c2217 0%, #18130d 48%, #0a0806 100%);
+  color: var(--ivory);
+  -webkit-mask-image: radial-gradient(
+    circle at var(--iris-x) var(--iris-y),
+    transparent var(--iris),
+    #000 calc(var(--iris) + 16vmax)
+  );
+  mask-image: radial-gradient(
+    circle at var(--iris-x) var(--iris-y),
+    transparent var(--iris),
+    #000 calc(var(--iris) + 16vmax)
+  );
+}
+
+/* ── Beaded rings ── */
+.rings {
+  position: absolute;
+  top: var(--iris-y);
+  left: 50%;
+  width: min(128vh, 1180px);
+  height: min(128vh, 1180px);
+  /* `translate`, not `transform`, so the slow turn below spins the rings about their own centre. */
+  translate: -50% -50%;
+  opacity: 0;
+  animation:
+    openingFade 2.4s 0.2s ease-out forwards,
+    openingTurn 220s linear infinite;
+  pointer-events: none;
+}
+
+.ringBeads,
+.ringBeadsFar,
+.ringLine {
+  fill: none;
+  stroke: var(--gold);
+}
+
+.ringBeads {
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 15;
+  opacity: 0.34;
+}
+
+.ringBeadsFar {
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 22;
+  opacity: 0.2;
+}
+
+.ringLine {
+  stroke-width: 0.8;
+  opacity: 0.26;
+}
+
+/* ── Monuments along the horizon ── */
+.horizon {
+  position: absolute;
+  left: 0;
+  bottom: clamp(112px, 17vh, 150px);
+  width: 100%;
+  aspect-ratio: 1680 / 380;
+  max-height: 46vh;
+  pointer-events: none;
+}
+
+.monuments path,
+.ground {
+  fill: none;
+  stroke: var(--gold);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.monuments path {
+  stroke-width: 1.5;
+  opacity: 0.6;
+  animation: openingDraw 2.6s cubic-bezier(0.3, 0.1, 0.2, 1) forwards;
+}
+
+.ground {
+  stroke-width: 1.3;
+  opacity: 0.4;
+  animation: openingDraw 2.2s 0.3s ease-out forwards;
+}
+
+/* ── Centre stage ── */
+.stage {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: min(760px, 92vw);
+  min-height: 0;
+  padding: clamp(18px, 4vh, 44px) 0 clamp(150px, 25vh, 230px);
   text-align: center;
 }
 
-.title {
+.stage > * {
   margin: 0;
+}
+
+.coin {
+  position: relative;
+  width: clamp(84px, 15vh, 128px);
+  height: clamp(84px, 15vh, 128px);
+  margin-bottom: clamp(12px, 2.6vh, 26px);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1.5px var(--gold-deep),
+    0 0 0 5px rgba(217, 181, 109, 0.12),
+    0 0 46px 8px rgba(217, 181, 109, 0.34),
+    0 18px 36px rgba(0, 0, 0, 0.6);
+  animation:
+    openingCoinArrive 1.5s cubic-bezier(0.2, 0.7, 0.2, 1) both,
+    openingCoinSway 7s 1.5s ease-in-out infinite;
+}
+
+.coinFace,
+.rollerCoin {
+  /* The photograph shows the dinar on cloth; the circle is cut just inside the coin's edge. */
+  background: #7a5a22 url("/coins/samudragupta-lyrist-dinar.jpg") 48.5% 63.3% / 132% no-repeat;
+}
+
+.coinFace {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 2px rgba(246, 231, 193, 0.28),
+    inset 0 -10px 22px rgba(60, 38, 8, 0.5);
+}
+
+.coinGlint {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.coinGlint::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -70%;
+  width: 46%;
+  height: 140%;
+  background: linear-gradient(100deg, rgba(255, 246, 214, 0), rgba(255, 246, 214, 0.55), rgba(255, 246, 214, 0));
+  transform: rotate(12deg);
+  animation: openingGlint 3.4s 1.4s ease-in-out infinite;
+}
+
+.title {
   font-family: var(--font-title);
-  font-size: clamp(1.7rem, 5.2vw, 2.7rem);
+  font-size: clamp(2.3rem, 6.4vw, 5rem);
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-wrap: balance;
-  line-height: 1.05;
-  text-transform: uppercase;
+  line-height: 1.02;
+  letter-spacing: 0.012em;
+  background: linear-gradient(180deg, #fbf0cf 0%, var(--gold) 52%, #a67c3a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 22px rgba(191, 147, 79, 0.28));
+  animation: openingRise 1.2s 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 .period {
-  margin: 6px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: clamp(8px, 1.6vh, 16px);
+  color: var(--gold);
   font-family: var(--font-ui);
-  font-size: 0.95rem;
+  font-size: clamp(0.82rem, 1.5vh, 0.98rem);
   font-weight: 600;
-  letter-spacing: 0.22em;
-  color: var(--ink-secondary);
+  letter-spacing: 0.36em;
+  text-indent: 0.36em;
+  animation: openingRise 1s 0.7s ease-out both;
+}
+
+.rule {
+  width: clamp(36px, 8vw, 96px);
+  height: 1px;
+  background: linear-gradient(90deg, rgba(217, 181, 109, 0), rgba(217, 181, 109, 0.8));
+}
+
+.rule:last-child {
+  transform: scaleX(-1);
 }
 
 .brahmi {
-  display: inline-block;
-  margin: 16px 0 4px;
-  padding: 4px 14px;
-  border: 0;
-  border-bottom: 1px solid var(--brass);
-  background: transparent;
-  font-family: var(--font-brahmi), "Noto Sans Brahmi", sans-serif;
-  font-size: clamp(1.5rem, 4.6vw, 2rem);
-  line-height: 1.4;
-  color: var(--geru);
-  cursor: pointer;
-}
-
-.brahmi:hover {
-  background: color-mix(in srgb, var(--geru) 8%, var(--paper));
+  margin-top: clamp(8px, 1.8vh, 18px);
+  color: var(--gold-bright);
+  font-family: var(--font-brahmi), "Noto Sans Brahmi", serif;
+  font-size: clamp(1.5rem, 3.6vh, 2.1rem);
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 22px rgba(217, 181, 109, 0.4);
+  animation: openingRise 1s 0.95s ease-out both;
 }
 
 .lead {
-  margin: 16px auto 0;
-  max-width: 30em;
+  max-width: 27rem;
+  margin-top: clamp(6px, 1.4vh, 14px);
+  color: rgba(241, 230, 207, 0.9);
   font-family: var(--font-display);
-  font-size: 1.12rem;
-  line-height: 1.55;
+  font-size: clamp(0.98rem, 2vh, 1.12rem);
+  line-height: 1.5;
+  animation: openingRise 1s 1.2s ease-out both;
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 22px;
+.epigraph {
+  max-width: 24rem;
+  margin-top: clamp(14px, 3vh, 30px);
+  animation: openingRise 1.2s 1.7s ease-out both;
 }
 
-.primary,
-.secondary {
-  min-height: 46px;
-  padding: 0 20px;
-  border-radius: 2px;
+.epigraph blockquote {
+  margin: 0;
+  color: rgba(241, 230, 207, 0.74);
+  font-family: var(--font-display);
+  font-size: clamp(0.9rem, 1.8vh, 1rem);
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.epigraph blockquote::before {
+  content: "\201C";
+}
+
+.epigraph blockquote::after {
+  content: "\201D";
+}
+
+.epigraph figcaption {
+  margin-top: 5px;
+  color: rgba(217, 181, 109, 0.72);
   font-family: var(--font-ui);
-  font-size: 0.96rem;
+  font-size: 0.68rem;
   font-weight: 600;
-  cursor: pointer;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
 }
 
-.primary {
-  border: 1px solid var(--geru);
-  background: var(--geru);
-  color: var(--paper);
+/* ── The count back through the years ── */
+.loader {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(20px, 5vh, 46px);
+  width: min(780px, 86vw);
+  transform: translateX(-50%);
+  animation: openingFade 1s 0.9s ease-out both;
 }
 
-.secondary {
-  border: 1px solid var(--teal, #214948);
-  background: transparent;
-  color: var(--teal, #214948);
+.loaderHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
 }
 
-.primary:focus-visible,
-.secondary:focus-visible,
-.brahmi:focus-visible {
-  outline: 2px solid var(--teal, #214948);
-  outline-offset: 3px;
+.loaderLabel {
+  color: var(--gold);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
 }
 
-@media (max-width: 520px) {
-  .card {
-    padding: 26px 18px 22px;
+.loaderYear {
+  min-width: 5.6ch;
+  color: var(--gold-bright);
+  font-family: var(--font-title);
+  font-size: clamp(1.7rem, 4.2vh, 2.3rem);
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1;
+  text-align: right;
+}
+
+.loaderYear small {
+  color: var(--gold);
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+}
+
+.track {
+  position: relative;
+  height: 38px;
+  margin-top: 4px;
+}
+
+/* The line of the years, with a tick for every century or so. */
+.track::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: rgba(217, 181, 109, 0.32);
+}
+
+.track::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 4px);
+  right: 0;
+  left: 0;
+  height: 9px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(217, 181, 109, 0.42) 0 1px,
+    transparent 1px calc(100% / 17)
+  );
+}
+
+.trackFill {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: calc(var(--progress) * 100%);
+  height: 2px;
+  background: linear-gradient(270deg, rgba(217, 181, 109, 0.25), var(--gold-bright));
+  box-shadow: 0 0 12px rgba(217, 181, 109, 0.7);
+  transform: translateY(-50%);
+}
+
+.roller {
+  position: absolute;
+  top: 50%;
+  left: calc((1 - var(--progress)) * 100%);
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  transform: translate(-50%, -50%);
+}
+
+.rollerCoin {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1.5px var(--gold-deep),
+    0 0 16px 2px rgba(217, 181, 109, 0.6);
+  /* Seven turns over the length of the line: the coin rolls back towards 319 CE. */
+  transform: rotate(calc(var(--progress) * -2520deg));
+}
+
+.trackEnds {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+  color: rgba(241, 230, 207, 0.56);
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+
+/* ── The curtain opens ── */
+.irisRing {
+  position: absolute;
+  top: var(--iris-y);
+  left: var(--iris-x);
+  width: calc(var(--iris) * 2 + 16vmax);
+  height: calc(var(--iris) * 2 + 16vmax);
+  border: 1.5px solid rgba(246, 231, 193, 0.85);
+  border-radius: 50%;
+  box-shadow:
+    0 0 38px 6px rgba(217, 181, 109, 0.42),
+    inset 0 0 38px 6px rgba(217, 181, 109, 0.3);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.root[data-phase="reveal"] {
+  pointer-events: none;
+  animation: openingIris 1500ms cubic-bezier(0.62, 0.02, 0.3, 1) forwards;
+}
+
+.root[data-phase="reveal"] .veil {
+  /* Where the iris is not supported, the curtain simply fades. */
+  animation: openingVeilOut 1500ms ease-in forwards;
+}
+
+.root[data-phase="reveal"] .stage,
+.root[data-phase="reveal"] .loader,
+.root[data-phase="reveal"] .horizon,
+.root[data-phase="reveal"] .rings {
+  animation: openingContentOut 760ms ease-in forwards;
+}
+
+.root[data-phase="reveal"] .irisRing {
+  animation: openingRing 1500ms ease-out forwards;
+}
+
+@keyframes openingIris {
+  from {
+    --iris: -16vmax;
   }
 
-  .actions {
-    flex-direction: column;
+  to {
+    --iris: 130vmax;
+  }
+}
+
+@keyframes openingVeilOut {
+  0%,
+  58% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes openingContentOut {
+  to {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes openingRing {
+  0% {
+    opacity: 0;
+  }
+
+  18% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes openingFade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes openingTurn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes openingDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes openingRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes openingCoinArrive {
+  0% {
+    opacity: 0;
+    transform: perspective(700px) rotateY(-115deg) scale(0.55);
+    filter: brightness(2.2) blur(3px);
+  }
+
+  60% {
+    opacity: 1;
+    filter: brightness(1.25) blur(0);
+  }
+
+  100% {
+    opacity: 1;
+    transform: perspective(700px) rotateY(0deg) scale(1);
+    filter: brightness(1) blur(0);
+  }
+}
+
+@keyframes openingCoinSway {
+  0%,
+  100% {
+    transform: perspective(700px) rotateY(0deg);
+  }
+
+  50% {
+    transform: perspective(700px) rotateY(14deg);
+  }
+}
+
+@keyframes openingGlint {
+  0%,
+  55% {
+    left: -70%;
+  }
+
+  100% {
+    left: 130%;
+  }
+}
+
+/* ── Smaller and shorter screens ── */
+@media (max-width: 700px) {
+  .horizon {
+    left: -24%;
+    width: 148%;
+    bottom: clamp(108px, 16vh, 140px);
+  }
+
+  .monuments path,
+  .ground {
+    stroke-width: 3;
+  }
+
+  .stage {
+    padding-bottom: clamp(170px, 30vh, 250px);
+  }
+
+  .loaderLabel {
+    font-size: 0.7rem;
+    letter-spacing: 0.26em;
+  }
+
+  .roller {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+@media (max-height: 640px) {
+  .epigraph {
+    display: none;
+  }
+
+  .stage {
+    padding-bottom: clamp(118px, 24vh, 160px);
+  }
+
+  .horizon {
+    bottom: 96px;
+    opacity: 0.6;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .veil {
-    transition: none;
+  .rings,
+  .coin,
+  .coinGlint::before,
+  .title,
+  .period,
+  .brahmi,
+  .lead,
+  .epigraph,
+  .loader {
+    animation: none;
+    opacity: 1;
+  }
+
+  .monuments path,
+  .ground {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .root[data-phase="reveal"],
+  .root[data-phase="reveal"] .irisRing {
+    animation: none;
+  }
+
+  .root[data-phase="reveal"] .veil {
+    animation: openingVeilOutPlain 300ms linear forwards;
+  }
+}
+
+@keyframes openingVeilOutPlain {
+  to {
+    opacity: 0;
   }
 }

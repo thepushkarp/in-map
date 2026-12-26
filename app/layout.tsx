@@ -93,8 +93,16 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${ui.variable} ${brahmi.variable} ${title.variable} ${mapLabels.variable} ${devanagari.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${display.variable} ${ui.variable} ${brahmi.variable} ${title.variable} ${mapLabels.variable} ${devanagari.variable}`}>
       <head>
+        {/* Before the first paint: a reader who has already seen the opening in this session, or who
+            followed a link to one site, goes straight to the map (see OpeningScreen.module.css). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{if(sessionStorage.getItem("gupta-atlas-intro-seen-v1")==="1"||new URLSearchParams(location.search).get("site"))document.documentElement.dataset.intro="skip"}catch(e){}',
+          }}
+        />
         <link rel="preconnect" href="https://server.arcgisonline.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://services.arcgisonline.com" crossOrigin="anonymous" />
       </head>

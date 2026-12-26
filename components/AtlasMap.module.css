@@ -2047,7 +2047,8 @@
 @media (max-width: 859px) {
   .politicalCaption {
     top: auto;
-    bottom: calc(var(--controls-inset, 12px) + 62px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--controls-inset, 12px) + 104px + env(safe-area-inset-bottom, 0px));
+    width: max-content;
     padding: 6px 14px 8px;
   }
 
