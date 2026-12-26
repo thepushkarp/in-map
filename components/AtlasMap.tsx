@@ -1051,24 +1051,21 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   useEffect(() => {
     versionHashRef.current = versionHash;
   }, [versionHash]);
-  useEffect(() => {
-    if (activeReignId === "all") {
-      randomDeckRef.current = new RandomSiteDeck(filteredSiteGroups);
-      return;
-    }
+  const reignEligibleGroups = useMemo(() => {
+    if (activeReignId === "all") return filteredSiteGroups;
     const reign = REIGNS_BY_ID.get(activeReignId);
-    const reignGroups = reign
-      ? filterGroupsForReign(filteredSiteGroups, (id) => {
-          const info = siteDateById.get(id);
-          return info
-            ? evaluateSiteForReign(info, reign.startYear, reign.endYear) !== "outside"
-            : true;
-        })
-      : filteredSiteGroups;
-    randomDeckRef.current = new RandomSiteDeck(
-      reignGroups.length > 0 ? reignGroups : filteredSiteGroups,
-    );
+    if (!reign) return filteredSiteGroups;
+    return filterGroupsForReign(filteredSiteGroups, (id) => {
+      const info = siteDateById.get(id);
+      return info
+        ? evaluateSiteForReign(info, reign.startYear, reign.endYear) !== "outside"
+        : true;
+    });
   }, [activeReignId, filteredSiteGroups, siteDateById]);
+
+  useEffect(() => {
+    randomDeckRef.current = new RandomSiteDeck(reignEligibleGroups);
+  }, [reignEligibleGroups]);
 
   const initialViewState = useMemo(
     () =>
@@ -1533,18 +1530,9 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   }, []);
 
   const openRandomSite = useCallback(() => {
+    if (reignEligibleGroups.length === 0) return;
     if (!randomDeckRef.current) {
-      const reign = REIGNS_BY_ID.get(activeReignIdRef.current);
-      const pool =
-        activeReignIdRef.current !== "all" && reign
-          ? filterGroupsForReign(filteredSiteGroups, (id) => {
-              const info = siteDateById.get(id);
-              return info
-                ? evaluateSiteForReign(info, reign.startYear, reign.endYear) !== "outside"
-                : true;
-            })
-          : filteredSiteGroups;
-      randomDeckRef.current = new RandomSiteDeck(pool.length > 0 ? pool : filteredSiteGroups);
+      randomDeckRef.current = new RandomSiteDeck(reignEligibleGroups);
     }
     const nextId = randomDeckRef.current.nextEntryId(selectedGroupIdRef.current || null);
     if (!nextId || nextId === selectedRef.current?.id) return;
@@ -1556,7 +1544,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     keepControlFocusRef.current = true;
     if (entry) setLiveStatus(`Opened random site: ${entry.name}`);
     select(nextId);
-  }, [filteredSiteGroups, select, siteDateById, sitesById]);
+  }, [reignEligibleGroups, select, sitesById]);
 
   const handleSearchSelectSite = useCallback(
     (id: string) => {
@@ -3370,13 +3358,15 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         <button
           type="button"
           className={styles.labeledBarButton}
-          disabled={filteredSiteGroups.length === 0}
+          disabled={reignEligibleGroups.length === 0}
           onClick={openRandomSite}
           aria-label="Visit a random site"
           data-tooltip={
-            activeReignId === "all"
-              ? "Visit a random monument"
-              : `Visit a random ${activeReign.shortLabel}-era monument`
+            reignEligibleGroups.length === 0
+              ? "No monuments match the active reign and filters"
+              : activeReignId === "all"
+                ? "Visit a random monument"
+                : `Visit a random ${activeReign.shortLabel}-era monument`
           }
         >
           <svg
