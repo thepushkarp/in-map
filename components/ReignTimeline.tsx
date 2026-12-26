@@ -274,6 +274,9 @@ export function ReignTimeline({
   const drawerId = useId();
   const [isExpanded, setIsExpanded] = useState(false);
   const [rulerTab, setRulerTab] = useState<RulerTab | null>(null);
+  // The reader can slide the box to the left or right edge and shrink it, to uncover the map.
+  const [dock, setDock] = useState<"left" | "center" | "right">("center");
+  const [compact, setCompact] = useState(false);
   const [failedCoins, setFailedCoins] = useState<Partial<Record<ReignId, boolean>>>({});
   const stopButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -360,6 +363,8 @@ export function ReignTimeline({
       style={rootStyle}
       data-tour-target="reign-timeline"
       data-expanded={isExpanded ? "true" : "false"}
+      data-dock={dock}
+      data-compact={compact ? "true" : "false"}
       data-specific={isSpecificReign ? "true" : "false"}
       data-disabled={disabled ? "true" : "false"}
       aria-label="Reign timeline"
@@ -458,6 +463,48 @@ export function ReignTimeline({
           </div>
 
           <div className={styles.headerActions}>
+            <div className={styles.boxTools} role="group" aria-label="Place and size of this box">
+              <button
+                type="button"
+                className={styles.boxTool}
+                aria-label="Move this box to the left"
+                data-tooltip="Move left"
+                disabled={dock === "left"}
+                onClick={() => setDock(dock === "right" ? "center" : "left")}
+              >
+                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                  <path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className={styles.boxTool}
+                aria-label="Move this box to the right"
+                data-tooltip="Move right"
+                disabled={dock === "right"}
+                onClick={() => setDock(dock === "left" ? "center" : "right")}
+              >
+                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                  <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className={styles.boxTool}
+                aria-pressed={compact}
+                aria-label={compact ? "Make this box larger" : "Make this box smaller"}
+                data-tooltip={compact ? "Larger box" : "Smaller box"}
+                onClick={() => setCompact((value) => !value)}
+              >
+                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                  {compact ? (
+                    <path d="M3 6V3h3M13 10v3h-3M3 3l4 4M13 13 9 9" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  ) : (
+                    <path d="M7 4v3H4M9 12V9h3M7 7 3 3M9 9l4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  )}
+                </svg>
+              </button>
+            </div>
             <button
               type="button"
               className={styles.playButton}

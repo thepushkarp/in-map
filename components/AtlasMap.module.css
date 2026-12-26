@@ -1921,3 +1921,56 @@
   transform: translateX(-50%);
   box-shadow: var(--shadow-plate);
 }
+
+/* The capital: a plain name like the other cities, marked by a star in a ring and the word
+   "capital", instead of a highlighted plate. */
+.root .cityLabel[data-tier="capital"],
+.root[data-imagery="active"] .cityLabel[data-tier="capital"] {
+  padding: 0 3px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--font-map);
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: #29241f;
+  text-shadow:
+    0 0 2px #f8f1df,
+    0 0 2px #f8f1df,
+    0 0 3px #f8f1df,
+    0 0 4px #f8f1df,
+    0 0 6px #f8f1df,
+    0 1px 0 #f8f1df,
+    0 -1px 0 #f8f1df,
+    1px 0 0 #f8f1df,
+    -1px 0 0 #f8f1df;
+}
+
+.root .cityLabel[data-tier="capital"]::after {
+  content: "capital";
+  display: block;
+  margin-top: -2px;
+  font-family: var(--font-ui);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #953824;
+}
+
+.root .cityPoint[data-tier="capital"]::before {
+  inset: -9.5px;
+  border: 1.5px solid #953824;
+  background: #f8f1df;
+  box-shadow:
+    0 0 0 1.5px rgba(248, 241, 223, 0.9),
+    0 1px 4px rgba(16, 13, 9, 0.45);
+}
+
+.root .cityPoint[data-tier="capital"]::after {
+  inset: -7px;
+  border-radius: 0;
+  background: #953824;
+  box-shadow: none;
+  clip-path: polygon(50% 2%, 61% 36%, 97% 36%, 68% 58%, 79% 92%, 50% 71%, 21% 92%, 32% 58%, 3% 36%, 39% 36%);
+}
