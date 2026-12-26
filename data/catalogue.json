@@ -1650,12 +1650,6 @@
         "width": 900,
         "height": 380
       },
-      "factCheck": {
-        "verdict": "minor",
-        "commissionLabel": "Later Gupta",
-        "commissionNote": "Later Gupta / post-imperial Magadha work (after the imperial Gupta period).",
-        "openQuestion": "A second reported coordinate 1.1 km WNW of the mapped point needs field verification."
-      },
       "detailImage": {
         "src": "/sites/018-detail.jpg",
         "caption": "Seventh-century dark stone Chakrapurusha (personification of Vishnu’s discus) from Aphsad, now in the Cleveland Museum of Art.",
@@ -1665,6 +1659,12 @@
         "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
         "width": 962,
         "height": 1400
+      },
+      "factCheck": {
+        "verdict": "minor",
+        "commissionLabel": "Later Gupta",
+        "commissionNote": "Later Gupta / post-imperial Magadha work (after the imperial Gupta period).",
+        "openQuestion": "A second reported coordinate 1.1 km WNW of the mapped point needs field verification."
       }
     },
     {
@@ -1772,9 +1772,6 @@
         "width": 822,
         "height": 908
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "inscription": {
         "script": "Gupta Brahmi · Sanskrit",
         "date": "c. 455–467 CE (reign of Skandagupta)",
@@ -1782,6 +1779,9 @@
         "originalText": "Hūṇair yasya samāgatasya samare dorbhyāṃ dharā kampitā … karttavya-pratimā kācit pratimāṃ tasya śārṅgiṇaḥ | supratītaś cakāremāṃ yāvad ā-candra-tārakam (verses 8, 10).",
         "translation": "By whose two arms the earth was shaken when he joined in close conflict with the Hunas … reflecting that a fitting image should be made, Skandagupta joyfully established this image of the wielder of the Sharnga bow (Vishnu) to endure as long as the moon and stars.",
         "source": "Fleet, CII III, no. 13"
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -1891,10 +1891,6 @@
         "width": 933,
         "height": 1400
       },
-      "tabLabel": "Cave 6 and the Sanakanika…",
-      "factCheck": {
-        "verdict": "minor"
-      },
       "inscription": {
         "script": "Gupta Brahmi · Sanskrit",
         "date": "GE 82 (401–402 CE)",
@@ -1902,13 +1898,17 @@
         "originalText": "Siddham. Saṃvatsare 82 āṣāḍha-māsa-śuklaikādaśyāṃ paramabhaṭṭāraka-mahārājādhirāja-śrī-candragupta-pādānudhyātasya mahārāja-chagalaga-pautrasya mahārāja-viṣṇudāsa-putrasya sanakānīkasya mahārāja-[…]-sya deya-dharmaḥ (lines 1–2).",
         "translation": "Perfection has been attained! In the year 82, on the eleventh lunar day of the bright fortnight of the month Ashadha, this is the religious gift of the Sanakanika Maharaja, son of Maharaja Vishnudasa and grandson of Maharaja Chagalaga, who meditates on the feet of the Paramount Sovereign and King of Kings, the illustrious Chandragupta.",
         "source": "Fleet, CII III, no. 3"
+      },
+      "tabLabel": "Cave 6 and the Sanakanika…",
+      "factCheck": {
+        "verdict": "minor"
       }
     },
     {
       "id": "023",
       "section": 2,
       "name": "Udayagiri Shaiva cave of Virasena",
-      "location": "Tawa cave, commonly numbered 7, Udayagiri hill, Vidisha, Madhya Pradesh",
+      "location": "Cave 8, known as the Tawa cave, Udayagiri hill, Vidisha, Madhya Pradesh",
       "category": "cave",
       "motif": "cave",
       "coordinates": [
@@ -1955,14 +1955,6 @@
         "width": 1400,
         "height": 1050
       },
-      "tabLabel": "Shaiva cave of Virasena",
-      "factCheck": {
-        "verdict": "error",
-        "errorCorrection": {
-          "catalogueSays": "Tawa cave \"commonly numbered 7\"",
-          "correction": "It is Cave 8. Siddham IN00014 is titled \"Udayagiri Cave 8 Inscription of the Time of Candragupta II\""
-        }
-      },
       "inscription": {
         "script": "Gupta Brahmi · Sanskrit",
         "date": "c. 400 CE (reign of Chandragupta II)",
@@ -1970,6 +1962,14 @@
         "originalText": "Kautsaḥ śāba iti khyāto vīrasenaḥ kulākhyayā … kṛtsna-pṛthivī-jayārthena rājñaiveha sahāgataḥ | bhaktyā bhagavataḥ śambhor guhām etām akārayat (verses 3–5).",
         "translation": "Known as Virasena of the Kautsa gotra, called Shaba, minister of peace and war of the illustrious Chandragupta — having come here accompanied by the king himself, who was seeking to conquer the whole earth, out of devotion to the divine Shambhu (Shiva) he caused this cave to be made.",
         "source": "Fleet, CII III, no. 6"
+      },
+      "tabLabel": "Shaiva cave of Virasena",
+      "factCheck": {
+        "verdict": "error",
+        "errorCorrection": {
+          "catalogueSays": "Tawa cave \"commonly numbered 7\"",
+          "correction": "It is Cave 8. Siddham IN00014 is titled \"Udayagiri Cave 8 Inscription of the Time of Candragupta II\""
+        }
       }
     },
     {
@@ -2064,10 +2064,6 @@
         "width": 1400,
         "height": 915
       },
-      "tabLabel": "Jain Cave 20",
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/025-detail.jpg",
         "caption": "Carved sandstone Naga guardian relief inside Udayagiri Jain Cave 20.",
@@ -2077,6 +2073,10 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
         "width": 546,
         "height": 1400
+      },
+      "tabLabel": "Jain Cave 20",
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -2186,7 +2186,7 @@
     },
     {
       "id": "028",
-      "section": 2,
+      "section": 6,
       "name": "Sanchi monasteries and the early eastern shrine",
       "location": "Southern and eastern precincts, Sanchi, Raisen, Madhya Pradesh",
       "category": "archaeological_site",
@@ -2198,9 +2198,9 @@
       "coordinateDisplay": "23.47944, 77.73965",
       "coordinateNote": "UNESCO complex locator, component 1",
       "coordinateSourceUrl": "https://whc.unesco.org/en/tentativelists/6805/",
-      "dating": "Fourth–sixth centuries CE for the identified construction levels",
+      "dating": "About the seventh century CE for Monasteries 37 and 38, on Marshall’s dating. Temple 45 is of the tenth or eleventh century, built over an earlier shrine",
       "patron": "Unknown",
-      "description": "These are the remains of Buddhist monasteries and shrines at Sanchi in Raisen district, Madhya Pradesh. Monasteries were the places where monks lived. The remains are usually placed in the fourth to sixth centuries CE, but the Gupta date of some buildings is not certain.\n\nMonasteries 37 and 38 are the main buildings of this group. In the eastern part of the hill, later buildings were raised over earlier ones. Temple 45 is one example. Parts of an older shrine lie below it.",
+      "description": "These are the remains of Buddhist monasteries and shrines at Sanchi in Raisen district, Madhya Pradesh. Monasteries were the places where monks lived. John Marshall, who excavated Sanchi, placed these monasteries in about the seventh century CE. This is after the time of the Gupta emperors.\n\nMonasteries 37 and 38 are the main buildings of this group. In the eastern part of the hill, later buildings were raised over earlier ones. Temple 45 is one example. Temple 45 itself belongs to the tenth or eleventh century. Parts of an older shrine lie below it.",
       "sources": [
         {
           "code": "SM",
@@ -2335,10 +2335,6 @@
         "width": 652,
         "height": 934
       },
-      "tabLabel": "Standard of Janardana",
-      "factCheck": {
-        "verdict": "ok"
-      },
       "inscription": {
         "script": "Gupta Brahmi · Sanskrit",
         "date": "GE 165 (484–485 CE)",
@@ -2346,6 +2342,10 @@
         "originalText": "Śate pañca-ṣaṣṭy-adhike varṣāṇāṃ bhūpatau ca budhagupte … mātr̥viṣṇunā tasy-aiv-ānujena dhanyaviṣṇunā ca mātāpitroḥ puṇyāpyāyanārtham eṣa bhagavato janārddanasya dhvajastambho ’bhyucchritaḥ.",
         "translation": "In the year one hundred and sixty-five, while Budhagupta was king … Maharaja Matrivishnu and his younger brother Dhanyavishnu raised this flag-staff (dhvajastambha) of the divine Janardana (Vishnu) to increase the religious merit of their parents.",
         "source": "Fleet, CII III, no. 19"
+      },
+      "tabLabel": "Standard of Janardana",
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -2440,15 +2440,6 @@
         "width": 1400,
         "height": 1050
       },
-      "factCheck": {
-        "verdict": "error",
-        "commissionLabel": "Pre-Gupta core",
-        "commissionNote": "Not a Gupta commission: pre-Gupta core or reused earlier shaft.",
-        "errorCorrection": {
-          "catalogueSays": "A memorial monument of Goparaja",
-          "correction": "The 510–511 CE epitaph is cut on an older pillar of the Saka king Sridharavarman (Mirashi, CII IV no. 119)"
-        }
-      },
       "detailImage": {
         "src": "/sites/032-detail.jpg",
         "caption": "Carved relief panel on Goparaja’s memorial pillar at Eran showing the hero and his wife beneath a lotus rosette.",
@@ -2458,6 +2449,15 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
         "width": 1400,
         "height": 1050
+      },
+      "factCheck": {
+        "verdict": "error",
+        "commissionLabel": "Pre-Gupta core",
+        "commissionNote": "Not a Gupta commission: pre-Gupta core or reused earlier shaft.",
+        "errorCorrection": {
+          "catalogueSays": "A memorial monument of Goparaja",
+          "correction": "The 510–511 CE epitaph is cut on an older pillar of the Saka king Sridharavarman (Mirashi, CII IV no. 119)"
+        }
       }
     },
     {
@@ -2496,9 +2496,6 @@
         "width": 1400,
         "height": 1050
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/033-detail.jpg",
         "caption": "Carved Gupta sandstone pillar capital with kirtimukha masks and foliate scrollwork at Behti Math.",
@@ -2508,6 +2505,9 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
         "width": 1400,
         "height": 1050
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -2554,9 +2554,6 @@
         "width": 1024,
         "height": 1024
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/034-detail.jpg",
         "caption": "Carved doorjamb attendant figure and fluted Gupta temple column at Nakti-ki-Talai, Khoh.",
@@ -2565,6 +2562,9 @@
         "licence": "Public domain",
         "width": 1400,
         "height": 1082
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -2779,7 +2779,7 @@
     {
       "id": "039",
       "section": 2,
-      "name": "Bhumara boundary pillar of Hastin and Sharvanatha",
+      "name": "Bhumara inscribed pillar of the time of Hastin and Sharvanatha",
       "location": "By Bhumara village on the plateau west of Unchehra, Satna, Madhya Pradesh",
       "category": "archaeological_site",
       "motif": "pillar",
@@ -2790,7 +2790,7 @@
       "coordinateDisplay": "24.445367, 80.690854",
       "coordinateNote": "Siddham object record, distinct from the forest temple",
       "dating": "Late fifth–early sixth century CE. The cyclic year Mahamagha has more than one possible equivalent",
-      "patron": "Unknown. The inscription identifies the neighbouring rulers Hastin and Sharvanatha",
+      "patron": "Shivadasa, son of the village headman Vasu. The inscription also names the rulers Hastin and Sharvanatha",
       "description": "This is a red sandstone pillar near Bhumara village in Satna district, Madhya Pradesh. It belongs to the late fifth or early sixth century CE. The lower part has four sides and the upper part has eight sides. Local people called it the standing stone.\n\nThe pillar has an inscription of nine lines. It names two neighbouring rulers, Hastin and Sharvanatha. For this reason, it was long believed to mark the boundary between their lands. A later study reads it as a memorial post. According to this reading, it was set up by Shivadasa, the son of a village headman named Vasu.",
       "sources": [
         {
@@ -2810,13 +2810,6 @@
         "label": "Cunningham’s survey and record of the boundary stone",
         "url": "https://indike.org/pramana/inp.archaeology.asr.9.c2.63"
       },
-      "factCheck": {
-        "verdict": "error",
-        "errorCorrection": {
-          "catalogueSays": "Boundary pillar, builder unknown",
-          "correction": "Śivadāsa, son of the headman Vāsu, raised a memorial post (bala-yaṣṭi). Sircar refuted Fleet's \"boundary\" reading"
-        }
-      },
       "image": {
         "src": "/sites/039.jpg",
         "caption": "Ink estampage of the nine-line Gupta Brahmi pillar inscription naming Maharaja Hastin and Maharaja Sharvanatha.",
@@ -2826,6 +2819,13 @@
         "licence": "Public domain",
         "width": 906,
         "height": 1400
+      },
+      "factCheck": {
+        "verdict": "error",
+        "errorCorrection": {
+          "catalogueSays": "Boundary pillar, builder unknown",
+          "correction": "Śivadāsa, son of the headman Vāsu, raised a memorial post (bala-yaṣṭi). Sircar refuted Fleet's \"boundary\" reading"
+        }
       }
     },
     {
@@ -2854,10 +2854,6 @@
         "label": "Protection record for the pair. Individual photographs unidentified.",
         "url": "https://nma.gov.in/WriteReadData/RTF1984/1682685344.pdf"
       },
-      "factCheck": {
-        "verdict": "questionable",
-        "extraNote": "The 1953 ASI notification lacks a confirmed field match and may duplicate nearby Nachna; treat as unconfirmed pending field identification."
-      },
       "image": {
         "src": "/sites/040.jpg",
         "caption": "Early stone temple remains at Ajaigarh in Panna district.",
@@ -2877,6 +2873,10 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 1400,
         "height": 1050
+      },
+      "factCheck": {
+        "verdict": "questionable",
+        "extraNote": "The 1953 ASI notification lacks a confirmed field match and may duplicate nearby Nachna; treat as unconfirmed pending field identification."
       }
     },
     {
@@ -2913,9 +2913,6 @@
         "label": "Published description in the comparative analysis",
         "url": "https://whc.unesco.org/en/tentativelists/6805/"
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "image": {
         "src": "/sites/041.jpg",
         "caption": "The small flat-roofed fifth-century sandstone shrine at Kunda, near Tigawa.",
@@ -2924,6 +2921,9 @@
         "licence": "Public domain",
         "width": 1400,
         "height": 933
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -2970,9 +2970,6 @@
         "width": 1229,
         "height": 922
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/042-detail.jpg",
         "caption": "Fleet’s 1888 plate of Vishnuvardhana’s 372 CE Bijayagadh sacrificial pillar inscription.",
@@ -2981,6 +2978,9 @@
         "licence": "Public domain",
         "width": 1257,
         "height": 410
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -3193,7 +3193,7 @@
       "coordinateNote": "Balogh’s cliff coordinates",
       "dating": "Early fifth century CE, reign of Naravarman",
       "patron": "Unknown for the cutting. Local Buddhist dedicatory evidence",
-      "description": "This is a Buddhist site on a cliff near Bihar Kotra village in Rajgarh district, Madhya Pradesh. It belongs to the early fifth century CE, during the rule of King Naravarman of the Aulikara dynasty.\n\nBuddhist monks used the rock shelters here. A short inscription in one of the caves is dated to 417–418 CE. It names a monk called Sanghila, who was a disciple of Bhadanta Dasa. Another inscribed stone of the same period was also found in the area.",
+      "description": "This is a Buddhist site on a cliff near Bihar Kotra village in Rajgarh district, Madhya Pradesh. It belongs to the early fifth century CE, during the rule of King Naravarman of the Aulikara dynasty.\n\nBuddhist monks used the rock shelters here. A short inscription in one of the caves is dated to 417–418 CE. It names a monk called Sanghila, who was a disciple of Bhadanta Dasa. A second inscription, on a stone slab, is of the same year. It records a well dug for the Buddhist monks by a man named Virasena. The slab is now in a museum at Mumbai.",
       "sources": [
         {
           "code": "AU",
@@ -3210,13 +3210,6 @@
         "width": 1400,
         "height": 714
       },
-      "factCheck": {
-        "verdict": "error",
-        "errorCorrection": {
-          "catalogueSays": "Maker unknown",
-          "correction": "The year-474 cave inscription names Saṅghila, disciple of Bhadanta Dāsa"
-        }
-      },
       "detailImage": {
         "src": "/sites/048-detail.jpg",
         "caption": "Inked rubbing of the Bihar Kotra stone inscription recording the monastic dedication.",
@@ -3226,6 +3219,13 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
         "width": 1400,
         "height": 695
+      },
+      "factCheck": {
+        "verdict": "error",
+        "errorCorrection": {
+          "catalogueSays": "Maker unknown",
+          "correction": "The year-474 cave inscription names Saṅghila, disciple of Bhadanta Dāsa"
+        }
       }
     },
     {
@@ -3258,9 +3258,6 @@
         "label": "Pillar object record and documentation",
         "url": "https://siddham.network/object/ob00033/"
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "image": {
         "src": "/sites/049.jpg",
         "caption": "Estampage of the sixteen-line Gupta Brahmi inscription on the Supia memorial pillar, dated Gupta year 141 (460–461 CE) during the reign of Skandagupta.",
@@ -3270,6 +3267,9 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
         "width": 463,
         "height": 861
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -3322,9 +3322,6 @@
         "width": 1400,
         "height": 1050
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "inscription": {
         "script": "Gupta Brahmi · Sanskrit",
         "date": "Late 4th–early 5th century CE",
@@ -3332,6 +3329,9 @@
         "originalText": "Prāptena svabhujārjjitañ ca sucirañ caikādhirājyaṃ kṣitau candrāhvena samagra-candra-sadṛśīṃ vaktra-śriyaṃ bibhratā | tenāyaṃ praṇidhāya bhūmipatinā bhāvena viṣṇau matiṃ prāṃśur viṣṇupade girau bhagavato viṣṇor dhvajaḥ sthāpitaḥ (verse 3).",
         "translation": "Having attained by his own arm sole supreme sovereignty on earth for a long time, that king named Chandra — bearing in his face the beauty of the full moon — having fixed his mind with devotion upon Vishnu, set up this lofty standard of the divine Vishnu on the hill of Vishnupada.",
         "source": "Fleet, CII III, no. 32"
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -3370,16 +3370,16 @@
         "width": 1046,
         "height": 1400
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "inscription": {
         "script": "Gupta Brahmi · Sanskrit",
         "date": "GE 61 (380–381 CE)",
         "brahmiText": "𑀰𑁆𑀭𑀻𑀘𑀦𑁆𑀤𑁆𑀭𑀕𑀼𑀧𑁆𑀢𑀲𑁆𑀬 𑀯𑀺𑀚𑀬𑀭𑀸𑀚𑁆𑀬𑀲𑀁𑀯𑀢𑁆𑀲𑀭𑁂 𑁇 𑀪𑀕𑀯𑀤𑀼𑀧𑀫𑀺𑀢𑁂𑀰𑁆𑀯𑀭𑀓𑀧𑀺𑀮𑁂𑀰𑁆𑀯𑀭𑁅 𑁈",
-        "originalText": "Siddham. Bhaṭṭāraka-mahārāja-rājādhirāja-śrī-candraguptasya vijaya-rājya-saṃvatsare prathame śuklapañcamyāṃ … āryy-oditācāryyeṇa svapuṇy-āpyāyan-ārthaṃ guru-kīrtty-arthaṃ ca bhagavad-upamiteśvara-kapileśvarau gurvv-āyatane pratiṣṭhāpitau.",
-        "translation": "Success! In the victorious reign of the sovereign king of kings, the illustrious Chandragupta, in the Gupta year 61, the teacher Uditacharya installed the lingas Upamiteshvara and Kapileshvara in the teachers’ shrine (gurvayatana) for the increase of his own religious merit and the commemoration of his teachers.",
+        "originalText": "Siddham. Bhaṭṭāraka-mahārāja-rājādhirāja-śrī-candraguptasya vijaya-rājya-saṃvatsare … prathame śuklapañcamyāṃ … āryy-oditācāryyeṇa svapuṇy-āpyāyan-ārthaṃ guru-kīrtty-arthaṃ ca bhagavad-upamiteśvara-kapileśvarau gurvv-āyatane pratiṣṭhāpitau.",
+        "translation": "Success! In the victorious reign of the sovereign king of kings, the illustrious Chandragupta, in the Gupta year 61, the teacher Uditacharya installed the lingas Upamiteshvara and Kapileshvara in the teachers’ shrine (gurvayatana) for the increase of his own religious merit and the commemoration of his teachers. The regnal year is damaged. It has been read as the fifth and as the first.",
         "source": "Bhandarkar, Chhabra & Gai, CII III (rev.), no. 4"
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -3422,9 +3422,6 @@
         "width": 1400,
         "height": 960
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/052-detail.jpg",
         "caption": "Kumaragupta I’s 415 CE pillar inscription recording the Mahasena temple complex at Bilsar.",
@@ -3433,6 +3430,9 @@
         "licence": "Public domain",
         "width": 1400,
         "height": 1022
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -3871,7 +3871,7 @@
       "coordinateDisplay": "27.5155, 82.0513",
       "coordinateNote": "Maheth fortified city archaeological precinct (OSM/Mapcarta); exact trench position in ASI plan",
       "coordinateSourceUrl": "https://en.wikipedia.org/wiki/Sravasti",
-      "dating": "Gupta period, excavation Period I",
+      "dating": "Gupta period on the excavators’ Period I. Another ASI account gives the sixth or seventh century CE",
       "patron": "Unknown",
       "description": "These are two brick shrines inside the ancient walled city of Shravasti in Uttar Pradesh. This part of the site is called Maheth. The shrines are usually placed in the Gupta period. One official account gives them a later date, in the sixth or seventh century CE.\n\nThe larger shrine had a square platform in the centre and four smaller ones around it. A wall enclosed all of them. The smaller shrine stood about four metres to the north and had its own wall and steps. Decorated bricks were still in place when the site was excavated.",
       "sources": [
@@ -4366,9 +4366,6 @@
         "label": "Excavation photographs, 2020–22 field report",
         "url": "https://bhds.in/wp-content/uploads/Telhara-Excavation-2020-2022.pdf"
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "image": {
         "src": "/sites/071.jpg",
         "caption": "Excavated brick walls and monastic courtyards of the Buddhist complex at Telhara, Nalanda district, Bihar.",
@@ -4389,6 +4386,9 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
         "width": 976,
         "height": 1142
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -4445,7 +4445,7 @@
     {
       "id": "073",
       "section": 4,
-      "name": "Bangarh fortification and gateway phase",
+      "name": "Bangarh, Gupta-period occupation",
       "location": "Fortified city at Gangarampur, Dakshin Dinajpur, West Bengal",
       "category": "archaeological_site",
       "motif": "mound",
@@ -4456,7 +4456,7 @@
       "coordinateDisplay": "25.41250, 88.53056",
       "coordinateNote": "mapped site or complex",
       "coordinateSourceUrl": "https://en.wikipedia.org/wiki/Bangarh",
-      "dating": "Gupta-period repairs or rebuilding within a much longer urban sequence",
+      "dating": "Gupta-period level with tiles, pottery and lead coins. The walls seen today are of the Pala period",
       "patron": "Unknown",
       "description": "Bangarh is the site of an ancient fortified city at Gangarampur in Dakshin Dinajpur district, West Bengal. People lived here for many centuries, including the Gupta period.\n\nExcavations have uncovered a wall around the city and a gateway. Tiles, pottery and lead coins of the Gupta period were found here. Most of the brick walls seen today belong to the later Pala period.",
       "sources": [
@@ -4592,10 +4592,6 @@
         "width": 900,
         "height": 309
       },
-      "factCheck": {
-        "verdict": "minor",
-        "openQuestion": "Mapped at Hili railway station per the catalogue; the mound itself lies roughly 3 km northeast (approx. 25.298, 89.030)."
-      },
       "detailImage": {
         "src": "/sites/075-detail.jpg",
         "caption": "Both sides of the 448 CE Baigram copper-plate charter recording land endowment for the temple of Govindasvamin.",
@@ -4605,6 +4601,10 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
         "width": 1308,
         "height": 1400
+      },
+      "factCheck": {
+        "verdict": "minor",
+        "openQuestion": "Mapped at Hili railway station per the catalogue; the mound itself lies roughly 3 km northeast (approx. 25.298, 89.030)."
       }
     },
     {
@@ -5341,11 +5341,6 @@
         "label": "Field plans and discussion of BHK I and II",
         "url": "https://zenodo.org/records/845642/files/Bakker%202010%20text.pdf?download=1"
       },
-      "factCheck": {
-        "verdict": "ok",
-        "commissionLabel": "Vakataka",
-        "commissionNote": "Vakataka-period work (allied regional dynasty in the Deccan, not a direct Gupta commission)."
-      },
       "image": {
         "src": "/sites/090.jpg",
         "caption": "Fourth–fifth century CE Vakataka multi-headed (Chaturmukhi) Shiva sculpture excavated at Mandhal, Nagpur, now in the Central Museum, Nagpur.",
@@ -5355,6 +5350,11 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 736,
         "height": 881
+      },
+      "factCheck": {
+        "verdict": "ok",
+        "commissionLabel": "Vakataka",
+        "commissionNote": "Vakataka-period work (allied regional dynasty in the Deccan, not a direct Gupta commission)."
       }
     },
     {
@@ -5929,9 +5929,6 @@
           "detail": "chapter 4, table 4.2, figs. 4.5–6 and 4.51–53"
         }
       ],
-      "factCheck": {
-        "verdict": "minor"
-      },
       "image": {
         "src": "/sites/101.jpg",
         "caption": "Archival excavation view of the two brick temple structures at Paithan seen from the west, during Syed Yusuf’s 1936–37 season.",
@@ -5951,6 +5948,9 @@
         "licence": "Public domain",
         "width": 1400,
         "height": 1081
+      },
+      "factCheck": {
+        "verdict": "minor"
       }
     },
     {
@@ -6277,7 +6277,7 @@
       "coordinateDisplay": "23.92544, 78.21186",
       "coordinateNote": "protected monument N-MP-285",
       "dating": "Fifth century CE, inscription and sculpture",
-      "patron": "Unknown. The inscription names King Jayasena",
+      "patron": "Unknown. The inscription names a local ruler, Maharaja Jayatsena",
       "description": "This is a rock-cut shrine of the Mother Goddesses in Vidisha district, Madhya Pradesh. It lies at the foot of Gyannath hill, between the villages of Badoh and Pathari. It belongs to the fifth century CE, during the Gupta period.\n\nA row of Mother Goddesses is carved on the rock. A Sanskrit inscription below them names a local king called Jayatsena. The Garuda pillar in Pathari village is a separate monument. It belongs to the ninth century CE.",
       "sources": [
         {
@@ -6478,8 +6478,8 @@
       ],
       "coordinateDisplay": "25.035528, 77.959300",
       "coordinateNote": "geotagged photograph at Shiva temple no. 1",
-      "dating": "Seventh century CE, palaeography of the record on the building",
-      "patron": "Unknown",
+      "dating": "Seventh century CE on the script of its inscription. A later date has also been proposed",
+      "patron": "Vatsaraja, named in the inscription on the porch",
       "description": "This is a small Shiva temple at Mahua village in Shivpuri district, Madhya Pradesh. An inscription on its porch says that it was built by a person named Vatsaraja. It is usually placed in the second half of the seventh century CE, after the Gupta period. Some scholars give it a later date.\n\nThe temple is built of stone and stands on a platform. It has a square shrine and a porch supported by two pillars. There is no tower above it. The outer walls have carved images, including Ganesha, Durga and Varaha.",
       "sources": [
         {
@@ -6681,10 +6681,6 @@
         "label": "Banerji’s published architectural description and comparisons",
         "url": "https://ignca.gov.in/Asi_data/17110.pdf"
       },
-      "factCheck": {
-        "verdict": "questionable",
-        "extraNote": "Mapped to an approximate locality at Bihta / the Khoh valley mouth near Unchehara (former Nagod State, Satna); exact coordinates of Banerji's excavated temple remain unresolved."
-      },
       "image": {
         "src": "/sites/116.jpg",
         "caption": "Archival view of the early curving-tower Shiva temple on the ridge at Shankargarh (Sankargadh), photographed during R. D. Banerji’s 1920 survey.",
@@ -6704,6 +6700,10 @@
         "licence": "Public domain",
         "width": 1042,
         "height": 1400
+      },
+      "factCheck": {
+        "verdict": "questionable",
+        "extraNote": "Mapped to an approximate locality at Bihta / the Khoh valley mouth near Unchehara (former Nagod State, Satna); exact coordinates of Banerji's excavated temple remain unresolved."
       }
     },
     {
@@ -6854,11 +6854,6 @@
         "width": 939,
         "height": 1400
       },
-      "factCheck": {
-        "verdict": "ok",
-        "commissionLabel": "Aulikara",
-        "commissionNote": "Aulikara / Manavayani regional work in Malwa, not a direct imperial Gupta commission."
-      },
       "detailImage": {
         "src": "/sites/119-detail.jpg",
         "caption": "Fleet’s inscription plate, documenting the two temples and well.",
@@ -6867,6 +6862,11 @@
         "licence": "Public domain",
         "width": 884,
         "height": 1356
+      },
+      "factCheck": {
+        "verdict": "ok",
+        "commissionLabel": "Aulikara",
+        "commissionNote": "Aulikara / Manavayani regional work in Malwa, not a direct imperial Gupta commission."
       }
     },
     {
@@ -6905,11 +6905,6 @@
         "width": 1280,
         "height": 688
       },
-      "factCheck": {
-        "verdict": "ok",
-        "commissionLabel": "Aulikara",
-        "commissionNote": "Aulikara / Manavayani regional work in Malwa, not a direct imperial Gupta commission."
-      },
       "inscription": {
         "script": "Gupta Brahmi · Sanskrit",
         "date": "Malava years 493 & 529 (436–437 & 473 CE)",
@@ -6917,6 +6912,11 @@
         "originalText": "Catuh-samudr-ānta-vilola-mekhalāṃ sumeru-kailāsa-bṛhat-payodharām … kumāragupte pṛthivīṃ praśāsati | śreṇī-bhūtaiḥ paṭṭavāyair udārair bhāsvat-prāsādaḥ kārito bhāskarasya.",
         "translation": "While Kumaragupta was reigning over the whole earth, whose swaying girdle is the verge of the four oceans … the noble guild of silk weavers, who had migrated from Lata to Dashapura, caused this radiant temple of the Sun to be built in Malava year 493 and repaired in year 529.",
         "source": "Fleet, CII III, no. 18"
+      },
+      "factCheck": {
+        "verdict": "ok",
+        "commissionLabel": "Aulikara",
+        "commissionNote": "Aulikara / Manavayani regional work in Malwa, not a direct imperial Gupta commission."
       }
     },
     {
@@ -6952,11 +6952,6 @@
         "width": 1400,
         "height": 734
       },
-      "factCheck": {
-        "verdict": "minor",
-        "commissionLabel": "Aulikara",
-        "commissionNote": "Aulikara / Manavayani regional work in Malwa, not a direct imperial Gupta commission."
-      },
       "detailImage": {
         "src": "/sites/121-detail.jpg",
         "caption": "Inked rubbing of Dattabhata’s 467 CE Mandsaur inscription.",
@@ -6966,6 +6961,11 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
         "width": 1400,
         "height": 779
+      },
+      "factCheck": {
+        "verdict": "minor",
+        "commissionLabel": "Aulikara",
+        "commissionNote": "Aulikara / Manavayani regional work in Malwa, not a direct imperial Gupta commission."
       }
     },
     {
@@ -7000,11 +7000,6 @@
         "width": 1400,
         "height": 933
       },
-      "factCheck": {
-        "verdict": "ok",
-        "commissionLabel": "Aulikara",
-        "commissionNote": "Aulikara / Manavayani regional work in Malwa, not a direct imperial Gupta commission."
-      },
       "detailImage": {
         "src": "/sites/122-detail.jpg",
         "caption": "Inked rubbing of Gauri’s 491 CE Chhoti Sadri goddess temple inscription.",
@@ -7014,6 +7009,11 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
         "width": 1400,
         "height": 933
+      },
+      "factCheck": {
+        "verdict": "ok",
+        "commissionLabel": "Aulikara",
+        "commissionNote": "Aulikara / Manavayani regional work in Malwa, not a direct imperial Gupta commission."
       }
     },
     {
@@ -7048,11 +7048,6 @@
         "width": 1400,
         "height": 933
       },
-      "factCheck": {
-        "verdict": "ok",
-        "commissionLabel": "Aulikara",
-        "commissionNote": "Aulikara / Manavayani regional work in Malwa, not a direct imperial Gupta commission."
-      },
       "detailImage": {
         "src": "/sites/123-detail.jpg",
         "caption": "Inked rubbing of Prakashadharman’s 515 CE Risthal inscription.",
@@ -7062,6 +7057,11 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
         "width": 1400,
         "height": 933
+      },
+      "factCheck": {
+        "verdict": "ok",
+        "commissionLabel": "Aulikara",
+        "commissionNote": "Aulikara / Manavayani regional work in Malwa, not a direct imperial Gupta commission."
       }
     },
     {
@@ -7096,11 +7096,6 @@
         "width": 1400,
         "height": 978
       },
-      "factCheck": {
-        "verdict": "minor",
-        "commissionLabel": "Aulikara",
-        "commissionNote": "Aulikara / Manavayani regional work in Malwa, not a direct imperial Gupta commission."
-      },
       "detailImage": {
         "src": "/sites/124-detail.jpg",
         "caption": "Inked rubbing of Yashodharman-Vishnuvardhana’s 533 CE Mandasor inscription recording Nirdosha’s memorial well.",
@@ -7110,6 +7105,11 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
         "width": 1400,
         "height": 1064
+      },
+      "factCheck": {
+        "verdict": "minor",
+        "commissionLabel": "Aulikara",
+        "commissionNote": "Aulikara / Manavayani regional work in Malwa, not a direct imperial Gupta commission."
       }
     },
     {
@@ -7127,7 +7127,7 @@
       "coordinateNote": "ancient settlement locator. Original temple unlocated",
       "dating": "435–436 CE, Gupta year 116",
       "patron": "Harideva, Shrideva, Dhanyadeva, Bhadradeva and Sanghadeva",
-      "description": "This was a temple at Tumain in Ashoknagar district, Madhya Pradesh. The old name of the place was Tumbavana. An inscription says that the temple was built in 435–436 CE, during the reign of the Gupta emperor Kumaragupta I.\n\nFive brothers built the temple. Their names were Harideva, Shrideva, Dhanyadeva, Bhadradeva and Sanghadeva. The inscription compares the temple to a mountain. The stone is broken, so the name of the god is lost. The temple itself has not survived.",
+      "description": "This was a temple at Tumain in Ashoknagar district, Madhya Pradesh. The old name of the place was Tumbavana. An inscription says that the temple was built in 435–436 CE, during the reign of the Gupta emperor Kumaragupta I. The inscription also names Ghatotkachagupta, a prince of the Gupta family who governed this region.\n\nFive brothers built the temple. Their names were Harideva, Shrideva, Dhanyadeva, Bhadradeva and Sanghadeva. The inscription compares the temple to a mountain. The stone is broken, so the name of the god is lost. The temple itself has not survived.",
       "sources": [
         {
           "code": "TUM",
@@ -7148,9 +7148,6 @@
         "width": 1400,
         "height": 476
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/125-detail.jpg",
         "caption": "Carved sandstone torso of Shiva attributed to Tumain (ancient Tumbavana), National Museum, New Delhi.",
@@ -7160,6 +7157,9 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
         "width": 940,
         "height": 1400
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -7251,9 +7251,6 @@
         "width": 922,
         "height": 712
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "inscription": {
         "script": "Gupta Brahmi · Sanskrit",
         "date": "GE 136–138 (455–457 CE)",
@@ -7261,6 +7258,9 @@
         "originalText": "Atha krameṇ-āmbuda-kāla āgate nidāgha-kālaṃ pravidārya toyadaiḥ | vavarṣa toyaṃ bahu santataṃ ciraṃ sudarśanaṃ yena bibheda c-ātvarāt … babandha yatnān mahatā (verses 26, 35).",
         "translation": "Then in due course the rainy season arrived, bursting the summer heat with thunderclouds; it poured down water continuously for a long time, so that Lake Sudarshana suddenly burst its embankment — and Chakrapalita, son of the governor Parnadatta, rebuilt the masonry dam with great effort to endure for ages.",
         "source": "Fleet, CII III, no. 14"
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -7299,11 +7299,6 @@
         "width": 1400,
         "height": 933
       },
-      "factCheck": {
-        "verdict": "ok",
-        "commissionLabel": "Huna period",
-        "commissionNote": "Dated to the reign of the Huna ruler Mihirakula, after the retreat of Gupta authority in Malwa."
-      },
       "detailImage": {
         "src": "/sites/128-detail.jpg",
         "caption": "Fleet’s 1888 plate of the Gwalior stone inscription of Mihirakula recording Matricheta’s hilltop Sun temple.",
@@ -7312,6 +7307,11 @@
         "licence": "Public domain",
         "width": 1400,
         "height": 325
+      },
+      "factCheck": {
+        "verdict": "ok",
+        "commissionLabel": "Huna period",
+        "commissionNote": "Dated to the reign of the Huna ruler Mihirakula, after the retreat of Gupta authority in Malwa."
       }
     },
     {
@@ -7350,9 +7350,6 @@
         "width": 1400,
         "height": 935
       },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "detailImage": {
         "src": "/sites/129-detail.jpg",
         "caption": "Reverse of Vainyagupta’s 507 CE Gunaighar copper-plate charter showing the cast bronze seal attachment.",
@@ -7362,6 +7359,9 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
         "width": 1400,
         "height": 901
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     },
     {
@@ -7378,10 +7378,10 @@
       "coordinateDisplay": "25.43111, 81.87500",
       "coordinateNote": "Standing pillar inside Allahabad Fort (25°25′52″N 81°52′30″E); likely moved from Kaushambi later",
       "coordinateSourceUrl": "https://en.wikipedia.org/wiki/Allahabad_Pillar",
-      "dating": "Mid-fourth century CE, reign of Samudragupta (c. 350–375 CE)",
+      "dating": "Mid-fourth century CE, reign of Samudragupta (c. 335–375 CE)",
       "patron": "Samudragupta (eulogy composed by his minister and court poet Harishena; engraved on an earlier Ashokan sandstone column)",
       "motive": "Records Samudragupta’s lineage, military campaigns across northern and southern India, and tributary alliances on an earlier imperial Ashokan column to proclaim Gupta sovereignty.",
-      "description": "A polished sandstone column stands inside Allahabad Fort, near the meeting of the Ganga and the Yamuna at Prayagraj. The Mauryan emperor Ashoka raised the pillar in the third century BCE and had his edicts carved around its shaft. About six centuries later, Samudragupta’s court added a thirty-three-line Sanskrit eulogy on the same stone. Historians call it the Prayaga Prashasti.\n\nHarishena, who served Samudragupta as minister of peace and war, composed the text in mixed prose and verse. An official named Tilabhatta oversaw its carving. The poem traces Samudragupta’s descent from Gupta, Ghatotkacha and Chandragupta I, and names his mother Kumaradevi of the Licchavi clan. In Aryavarta, the northern plains, he uprooted rival kings and annexed their lands. In Dakshinapatha, the south, he captured twelve rulers and released them as tributaries. He also subdued forest chiefs and received tribute from frontier kingdoms and tribal republics.\n\nScholars generally think the pillar first stood at Kaushambi, about 50 km west of Prayagraj, and was moved to the fort later. A seventeenth-century Persian inscription of the Mughal emperor Jahangir also runs across the shaft.",
+      "description": "This is a polished sandstone pillar inside Allahabad Fort at Prayagraj, Uttar Pradesh. The fort stands near the meeting point of the Ganga and the Yamuna. The Mauryan emperor Ashoka set up the pillar in the third century BCE and had his edicts carved on it. About six hundred years later, a long Sanskrit inscription in praise of the Gupta emperor Samudragupta was added. It is known as the Prayaga Prashasti.\n\nThe text has thirty-three lines. It was composed by Harishena, a minister of Samudragupta. An officer named Tilabhatta had it carved. It names the emperor’s parents, Chandragupta I and Kumaradevi of the Licchavi family. It lists the kings of the north whom he defeated and whose lands he took. It also names twelve rulers of the south, whom he captured and then set free. Forest chiefs, border kingdoms and tribal states are said to have obeyed him.\n\nMany scholars believe that the pillar first stood at Kaushambi and was moved to the fort later. Others hold that it has always stood at Prayag. An inscription of the Mughal emperor Jahangir is also carved on it.",
       "sources": [
         {
           "code": "ALL",
@@ -7396,17 +7396,6 @@
           "detail": "no. 1"
         }
       ],
-      "inscription": {
-        "script": "Gupta Brahmi (imperial title, line 29) · Sanskrit",
-        "date": "Mid-fourth century CE (reign of Samudragupta)",
-        "originalText": "Kauśalaka-Mahendra-Māhākāntāraka-Vyāghrarāja-Kaurāḷaka-Maṇṭarāja-Paiṣṭapuraka-Mahendragiri-Kauṭṭūraka-Svāmidatt-Airaṇḍapallaka-Damana-Kāñceyaka-Viṣṇugop-Āvamuktaka-Nīlarāja-Vaiṅgeyaka-Hastivarmma-Pālakkak-Ograsena-Daivarāṣṭraka-Kubera-Kausthalapuraka-Dhanañjaya-prabhṛti-sarvva-dakṣiṇāpatha-rāja-grahaṇa-mokṣānugraha-janita-pratāp-onmiśra-mahābhāgyasya — Rudradeva-Matila-Nāgadatta-Candravarmma-Gaṇapatināga-Nāgasen-Ācyuta-Nandi-Balavarmm-ādy-anek-Āryyāvartta-rāja-prasabh-oddharaṇ-odvṛtta-prabhāva-mahataḥ (lines 19–21)",
-        "translation": "Whose great good fortune was mixed with, so as to be increased by, his glory produced by the favour shown in capturing and then liberating Mahendra of Kosala, Vyaghraraja of Mahakantara, Mantaraja of Kurala, Mahendragiri of Pishtapura, Svamidatta of Kottura, Damana of Erandapalla, Vishnugopa of Kanchi, Nilaraja of Avamukta, Hastivarman of Vengi, Ugrasena of Palakka, Kubera of Devarashtra, Dhananjaya of Kusthalapura, and all the other kings of the region of the South — who is great through the extraordinary valour shown in violently uprooting Rudradeva, Matila, Nagadatta, Chandravarman, Ganapatinaga, Nagasena, Achyuta, Nandin, Balavarman, and many other kings of Aryavarta (lines 19–21).",
-        "source": "Fleet, CII III, no. 1; Bhandarkar, Chhabra & Gai, CII III (rev.), no. 1",
-        "brahmiText": "𑀫𑀳𑀸𑀭𑀸𑀚𑀸𑀥𑀺𑀭𑀸𑀚 𑀰𑁆𑀭𑀻𑀲𑀫𑀼𑀤𑁆𑀭𑀕𑀼𑀧𑁆𑀢𑀲𑁆𑀬 𑁈"
-      },
-      "factCheck": {
-        "verdict": "ok"
-      },
       "image": {
         "src": "/sites/130.jpg",
         "caption": "The inscribed sandstone pillar in Allahabad Fort bearing Samudragupta’s Prayaga Prashasti.",
@@ -7425,6 +7414,17 @@
         "licence": "Public domain",
         "width": 1400,
         "height": 1144
+      },
+      "inscription": {
+        "script": "Gupta Brahmi (imperial title, line 29) · Sanskrit",
+        "date": "Mid-fourth century CE (reign of Samudragupta)",
+        "brahmiText": "𑀫𑀳𑀸𑀭𑀸𑀚𑀸𑀥𑀺𑀭𑀸𑀚 𑀰𑁆𑀭𑀻𑀲𑀫𑀼𑀤𑁆𑀭𑀕𑀼𑀧𑁆𑀢𑀲𑁆𑀬 𑁈",
+        "originalText": "Kauśalaka-Mahendra-Māhākāntāraka-Vyāghrarāja-Kaurāḷaka-Maṇṭarāja-Paiṣṭapuraka-Mahendragiri-Kauṭṭūraka-Svāmidatt-Airaṇḍapallaka-Damana-Kāñceyaka-Viṣṇugop-Āvamuktaka-Nīlarāja-Vaiṅgeyaka-Hastivarmma-Pālakkak-Ograsena-Daivarāṣṭraka-Kubera-Kausthalapuraka-Dhanañjaya-prabhṛti-sarvva-dakṣiṇāpatha-rāja-grahaṇa-mokṣānugraha-janita-pratāp-onmiśra-mahābhāgyasya — Rudradeva-Matila-Nāgadatta-Candravarmma-Gaṇapatināga-Nāgasen-Ācyuta-Nandi-Balavarmm-ādy-anek-Āryyāvartta-rāja-prasabh-oddharaṇ-odvṛtta-prabhāva-mahataḥ (lines 19–21)",
+        "translation": "Whose great good fortune was mixed with, so as to be increased by, his glory produced by the favour shown in capturing and then liberating Mahendra of Kosala, Vyaghraraja of Mahakantara, Mantaraja of Kurala, Mahendragiri of Pishtapura, Svamidatta of Kottura, Damana of Erandapalla, Vishnugopa of Kanchi, Nilaraja of Avamukta, Hastivarman of Vengi, Ugrasena of Palakka, Kubera of Devarashtra, Dhananjaya of Kusthalapura, and all the other kings of the region of the South — who is great through the extraordinary valour shown in violently uprooting Rudradeva, Matila, Nagadatta, Chandravarman, Ganapatinaga, Nagasena, Achyuta, Nandin, Balavarman, and many other kings of Aryavarta (lines 19–21).",
+        "source": "Fleet, CII III, no. 1; Bhandarkar, Chhabra & Gai, CII III (rev.), no. 1"
+      },
+      "factCheck": {
+        "verdict": "ok"
       }
     }
   ],
