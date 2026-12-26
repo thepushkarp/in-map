@@ -58,12 +58,6 @@ const ERA_OUTLINE_COLOR: Readonly<Record<PeriodBucket, string>> = {
   later: "#7A3E65",
 };
 
-const CLUSTER_RIM_COLOR: Readonly<Record<PeriodBucket, string>> = {
-  gupta: "#9E3223",
-  regional: "#1F4A6E",
-  later: "#6E3E5B",
-};
-
 const SPRITE_ART_PX = 120;
 const SPRITE_PAD_PX = 24;
 const SPRITE_CANVAS_PX = SPRITE_ART_PX + SPRITE_PAD_PX * 2;
@@ -200,7 +194,7 @@ function drawRoundedRectPath(
 }
 
 function drawClusterSeal(ctx: CanvasRenderingContext2D, cluster: ClusterNode2D, r: number): void {
-  const { x: cx, y: cy, memberIds, counts } = cluster;
+  const { x: cx, y: cy, memberIds } = cluster;
   const total = memberIds.length;
 
   ctx.save();
@@ -217,52 +211,23 @@ function drawClusterSeal(ctx: CanvasRenderingContext2D, cluster: ClusterNode2D, 
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fill();
 
-    // 3. Outer era rim: solid for single-era clusters, segmented arc for mixed clusters
-    const entries: [PeriodBucket, number][] = [];
-    if (counts.gupta > 0) entries.push(["gupta", counts.gupta]);
-    if (counts.regional > 0) entries.push(["regional", counts.regional]);
-    if (counts.later > 0) entries.push(["later", counts.later]);
-
-    const rimR = r - 0.6;
-    if (entries.length <= 1) {
-      const bucket = entries[0]?.[0] ?? "gupta";
-      ctx.strokeStyle = CLUSTER_RIM_COLOR[bucket];
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.arc(cx, cy, rimR, 0, Math.PI * 2);
-      ctx.stroke();
-    } else {
-      const countSum = entries.reduce((acc, [, n]) => acc + n, 0) || total;
-      let startAngle = -Math.PI * 0.5;
-      ctx.lineWidth = 2.5;
-      ctx.lineCap = "butt";
-      for (const [bucket, bucketCount] of entries) {
-        const sweep = (bucketCount / countSum) * Math.PI * 2;
-        ctx.strokeStyle = CLUSTER_RIM_COLOR[bucket];
-        ctx.beginPath();
-        ctx.arc(cx, cy, rimR, startAngle, startAngle + sweep);
-        ctx.stroke();
-        startAngle += sweep;
-      }
-    }
-
-    // 4. Engraved antique brass outer & inner hairline bezels
-    ctx.strokeStyle = "rgba(166, 122, 50, 0.62)";
-    ctx.lineWidth = 0.85;
+    // 3. Thin bronze double rim (the era of the sites inside is shown once the seal is opened)
+    ctx.strokeStyle = "#B58A43";
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.arc(cx, cy, r + 0.8, 0, Math.PI * 2);
+    ctx.arc(cx, cy, r - 0.75, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.strokeStyle = "rgba(166, 122, 50, 0.45)";
+    ctx.strokeStyle = "rgba(181, 138, 67, 0.8)";
     ctx.lineWidth = 0.9;
     ctx.beginPath();
-    ctx.arc(cx, cy, Math.max(3, r - 3.2), 0, Math.PI * 2);
+    ctx.arc(cx, cy, Math.max(3, r - 4), 0, Math.PI * 2);
     ctx.stroke();
 
     // 5. Crisp bold serif/tabular count
-    const fontPx = Math.max(10, Math.round(r * 0.86));
+    const fontPx = Math.max(11, Math.round(r * 0.8));
     ctx.font = `700 ${fontPx}px Georgia, "Times New Roman", serif`;
-    ctx.fillStyle = "#1A1612";
+    ctx.fillStyle = "#392C21";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(String(total), cx, cy + 0.6);
