@@ -34,15 +34,24 @@
   pointer-events: auto;
   display: none;
   align-items: stretch;
+  height: 42px;
   max-width: 100%;
   border: 1px solid var(--rule-strong);
-  border-top: 2px solid var(--vermilion-rule);
   border-radius: 2px;
   background-color: var(--paper);
   background-image: var(--parchment-sheen);
   box-shadow:
     var(--shadow-plate),
-    inset 0 0 0 1px rgba(255, 252, 244, 0.78);
+    inset 0 0 0 1px rgba(255, 252, 244, 0.78),
+    inset 0 1.5px 0 0 color-mix(in srgb, var(--brass) 45%, transparent);
+}
+
+.root[data-specific="true"] .collapsedWrap {
+  border-color: color-mix(in srgb, var(--vermilion-rule) 48%, var(--rule-strong));
+  box-shadow:
+    var(--shadow-plate),
+    inset 0 0 0 1px rgba(255, 252, 244, 0.78),
+    inset 0 2px 0 0 var(--vermilion-rule);
 }
 
 .collapsedPill {
@@ -52,8 +61,9 @@
   align-items: center;
   gap: 8px;
   max-width: 100%;
-  min-height: 40px;
-  padding: 5px 12px 5px 8px;
+  height: 100%;
+  min-height: 0;
+  padding: 0 12px 0 8px;
   border: 0;
   border-radius: 1px;
   background: transparent;
@@ -77,7 +87,8 @@
   display: grid;
   place-items: center;
   min-width: 36px;
-  min-height: 40px;
+  height: 100%;
+  min-height: 0;
   padding: 0 8px;
   border: 0;
   border-left: 1px solid var(--rule);
@@ -176,12 +187,20 @@
   background-color: var(--paper);
   background-image: var(--parchment-sheen);
   border: 1px solid var(--rule-strong);
-  border-top: 2px solid var(--vermilion-rule);
   border-radius: 2px;
   box-shadow:
     var(--shadow-float),
-    inset 0 0 0 1px rgba(255, 252, 244, 0.78);
+    inset 0 0 0 1px rgba(255, 252, 244, 0.78),
+    inset 0 1.5px 0 0 color-mix(in srgb, var(--brass) 45%, transparent);
   animation: plateReveal 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.root[data-specific="true"] .plate {
+  border-color: color-mix(in srgb, var(--vermilion-rule) 42%, var(--rule-strong));
+  box-shadow:
+    var(--shadow-float),
+    inset 0 0 0 1px rgba(255, 252, 244, 0.78),
+    inset 0 2px 0 0 var(--vermilion-rule);
 }
 
 @keyframes plateReveal {
@@ -222,6 +241,15 @@
     bottom: calc(var(--controls-inset, 10px) + 46px + env(safe-area-inset-bottom, 0px));
   }
 
+  .collapsedWrap {
+    height: 42px;
+  }
+
+  .pillDot[data-all-eras="true"],
+  .pillActive[data-all-eras="true"] {
+    display: none;
+  }
+
   .root[data-expanded="false"] {
     max-width: calc(100vw - 148px - var(--controls-inset, 10px));
   }
@@ -231,7 +259,7 @@
     right: var(--controls-inset, 10px);
     width: auto;
     max-width: calc(100vw - 2 * var(--controls-inset, 10px));
-    bottom: calc(var(--controls-inset, 10px) + 96px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--controls-inset, 10px) + 100px + env(safe-area-inset-bottom, 0px));
   }
 
   .root[data-expanded="true"] .plate {
@@ -253,7 +281,7 @@
 
   :global([data-panel-open="true"]) .root[data-expanded="true"] {
     bottom: calc(
-      var(--sheet-live-height, var(--sheet-height, 42dvh)) + var(--controls-inset, 10px) + 96px
+      var(--sheet-live-height, var(--sheet-height, 42dvh)) + var(--controls-inset, 10px) + 100px
     );
     max-height: max(
       140px,

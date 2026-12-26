@@ -184,6 +184,11 @@ describe("catalogue derivation, validation & diffing", () => {
     doc.sites[0].coordinateSourceUrl = "javascript:alert(1)";
     doc.sites[0].sources.push({ code: "NOPE", detail: "1" });
     doc.sites[0].image!.src = "/sites/../../etc/passwd.jpg";
+    doc.sites[0].inscription = {
+      originalText: "Siddham.",
+      translation: "Perfection.",
+      brahmiText: "Not Brahmi ASCII",
+    };
     doc.sites[1].id = "001";
     doc.sites[1].coordinates = [220, 95];
 
@@ -192,6 +197,7 @@ describe("catalogue derivation, validation & diffing", () => {
     expect(paths).toContain("sites[0].coordinateSourceUrl");
     expect(paths).toContain("sites[0].sources[1].code");
     expect(paths).toContain("sites[0].image.src");
+    expect(paths).toContain("sites[0].inscription.brahmiText");
     expect(paths).toContain("sites[1].id");
     expect(paths).toContain("sites[1].coordinates");
   });
@@ -912,6 +918,7 @@ describe("GitHub Git Data API integration (mocked)", () => {
     withFields.sites[0].inscription = {
       script: "Gupta Brahmi · Sanskrit",
       date: "GE 82 (401 CE)",
+      brahmiText: "𑀲𑀺𑀤𑁆𑀥𑀫𑁆 𑁇 𑀰𑁆𑀭𑀻𑀘𑀦𑁆𑀤𑁆𑀭𑀕𑀼𑀧𑁆𑀢",
       originalText: "siddham ... śrī-candragupta-pādānudhyātasya",
       translation: "Success! ... meditating at the feet of the illustrious Chandragupta.",
       source: "Fleet, CII III, no. 3",
@@ -935,7 +942,7 @@ describe("GitHub Git Data API integration (mocked)", () => {
 
     // Blank inscription normalizes cleanly to undefined
     const blankInsc = structuredClone(baseDoc);
-    blankInsc.sites[0].inscription = { script: " ", originalText: "", translation: "" };
+    blankInsc.sites[0].inscription = { script: " ", brahmiText: "  ", originalText: "", translation: "" };
     expect(normalizeCatalogueDocument(blankInsc).sites[0].inscription).toBeUndefined();
 
     // Detail photo staging + GitHub save + runtime media URL rewriting

@@ -436,6 +436,7 @@ export function ReignTimeline({
       className={styles.root}
       style={rootStyle}
       data-expanded={isExpanded ? "true" : "false"}
+      data-specific={isSpecificReign ? "true" : "false"}
       data-disabled={disabled ? "true" : "false"}
       aria-label="Reign timeline"
     >
@@ -474,10 +475,17 @@ export function ReignTimeline({
             <span className={styles.pillTitle}>
               {isSpecificReign ? "Reign" : "Explore reigns"}
             </span>
-            <span className={styles.pillDot} aria-hidden="true">
+            <span
+              className={styles.pillDot}
+              data-all-eras={!isSpecificReign ? "true" : "false"}
+              aria-hidden="true"
+            >
               ·
             </span>
-            <span className={styles.pillActive}>
+            <span
+              className={styles.pillActive}
+              data-all-eras={!isSpecificReign ? "true" : "false"}
+            >
               {isSpecificReign ? activeReign.label : "319–675 CE"}
             </span>
           </span>
@@ -698,7 +706,7 @@ export function ReignTimeline({
             </span>
             <span className={styles.counts} aria-live="polite">
               <strong>{exactCount}</strong> dated inscriptions · <strong>{rangeCount}</strong>{" "}
-              date-range
+              date ranges
             </span>
           </div>
         </div>

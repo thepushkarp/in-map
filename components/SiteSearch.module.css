@@ -2,7 +2,7 @@
 .root {
   position: relative;
   z-index: 12;
-  width: min(372px, calc(100vw - 2 * var(--controls-inset, 20px)));
+  width: min(320px, calc(50vw - clamp(140px, 17vw, 186px) - 40px));
   max-width: 100%;
 }
 
@@ -15,11 +15,11 @@
   background-color: var(--paper);
   background-image: var(--parchment-sheen);
   border: 1px solid var(--rule-strong);
-  border-top: 2px solid var(--vermilion-rule);
   border-radius: 2px;
   box-shadow:
     var(--shadow-plate),
-    inset 0 0 0 1px rgba(255, 252, 244, 0.76);
+    inset 0 0 0 1px rgba(255, 252, 244, 0.78),
+    inset 0 1.5px 0 0 color-mix(in srgb, var(--brass) 45%, transparent);
   transition:
     border-color 140ms ease,
     box-shadow 140ms ease;
@@ -27,12 +27,12 @@
 
 .bar:focus-within,
 .bar[data-open="true"] {
-  border-color: color-mix(in srgb, var(--vermilion-rule) 48%, var(--rule-strong));
-  border-top-color: var(--vermilion-rule);
+  border-color: color-mix(in srgb, var(--vermilion-rule) 52%, var(--rule-strong));
   box-shadow:
     var(--shadow-plate),
-    0 0 0 1px color-mix(in srgb, var(--vermilion-rule) 22%, transparent),
-    inset 0 0 0 1px rgba(255, 252, 244, 0.8);
+    0 0 0 1px color-mix(in srgb, var(--vermilion-rule) 20%, transparent),
+    inset 0 0 0 1px rgba(255, 252, 244, 0.8),
+    inset 0 2px 0 0 var(--vermilion-rule);
 }
 
 .searchIcon {
@@ -133,23 +133,40 @@
   top: calc(100% + 5px);
   left: 0;
   z-index: 10;
-  min-width: 100%;
-  width: min(332px, calc(100vw - 2 * var(--controls-inset, 20px)));
-  max-height: min(340px, calc(100dvh - var(--header-bottom, 136px) - 110px));
+  width: 100%;
+  max-height: min(380px, calc(100dvh - 140px));
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: var(--rule-strong) transparent;
+  scrollbar-color: #b7a27e #f1e8d6;
   padding: 4px;
   background-color: var(--paper);
   background-image: var(--parchment-sheen);
   border: 1px solid var(--rule-strong);
-  border-top: 2px solid var(--vermilion-rule);
   border-radius: 2px;
   box-shadow:
     var(--shadow-float),
-    inset 0 0 0 1px rgba(255, 252, 244, 0.78);
+    inset 0 0 0 1px rgba(255, 252, 244, 0.78),
+    inset 0 1.5px 0 0 color-mix(in srgb, var(--brass) 45%, transparent);
   animation: dropdownReveal 130ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dropdown::-webkit-scrollbar {
+  width: 8px;
+}
+
+.dropdown::-webkit-scrollbar-track {
+  background: #f1e8d6;
+}
+
+.dropdown::-webkit-scrollbar-thumb {
+  background: #b7a27e;
+  border-radius: 999px;
+  border: 2px solid #f1e8d6;
+}
+
+.dropdown::-webkit-scrollbar-thumb:hover {
+  background: #9a8058;
 }
 
 @keyframes dropdownReveal {

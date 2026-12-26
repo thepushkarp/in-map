@@ -41,6 +41,7 @@ export const CREDITS: readonly Credit[] = [
     subject: "Land, coastlines and rivers",
     source: "Natural Earth",
     href: "https://www.naturalearthdata.com/",
+    note: "with Natural Earth Betwa and Son tributaries plus a curated Ken course; note that the Brahmaputra follows its modern post-1787 Jamuna course rather than its ancient channel east of the Madhupur tract",
   },
   {
     subject: "Terrain",

@@ -1764,6 +1764,14 @@
       },
       "factCheck": {
         "verdict": "ok"
+      },
+      "inscription": {
+        "script": "Gupta Brahmi · Sanskrit",
+        "date": "c. 455–467 CE (reign of Skandagupta)",
+        "brahmiText": "𑀓𑀭𑁆𑀢𑁆𑀢𑀯𑁆𑀬 𑀧𑁆𑀭𑀢𑀺𑀫𑀸 𑀓𑀸𑀘𑀺𑀢𑁆 𑀧𑁆𑀭𑀢𑀺𑀫𑀸𑀁 𑀢𑀲𑁆𑀬 𑀰𑀸𑀭𑁆𑀗𑁆𑀕𑀺𑀡𑀂 𑁈",
+        "originalText": "Hūṇair yasya samāgatasya samare dorbhyāṃ dharā kampitā … karttavya-pratimā kācit pratimāṃ tasya śārṅgiṇaḥ | supratītaś cakāremāṃ yāvad ā-candra-tārakam (verses 8, 10).",
+        "translation": "By whose two arms the earth was shaken when he joined in close conflict with the Hunas … reflecting that a fitting image should be made, Skandagupta joyfully established this image of the wielder of the Sharnga bow (Vishnu) to endure as long as the moon and stars.",
+        "source": "Fleet, CII III, no. 13"
       }
     },
     {
@@ -1876,6 +1884,14 @@
       "tabLabel": "Cave 6 and the Sanakanika…",
       "factCheck": {
         "verdict": "minor"
+      },
+      "inscription": {
+        "script": "Gupta Brahmi · Sanskrit",
+        "date": "GE 82 (401–402 CE)",
+        "brahmiText": "𑀲𑀺𑀤𑁆𑀥𑀫𑁆 𑁇 𑀧𑀭𑀫𑀪𑀝𑁆𑀝𑀸𑀭𑀓 𑀫𑀳𑀸𑀭𑀸𑀚𑀸𑀥𑀺𑀭𑀸𑀚 𑀰𑁆𑀭𑀻𑀘𑀦𑁆𑀤𑁆𑀭𑀕𑀼𑀧𑁆𑀢𑀧𑀸𑀤𑀸𑀦𑀼𑀥𑁆𑀬𑀸𑀢𑀲𑁆𑀬 𑁈",
+        "originalText": "Siddham. Saṃvatsare 82 āṣāḍha-māsa-śuklaikādaśyāṃ paramabhaṭṭāraka-mahārājādhirāja-śrī-candragupta-pādānudhyātasya mahārāja-chagalaga-pautrasya mahārāja-viṣṇudāsa-putrasya sanakānīkasya mahārāja-[…]-sya deya-dharmaḥ (lines 1–2).",
+        "translation": "Perfection has been attained! In the year 82, on the eleventh lunar day of the bright fortnight of the month Ashadha, this is the religious gift of the Sanakanika Maharaja, son of Maharaja Vishnudasa and grandson of Maharaja Chagalaga, who meditates on the feet of the Paramount Sovereign and King of Kings, the illustrious Chandragupta.",
+        "source": "Fleet, CII III, no. 3"
       }
     },
     {
@@ -1936,6 +1952,14 @@
           "catalogueSays": "Tawa cave \"commonly numbered 7\"",
           "correction": "It is Cave 8. Siddham IN00014 is titled \"Udayagiri Cave 8 Inscription of the Time of Candragupta II\""
         }
+      },
+      "inscription": {
+        "script": "Gupta Brahmi · Sanskrit",
+        "date": "c. 400 CE (reign of Chandragupta II)",
+        "brahmiText": "𑀓𑀾𑀢𑁆𑀲𑁆𑀦𑀧𑀾𑀣𑀺𑀯𑀻𑀚𑀬𑀸𑀭𑁆𑀣𑁂𑀦 𑀭𑀸𑀚𑁆𑀜𑁃𑀯𑁂𑀳 𑀲𑀳𑀸𑀕𑀢𑀂 𑁈",
+        "originalText": "Kautsaḥ śāba iti khyāto vīrasenaḥ kulākhyayā … kṛtsna-pṛthivī-jayārthena rājñaiveha sahāgataḥ | bhaktyā bhagavataḥ śambhor guhām etām akārayat (verses 3–5).",
+        "translation": "Known as Virasena of the Kautsa gotra, called Shaba, minister of peace and war of the illustrious Chandragupta — having come here accompanied by the king himself, who was seeking to conquer the whole earth, out of devotion to the divine Shambhu (Shiva) he caused this cave to be made.",
+        "source": "Fleet, CII III, no. 6"
       }
     },
     {
@@ -2294,6 +2318,14 @@
       "tabLabel": "Standard of Janardana",
       "factCheck": {
         "verdict": "ok"
+      },
+      "inscription": {
+        "script": "Gupta Brahmi · Sanskrit",
+        "date": "GE 165 (484–485 CE)",
+        "brahmiText": "𑀪𑀕𑀯𑀢𑁄 𑀚𑀦𑀸𑀭𑁆𑀤𑁆𑀤𑀦𑀲𑁆𑀬 𑀥𑁆𑀯𑀚𑀲𑁆𑀢𑀫𑁆𑀪𑁄 𑀪𑁆𑀬𑀼𑀘𑁆𑀙𑁆𑀭𑀺𑀢𑀂 𑁈",
+        "originalText": "Śate pañca-ṣaṣṭy-adhike varṣāṇāṃ bhūpatau ca budhagupte … mātr̥viṣṇunā tasy-aiv-ānujena dhanyaviṣṇunā ca mātāpitroḥ puṇyāpyāyanārtham eṣa bhagavato janārddanasya dhvajastambho ’bhyucchritaḥ.",
+        "translation": "In the year one hundred and sixty-five, while Budhagupta was king … Maharaja Matrivishnu and his younger brother Dhanyavishnu raised this flag-staff (dhvajastambha) of the divine Janardana (Vishnu) to increase the religious merit of their parents.",
+        "source": "Fleet, CII III, no. 19"
       }
     },
     {
@@ -2735,6 +2767,16 @@
           "catalogueSays": "Boundary pillar, builder unknown",
           "correction": "Śivadāsa, son of the headman Vāsu, raised a memorial post (bala-yaṣṭi). Sircar refuted Fleet's \"boundary\" reading"
         }
+      },
+      "image": {
+        "src": "/sites/039.jpg",
+        "caption": "Ink estampage of the nine-line Gupta Brahmi pillar inscription naming Maharaja Hastin and Maharaja Sharvanatha.",
+        "date": "1888",
+        "credit": "J. F. Fleet, Corpus Inscriptionum Indicarum Vol. III (Plate XV), via SIDDHAM",
+        "creditUrl": "https://siddham.network/inex/in00080/",
+        "licence": "Public domain",
+        "width": 906,
+        "height": 1400
       }
     },
     {
@@ -3140,6 +3182,16 @@
       },
       "factCheck": {
         "verdict": "ok"
+      },
+      "image": {
+        "src": "/sites/049.jpg",
+        "caption": "Estampage of the sixteen-line Gupta Brahmi inscription on the Supia memorial pillar, dated Gupta year 141 (460–461 CE) during the reign of Skandagupta.",
+        "credit": "SIDDHAM — The Asian Inscription Database (IN00037)",
+        "creditUrl": "https://siddham.network/inex/in00037/",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "width": 463,
+        "height": 861
       }
     },
     {
@@ -3194,6 +3246,14 @@
       },
       "factCheck": {
         "verdict": "ok"
+      },
+      "inscription": {
+        "script": "Gupta Brahmi · Sanskrit",
+        "date": "Late 4th–early 5th century CE",
+        "brahmiText": "𑀢𑁂𑀦𑀸𑀬𑀁 𑀧𑁆𑀭𑀡𑀺𑀥𑀸𑀬 𑀪𑀽𑀫𑀺𑀧𑀢𑀺𑀦𑀸 𑀪𑀸𑀯𑁂𑀦 𑀯𑀺𑀱𑁆𑀡𑁅 𑀫𑀢𑀺𑀁 𑀧𑁆𑀭𑀸𑀁𑀰𑀼𑀭𑁆 𑀯𑀺𑀱𑁆𑀡𑀼𑀧𑀤𑁂 𑀕𑀺𑀭𑁅 𑀪𑀕𑀯𑀢𑁄 𑀯𑀺𑀱𑁆𑀡𑁄𑀭𑁆 𑀥𑁆𑀯𑀚𑀂 𑀲𑁆𑀣𑀸𑀧𑀺𑀢𑀂 𑁈",
+        "originalText": "Prāptena svabhujārjjitañ ca sucirañ caikādhirājyaṃ kṣitau candrāhvena samagra-candra-sadṛśīṃ vaktra-śriyaṃ bibhratā | tenāyaṃ praṇidhāya bhūmipatinā bhāvena viṣṇau matiṃ prāṃśur viṣṇupade girau bhagavato viṣṇor dhvajaḥ sthāpitaḥ (verse 3).",
+        "translation": "Having attained by his own arm sole supreme sovereignty on earth for a long time, that king named Chandra — bearing in his face the beauty of the full moon — having fixed his mind with devotion upon Vishnu, set up this lofty standard of the divine Vishnu on the hill of Vishnupada.",
+        "source": "Fleet, CII III, no. 32"
       }
     },
     {
@@ -3234,6 +3294,14 @@
       },
       "factCheck": {
         "verdict": "ok"
+      },
+      "inscription": {
+        "script": "Gupta Brahmi · Sanskrit",
+        "date": "GE 61 (380–381 CE)",
+        "brahmiText": "𑀰𑁆𑀭𑀻𑀘𑀦𑁆𑀤𑁆𑀭𑀕𑀼𑀧𑁆𑀢𑀲𑁆𑀬 𑀯𑀺𑀚𑀬𑀭𑀸𑀚𑁆𑀬𑀲𑀁𑀯𑀢𑁆𑀲𑀭𑁂 𑁇 𑀪𑀕𑀯𑀤𑀼𑀧𑀫𑀺𑀢𑁂𑀰𑁆𑀯𑀭𑀓𑀧𑀺𑀮𑁂𑀰𑁆𑀯𑀭𑁅 𑁈",
+        "originalText": "Siddham. Bhaṭṭāraka-mahārāja-rājādhirāja-śrī-candraguptasya vijaya-rājya-saṃvatsare prathame śuklapañcamyāṃ … āryy-oditācāryyeṇa svapuṇy-āpyāyan-ārthaṃ guru-kīrtty-arthaṃ ca bhagavad-upamiteśvara-kapileśvarau gurvv-āyatane pratiṣṭhāpitau.",
+        "translation": "Success! In the victorious reign of the sovereign king of kings, the illustrious Chandragupta, in the Gupta year 61, the teacher Uditacharya installed the lingas Upamiteshvara and Kapileshvara in the teachers’ shrine (gurvayatana) for the increase of his own religious merit and the commemoration of his teachers.",
+        "source": "Bhandarkar, Chhabra & Gai, CII III (rev.), no. 4"
       }
     },
     {
@@ -4212,6 +4280,17 @@
       },
       "factCheck": {
         "verdict": "ok"
+      },
+      "image": {
+        "src": "/sites/071.jpg",
+        "caption": "Excavated brick walls and monastic courtyards of the Buddhist complex at Telhara, Nalanda district, Bihar.",
+        "date": "2021",
+        "credit": "KashKarti",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:IMG_B6465FF4640F-1.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "width": 1400,
+        "height": 934
       }
     },
     {
@@ -5158,6 +5237,16 @@
         "verdict": "ok",
         "commissionLabel": "Vakataka",
         "commissionNote": "Vakataka-period work (allied regional dynasty in the Deccan, not a direct Gupta commission)."
+      },
+      "image": {
+        "src": "/sites/090.jpg",
+        "caption": "Fourth–fifth century CE Vakataka multi-headed (Chaturmukhi) Shiva sculpture excavated at Mandhal, Nagpur, now in the Central Museum, Nagpur.",
+        "credit": "SpeakingArch",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Chaturmukhi_Shiva_%2CVakataka_Period%2C_4th-5th_Century_CE%2C_Mandhal%2C_Nagpur._Currently_at_the_Central_Museum_Nagpur.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "width": 736,
+        "height": 881
       }
     },
     {
@@ -5732,9 +5821,28 @@
           "detail": "chapter 4, table 4.2, figs. 4.5–6 and 4.51–53"
         }
       ],
-      "excludedImageNotice": "Catalogue photograph (Derek Kennet and the Paithan excavation project, CC BY-NC-ND 4.0) is omitted here because of its non-commercial/no-derivatives licence.",
       "factCheck": {
         "verdict": "minor"
+      },
+      "image": {
+        "src": "/sites/101.jpg",
+        "caption": "Archival excavation view of the two brick temple structures at Paithan seen from the west, during Syed Yusuf’s 1936–37 season.",
+        "date": "1936–37",
+        "credit": "Syed Yusuf, Archaeological Department of H.E.H. the Nizam’s Dominions (1940), Plate XVII(a)",
+        "creditUrl": "https://archive.org/details/in.gov.ignca.34785",
+        "licence": "Public domain",
+        "width": 1400,
+        "height": 1096
+      },
+      "detailImage": {
+        "src": "/sites/101-detail.jpg",
+        "caption": "Archival excavation view of the two Paithan brick temple foundations seen from the south.",
+        "date": "1936–37",
+        "credit": "Syed Yusuf, Archaeological Department of H.E.H. the Nizam’s Dominions (1940), Plate XVII(b)",
+        "creditUrl": "https://archive.org/details/in.gov.ignca.34785",
+        "licence": "Public domain",
+        "width": 1400,
+        "height": 1081
       }
     },
     {
@@ -6468,6 +6576,26 @@
       "factCheck": {
         "verdict": "questionable",
         "extraNote": "Mapped to an approximate locality at Bihta / the Khoh valley mouth near Unchehara (former Nagod State, Satna); exact coordinates of Banerji's excavated temple remain unresolved."
+      },
+      "image": {
+        "src": "/sites/116.jpg",
+        "caption": "Archival view of the early curving-tower Shiva temple on the ridge at Shankargarh (Sankargadh), photographed during R. D. Banerji’s 1920 survey.",
+        "date": "1920",
+        "credit": "R. D. Banerji, Archaeological Survey of India, Western Circle (1921), Plate XXVII",
+        "creditUrl": "https://archive.org/details/in.gov.ignca.6629",
+        "licence": "Public domain",
+        "width": 1400,
+        "height": 1023
+      },
+      "detailImage": {
+        "src": "/sites/116-detail.jpg",
+        "caption": "Carved stone sanctuary doorway and inscribed lintel of the Shiva temple at Shankargarh.",
+        "date": "1920",
+        "credit": "R. D. Banerji, Archaeological Survey of India, Western Circle (1921), Plate XXVII",
+        "creditUrl": "https://archive.org/details/in.gov.ignca.6629",
+        "licence": "Public domain",
+        "width": 1042,
+        "height": 1400
       }
     },
     {
@@ -6663,6 +6791,14 @@
         "verdict": "ok",
         "commissionLabel": "Aulikara",
         "commissionNote": "Aulikara / Manavayani regional work in Malwa, not a direct imperial Gupta commission."
+      },
+      "inscription": {
+        "script": "Gupta Brahmi · Sanskrit",
+        "date": "Malava years 493 & 529 (436–437 & 473 CE)",
+        "brahmiText": "𑀰𑁆𑀭𑁂𑀡𑀻𑀪𑀽𑀢𑁃𑀂 𑀧𑀝𑁆𑀝𑀯𑀸𑀬𑁃𑀭𑁆 𑀉𑀤𑀸𑀭𑁃𑀭𑁆 𑀪𑀸𑀲𑁆𑀯𑀢𑁆𑀧𑁆𑀭𑀸𑀲𑀸𑀤𑀂 𑀓𑀸𑀭𑀺𑀢𑁄 𑀪𑀸𑀲𑁆𑀓𑀭𑀲𑁆𑀬 𑁈",
+        "originalText": "Catuh-samudr-ānta-vilola-mekhalāṃ sumeru-kailāsa-bṛhat-payodharām … kumāragupte pṛthivīṃ praśāsati | śreṇī-bhūtaiḥ paṭṭavāyair udārair bhāsvat-prāsādaḥ kārito bhāskarasya.",
+        "translation": "While Kumaragupta was reigning over the whole earth, whose swaying girdle is the verge of the four oceans … the noble guild of silk weavers, who had migrated from Lata to Dashapura, caused this radiant temple of the Sun to be built in Malava year 493 and repaired in year 529.",
+        "source": "Fleet, CII III, no. 18"
       }
     },
     {
@@ -6949,6 +7085,14 @@
       },
       "factCheck": {
         "verdict": "ok"
+      },
+      "inscription": {
+        "script": "Gupta Brahmi · Sanskrit",
+        "date": "GE 136–138 (455–457 CE)",
+        "brahmiText": "𑀲𑀼𑀤𑀭𑁆𑀰𑀦𑀁 𑀰𑀸𑀰𑁆𑀯𑀢𑀓𑀮𑁆𑀧𑀫𑁆 𑀏𑀢𑀤𑁆 𑀩𑀩𑀦𑁆𑀥 𑀬𑀢𑁆𑀦𑀸𑀦𑁆 𑀫𑀳𑀢𑀸 𑁈",
+        "originalText": "Atha krameṇ-āmbuda-kāla āgate nidāgha-kālaṃ pravidārya toyadaiḥ | vavarṣa toyaṃ bahu santataṃ ciraṃ sudarśanaṃ yena bibheda c-ātvarāt … babandha yatnān mahatā (verses 26, 35).",
+        "translation": "Then in due course the rainy season arrived, bursting the summer heat with thunderclouds; it poured down water continuously for a long time, so that Lake Sudarshana suddenly burst its embankment — and Chakrapalita, son of the governor Parnadatta, rebuilt the masonry dam with great effort to endure for ages.",
+        "source": "Fleet, CII III, no. 14"
       }
     },
     {
@@ -7066,11 +7210,12 @@
         }
       ],
       "inscription": {
-        "script": "Gupta Brahmi · Sanskrit",
+        "script": "Gupta Brahmi (imperial title, line 29) · Sanskrit",
         "date": "Mid-fourth century CE (reign of Samudragupta)",
         "originalText": "Kauśalaka-Mahendra-Māhākāntāraka-Vyāghrarāja-Kaurāḷaka-Maṇṭarāja-Paiṣṭapuraka-Mahendragiri-Kauṭṭūraka-Svāmidatt-Airaṇḍapallaka-Damana-Kāñceyaka-Viṣṇugop-Āvamuktaka-Nīlarāja-Vaiṅgeyaka-Hastivarmma-Pālakkak-Ograsena-Daivarāṣṭraka-Kubera-Kausthalapuraka-Dhanañjaya-prabhṛti-sarvva-dakṣiṇāpatha-rāja-grahaṇa-mokṣānugraha-janita-pratāp-onmiśra-mahābhāgyasya — Rudradeva-Matila-Nāgadatta-Candravarmma-Gaṇapatināga-Nāgasen-Ācyuta-Nandi-Balavarmm-ādy-anek-Āryyāvartta-rāja-prasabh-oddharaṇ-odvṛtta-prabhāva-mahataḥ (lines 19–21)",
         "translation": "Whose great good fortune was mixed with, so as to be increased by, his glory produced by the favour shown in capturing and then liberating Mahendra of Kosala, Vyaghraraja of Mahakantara, Mantaraja of Kurala, Mahendragiri of Pishtapura, Svamidatta of Kottura, Damana of Erandapalla, Vishnugopa of Kanchi, Nilaraja of Avamukta, Hastivarman of Vengi, Ugrasena of Palakka, Kubera of Devarashtra, Dhananjaya of Kusthalapura, and all the other kings of the region of the South — who is great through the extraordinary valour shown in violently uprooting Rudradeva, Matila, Nagadatta, Chandravarman, Ganapatinaga, Nagasena, Achyuta, Nandin, Balavarman, and many other kings of Aryavarta (lines 19–21).",
-        "source": "Fleet, CII III, no. 1; Bhandarkar, Chhabra & Gai, CII III (rev.), no. 1"
+        "source": "Fleet, CII III, no. 1; Bhandarkar, Chhabra & Gai, CII III (rev.), no. 1",
+        "brahmiText": "𑀫𑀳𑀸𑀭𑀸𑀚𑀸𑀥𑀺𑀭𑀸𑀚 𑀰𑁆𑀭𑀻𑀲𑀫𑀼𑀤𑁆𑀭𑀕𑀼𑀧𑁆𑀢𑀲𑁆𑀬 𑁈"
       },
       "factCheck": {
         "verdict": "ok"

@@ -2,9 +2,10 @@
 .cartouche {
   position: fixed;
   top: 20px;
-  left: 20px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 5;
-  width: min(372px, calc(100vw - 120px));
+  width: clamp(280px, 34vw, 372px);
   padding: 4px;
   background: var(--paper);
   border: 1px solid var(--rule-strong);
@@ -55,15 +56,15 @@
   text-wrap: balance;
 }
 
-.atlasMeta {
-  margin: 0.24rem 0 0;
+.atlasPeriod {
+  margin: 0.2rem 0 0;
   font-family: var(--font-ui);
   font-size: 0.74rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ink-secondary);
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
   line-height: 1.2;
+  color: var(--ink-secondary);
 }
 
 .brahmiBanner {
@@ -111,11 +112,59 @@
   transform: translateX(-50%) rotate(45deg);
 }
 
+/* Compact exploring state once the user zooms in, picks a reign, or opens filters */
+.cartouche[data-compact="true"] {
+  width: clamp(280px, 34vw, 372px);
+}
+
+.cartouche[data-compact="true"] .cartoucheInner {
+  padding: 0.38rem 0.82rem 0.4rem;
+}
+
+.cartouche[data-compact="true"] h1 {
+  font-size: clamp(1.1rem, 1.38vw, 1.24rem);
+  letter-spacing: -0.02em;
+}
+
+.cartouche[data-compact="true"] .atlasPeriod {
+  margin-top: 0.1rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+}
+
+.cartouche[data-compact="true"] .brahmiBanner,
+.cartouche[data-compact="true"] .brahmiCaption,
+.cartouche[data-compact="true"] .cartoucheDiamond {
+  display: none;
+}
+
 @media (max-width: 859px) {
   .cartouche {
     top: 10px;
     left: 10px;
-    width: min(340px, calc(100vw - 76px));
+    right: 10px;
+    width: auto;
+    transform: none;
+  }
+
+  .cartouche[data-compact="true"] {
+    left: 10px;
+    right: 10px;
+    width: auto;
+    transform: none;
+  }
+
+  .cartouche[data-compact="true"] .cartoucheInner {
+    padding: 0.3rem 0.68rem 0.32rem;
+  }
+
+  .cartouche[data-compact="true"] h1 {
+    font-size: clamp(0.98rem, 4.4vw, 1.12rem);
+  }
+
+  .cartouche[data-compact="true"] .atlasPeriod {
+    margin-top: 0.08rem;
+    font-size: 0.62rem;
   }
 
   .cartoucheInner {
@@ -127,9 +176,10 @@
     letter-spacing: -0.02em;
   }
 
-  .atlasMeta {
-    margin-top: 0.16rem;
-    font-size: 0.67rem;
+  .atlasPeriod {
+    margin-top: 0.14rem;
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
   }
 
   .brahmiBanner {
@@ -143,9 +193,5 @@
 
   .brahmi {
     font-size: 0.9rem;
-  }
-
-  .brahmiCaption {
-    display: none;
   }
 }

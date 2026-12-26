@@ -622,6 +622,7 @@ export default function SiteEditor({
     const hasAnyValue = Boolean(
       next.script?.trim() ||
         next.date?.trim() ||
+        next.brahmiText?.trim() ||
         next.originalText.trim() ||
         next.translation.trim() ||
         next.source?.trim(),
@@ -2014,6 +2015,20 @@ export default function SiteEditor({
                     className={styles.input}
                   />
                 </div>
+              </div>
+              <div className={styles.field}>
+                <label className={styles.fieldLabel} htmlFor="insc-brahmi">
+                  Brahmi script excerpt (optional)
+                </label>
+                <textarea
+                  id="insc-brahmi"
+                  rows={2}
+                  value={selectedSite.inscription?.brahmiText ?? ""}
+                  onChange={(e) => updateInscription({ brahmiText: e.target.value })}
+                  placeholder="Optional Unicode Gupta Brahmi line (U+11000–U+1107F)…"
+                  className={styles.textarea}
+                  style={{ minHeight: 60 }}
+                />
               </div>
               <div className={styles.grid2}>
                 <div className={styles.field}>

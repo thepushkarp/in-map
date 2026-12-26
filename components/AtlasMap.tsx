@@ -250,6 +250,36 @@ const RIVER_LABELS: readonly RiverLabel[] = [
       { coordinates: [82.659, 21.721], rotate: 4, offset: [0, 9] },
     ],
   },
+  {
+    name: "Betwa",
+    minZoom: 5.3,
+    tier: "principal",
+    anchors: [
+      { coordinates: [78.265, 24.584], rotate: -52, offset: [-8, -6] },
+      { coordinates: [78.858, 25.536], rotate: -38, offset: [-7, -7] },
+      { coordinates: [77.711, 23.333], rotate: -48, offset: [8, 6] },
+    ],
+  },
+  {
+    name: "Son",
+    minZoom: 5.3,
+    tier: "principal",
+    anchors: [
+      { coordinates: [82.911, 24.611], rotate: -18, offset: [0, 9] },
+      { coordinates: [84.446, 25.097], rotate: -26, offset: [6, 8] },
+      { coordinates: [81.328, 24.195], rotate: -34, offset: [8, 6] },
+    ],
+  },
+  {
+    name: "Ken",
+    minZoom: 5.5,
+    tier: "principal",
+    anchors: [
+      { coordinates: [80.01, 24.71], rotate: -68, offset: [10, 0] },
+      { coordinates: [80.26, 25.19], rotate: -62, offset: [10, 0] },
+      { coordinates: [80.02, 24.21], rotate: -64, offset: [-10, 0] },
+    ],
+  },
 ];
 
 /** Exact 2D Separating Axis Theorem check between a rotated label OBB and an axis-aligned obstacle rect. */
@@ -873,14 +903,6 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   const [satelliteReady, setSatelliteReady] = useState(false);
   const [skipIntro] = useState(() => Boolean(siteId) || prefersReducedMotion());
   const [introDone, setIntroDone] = useState(skipIntro);
-  const [showOnboardingHint, setShowOnboardingHint] = useState(() => {
-    if (Boolean(siteId)) return false;
-    try {
-      return typeof window !== "undefined" && window.sessionStorage.getItem("in-map:hint-dismissed") !== "1";
-    } catch {
-      return false;
-    }
-  });
   const [focusedArrival, setFocusedArrival] = useState<FocusedArrivalState | null>(null);
   const [searchNotice, setSearchNotice] = useState<string | null>(null);
   const searchNoticeTimerRef = useRef<number | null>(null);
@@ -902,6 +924,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   const [placedEmpireLabel, setPlacedEmpireLabel] = useState<PlacedEmpireLabel | null>(null);
   const [placedNeighbourLabels, setPlacedNeighbourLabels] = useState<readonly PlacedNeighbourLabel[]>([]);
   const [currentZoom, setCurrentZoom] = useState<number>(4);
+  const [isZoomedPastOverview, setIsZoomedPastOverview] = useState(false);
   const [siteChooser, setSiteChooser] = useState<ChooserState | null>(null);
   const [hoverPreview, setHoverPreview] = useState<HoverPreviewState | null>(null);
   const [mapInstance, setMapInstance] = useState<{
@@ -1257,15 +1280,6 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     }
   }, []);
 
-  const dismissOnboardingHint = useCallback(() => {
-    setShowOnboardingHint(false);
-    try {
-      window.sessionStorage.setItem("in-map:hint-dismissed", "1");
-    } catch {
-      // ignore storage errors
-    }
-  }, []);
-
   const flashSearchNotice = useCallback((message: string) => {
     setSearchNotice(message);
     if (searchNoticeTimerRef.current !== null) {
@@ -1293,7 +1307,6 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       setSheetExpanded(false);
       sheetHeightCssRef.current = null;
     } else {
-      dismissOnboardingHint();
       setFiltersOpen(false);
       if (!wasOpen) {
         const activeEl = document.activeElement;
@@ -1314,7 +1327,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     } else {
       window.history.replaceState(null, "", url);
     }
-  }, [dismissOnboardingHint]);
+  }, []);
 
   /** Reconcile an open selection when filters change so panel, complex list, and scene stay unified. */
   const reconcileSelectionWithFilters = useCallback(
@@ -1361,14 +1374,13 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   );
 
   const handleSelectReign = useCallback((id: ReignId) => {
-    dismissOnboardingHint();
     setFocusedArrival(null);
     setActiveReignId(id);
     const reign = REIGNS_BY_ID.get(id);
     if (reign) {
-      setLiveStatus(`Timeline set to ${reign.label} (${reign.dateRange})`);
+      setLiveStatus(`Chronology set to ${reign.label} (${reign.dateRange})`);
     }
-  }, [dismissOnboardingHint]);
+  }, []);
 
   const clearFilters = useCallback(() => {
     setSiteChooser(null);
@@ -1379,18 +1391,18 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
 
   const handleFiltersOpenChange = useCallback((open: boolean) => {
     if (open) {
-      dismissOnboardingHint();
       setCreditsOpen(false);
       setSiteChooser(null);
     }
     setFiltersOpen(open);
-  }, [dismissOnboardingHint]);
+  }, []);
 
   const showWholeRegion = useCallback(() => {
     setSiteChooser(null);
     setFocusedArrival(null);
     setCreditsOpen(false);
     setFiltersOpen(false);
+    setIsZoomedPastOverview(false);
     select(null);
     const map = mapRef.current?.getMap();
     if (!map) return;
@@ -1487,7 +1499,6 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       if (cleared.length > 0) {
         flashSearchNotice(`Cleared ${cleared.join(" & ")} to show ${entry.name}`);
       }
-      dismissOnboardingHint();
       setCreditsOpen(false);
       setFiltersOpen(false);
       setSiteChooser(null);
@@ -1496,7 +1507,6 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       select(id);
     },
     [
-      dismissOnboardingHint,
       flashSearchNotice,
       periodFilter,
       select,
@@ -1702,6 +1712,24 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     applyEmpireFilter(map);
   }, [activeReignId, applyEmpireFilter]);
 
+  // Shrink the freestanding title cartouche once the user begins actively exploring.
+  const isCompactCartouche =
+    introDone &&
+    (isZoomedPastOverview ||
+      activeReignId !== "all" ||
+      filtersOpen ||
+      focusedArrival !== null ||
+      selected !== null);
+
+  useEffect(() => {
+    const header = document.querySelector("header");
+    if (!header) return;
+    header.dataset.compact = isCompactCartouche ? "true" : "false";
+    return () => {
+      delete header.dataset.compact;
+    };
+  }, [isCompactCartouche]);
+
   const syncScale = useCallback((latitude: number, zoom: number, pitched: boolean) => {
     const metrics = scaleMetrics(latitude, zoom);
     if (scaleLabelRef.current) {
@@ -1719,6 +1747,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       rootRef.current?.style.setProperty("--bearing", `${-map.getBearing()}deg`);
       setIsTilted(pitched);
       setCurrentZoom((prev) => (Math.abs(prev - zoom) >= 0.2 ? zoom : prev));
+      setIsZoomedPastOverview((prev) => (prev ? zoom >= 4.9 : zoom >= 5.2));
     },
     [syncZoom, syncScale],
   );
@@ -2494,7 +2523,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   const onMove = useCallback(
     (event: ViewStateChangeEvent) => {
       syncCameraReadouts(event.target);
-      if (event.target.getZoom() < SITE_OPEN_MIN_ZOOM - 0.8) {
+      if (event.originalEvent && event.target.getZoom() < SITE_OPEN_MIN_ZOOM - 0.8) {
         setFocusedArrival(null);
       }
       if (hoveredGroupIdRef.current !== null) {
@@ -2730,7 +2759,6 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
 
   const onMapClick = useCallback(
     (event: MapLayerMouseEvent) => {
-      dismissOnboardingHint();
       setHoverPreview(null);
       const hadOverlay =
         creditsOpenRef.current ||
@@ -2851,7 +2879,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       if (hadOverlay) return;
       select(null);
     },
-    [dismissOnboardingHint, focusSite, measureViewportLayout, select, sitesById, syncCanvasTooltip],
+    [focusSite, measureViewportLayout, select, sitesById, syncCanvasTooltip],
   );
 
   const handleChooserSelect = useCallback(
@@ -2883,9 +2911,8 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   );
 
   const handleTimelineExpandedChange = useCallback(() => {
-    dismissOnboardingHint();
     window.requestAnimationFrame(() => syncSiteLabels());
-  }, [dismissOnboardingHint, syncSiteLabels]);
+  }, [syncSiteLabels]);
 
   const handleIntroPartStart = useCallback(() => {
     const map = mapRef.current?.getMap();
@@ -3135,23 +3162,6 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         </div>
       </nav>
 
-      {/* One-time subtle orientation whisper bar after the opening clouds part */}
-      {introDone && showOnboardingHint && selected === null && focusedArrival === null ? (
-        <div className={styles.onboardingHint} role="status">
-          <span>
-            Click a seal or monument to explore in 3D, or open <strong>Explore reigns</strong> below
-          </span>
-          <button
-            type="button"
-            className={styles.hintClose}
-            aria-label="Dismiss tip"
-            onClick={dismissOnboardingHint}
-          >
-            ×
-          </button>
-        </div>
-      ) : null}
-
       {/* Brief toast when search clears active filters or reign view */}
       {searchNotice ? (
         <div className={styles.searchNotice} role="status" aria-live="polite">
@@ -3175,7 +3185,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
             className={styles.arrivalAction}
             onClick={() => select(focusedArrival.entry.id)}
           >
-            View photos &amp; history →
+            View photos &amp; history
           </button>
           <button
             type="button"
@@ -3259,13 +3269,13 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           aria-pressed={isTilted}
           aria-label={
             isTilted
-              ? "3D tilted view active — switch to 2D flat view"
-              : "2D flat view active — switch to 3D tilted view"
+              ? "Switch to flat 2D view"
+              : "Switch to 3D tilted view"
           }
           data-tooltip={
             isTilted
-              ? "3D view active · Click for flat 2D view"
-              : "2D flat view · Click for 3D tilted view"
+              ? "Switch to flat view"
+              : "Switch to 3D view"
           }
           onClick={toggleTilt}
         >

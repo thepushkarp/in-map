@@ -4,7 +4,7 @@ import { join } from "node:path";
 import type { FeatureCollection, Polygon } from "geojson";
 import { SITES, SITES_BY_ID } from "../data/sites";
 import { NEIGHBOUR_LABELS, REIGNS, REIGNS_BY_ID } from "../data/reigns";
-import { evaluateSiteForReign, parseSiteDate } from "../lib/site-dates";
+import { evaluateSiteForReign, parseSiteDate, reignAttributionLabel } from "../lib/site-dates";
 
 type EmpireFeatureProperties = {
   id: string;
@@ -194,6 +194,31 @@ describe("evaluateSiteForReign", () => {
     expect(evaluateSiteForReign(sanchi17, 415, 455)).toBe("range");
     expect(evaluateSiteForReign(sanchi17, 455, 467)).toBe("outside");
     expect(evaluateSiteForReign(sanchi17, 319, 335)).toBe("outside");
+
+    // Shared reign boundary years belong exclusively to the incoming reign (half-open [start, end)).
+    const bilsar = SITES_BY_ID.get("052")!; // GE 96, 415–416 CE (Kumaragupta I)
+    const bilsarDate = parseSiteDate(bilsar);
+    expect(evaluateSiteForReign(bilsarDate, 375, 415)).toBe("range"); // does not count as Chandragupta II exact
+    expect(evaluateSiteForReign(bilsarDate, 415, 455)).toBe("exact"); // Kumaragupta I
+    expect(reignAttributionLabel(bilsar, bilsarDate, REIGNS)).toBe("Kumaragupta I");
+
+    const junagadh = SITES_BY_ID.get("127")!; // GE 136–138, 455–457 CE (Skandagupta)
+    const junagadhDate = parseSiteDate(junagadh);
+    expect(evaluateSiteForReign(junagadhDate, 415, 455)).toBe("range");
+    expect(evaluateSiteForReign(junagadhDate, 455, 467)).toBe("exact");
+    expect(reignAttributionLabel(junagadh, junagadhDate, REIGNS)).toBe("Skandagupta");
+
+    const changuNarayan = SITES_BY_ID.get("081")!; // 464 CE (Licchavi king Manadeva)
+    expect(reignAttributionLabel(changuNarayan, parseSiteDate(changuNarayan), REIGNS)).toBe("Licchavi");
+
+    const dashapuraMonastery = SITES_BY_ID.get("121")!; // 467–468 CE (Aulikara)
+    const dashapuraMonasteryDate = parseSiteDate(dashapuraMonastery);
+    expect(evaluateSiteForReign(dashapuraMonasteryDate, 455, 467)).toBe("range");
+    expect(evaluateSiteForReign(dashapuraMonasteryDate, 467, 550)).toBe("exact");
+    expect(reignAttributionLabel(dashapuraMonastery, dashapuraMonasteryDate, REIGNS)).toBe("Aulikara");
+
+    const dashapuraSunEntry = SITES_BY_ID.get("120")!; // 436–437 & 473 CE (Aulikara)
+    expect(reignAttributionLabel(dashapuraSunEntry, dashapuraSun, REIGNS)).toBe("Aulikara");
   });
 });
 

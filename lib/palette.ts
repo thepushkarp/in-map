@@ -8,6 +8,7 @@ export const PALETTE = {
   sea: "#6E9FA8",
   seaShelf: "#92BCC2",
   seaGlow: "#BEDAD9",
+  coastWaterline: "#53808C",
   coastline: "#3C626D",
 
   // Narrow mineral blue river hierarchy

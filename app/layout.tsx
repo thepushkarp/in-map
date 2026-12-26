@@ -26,10 +26,32 @@ const brahmi = Noto_Sans_Brahmi({
   display: "swap",
 });
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : "http://localhost:3000");
+
+const DESCRIPTION =
+  "Monuments and inscriptions across the Indian subcontinent, 319–675 CE.";
+
 export const metadata: Metadata = {
-  title: "Atlas of the Gupta Age",
-  description:
-    "Explore Gupta-period temples, rock-cut caves, inscriptions, and archaeological sites across the Indian subcontinent.",
+  metadataBase: new URL(SITE_URL),
+  title: "Gupta India",
+  description: DESCRIPTION,
+  openGraph: {
+    title: "Gupta India",
+    description: DESCRIPTION,
+    type: "website",
+    siteName: "Gupta India",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Gupta India",
+    description: DESCRIPTION,
+  },
 };
 
 export const viewport: Viewport = {

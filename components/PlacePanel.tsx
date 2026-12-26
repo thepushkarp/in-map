@@ -19,8 +19,10 @@ import {
   type SourceReference,
 } from "@/lib/catalogue";
 import { isDesktopWidth } from "@/lib/camera";
+import { REIGNS } from "@/data/reigns";
 import { familyForEntry, periodBucketForEntry, type MotifFamily } from "@/lib/motif-families";
 import { resolveMotif } from "@/lib/motifs";
+import { parseSiteDate, reignAttributionLabel } from "@/lib/site-dates";
 import PhotoLightbox, { type LightboxPhoto } from "./PhotoLightbox";
 import SiteCategoryIcon from "./SiteCategoryIcon";
 import styles from "./PlacePanel.module.css";
@@ -56,6 +58,16 @@ type Props = {
 
 const ELLIPSIS_END_RE = /(?:\u2026|\.{3})$/;
 const AWKWARD_REMAINDER_START_RE = /^(?:and|or|near|at|in|of|&)\b/i;
+
+const DATE_BAR_START = 319;
+const DATE_BAR_END = 675;
+const DATE_BAR_SPAN = DATE_BAR_END - DATE_BAR_START;
+const DATE_BAR_TICKS = [400, 500, 600] as const;
+
+function dateBarPercent(year: number): number {
+  const clamped = Math.min(DATE_BAR_END, Math.max(DATE_BAR_START, year));
+  return ((clamped - DATE_BAR_START) / DATE_BAR_SPAN) * 100;
+}
 
 const FAMILY_ACCENT: Record<MotifFamily, string> = {
   temples: "#B44225",
@@ -188,15 +200,6 @@ function GalleryPlate({
         data-tooltip="Click to zoom full-resolution photograph"
         onClick={(e) => onInspect(id, e.currentTarget)}
       >
-        {isPortrait ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={photo.src}
-            alt=""
-            aria-hidden="true"
-            className={styles.plateAmbientBg}
-          />
-        ) : null}
         <Image
           src={photo.src}
           alt={photo.caption || `${siteName} — ${roleLabel}`}
@@ -207,7 +210,6 @@ function GalleryPlate({
           unoptimized
           className={isPortrait ? styles.plateImagePortrait : styles.plateImage}
         />
-        <span className={styles.plateScrim} aria-hidden="true" />
         {indexLabel ? (
           <span className={styles.plateIndexBadge} aria-hidden="true">
             {indexLabel}
@@ -218,7 +220,7 @@ function GalleryPlate({
             <circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" strokeWidth="1.5" />
             <path d="M10.6 10.6 14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
-          Zoom
+          Inspect
         </span>
       </button>
       <figcaption className={styles.plateCaptionBar}>
@@ -464,6 +466,7 @@ export default function PlacePanel({
         : [],
     [descriptionText],
   );
+  const siteDateInfo = useMemo(() => (shown ? parseSiteDate(shown) : null), [shown]);
 
   return (
     <div
@@ -735,11 +738,82 @@ export default function PlacePanel({
                             });
                           }}
                         >
-                          Read inscription &amp; translation ↓
+                          Read inscription &amp; translation
                         </button>
                       ) : null}
                     </div>
                   </div>
+                  {siteDateInfo ? (() => {
+                    const rangeLeft = dateBarPercent(siteDateInfo.rangeStart);
+                    const rangeRight = dateBarPercent(siteDateInfo.rangeEnd);
+                    const rangeWidth = Math.max(2.4, rangeRight - rangeLeft);
+                    const attribution = reignAttributionLabel(shown, siteDateInfo, REIGNS);
+                    const summaryLabel = siteDateInfo.isExact
+                      ? [
+                          siteDateInfo.eraIntervalLabel ?? siteDateInfo.shortLabel,
+                          attribution,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")
+                      : `${siteDateInfo.shortLabel} (estimated range)`;
+
+                    return (
+                      <div
+                        className={styles.miniDateBar}
+                        role="group"
+                        aria-label={`Timeline position across 319 to 675 CE: ${summaryLabel}`}
+                      >
+                        <div className={styles.miniDateHeader}>
+                          <span
+                            className={
+                              siteDateInfo.isExact
+                                ? styles.miniDateChipExact
+                                : styles.miniDateChipRange
+                            }
+                          >
+                            {summaryLabel}
+                          </span>
+                          <span className={styles.miniDateSpanLabel}>Gupta India · 319–675 CE</span>
+                        </div>
+                        <div className={styles.miniDateTrack} aria-hidden="true">
+                          {DATE_BAR_TICKS.map((tick) => (
+                            <span
+                              key={tick}
+                              className={styles.miniDateTick}
+                              style={{ left: `${dateBarPercent(tick)}%` }}
+                            />
+                          ))}
+                          {siteDateInfo.isExact ? (
+                            siteDateInfo.exactYears.map((yr) => (
+                              <span
+                                key={yr}
+                                className={styles.miniDatePin}
+                                style={{ left: `${dateBarPercent(yr)}%` }}
+                              />
+                            ))
+                          ) : (
+                            <span
+                              className={styles.miniDateRangeFill}
+                              style={{ left: `${rangeLeft}%`, width: `${rangeWidth}%` }}
+                            />
+                          )}
+                        </div>
+                        <div className={styles.miniDateAxis} aria-hidden="true">
+                          <span className={styles.miniDateAxisStart}>319</span>
+                          {DATE_BAR_TICKS.map((tick) => (
+                            <span
+                              key={tick}
+                              className={styles.miniDateAxisMid}
+                              style={{ left: `${dateBarPercent(tick)}%` }}
+                            >
+                              {tick}
+                            </span>
+                          ))}
+                          <span className={styles.miniDateAxisEnd}>675 CE</span>
+                        </div>
+                      </div>
+                    );
+                  })() : null}
                 </div>
 
                 {/* 3. Two-Column Editorial Narrative & Curatorial Metadata */}
@@ -768,6 +842,16 @@ export default function PlacePanel({
                             </span>
                           ) : null}
                         </div>
+                        {shown.inscription.brahmiText ? (
+                          <div className={styles.inscriptionBrahmiBox}>
+                            <span className={styles.inscriptionBrahmiLabel}>
+                              Brahmi script (Unicode)
+                            </span>
+                            <p className={styles.inscriptionBrahmi} lang="sa-Brah">
+                              {shown.inscription.brahmiText}
+                            </p>
+                          </div>
+                        ) : null}
                         <div className={styles.inscriptionColumns}>
                           <div>
                             <h4 className={styles.inscriptionColTitle}>Original text</h4>

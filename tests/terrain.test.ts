@@ -369,6 +369,15 @@ test("empire colour wash source and layers sit strictly after detail hillshade a
   expect(dashLayer.filter).toEqual(["==", ["get", "id"], "__none__"]);
   expect(dashLayer.paint?.["line-dasharray"]).toEqual([4, 4]);
   expect(dashLayer.paint?.["line-opacity"]).toBe(0.52);
+
+  // Coastal shelf glow, double waterline, and shoreline sit strictly after ocean and before rivers.
+  const coastShelfIdx = ids.indexOf("coast-shelf");
+  const coastWaterlineIdx = ids.indexOf("coast-waterline");
+  const coastlineIdx = ids.indexOf("coastline");
+  expect(coastShelfIdx).toBeGreaterThan(oceanIdx);
+  expect(coastWaterlineIdx).toBeGreaterThan(coastShelfIdx);
+  expect(coastWaterlineIdx).toBeLessThan(coastlineIdx);
+  expect(coastlineIdx).toBeLessThan(riversIdx);
 });
 
 test("cached terrain does not require the upstream service", async () => {

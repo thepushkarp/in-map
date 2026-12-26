@@ -46,10 +46,21 @@ describe("Gupta catalogue data", () => {
     const allahabad = SITES_BY_ID.get("130")!;
     expect(allahabad.name).toContain("Allahabad pillar");
     expect(allahabad.coordinates).toEqual([81.875, 25.43111]);
+    expect(allahabad.inscription?.brahmiText).toMatch(/[\u{11000}-\u{1107F}]/u);
     expect(allahabad.inscription?.originalText.length).toBeGreaterThan(40);
     expect(allahabad.inscription?.translation.length).toBeGreaterThan(40);
     expect(allahabad.image?.src).toBe("/sites/130.jpg");
     expect(allahabad.detailImage?.src).toBe("/sites/130-detail.jpg");
+
+    const brahmiSiteIds = ["020", "022", "023", "030", "050", "051", "120", "127", "130"];
+    for (const id of brahmiSiteIds) {
+      const site = SITES_BY_ID.get(id)!;
+      expect(site.inscription?.brahmiText, `#${id} missing Gupta Brahmi`).toMatch(
+        /[\u{11000}-\u{1107F}]/u,
+      );
+      expect(site.inscription?.originalText.length, `#${id} originalText`).toBeGreaterThan(20);
+      expect(site.inscription?.translation.length, `#${id} translation`).toBeGreaterThan(20);
+    }
   });
 
   test("maps all 130 entries to verified subcontinent coordinates with audit notes", () => {
@@ -104,12 +115,12 @@ describe("Gupta catalogue data", () => {
     ]);
   });
 
-  test("bundles verified freely-licensed primary and detail photos and excludes entry 101 (CC BY-NC-ND)", () => {
+  test("bundles verified freely-licensed or public-domain primary and detail photos (no NC/ND)", () => {
     const files = readdirSync(PUBLIC_SITES_DIR).filter((f) => f.endsWith(".jpg"));
     const withImages = SITES.filter((s) => Boolean(s.image));
     const withDetails = SITES.filter((s) => Boolean(s.detailImage));
-    expect(withImages.length).toBeGreaterThanOrEqual(112);
-    expect(withDetails.length).toBeGreaterThanOrEqual(80);
+    expect(withImages.length).toBeGreaterThanOrEqual(122);
+    expect(withDetails.length).toBeGreaterThanOrEqual(82);
     expect(files).toHaveLength(withImages.length + withDetails.length);
 
     for (const entry of SITES) {
@@ -127,9 +138,12 @@ describe("Gupta catalogue data", () => {
     }
 
     const paithan = SITES_BY_ID.get("101")!;
-    expect(paithan.image).toBeUndefined();
-    expect(existsSync(join(PUBLIC_SITES_DIR, "101.jpg"))).toBe(false);
-    expect(paithan.excludedImageNotice).toContain("CC BY-NC-ND");
+    expect(paithan.image?.src).toBe("/sites/101.jpg");
+    expect(paithan.image?.licence).toBe("Public domain");
+    expect(paithan.detailImage?.src).toBe("/sites/101-detail.jpg");
+    expect(paithan.excludedImageNotice).toBeUndefined();
+    expect(existsSync(join(PUBLIC_SITES_DIR, "101.jpg"))).toBe(true);
+    expect(existsSync(join(PUBLIC_SITES_DIR, "101-detail.jpg"))).toBe(true);
   });
 
   test("resolves every catalogue source code against the 133 bibliography entries", () => {

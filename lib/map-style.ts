@@ -157,6 +157,15 @@ const PRINCIPAL_RIVER_NAMES = [
   "Mahäna Nadï",
 ];
 
+/** Tier 2b Gupta heartland tributaries (Betwa, Son, Ken, Chambal, Ghaghara). */
+const HEARTLAND_TRIBUTARY_NAMES = [
+  "Betwa",
+  "Son",
+  "Ken",
+  "Chambal",
+  "Ghäghara",
+];
+
 const IS_PRIMARY_RIVER: ExpressionSpecification = [
   "in",
   ["get", "name"],
@@ -169,11 +178,19 @@ const IS_PRINCIPAL_RIVER: ExpressionSpecification = [
   ["literal", PRINCIPAL_RIVER_NAMES],
 ];
 
+const IS_HEARTLAND_TRIBUTARY: ExpressionSpecification = [
+  "in",
+  ["get", "name"],
+  ["literal", HEARTLAND_TRIBUTARY_NAMES],
+];
+
 const IS_NAMED_MAJOR_RIVER: ExpressionSpecification = [
   "any",
   IS_PRIMARY_RIVER,
   IS_PRINCIPAL_RIVER,
 ];
+
+const RIVER_TAPER: ExpressionSpecification = ["coalesce", ["get", "taper"], 0.85];
 
 /** Fade simplified Natural Earth vector rivers when close-up satellite reveals real river channels. */
 export function riverOpacityExpression(): ExpressionSpecification {
@@ -285,7 +302,7 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
         source: OCEAN_SOURCE,
         paint: { "fill-color": PALETTE.sea },
       },
-      // Luminous coastal shelf glow and crisp mineral shoreline
+      // Luminous coastal shelf glow, fine copperplate double waterline, and crisp mineral shoreline
       {
         id: "coast-shelf",
         type: "line",
@@ -308,6 +325,18 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
           "line-opacity": 0.56,
           "line-width": ["interpolate", ["linear"], ["zoom"], 3, 2.6, 6, 3.4, 10, 4.4],
           "line-blur": 1.4,
+        },
+      },
+      {
+        id: "coast-waterline",
+        type: "line",
+        source: COASTLINE_SOURCE,
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": PALETTE.coastWaterline,
+          "line-opacity": 0.28,
+          "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.65, 6, 0.8, 10, 0.95],
+          "line-gap-width": ["interpolate", ["linear"], ["zoom"], 3, 2.2, 6, 3.0, 10, 3.8],
         },
       },
       {
@@ -334,15 +363,15 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
           "line-blur": 0.65,
           "line-width": [
             "interpolate", ["linear"], ["zoom"],
-            3, ["case", IS_PRIMARY_RIVER, 2.6, 2.1],
-            5.5, ["case", IS_PRIMARY_RIVER, 3.5, 2.9],
-            8, ["case", IS_PRIMARY_RIVER, 4.6, 3.8],
-            11, ["case", IS_PRIMARY_RIVER, 5.9, 4.9],
-            13, ["case", IS_PRIMARY_RIVER, 7.0, 5.8],
+            3, ["*", ["case", IS_PRIMARY_RIVER, 2.6, 2.1], RIVER_TAPER],
+            5.5, ["*", ["case", IS_PRIMARY_RIVER, 3.5, 2.9], RIVER_TAPER],
+            8, ["*", ["case", IS_PRIMARY_RIVER, 4.6, 3.8], RIVER_TAPER],
+            11, ["*", ["case", IS_PRIMARY_RIVER, 5.9, 4.9], RIVER_TAPER],
+            13, ["*", ["case", IS_PRIMARY_RIVER, 7.0, 5.8], RIVER_TAPER],
           ],
         },
       },
-      // Narrow mineral blue 3-tier hydrography scaling smoothly to close site zoom
+      // Narrow mineral blue 3-tier hydrography tapering from slender headwaters to broad lower plains
       {
         id: "rivers",
         type: "line",
@@ -353,15 +382,16 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
             "case",
             IS_PRIMARY_RIVER, PALETTE.riverMajor,
             IS_PRINCIPAL_RIVER, PALETTE.riverPrincipal,
+            IS_HEARTLAND_TRIBUTARY, PALETTE.riverPrincipal,
             PALETTE.riverMinor,
           ],
           "line-width": [
             "interpolate", ["linear"], ["zoom"],
-            3, ["case", IS_PRIMARY_RIVER, 1.35, IS_PRINCIPAL_RIVER, 1.05, 0.6],
-            5.5, ["case", IS_PRIMARY_RIVER, 1.95, IS_PRINCIPAL_RIVER, 1.55, 0.95],
-            8, ["case", IS_PRIMARY_RIVER, 2.75, IS_PRINCIPAL_RIVER, 2.2, 1.4],
-            11, ["case", IS_PRIMARY_RIVER, 3.7, IS_PRINCIPAL_RIVER, 3.0, 2.0],
-            13, ["case", IS_PRIMARY_RIVER, 4.5, IS_PRINCIPAL_RIVER, 3.7, 2.55],
+            3, ["*", ["case", IS_PRIMARY_RIVER, 1.4, IS_PRINCIPAL_RIVER, 1.08, IS_HEARTLAND_TRIBUTARY, 0.85, 0.6], RIVER_TAPER],
+            5.5, ["*", ["case", IS_PRIMARY_RIVER, 2.0, IS_PRINCIPAL_RIVER, 1.58, IS_HEARTLAND_TRIBUTARY, 1.25, 0.95], RIVER_TAPER],
+            8, ["*", ["case", IS_PRIMARY_RIVER, 2.8, IS_PRINCIPAL_RIVER, 2.22, IS_HEARTLAND_TRIBUTARY, 1.75, 1.4], RIVER_TAPER],
+            11, ["*", ["case", IS_PRIMARY_RIVER, 3.75, IS_PRINCIPAL_RIVER, 3.0, IS_HEARTLAND_TRIBUTARY, 2.35, 2.0], RIVER_TAPER],
+            13, ["*", ["case", IS_PRIMARY_RIVER, 4.5, IS_PRINCIPAL_RIVER, 3.7, IS_HEARTLAND_TRIBUTARY, 2.85, 2.55], RIVER_TAPER],
           ],
           "line-opacity": riverOpacityExpression(),
         },

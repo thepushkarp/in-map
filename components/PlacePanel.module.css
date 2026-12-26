@@ -24,20 +24,21 @@
 }
 
 .modal {
-  --monument-accent: #b44225;
+  --monument-accent: #9e3223;
   position: relative;
   display: flex;
   flex-direction: column;
   width: min(1040px, 94vw);
   max-height: min(88dvh, 880px);
-  border-radius: 8px;
-  border: 1px solid rgba(155, 131, 91, 0.36);
-  background: #fcfaf5;
+  border-radius: 2px;
+  border: 1px solid var(--rule-strong);
+  background: #faf6ec;
   color: #171411;
   box-shadow:
-    0 30px 80px rgba(10, 8, 6, 0.42),
-    0 6px 20px rgba(10, 8, 6, 0.2),
-    inset 0 3px 0 0 var(--monument-accent);
+    0 28px 72px rgba(18, 13, 8, 0.44),
+    0 4px 16px rgba(18, 13, 8, 0.22),
+    inset 0 0 0 1px rgba(255, 252, 244, 0.78),
+    inset 0 2px 0 0 var(--monument-accent);
   overflow: hidden;
   transform: translateY(14px) scale(0.985);
   transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -47,16 +48,16 @@
   transform: translateY(0) scale(1);
 }
 
-/* Top bar: navigation, heritage pills, close */
+/* Top bar: navigation, heritage tags, close */
 .topBar {
   flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 18px;
-  border-bottom: 1px solid #e6dfd3;
-  background: #f7f3ea;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--rule);
+  background: #f3ecdc;
 }
 
 .navGroup {
@@ -69,13 +70,13 @@
 .closeBtn {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   padding: 0;
-  border: 1px solid #e3ddd3;
-  border-radius: 999px;
-  background: #ffffff;
-  color: #241f1a;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
   cursor: pointer;
   transition:
     background-color 140ms ease,
@@ -86,7 +87,7 @@
 
 .navBtn:hover,
 .closeBtn:hover {
-  background: #f5f0e8;
+  background: var(--paper-inset);
   border-color: var(--monument-accent);
   color: var(--monument-accent);
 }
@@ -126,33 +127,37 @@
 .laterPill {
   display: inline-flex;
   align-items: center;
-  padding: 3px 10px;
-  border-radius: 999px;
+  padding: 2px 9px;
+  border-radius: 2px;
+  border: 1px solid var(--rule);
   font-family: var(--font-ui);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
   line-height: 1.35;
   white-space: nowrap;
 }
 
 .sectionPill {
-  background: #f3efe8;
-  color: #4b433b;
+  background: var(--paper);
+  color: var(--ink-secondary);
 }
 
 .guptaPill {
-  background: color-mix(in srgb, var(--monument-accent) 12%, #ffffff);
-  color: var(--monument-accent);
+  border-color: color-mix(in srgb, var(--geru) 38%, var(--rule));
+  background: color-mix(in srgb, var(--geru) 9%, var(--paper));
+  color: var(--geru);
 }
 
 .regionalPill {
-  background: #e7eff5;
-  color: #294c66;
+  border-color: color-mix(in srgb, var(--regional) 38%, var(--rule));
+  background: color-mix(in srgb, var(--regional) 10%, var(--paper));
+  color: var(--lapis);
 }
 
 .laterPill {
-  background: #f2e8ef;
-  color: #6e3e5b;
+  border-color: color-mix(in srgb, var(--later) 40%, var(--rule));
+  background: color-mix(in srgb, var(--later) 10%, var(--paper));
+  color: var(--later);
 }
 
 /* Complex multi-entry horizontal pill switcher */
@@ -167,6 +172,30 @@
   background: #f3eee4;
   overflow-x: auto;
   scrollbar-width: thin;
+  scrollbar-color: #b7a27e #f1e8d6;
+}
+
+.complexStrip::-webkit-scrollbar,
+.scrollBody::-webkit-scrollbar {
+  width: 8px;
+  height: 6px;
+}
+
+.complexStrip::-webkit-scrollbar-track,
+.scrollBody::-webkit-scrollbar-track {
+  background: #f1e8d6;
+}
+
+.complexStrip::-webkit-scrollbar-thumb,
+.scrollBody::-webkit-scrollbar-thumb {
+  background: #baa582;
+  border-radius: 999px;
+  border: 2px solid #f1e8d6;
+}
+
+.complexStrip::-webkit-scrollbar-thumb:hover,
+.scrollBody::-webkit-scrollbar-thumb:hover {
+  background: #967b50;
 }
 
 .complexStripLabel {
@@ -188,12 +217,12 @@
   align-items: center;
   gap: 6px;
   flex: none;
-  padding: 5px 11px 5px 8px;
-  border: 1px solid #ddd6ca;
-  border-radius: 999px;
-  background: #ffffff;
-  color: #2d2721;
-  font-size: 0.82rem;
+  padding: 4px 10px 4px 7px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.81rem;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
@@ -211,7 +240,7 @@
 .complexPill[aria-current="true"] {
   border-color: var(--monument-accent);
   background: var(--monument-accent);
-  color: #ffffff;
+  color: #fffaf2;
   font-weight: 600;
 }
 
@@ -220,14 +249,16 @@
   place-items: center;
   width: 20px;
   height: 20px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
+  border-radius: 2px;
+  background: rgba(255, 252, 244, 0.92);
 }
 
 /* Scrollable body */
 .scrollBody {
   flex: 1 1 auto;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #b7a27e #f1e8d6;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
@@ -249,23 +280,31 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  border-radius: 8px;
+  border-radius: 2px;
   overflow: hidden;
-  background: #f8f5f0;
-  border: 1px solid #e8e1d5;
-  box-shadow: 0 6px 20px rgba(20, 16, 12, 0.11);
+  background: #f5efe1;
+  border: 1px solid var(--rule);
+  box-shadow: 0 2px 10px rgba(28, 21, 13, 0.08);
 }
 
 .plateTrigger {
   position: relative;
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   height: clamp(230px, 37vh, 365px);
   padding: 0;
   border: 0;
-  background: #1c1916;
+  background: #e9e0cc;
   cursor: zoom-in;
   overflow: hidden;
+}
+
+.plate[data-orientation="portrait"] .plateTrigger {
+  padding: 14px;
+  background: #eae1ce;
+  box-shadow: inset 0 1px 4px rgba(34, 24, 12, 0.12);
 }
 
 .gallerySingle .plateTrigger {
@@ -278,48 +317,24 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
-  transition: transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.plateAmbientBg {
-  position: absolute;
-  inset: -14%;
-  width: 128%;
-  height: 128%;
-  object-fit: cover;
-  filter: blur(22px) brightness(0.55) saturate(1.15);
-  pointer-events: none;
-  transform: scale(1.06);
+  transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .plateImagePortrait {
-  position: relative;
-  z-index: 1;
   display: block;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: 100%;
   object-fit: contain;
   object-position: center;
-  transition: transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  border: 1px solid rgba(94, 76, 48, 0.28);
+  box-shadow: 0 2px 10px rgba(26, 20, 12, 0.16);
+  transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .plateTrigger:hover .plateImage,
 .plateTrigger:hover .plateImagePortrait {
-  transform: scale(1.028);
-}
-
-.plateScrim {
-  position: absolute;
-  z-index: 2;
-  inset: auto 0 0 0;
-  height: 44%;
-  background: linear-gradient(
-    to top,
-    rgba(14, 11, 8, 0.72) 0%,
-    rgba(14, 11, 8, 0.22) 55%,
-    transparent 100%
-  );
-  pointer-events: none;
+  transform: scale(1.022);
 }
 
 .plateIndexBadge {
@@ -329,31 +344,33 @@
 .plateInspectBadge {
   position: absolute;
   z-index: 3;
-  top: 12px;
-  right: 12px;
+  bottom: 10px;
+  right: 10px;
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: rgba(16, 13, 10, 0.64);
-  color: #fffaf2;
-  font-size: 0.75rem;
+  padding: 4px 8px;
+  border-radius: 2px;
+  border: 1px solid var(--rule-strong);
+  background: rgba(247, 241, 227, 0.94);
+  color: var(--ink);
+  font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.01em;
-  opacity: 0.88;
-  transition:
-    opacity 150ms ease,
-    background-color 150ms ease;
+  box-shadow: 0 2px 6px rgba(24, 18, 11, 0.18);
+  opacity: 0;
+  transition: opacity 150ms ease;
 }
 
-.plateTrigger:hover .plateIndexBadge {
-  display: none;
-}
-
-.plateInspectBadge {
+.plateTrigger:hover .plateInspectBadge,
+.plateTrigger:focus-visible .plateInspectBadge {
   opacity: 1;
-  background: rgba(16, 13, 10, 0.84);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .plateInspectBadge {
+    opacity: 0.9;
+  }
 }
 
 .plateCaptionBar {
@@ -362,8 +379,8 @@
   flex-direction: column;
   gap: 2px;
   padding: 9px 13px 10px;
-  background: #f8f5f0;
-  border-top: 1px solid #ece6dc;
+  background: #f5efe1;
+  border-top: 1px solid var(--rule);
   color: #4b443c;
   font-size: 0.79rem;
   line-height: 1.38;
@@ -395,10 +412,10 @@
   align-items: center;
   gap: 20px;
   margin: 16px 20px 0;
-  padding: 20px 24px;
-  border-radius: 12px;
-  border: 1px solid #e8e1d6;
-  background: linear-gradient(135deg, #f8f5ef 0%, #f1ebe0 100%);
+  padding: 18px 22px;
+  border-radius: 2px;
+  border: 1px solid var(--rule);
+  background: #f4ecdc;
 }
 
 .fallbackMotif {
@@ -407,10 +424,10 @@
   place-items: center;
   width: 112px;
   height: 112px;
-  border-radius: 12px;
-  background: #ffffff;
-  border: 1px solid #e4dcd0;
-  box-shadow: 0 4px 12px rgba(28, 22, 15, 0.07);
+  border-radius: 2px;
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  box-shadow: 0 2px 8px rgba(28, 22, 15, 0.06);
 }
 
 .fallbackCopy {
@@ -441,8 +458,8 @@
 }
 
 .titleBlock {
-  padding-bottom: 18px;
-  border-bottom: 1px solid #ece6dc;
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 .titleRow {
@@ -485,6 +502,127 @@
   color: #26211c;
 }
 
+/* Hairline-ruled archival 319–675 CE chronological locator strip */
+.miniDateBar {
+  margin-top: 14px;
+  width: 100%;
+  padding: 10px 0 9px;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+}
+
+.miniDateHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-bottom: 6px;
+}
+
+.miniDateChipExact,
+.miniDateChipRange {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.miniDateChipExact {
+  border: 1px solid #c39234;
+  background: #fdf4d8;
+  color: #5b380b;
+}
+
+.miniDateChipRange {
+  border: 1px solid var(--rule);
+  background: #f2ead8;
+  color: #534636;
+  font-weight: 600;
+}
+
+.miniDateSpanLabel {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: #786a59;
+}
+
+.miniDateTrack {
+  position: relative;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid #d4c5aa;
+  background: linear-gradient(180deg, #ede3cf 0%, #f7f1e3 100%);
+  overflow: hidden;
+}
+
+.miniDateTick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(135, 113, 80, 0.38);
+}
+
+.miniDateRangeFill {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, rgba(164, 71, 45, 0.52), rgba(196, 126, 48, 0.58));
+  border: 1px solid rgba(145, 58, 34, 0.45);
+}
+
+.miniDatePin {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #f3d277 0%, #b57b1b 100%);
+  box-shadow: 0 0 0 1px rgba(84, 52, 12, 0.45);
+}
+
+.miniDateAxis {
+  position: relative;
+  height: 14px;
+  margin-top: 4px;
+  font-family: var(--font-ui);
+  font-size: 0.67rem;
+  font-variant-numeric: tabular-nums;
+  color: #756859;
+  line-height: 1.1;
+}
+
+.miniDateAxisStart {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.miniDateAxisMid {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+.miniDateAxisEnd {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
 .locationRow {
   display: flex;
   flex-wrap: wrap;
@@ -502,11 +640,12 @@
 
 .approxTag {
   display: inline-block;
-  padding: 1px 8px;
-  border-radius: 999px;
+  padding: 1px 7px;
+  border-radius: 2px;
+  border: 1px solid color-mix(in srgb, var(--brass) 45%, var(--rule));
   background: #f5ecdc;
   color: #7d5717;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 600;
 }
 
@@ -564,10 +703,10 @@
 .inscriptionCard {
   margin-top: 24px;
   padding: 18px 20px;
-  border-radius: 12px;
-  border: 1px solid #e6dfd4;
+  border-radius: 2px;
+  border: 1px solid var(--rule);
   border-left: 3px solid var(--monument-accent);
-  background: #faf7f2;
+  background: #f5efe1;
 }
 
 .inscriptionTop {
@@ -590,6 +729,36 @@
 .inscriptionMeta {
   font-size: 0.82rem;
   color: #665d53;
+}
+
+.inscriptionBrahmiBox {
+  margin: 0 0 14px;
+  padding: 11px 14px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: #efe6d3;
+}
+
+.inscriptionBrahmiLabel {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: #7c6950;
+}
+
+.inscriptionBrahmi {
+  margin: 0;
+  font-family: var(--font-brahmi), "Noto Sans Brahmi", sans-serif;
+  font-size: 1.24rem;
+  line-height: 1.75;
+  letter-spacing: 0.02em;
+  color: #7c2518;
+  word-break: break-word;
 }
 
 .inscriptionColumns {
@@ -635,10 +804,11 @@
 
 .factsList {
   margin: 0;
-  padding: 16px 18px;
-  border-radius: 12px;
-  background: #f7f4ef;
-  border: 1px solid #ebe4d9;
+  padding: 14px 16px;
+  border-radius: 2px;
+  background: #f5efe1;
+  border: 1px solid var(--rule);
+  border-left: 2px solid var(--rule-strong);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -758,7 +928,7 @@
 .factCompactCue {
   flex: none;
   padding: 1px 6px;
-  border-radius: 999px;
+  border-radius: 2px;
   background: rgba(107, 98, 88, 0.11);
   color: #6b6258;
   font-size: 0.71rem;
@@ -804,22 +974,22 @@
 
 .disclaimer {
   padding: 14px 16px;
-  border-radius: 10px;
-  border: 1px solid #e8d7bd;
-  background: #fdf8ef;
+  border-radius: 2px;
+  border: 1px solid #d9c49d;
+  background: #f8f0df;
   font-size: 0.86rem;
   line-height: 1.5;
   color: #3a3228;
 }
 
 .disclaimer[data-tone="error"] {
-  border-color: #e6bdb7;
-  background: #fdf3f1;
+  border-color: #d9ada6;
+  background: #f9efed;
 }
 
 .disclaimer[data-tone="questionable"] {
-  border-color: #d4dfe8;
-  background: #f3f7fa;
+  border-color: #c2d1de;
+  background: #f0f4f7;
 }
 
 .disclaimerHeading {
@@ -838,9 +1008,9 @@
 }
 
 .sourcesBox {
-  border-radius: 10px;
-  border: 1px solid #e8e2d8;
-  background: #fbfaf7;
+  border-radius: 2px;
+  border: 1px solid var(--rule);
+  background: #f5efe1;
   overflow: hidden;
 }
 
@@ -872,9 +1042,9 @@
   gap: 4px;
   margin-top: 7px;
   padding: 4px 10px;
-  border: 1px solid color-mix(in srgb, var(--monument-accent) 36%, #d9cfc0);
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--monument-accent) 7%, #fcfaf5);
+  border: 1px solid color-mix(in srgb, var(--monument-accent) 40%, var(--rule-strong));
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--monument-accent) 7%, var(--paper));
   color: var(--monument-accent);
   font-family: var(--font-ui);
   font-size: 0.78rem;
@@ -1002,16 +1172,17 @@
   .plateIndexBadge {
     position: absolute;
     z-index: 3;
-    top: 12px;
-    left: 12px;
+    top: 10px;
+    left: 10px;
     display: inline-flex;
     align-items: center;
-    padding: 4px 9px;
-    border-radius: 999px;
-    background: rgba(16, 13, 10, 0.64);
-    color: #fffaf2;
+    padding: 3px 7px;
+    border-radius: 2px;
+    border: 1px solid var(--rule-strong);
+    background: rgba(247, 241, 227, 0.92);
+    color: var(--ink);
     font-family: var(--font-ui);
-    font-size: 0.73rem;
+    font-size: 0.72rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }

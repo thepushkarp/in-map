@@ -607,7 +607,7 @@ export default function CloudIntro({
     rawProgress < 44 ? Math.min(38, rawProgress + syntheticBoost) : rawProgress;
   const clampedProgress = Math.max(0, Math.min(100, easedProgress));
   const roundedProgress = Math.round(clampedProgress);
-  const progressAriaLabel = statusLabel || "Loading Atlas of the Gupta Age";
+  const progressAriaLabel = statusLabel || "Loading Gupta India";
   const captionText = statusLabel || "Charting the subcontinent…";
 
   return (
@@ -617,7 +617,7 @@ export default function CloudIntro({
         <div className={styles.loaderCard}>
           <div className={styles.loaderInner}>
             <div className={styles.loaderHeader}>
-              <p className={styles.loaderTitle}>Atlas of the Gupta Age</p>
+              <p className={styles.loaderTitle}>Gupta India</p>
               <span className={styles.loaderPercent}>{roundedProgress}%</span>
             </div>
             <div className={styles.railWrap}>

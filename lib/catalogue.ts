@@ -69,6 +69,8 @@ export type SiteInscription = {
   script?: string;
   /** Date recorded in or assigned to the inscription (e.g. "GE 82 / 401 CE"). */
   date?: string;
+  /** Original inscription excerpt in Unicode Gupta Brahmi script (U+11000–U+1107F). */
+  brahmiText?: string;
   /** Original inscription text (transliteration or original script). */
   originalText: string;
   /** English translation paired alongside the original text. */

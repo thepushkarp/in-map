@@ -1,4 +1,6 @@
 import type { CatalogueEntry } from "./catalogue";
+import type { ReignStop } from "@/data/reigns";
+import { periodBucketForEntry } from "./motif-families";
 
 export type SiteDateInfo = {
   /** Exact inscribed CE years when the monument/inscription carries a dated era record. */
@@ -433,8 +435,18 @@ export function parseSiteDate(entry: Pick<CatalogueEntry, "id" | "dating">): Sit
 }
 
 /**
+ * Matches a single calendar year against a reign interval using half-open `[startYear, endYear)`
+ * semantics for contiguous imperial reigns so shared transition years (415, 455, 467 CE) belong
+ * exclusively to the incoming reign, while the terminal post-imperial stop (ending 675 CE)
+ * remains inclusive at its upper bound.
+ */
+function yearInReign(year: number, startYear: number, endYear: number): boolean {
+  return year >= startYear && (endYear >= 675 ? year <= endYear : year < endYear);
+}
+
+/**
  * Evaluates how a parsed site date relates to a reign interval `[startYear, endYear]`:
- * - `"exact"`: the entry has an inscribed exact year falling within `[startYear, endYear]`.
+ * - `"exact"`: the entry has an inscribed exact year falling within `[startYear, endYear)` (inclusive at 675 CE).
  * - `"range"`: not exact-in-reign, but `[rangeStart, rangeEnd]` overlaps `[startYear, endYear]`.
  * - `"outside"`: does not overlap the reign interval.
  */
@@ -443,11 +455,44 @@ export function evaluateSiteForReign(
   startYear: number,
   endYear: number,
 ): SiteReignStatus {
-  if (info.isExact && info.exactYears.some((year) => year >= startYear && year <= endYear)) {
+  if (info.isExact && info.exactYears.some((year) => yearInReign(year, startYear, endYear))) {
     return "exact";
   }
   if (info.rangeStart <= endYear && info.rangeEnd >= startYear) {
     return "range";
   }
   return "outside";
+}
+
+/**
+ * Returns the concise historical attribution suffix for a monument's chronological date bar:
+ * - Regional dynasty monuments (e.g., Licchavi, Aulikara, Vakataka) show their own dynasty label
+ *   rather than a contemporary Gupta emperor.
+ * - Imperial/dated monuments map every exact inscribed year using half-open reign intervals so
+ *   transition years (415, 455, 467 CE) credit the incoming ruler and multi-year inscriptions
+ *   list all matched reigns.
+ */
+export function reignAttributionLabel(
+  entry: Pick<CatalogueEntry, "factCheck">,
+  info: SiteDateInfo,
+  reigns: readonly ReignStop[],
+): string | null {
+  if (!info.isExact || info.exactYears.length === 0) return null;
+  if (periodBucketForEntry(entry) === "regional") {
+    const dynasty = entry.factCheck.commissionLabel?.trim();
+    if (dynasty) return dynasty;
+  }
+  const matched: string[] = [];
+  for (const year of info.exactYears) {
+    for (const reign of reigns) {
+      if (reign.id === "all") continue;
+      if (yearInReign(year, reign.startYear, reign.endYear)) {
+        if (!matched.includes(reign.shortLabel)) {
+          matched.push(reign.shortLabel);
+        }
+        break;
+      }
+    }
+  }
+  return matched.length > 0 ? matched.join(" & ") : null;
 }

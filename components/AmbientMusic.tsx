@@ -144,7 +144,7 @@ export default function AmbientMusic({
         navigator.mediaSession.metadata = new MediaMetadata({
           title: VENU_TRACK.title,
           artist: VENU_TRACK.artist,
-          album: "Atlas of the Gupta Age",
+          album: "Gupta India",
         });
       }
       return true;

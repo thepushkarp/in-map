@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Curator Studio · Atlas of the Gupta Age",
+  title: "Curator Studio — Gupta India",
   description: "Editorial workspace for managing sites, placements, motifs, and sources.",
   robots: {
     index: false,
