@@ -937,6 +937,9 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
 
   const [creditsOpen, setCreditsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  // Territory outlines are a secondary layer: they stay off until the reader asks for them.
+  const [showBoundaries, setShowBoundaries] = useState(false);
+  const showBoundariesRef = useRef(false);
   const [nowPlayingOpen, setNowPlayingOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [guideMode, setGuideMode] = useState<AtlasGuideMode | null>(null);
@@ -1781,7 +1784,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     const reignId = activeReignIdRef.current;
     const reign = REIGNS_BY_ID.get(reignId);
     const activeIds: string[] = [];
-    if (reignId !== "all" && reign) {
+    if (reignId !== "all" && reign && showBoundariesRef.current) {
       if (reign.empireFeatureId) activeIds.push(reign.empireFeatureId);
       for (const nId of reign.neighbourFeatureIds) activeIds.push(nId);
     }
@@ -1839,8 +1842,9 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   useEffect(() => {
     const map = mapRef.current?.getMap();
     if (!map) return;
+    showBoundariesRef.current = showBoundaries;
     applyEmpireFilter(map);
-  }, [activeReignId, applyEmpireFilter]);
+  }, [activeReignId, showBoundaries, applyEmpireFilter]);
 
   // Shrink the freestanding title cartouche once the user begins actively exploring.
   const isCompactCartouche =
@@ -3210,7 +3214,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
               </span>
             </Marker>
           ))}
-          {placedEmpireLabel ? (
+          {showBoundaries && placedEmpireLabel ? (
             <Marker
               longitude={placedEmpireLabel.coordinates[0]}
               latitude={placedEmpireLabel.coordinates[1]}
@@ -3232,7 +3236,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
               </span>
             </Marker>
           ) : null}
-          {placedNeighbourLabels.map((neighbour) => (
+          {(showBoundaries ? placedNeighbourLabels : []).map((neighbour) => (
             <Marker
               key={neighbour.id}
               longitude={neighbour.coordinates[0]}
@@ -3445,6 +3449,8 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         siteDates={siteDatesList}
         exactCount={timelineCounts.exactCount}
         rangeCount={timelineCounts.rangeCount}
+        showBoundaries={showBoundaries}
+        onShowBoundariesChange={setShowBoundaries}
         disabled={selected !== null || !introDone || guideMode !== null}
       />
 

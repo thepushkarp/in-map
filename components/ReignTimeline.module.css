@@ -1047,3 +1047,73 @@
     font-size: 0.68rem;
   }
 }
+
+/* Plain range, counts and boundary switch (replaces the chronology ribbon). */
+.rangeSection {
+  margin: 4px 0 8px;
+}
+
+.rangeTrack {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--paper-deep);
+  overflow: hidden;
+}
+
+.rangeFill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  background: var(--geru);
+}
+
+.rangeEnds {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-secondary);
+}
+
+.rangeSection .counts {
+  margin: 6px 0 0;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  color: var(--ink);
+}
+
+.boundaryToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.boundaryToggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--geru);
+}
+
+.boundaryToggle:has(input:disabled) {
+  color: var(--ink-secondary);
+  cursor: default;
+}
+
+.uncertainty {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--ink-secondary);
+  text-wrap: pretty;
+}
