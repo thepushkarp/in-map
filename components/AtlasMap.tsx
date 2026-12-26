@@ -122,6 +122,7 @@ import {
   type AtlasGuideMode,
 } from "@/lib/atlas-guide";
 import { playMonumentChimeSfx } from "@/lib/intro-sfx";
+import { noteSiteOpened } from "@/lib/reader-lists";
 import MapLayers, {
   ALL_SITES_LAYERS,
   POLITICAL_LAYERS,
@@ -140,6 +141,7 @@ import MapControls from "./MapControls";
 import MapFailure, { type MapFailureReason } from "./MapFailure";
 import { MotifCanvas } from "./MotifCanvas";
 import PlacePanel, { type SheetMetrics } from "./PlacePanel";
+import ReaderLists from "./ReaderLists";
 import ReignTimeline from "./ReignTimeline";
 import SiteChooser from "./SiteChooser";
 import SiteSearch from "./SiteSearch";
@@ -999,6 +1001,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
 
   const [creditsOpen, setCreditsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [listsOpen, setListsOpen] = useState(false);
   const [nowPlayingOpen, setNowPlayingOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [guideMode, setGuideMode] = useState<AtlasGuideMode | null>(null);
@@ -1537,6 +1540,8 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
       setLiveStatus(`Chronology set to ${reign.label} (${reign.dateRange})`);
     }
   }, []);
+
+  const getSiteName = useCallback((id: string) => sitesById.get(id)?.name, [sitesById]);
 
   const togglePolitical = useCallback(() => {
     setTimelinePlaying(false);
@@ -3207,6 +3212,12 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     if (introDone) markIntroSeen();
   }, [introDone]);
 
+  // Keep the reader's "recently explored" list.
+  const selectedId = selected?.id ?? null;
+  useEffect(() => {
+    if (selectedId) noteSiteOpened(selectedId);
+  }, [selectedId]);
+
   // The menu closes on Escape or on a press anywhere outside it.
   useEffect(() => {
     if (!menuOpen) return;
@@ -3599,6 +3610,8 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         isPlaying={timelinePlaying}
         onTogglePlay={toggleTimelinePlay}
         expandSignal={timelineExpandSignal}
+        getSiteName={getSiteName}
+        onOpenSite={select}
         disabled={selected !== null || !introDone || guideMode !== null}
       />
 
@@ -3706,6 +3719,21 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         </button>
 
         <button
+          type="button"
+          className={styles.labeledBarButton}
+          aria-expanded={listsOpen}
+          onClick={() => {
+            setMenuOpen(false);
+            setListsOpen(true);
+          }}
+        >
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5.5 3.5h9v13l-4.5-3-4.5 3v-13Z" />
+          </svg>
+          <span className={styles.barButtonText}>Saved &amp; recent</span>
+        </button>
+
+        <button
           ref={guideButtonRef}
           type="button"
           className={styles.guideButton}
@@ -3756,6 +3784,17 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           }}
         />
       </div>
+
+      {listsOpen && selected === null ? (
+        <ReaderLists
+          getSiteName={getSiteName}
+          onOpenSite={(id) => {
+            setListsOpen(false);
+            select(id);
+          }}
+          onClose={() => setListsOpen(false)}
+        />
+      ) : null}
 
       <NowPlaying
         open={nowPlayingOpen}

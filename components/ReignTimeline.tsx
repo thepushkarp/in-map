@@ -9,7 +9,10 @@ import {
   type CSSProperties,
   type KeyboardEvent,
 } from "react";
-import type { ReignId, ReignStop } from "@/data/reigns";
+import { NEIGHBOUR_LABELS_BY_ID, type ReignId, type ReignStop } from "@/data/reigns";
+import { RULER_PROFILES } from "@/data/rulers";
+import { evaluateSiteForReign } from "@/lib/site-dates";
+import RulerPanel, { type RulerTab } from "./RulerPanel";
 import type { SiteDateInfo } from "@/lib/site-dates";
 import styles from "./ReignTimeline.module.css";
 
@@ -29,6 +32,9 @@ export type ReignTimelineProps = {
   onTogglePlay: () => void;
   /** Each change opens the panel (used when a journey is started from elsewhere). */
   expandSignal?: number;
+  /** Looks up an entry's name, for the list of dated records in a ruler's profile. */
+  getSiteName?: (id: string) => string | undefined;
+  onOpenSite?: (id: string) => void;
   disabled?: boolean;
 };
 
@@ -252,6 +258,7 @@ export function ReignTimeline({
   activeReignId,
   onSelectReign,
   onExpandedChange,
+  siteDates,
   exactCount,
   rangeCount,
   showBoundaries,
@@ -259,10 +266,13 @@ export function ReignTimeline({
   isPlaying,
   onTogglePlay,
   expandSignal = 0,
+  getSiteName,
+  onOpenSite,
   disabled = false,
 }: ReignTimelineProps) {
   const drawerId = useId();
   const [isExpanded, setIsExpanded] = useState(false);
+  const [rulerTab, setRulerTab] = useState<RulerTab | null>(null);
   const [failedCoins, setFailedCoins] = useState<Partial<Record<ReignId, boolean>>>({});
   const stopButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -289,6 +299,18 @@ export function ReignTimeline({
   }, [reigns, activeReignId]);
 
   const activeReign = reigns[activeIndex];
+  const rulerProfile = activeReign ? RULER_PROFILES[activeReign.id] : undefined;
+
+  // Entries of the atlas whose date falls inside the chosen reign.
+  const datedRecords = useMemo(() => {
+    if (!activeReign || activeReign.id === "all") return [];
+    return siteDates
+      .filter(
+        ({ info }) =>
+          evaluateSiteForReign(info, activeReign.startYear, activeReign.endYear) === "exact",
+      )
+      .map(({ id }) => ({ id, name: getSiteName?.(id) ?? `Entry ${id}` }));
+  }, [activeReign, getSiteName, siteDates]);
 
   const handleStopKeyDown = useCallback(
     (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -492,6 +514,19 @@ export function ReignTimeline({
         {/* Concise historical summary */}
         <p className={styles.summary}>{activeReign.summary}</p>
 
+        {rulerProfile ? (
+          <div className={styles.rulerActions}>
+            <button type="button" className={styles.rulerAction} onClick={() => setRulerTab("profile")}>
+              About {activeReign.id === "later-imperial" ? "these kings" : activeReign.label}
+            </button>
+            {rulerProfile.coin ? (
+              <button type="button" className={styles.rulerAction} onClick={() => setRulerTab("coin")}>
+                Inspect the coin
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+
         {/* A plain range in place of the old chronology ribbon, with counts and the boundary switch */}
         <div className={styles.rangeSection}>
           <div className={styles.rangeTrack} aria-hidden="true">
@@ -581,6 +616,28 @@ export function ReignTimeline({
           </div>
         </div>
       </div>
+
+      {rulerTab && rulerProfile ? (
+        <RulerPanel
+          reign={activeReign}
+          profile={rulerProfile}
+          tab={rulerTab}
+          onTabChange={setRulerTab}
+          contemporaries={activeReign.neighbourFeatureIds
+            .map((id) => NEIGHBOUR_LABELS_BY_ID.get(id)?.name)
+            .filter((name): name is string => Boolean(name))}
+          datedRecords={datedRecords}
+          onOpenSite={
+            onOpenSite
+              ? (id) => {
+                  setRulerTab(null);
+                  onOpenSite(id);
+                }
+              : undefined
+          }
+          onClose={() => setRulerTab(null)}
+        />
+      ) : null}
     </section>
   );
 }

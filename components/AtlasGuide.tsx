@@ -283,7 +283,7 @@ export default function AtlasGuide({
                 <div>
                   <p className={styles.eyebrow}>Reader’s key</p>
                   <h2 ref={headingRef} id={titleId} tabIndex={-1} className={styles.overviewTitle}>
-                    Navigating Gupta India
+                    Finding your way
                   </h2>
                 </div>
                 <button

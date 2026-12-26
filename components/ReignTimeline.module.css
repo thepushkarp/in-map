@@ -1140,3 +1140,28 @@
   background: var(--paper);
   color: var(--geru);
 }
+
+.rulerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 6px;
+}
+
+.rulerAction {
+  appearance: none;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--teal, #214948);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--teal, #214948);
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rulerAction:hover {
+  background: color-mix(in srgb, var(--teal, #214948) 8%, var(--paper));
+}

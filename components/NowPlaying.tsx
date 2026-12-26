@@ -96,7 +96,7 @@ export default function NowPlaying({
       navigator.mediaSession.metadata = new MediaMetadata({
         title: NOW_PLAYING_TRACK.title,
         artist: NOW_PLAYING_TRACK.artist,
-        album: "Gupta India",
+        album: "Remnants of the Gupta Age",
         artwork: [{ src: NOW_PLAYING_TRACK.artwork, sizes: "560x560", type: "image/jpeg" }],
       });
     }
