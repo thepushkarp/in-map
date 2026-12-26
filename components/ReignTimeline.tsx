@@ -24,6 +24,11 @@ export type ReignTimelineProps = {
   /** Whether the approximate territory outlines are drawn for the chosen reign. Off at first. */
   showBoundaries: boolean;
   onShowBoundariesChange: (show: boolean) => void;
+  /** True while the atlas is stepping through the reigns by itself. */
+  isPlaying: boolean;
+  onTogglePlay: () => void;
+  /** Each change opens the panel (used when a journey is started from elsewhere). */
+  expandSignal?: number;
   disabled?: boolean;
 };
 
@@ -251,12 +256,22 @@ export function ReignTimeline({
   rangeCount,
   showBoundaries,
   onShowBoundariesChange,
+  isPlaying,
+  onTogglePlay,
+  expandSignal = 0,
   disabled = false,
 }: ReignTimelineProps) {
   const drawerId = useId();
   const [isExpanded, setIsExpanded] = useState(false);
   const [failedCoins, setFailedCoins] = useState<Partial<Record<ReignId, boolean>>>({});
   const stopButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  // Opened from outside (a journey started on the opening screen): adopt the request during render.
+  const [seenExpandSignal, setSeenExpandSignal] = useState(expandSignal);
+  if (expandSignal !== seenExpandSignal) {
+    setSeenExpandSignal(expandSignal);
+    setIsExpanded(true);
+  }
 
   const handleToggleDrawer = useCallback(() => {
     const next = !isExpanded;
@@ -416,6 +431,25 @@ export function ReignTimeline({
           </div>
 
           <div className={styles.headerActions}>
+            <button
+              type="button"
+              className={styles.playButton}
+              aria-pressed={isPlaying}
+              data-tooltip={isPlaying ? "Pause the journey" : "Play through the reigns, one after another"}
+              onClick={onTogglePlay}
+            >
+              {isPlaying ? (
+                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                  <rect x="3.5" y="3" width="3" height="10" rx="0.8" fill="currentColor" />
+                  <rect x="9.5" y="3" width="3" height="10" rx="0.8" fill="currentColor" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                  <path d="M4.5 3v10l8.5-5-8.5-5Z" fill="currentColor" />
+                </svg>
+              )}
+              {isPlaying ? "Pause" : "Play the reigns"}
+            </button>
             {isSpecificReign ? (
               <button
                 type="button"
@@ -484,7 +518,7 @@ export function ReignTimeline({
               disabled={activeReign.id === "all"}
               onChange={(event) => onShowBoundariesChange(event.target.checked)}
             />
-            <span>Show approximate boundaries</span>
+            <span>Show approximate boundaries (monuments are hidden while they show)</span>
           </label>
           <p className={styles.uncertainty}>
             {activeReign.id === "all"

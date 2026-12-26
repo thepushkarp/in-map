@@ -13,9 +13,9 @@ export const PALETTE = {
 
   // Narrow mineral blue river hierarchy
   riverCasing: "#E6E0C8",
-  riverMajor: "#316E80",
-  riverPrincipal: "#3F7C8D",
-  riverMinor: "#5A8E9C",
+  riverMajor: "#214948",
+  riverPrincipal: "#2C5B59",
+  riverMinor: "#3F706C",
   riverLabel: "#21495B",
 
   // Thar desert sand, laid as a soft wash over the lowland tint
