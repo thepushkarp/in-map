@@ -1,20 +1,54 @@
 /* Engraved museum-folio Reader's Key modal and 4-step brass spotlight tour. */
 
-.backdrop {
+.guideDialog {
   position: fixed;
+  inset: 0 0 auto;
+  inline-size: 100%;
+  block-size: 100vh;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: clip;
+  container: guide-viewport / size;
+}
+
+.guideDialog:not([open]) {
+  display: none;
+}
+
+.guideDialog::backdrop {
+  background: transparent;
+}
+
+.backdrop {
+  position: absolute;
   inset: 0;
-  z-index: 25;
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   padding: 12px;
-  background: rgba(20, 16, 11, 0.34);
+  padding:
+    max(12px, env(safe-area-inset-top, 0px))
+    max(12px, env(safe-area-inset-right, 0px))
+    max(12px, env(safe-area-inset-bottom, 0px))
+    max(12px, env(safe-area-inset-left, 0px));
+  background: rgb(20 16 11 / 48%);
   animation: fadeIn 180ms ease-out;
 }
 
 .overviewPlate {
   position: relative;
-  width: min(564px, calc(100vw - 24px));
-  max-height: min(86dvh, 660px);
+  display: flex;
+  flex-direction: column;
+  inline-size: min(100%, 35.25rem);
+  max-block-size: min(100%, 41.25rem);
+  min-inline-size: 0;
+  min-block-size: 0;
   padding: 5px;
   border: 1px solid var(--rule-strong);
   border-radius: 2px;
@@ -22,36 +56,25 @@
   background-image: var(--parchment-sheen);
   color: var(--ink);
   box-shadow:
-    0 24px 64px rgba(18, 13, 8, 0.36),
-    0 4px 16px rgba(18, 13, 8, 0.18),
+    var(--shadow-float),
+    0 24px 64px rgba(18, 13, 8, 0.34),
     inset 0 0 0 1px rgba(255, 252, 244, 0.82);
-  display: flex;
-  flex-direction: column;
+  overflow: hidden;
   animation: plateRise 210ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.overviewInner {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  padding: 18px 20px 16px;
+/* Stationary inner vermilion frame & stepped Gupta shākhā corners — never scroll with content. */
+.overviewPlate::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  padding: 4px;
+  pointer-events: none;
   border: 1px solid color-mix(in srgb, var(--vermilion-rule) 38%, var(--rule));
   border-radius: 1px;
   box-shadow:
     inset 0 0 0 2px var(--paper),
     inset 0 0 0 3px color-mix(in srgb, var(--rule) 50%, transparent);
-}
-
-/* Stepped Gupta shākhā corners echoing the main title cartouche */
-.overviewInner::before {
-  content: "";
-  position: absolute;
-  inset: 4px;
-  pointer-events: none;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M1 15V1H15' fill='none' stroke='%239b835b' stroke-width='1.15'/%3E%3Cpath d='M4.5 11.5V4.5H11.5' fill='none' stroke='%23b2832b' stroke-width='0.95'/%3E%3Crect x='2.2' y='2.2' width='1.6' height='1.6' fill='%239e3223'/%3E%3C/svg%3E")
       top left / 16px 16px no-repeat,
@@ -61,19 +84,36 @@
       bottom left / 16px 16px no-repeat,
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cg transform='translate(20,20) scale(-1,-1)'%3E%3Cpath d='M1 15V1H15' fill='none' stroke='%239b835b' stroke-width='1.15'/%3E%3Cpath d='M4.5 11.5V4.5H11.5' fill='none' stroke='%23b2832b' stroke-width='0.95'/%3E%3Crect x='2.2' y='2.2' width='1.6' height='1.6' fill='%239e3223'/%3E%3C/g%3E%3C/svg%3E")
       bottom right / 16px 16px no-repeat;
+  background-origin: content-box;
+}
+
+.overviewInner {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+  padding: 18px 20px 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
 .overviewHeader {
+  flex: none;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 12px;
+  gap: 10px;
+  padding-bottom: 10px;
   border-bottom: 1px solid var(--rule);
 }
 
+.overviewHeader > div {
+  min-inline-size: 0;
+}
+
 .eyebrow {
-  margin: 0 0 3px;
+  margin: 0 0 2px;
   font-family: var(--font-display);
   font-variant-caps: all-small-caps;
   font-size: 0.82rem;
@@ -92,8 +132,28 @@
   color: var(--ink);
 }
 
+.overviewTitle:focus,
+.tourTitle:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.overviewBody {
+  flex: 1 1 auto;
+  min-block-size: 5rem;
+  padding-block: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-block: 8px;
+}
+
+.overviewBody:focus-visible {
+  outline-offset: -2px;
+}
+
 .overviewSubtitle {
-  margin: 4px 0 0;
+  margin: 0 0 10px;
   font-family: var(--font-display);
   font-style: italic;
   font-size: 0.85rem;
@@ -105,15 +165,16 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  margin: -2px -4px 0 0;
+  inline-size: 44px;
+  block-size: 44px;
+  margin: -6px -8px 0 0;
   padding: 0;
   border: 1px solid transparent;
   border-radius: 2px;
   background: transparent;
   color: var(--ink-secondary);
   cursor: pointer;
+  touch-action: manipulation;
   transition:
     background-color 130ms ease,
     border-color 130ms ease,
@@ -130,7 +191,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  margin: 14px 0 15px;
+  margin: 0;
 }
 
 .guideCard {
@@ -147,8 +208,8 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   margin-top: 1px;
 }
 
@@ -168,7 +229,7 @@
 .guideCardText {
   margin: 0;
   font-family: var(--font-ui);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   line-height: 1.44;
   color: var(--ink-secondary);
 }
@@ -207,12 +268,13 @@
 }
 
 .overviewFooter {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding-top: 12px;
+  padding-top: 10px;
   border-top: 1px solid var(--rule);
 }
 
@@ -225,17 +287,20 @@
 
 .primaryButton {
   appearance: none;
-  min-height: 38px;
-  padding: 0 15px;
+  min-block-size: 44px;
+  padding: 6px 16px;
   border: 1px solid var(--vermilion-rule);
   border-radius: 2px;
   background: var(--geru);
   color: #fffaf0;
   font-family: var(--font-ui);
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 600;
   letter-spacing: 0.01em;
+  white-space: normal;
+  overflow-wrap: anywhere;
   cursor: pointer;
+  touch-action: manipulation;
   transition: filter 130ms ease;
 }
 
@@ -245,17 +310,20 @@
 
 .secondaryButton {
   appearance: none;
-  min-height: 38px;
-  padding: 0 13px;
+  min-block-size: 44px;
+  padding: 6px 14px;
   border: 1px solid var(--rule-strong);
   border-radius: 2px;
   background-color: var(--paper);
   background-image: var(--parchment-sheen);
   color: var(--ink);
   font-family: var(--font-ui);
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 600;
+  white-space: normal;
+  overflow-wrap: anywhere;
   cursor: pointer;
+  touch-action: manipulation;
   transition:
     background-color 130ms ease,
     border-color 130ms ease,
@@ -277,14 +345,13 @@
 
 /* Interactive 4-step brass spotlight walkthrough */
 .tourLayer {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 25;
   animation: fadeIn 160ms ease-out;
 }
 
 .tourVeil {
-  position: fixed;
+  position: absolute;
   inset: 0;
   display: block;
   width: 100%;
@@ -293,7 +360,7 @@
 }
 
 .spotlightRing {
-  position: fixed;
+  position: absolute;
   border: 2px solid var(--brass);
   border-radius: 3px;
   box-shadow:
@@ -308,9 +375,23 @@
     height 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+.tourSafeBox {
+  position: absolute;
+  inset:
+    env(safe-area-inset-top, 0px)
+    env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+  pointer-events: none;
+}
+
 .tourCard {
-  position: fixed;
-  width: min(352px, calc(100vw - 24px));
+  position: absolute;
+  pointer-events: auto;
+  inline-size: min(352px, calc(100% - 24px));
+  max-block-size: calc(100% - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
   padding: 13px 15px 13px;
   border: 1px solid var(--rule-strong);
   border-radius: 2px;
@@ -385,7 +466,7 @@
 .tourBody {
   margin: 0 0 13px;
   font-family: var(--font-ui);
-  font-size: 0.82rem;
+  font-size: 0.83rem;
   line-height: 1.48;
   color: var(--ink-secondary);
 }
@@ -408,15 +489,18 @@
 .textButton,
 .skipButton {
   appearance: none;
-  min-height: 36px;
-  padding: 0 9px;
+  min-block-size: 44px;
+  padding: 6px 10px;
   border: 1px solid transparent;
   border-radius: 2px;
   background: transparent;
   font-family: var(--font-ui);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 600;
+  white-space: normal;
+  overflow-wrap: anywhere;
   cursor: pointer;
+  touch-action: manipulation;
   transition:
     background-color 130ms ease,
     border-color 130ms ease,
@@ -465,30 +549,58 @@
 
 @media (max-width: 600px) {
   .overviewInner {
-    padding: 14px 14px 13px;
+    padding: 16px 16px 15px;
   }
 
   .guideGrid {
     grid-template-columns: 1fr;
     gap: 8px;
-    margin: 12px 0;
   }
 
   .guideCard {
-    padding: 9px 10px;
+    gap: 8px;
+    padding: 8px 9px;
   }
 
-  .shortcutHint {
-    display: none;
+  .guideGlyph,
+  .guideGlyph svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .guideCardText {
+    font-size: 0.84rem;
+    line-height: 1.4;
   }
 
   .overviewActions {
-    width: 100%;
+    display: grid;
+    inline-size: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 350px) {
+  .overviewActions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .shortcutHint {
+    display: none;
+  }
+}
+
+/* Landscape / very short viewports: let the whole inset column scroll so header & footer never squeeze cards. */
+@container guide-viewport (max-height: 30rem) {
+  .overviewInner {
+    display: block;
   }
 
-  .overviewActions .primaryButton,
-  .overviewActions .secondaryButton {
-    flex: 1 1 auto;
-    min-height: 40px;
+  .overviewBody {
+    min-block-size: 0;
+    overflow: visible;
   }
 }

@@ -1428,3 +1428,18 @@
     display: none;
   }
 }
+
+/* Keep competing map chrome visually out of the way while the Reader's Key overview modal is open;
+   visibility: hidden preserves layout boxes and lets all instruments reappear immediately for the tour. */
+.root:has(dialog[data-atlas-guide="overview"][open])
+  :is(
+    .filterStripWrap,
+    .compass,
+    .column,
+    .bottomBar,
+    .arrivalBar,
+    .searchNotice,
+    [data-tour-target="reign-timeline"]
+  ) {
+  visibility: hidden;
+}

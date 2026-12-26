@@ -910,7 +910,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   const [creditsOpen, setCreditsOpen] = useState(false);
   const [guideMode, setGuideMode] = useState<AtlasGuideMode | null>(null);
   const [guideStep, setGuideStep] = useState(0);
-  const [restoreGuideFocus, setRestoreGuideFocus] = useState(false);
+  const guideModeRef = useRef<AtlasGuideMode | null>(guideMode);
   const guideButtonRef = useRef<HTMLButtonElement>(null);
   const guideAutoCheckedRef = useRef(false);
   const [initialHasSite] = useState(() => Boolean(siteId));
@@ -1405,6 +1405,10 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     [periodFilter, reconcileSelectionWithFilters, selectedFamilies],
   );
 
+  useEffect(() => {
+    guideModeRef.current = guideMode;
+  }, [guideMode]);
+
   const closeGuide = useCallback(() => {
     markAtlasGuideSeen();
     setGuideMode(null);
@@ -1416,6 +1420,14 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
     if (!introDone || guideAutoCheckedRef.current) return;
     const timer = window.setTimeout(() => {
       guideAutoCheckedRef.current = true;
+      const activeEl = document.activeElement as HTMLElement | null;
+      const typingInField = Boolean(
+        activeEl &&
+          (activeEl.tagName === "INPUT" ||
+            activeEl.tagName === "TEXTAREA" ||
+            activeEl.tagName === "SELECT" ||
+            activeEl.isContentEditable),
+      );
       const canOpen = shouldAutoOpenAtlasGuide({
         introDone: true,
         hasInitialSite: initialHasSite,
@@ -1423,10 +1435,12 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
         hasBypassParam: hasGuideBypassParam(window.location.search),
         hasSelectedSite: selectedRef.current !== null,
         hasActiveOverlay:
-          creditsOpenRef.current || filtersOpenRef.current || siteChooserRef.current !== null,
+          typingInField ||
+          creditsOpenRef.current ||
+          filtersOpenRef.current ||
+          siteChooserRef.current !== null,
       });
       if (canOpen) {
-        setRestoreGuideFocus(false);
         setGuideStep(0);
         setGuideMode("overview");
       }
@@ -2494,6 +2508,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
+      if (guideModeRef.current !== null) return;
       if (siteChooserRef.current !== null) {
         setSiteChooser(null);
         return;
@@ -3446,7 +3461,6 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
             if (guideMode) {
               closeGuide();
             } else {
-              setRestoreGuideFocus(true);
               setCreditsOpen(false);
               setFiltersOpen(false);
               setSiteChooser(null);
@@ -3637,7 +3651,7 @@ export default function AtlasMap({ catalogue, versionHash }: AtlasMapProps) {
           setGuideMode("overview");
         }}
         onClose={closeGuide}
-        returnFocusToRef={restoreGuideFocus ? guideButtonRef : undefined}
+        returnFocusToRef={guideButtonRef}
       />
 
       {!introDone ? (

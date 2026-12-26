@@ -22,25 +22,25 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     id: "search-filter",
     title: "Search & filter 130 monuments",
-    body: "Jump straight to any monument or ancient city (press / anytime), or open Filter sites to narrow by architecture and era — vermilion for Imperial Gupta, blue for Regional, plum for Post-Gupta.",
+    body: "Search for a site or city, or open Filter sites to narrow by architecture and era — vermilion for Imperial Gupta, blue for Regional, plum for Post-Gupta.",
     preferredSide: "bottom",
   },
   {
     id: "map-center",
     title: "Clusters, icons & 3D miniatures",
-    body: "Click numbered seals to unpack crowded regions. Click any monument to glide down to its 3D miniature, then click again (or use the bottom card) for photos, dating, and Brahmi records.",
+    body: "Select a numbered seal to zoom in. Select a monument to see its 3D miniature, then open View photos & history for photos, dates, and Brahmi inscriptions.",
     preferredSide: "bottom",
   },
   {
     id: "reign-timeline",
     title: "Explore reigns & empire extents",
-    body: "Open Explore reigns to step across gold-dinar ruler stops from 319 to 675 CE, view approximate Gupta and neighbour realms, and highlight exact dated inscriptions.",
+    body: "Open Explore reigns to step through gold-dinar ruler stops from 319 to 675 CE, view approximate Gupta and neighbour borders, and highlight dated inscriptions.",
     preferredSide: "top",
   },
   {
     id: "bottom-tools",
     title: "Random jump, 3D tilt & guide",
-    body: "Use Random to discover a surprise site, toggle 3D / 2D perspective (or right-drag to tilt and rotate), toggle ambient sound, or click ? anytime to reopen this guide.",
+    body: "Use Random to discover a site, toggle 3D / 2D perspective (two-finger drag/twist on touch, right-drag on desktop), toggle sound, or tap ? anytime to reopen this guide.",
     preferredSide: "top",
   },
 ];

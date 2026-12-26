@@ -241,6 +241,11 @@ main > header[class] > div > span:last-child {
   }
 }
 
+/* Hide the competing freestanding title cartouche while the Reader's Key overview modal is open. */
+main:has(dialog[data-atlas-guide="overview"][open]) > header[class] {
+  visibility: hidden;
+}
+
 .map-loading {
   position: fixed;
   inset: 0;
