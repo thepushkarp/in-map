@@ -141,7 +141,6 @@ export default function NowPlaying({
           data-tooltip={open ? "Minimise audio card" : `Expand ${NOW_PLAYING_TRACK.title}`}
           onClick={(event) => setOpenWithIntent(!open, event.detail === 0)}
         >
-          <span className={styles.tabLabel}>{NOW_PLAYING_TRACK.title}</span>
           <svg
             className={styles.tabChevron}
             data-open={open || undefined}

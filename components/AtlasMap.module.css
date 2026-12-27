@@ -1238,6 +1238,96 @@
   color: var(--geru);
 }
 
+.creditsAuthors {
+  margin-top: 0.95rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--rule);
+  text-align: center;
+}
+
+.creditsAuthorsLabel {
+  margin: 0 0 0.55rem;
+  font-family: var(--font-display);
+  font-variant-caps: all-small-caps;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink-secondary);
+}
+
+.creditsAuthorsRow {
+  display: inline-grid;
+  grid-template-columns: minmax(92px, 1fr) auto minmax(92px, 1fr);
+  align-items: start;
+  justify-items: center;
+  gap: 0 14px;
+}
+
+.creditsAuthor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.creditsAuthorFirst {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.creditsAuthorLast {
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: var(--ink-secondary);
+}
+
+.creditsAuthorAmp {
+  padding-top: 1px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.08rem;
+  line-height: 1.15;
+  color: var(--geru);
+}
+
+.creditsAuthorSocials {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.creditsSocialLink {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--paper-inset);
+  color: var(--ink-secondary);
+  transition:
+    border-color 140ms ease,
+    color 140ms ease,
+    background-color 140ms ease;
+}
+
+.creditsSocialLink:hover {
+  border-color: var(--vermilion-rule);
+  color: var(--geru);
+  background: var(--paper);
+}
+
+.creditsSocialLink:focus-visible {
+  outline: 2px solid var(--geru);
+  outline-offset: 2px;
+}
+
 /* Centered exhibition showcase floats over the map; desktop map instruments stay anchored cleanly in their corners. */
 @media (min-width: 860px) {
   .root[data-panel-open="true"] .filterStripWrap {

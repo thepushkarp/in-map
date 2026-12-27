@@ -1602,9 +1602,9 @@ export default function AtlasMap({
     setActiveReignId(next.activeReignId);
     setTimelineExpanded(next.timelineExpanded);
     setTimelinePlaying(next.timelinePlaying);
-    if (next.timelineExpanded && !isDesktopWidth(window.innerWidth)) {
-      setNowPlayingOpen(false);
-      setLayersOpen(false);
+    if (next.timelineExpanded) {
+      if (window.innerWidth < 1340) setNowPlayingOpen(false);
+      if (!isDesktopWidth(window.innerWidth)) setLayersOpen(false);
     }
   }, []);
 
@@ -1624,15 +1624,17 @@ export default function AtlasMap({
 
   const handleNowPlayingOpenChange = useCallback((open: boolean) => {
     setNowPlayingOpen(open);
+    if (open && window.innerWidth < 1340) {
+      if (timelineExpandedRef.current) {
+        timelineExpandedRef.current = false;
+        setTimelineExpanded(false);
+      }
+    }
     if (open && !isDesktopWidth(window.innerWidth)) {
       setLayersOpen(false);
       setFiltersOpen(false);
       setMenuOpen(false);
       setListsOpen(false);
-      if (timelineExpandedRef.current) {
-        timelineExpandedRef.current = false;
-        setTimelineExpanded(false);
-      }
     }
   }, []);
 
