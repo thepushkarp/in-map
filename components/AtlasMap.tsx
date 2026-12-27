@@ -131,10 +131,19 @@ import {
   shrinkRing,
   type Ring,
 } from "@/lib/ring-morph";
+import {
+  PEAK_REIGN_ID,
+  resetAtlasViewMode,
+  selectReignStop,
+  setPoliticalOverlayLayer,
+  setTimelineDrawerExpanded,
+  togglePeakPoliticalView,
+  toggleReignPlayback,
+  type AtlasViewModeState,
+} from "@/lib/atlas-view-mode";
 import MapLayers, {
   ALL_SITES_LAYERS,
   LayersControl,
-  POLITICAL_LAYERS,
   isPoliticalView,
   type LayerId,
   type LayerState,
@@ -527,8 +536,6 @@ function clusterTypeSummary(
     })
     .join(" · ");
 }
-/** The reign shown by "India in the age of the Guptas": the empire at its widest. */
-const PEAK_REIGN_ID: ReignId = "chandragupta-ii";
 const REIGN_PLAY_ORDER: readonly ReignId[] = REIGNS.map((reign) => reign.id).filter((id) => id !== "all");
 function politicalCaptionTitle(reignId: ReignId): string {
   if (reignId === PEAK_REIGN_ID) return "The Gupta empire at its height";
@@ -791,8 +798,8 @@ export default function AtlasMap({
   const [cityCard, setCityCard] = useState<City | null>(null);
   const [timelinePlaying, setTimelinePlaying] = useState(false);
   const [empireRingsReady, setEmpireRingsReady] = useState(false);
-  const [timelineExpandSignal, setTimelineExpandSignal] = useState(0);
   const timelinePlayingRef = useRef(false);
+  const timelineExpandedRef = useRef(false);
   const politicalView = isPoliticalView(layers);
   const hasActiveFilters =
     selectedFamilies.length > 0 ||
@@ -1042,6 +1049,7 @@ export default function AtlasMap({
   const [listsOpen, setListsOpen] = useState(false);
   const [genealogyOpen, setGenealogyOpen] = useState(false);
   const [nowPlayingOpen, setNowPlayingOpen] = useState(false);
+  const [layersOpen, setLayersOpen] = useState(false);
   const [timelineExpanded, setTimelineExpanded] = useState(false);
   const nowPlayingInitRef = useRef(false);
   const bottomLeftDockRef = useRef<HTMLDivElement>(null);
@@ -1585,18 +1593,81 @@ export default function AtlasMap({
     return () => window.clearTimeout(timer);
   }, [introDone, initialHasSite]);
 
-  const handleSelectReign = useCallback((id: ReignId) => {
-    setGuideMode((prev) => {
-      if (prev !== null) markAtlasGuideSeen();
-      return null;
-    });
-    setFocusedArrival(null);
-    setActiveReignId(id);
-    const reign = REIGNS_BY_ID.get(id);
-    if (reign) {
-      setLiveStatus(`Chronology set to ${reign.label} (${reign.dateRange})`);
+  const applyViewMode = useCallback((next: AtlasViewModeState) => {
+    layersRef.current = next.layers;
+    activeReignIdRef.current = next.activeReignId;
+    timelineExpandedRef.current = next.timelineExpanded;
+    timelinePlayingRef.current = next.timelinePlaying;
+    setLayers(next.layers);
+    setActiveReignId(next.activeReignId);
+    setTimelineExpanded(next.timelineExpanded);
+    setTimelinePlaying(next.timelinePlaying);
+    if (next.timelineExpanded && !isDesktopWidth(window.innerWidth)) {
+      setNowPlayingOpen(false);
+      setLayersOpen(false);
     }
   }, []);
+
+  const handleLayersOpenChange = useCallback((open: boolean) => {
+    setLayersOpen(open);
+    if (open && !isDesktopWidth(window.innerWidth)) {
+      setNowPlayingOpen(false);
+      setFiltersOpen(false);
+      setMenuOpen(false);
+      setListsOpen(false);
+      if (timelineExpandedRef.current) {
+        timelineExpandedRef.current = false;
+        setTimelineExpanded(false);
+      }
+    }
+  }, []);
+
+  const handleNowPlayingOpenChange = useCallback((open: boolean) => {
+    setNowPlayingOpen(open);
+    if (open && !isDesktopWidth(window.innerWidth)) {
+      setLayersOpen(false);
+      setFiltersOpen(false);
+      setMenuOpen(false);
+      setListsOpen(false);
+      if (timelineExpandedRef.current) {
+        timelineExpandedRef.current = false;
+        setTimelineExpanded(false);
+      }
+    }
+  }, []);
+
+  const readViewMode = useCallback(
+    (): AtlasViewModeState => ({
+      layers: layersRef.current,
+      activeReignId: activeReignIdRef.current,
+      timelineExpanded: timelineExpandedRef.current,
+      timelinePlaying: timelinePlayingRef.current,
+    }),
+    [],
+  );
+
+  const handleSelectReign = useCallback(
+    (id: ReignId, options?: { fromPlayback?: boolean }) => {
+      setGuideMode((prev) => {
+        if (prev !== null) markAtlasGuideSeen();
+        return null;
+      });
+      setFocusedArrival(null);
+      const next = selectReignStop(readViewMode(), id, options);
+      applyViewMode(next);
+      const reign = REIGNS_BY_ID.get(next.activeReignId);
+      if (reign) {
+        setLiveStatus(`Chronology set to ${reign.label} (${reign.dateRange})`);
+      }
+    },
+    [applyViewMode, readViewMode],
+  );
+
+  const handleResetAll = useCallback(() => {
+    setFocusedArrival(null);
+    applyViewMode(resetAtlasViewMode());
+    setLiveStatus("Reset to all eras and monuments");
+  }, [applyViewMode]);
 
   const getSiteName = useCallback((id: string) => sitesById.get(id)?.name, [sitesById]);
 
@@ -1617,46 +1688,53 @@ export default function AtlasMap({
   }, []);
 
   const togglePolitical = useCallback(() => {
-    setTimelinePlaying(false);
-    if (isPoliticalView(layersRef.current)) {
-      setLayers(ALL_SITES_LAYERS);
-      return;
+    setFocusedArrival(null);
+    const { next, shouldFrameSubcontinent } = togglePeakPoliticalView(readViewMode());
+    applyViewMode(next);
+    if (shouldFrameSubcontinent) {
+      frameSubcontinent();
+      setLiveStatus("Showing India at the peak of the Gupta Empire (375–415 CE)");
+    } else {
+      setLiveStatus("Returned to all monuments across all eras");
     }
-    setLayers(POLITICAL_LAYERS);
-    // "India at the peak of Gupta Empire" opens on Chandragupta II and expands the bottom control.
-    handleSelectReign(PEAK_REIGN_ID);
-    setTimelineExpandSignal((value) => value + 1);
-    setTimelineExpanded(true);
-    if (!isDesktopWidth(window.innerWidth)) setNowPlayingOpen(false);
-    frameSubcontinent();
-  }, [handleSelectReign, frameSubcontinent]);
+  }, [applyViewMode, frameSubcontinent, readViewMode]);
 
   const toggleLayer = useCallback(
     (id: LayerId) => {
-      const next = { ...layersRef.current, [id]: !layersRef.current[id] };
-      setLayers(next);
-      if ((id === "boundaries" || id === "kingdoms") && next[id] && activeReignIdRef.current === "all") {
+      const nextLayers = { ...layersRef.current, [id]: !layersRef.current[id] };
+      layersRef.current = nextLayers;
+      setLayers(nextLayers);
+      if ((id === "boundaries" || id === "kingdoms") && nextLayers[id] && activeReignIdRef.current === "all") {
         handleSelectReign(PEAK_REIGN_ID);
       }
     },
     [handleSelectReign],
   );
 
+  const handlePoliticalOverlayChange = useCallback(
+    (overlay: Extract<LayerId, "boundaries" | "kingdoms">, show: boolean) => {
+      const next = setPoliticalOverlayLayer(readViewMode(), overlay, show);
+      applyViewMode(next);
+    },
+    [applyViewMode, readViewMode],
+  );
+
   const toggleTimelinePlay = useCallback(() => {
-    if (timelinePlayingRef.current) {
-      setTimelinePlaying(false);
-      return;
-    }
-    setLayers(POLITICAL_LAYERS);
-    frameSubcontinent();
-    const at = REIGN_PLAY_ORDER.indexOf(activeReignIdRef.current);
-    if (at === -1 || at === REIGN_PLAY_ORDER.length - 1) handleSelectReign(REIGN_PLAY_ORDER[0]);
-    setTimelinePlaying(true);
-  }, [handleSelectReign, frameSubcontinent]);
+    const { next, shouldFrameSubcontinent } = toggleReignPlayback(
+      readViewMode(),
+      REIGN_PLAY_ORDER,
+    );
+    applyViewMode(next);
+    if (shouldFrameSubcontinent) frameSubcontinent();
+  }, [applyViewMode, frameSubcontinent, readViewMode]);
 
   useEffect(() => {
     timelinePlayingRef.current = timelinePlaying;
   }, [timelinePlaying]);
+
+  useEffect(() => {
+    timelineExpandedRef.current = timelineExpanded;
+  }, [timelineExpanded]);
 
   // While playing, the atlas moves to the next reign every few seconds and stops at the last one.
   useEffect(() => {
@@ -1667,7 +1745,7 @@ export default function AtlasMap({
         setTimelinePlaying(false);
         return;
       }
-      handleSelectReign(REIGN_PLAY_ORDER[at + 1]);
+      handleSelectReign(REIGN_PLAY_ORDER[at + 1], { fromPlayback: true });
     }, REIGN_PLAY_STEP_MS);
     return () => window.clearInterval(timer);
   }, [handleSelectReign, timelinePlaying]);
@@ -1689,7 +1767,10 @@ export default function AtlasMap({
       setListsOpen(false);
       setSiteChooser(null);
       setMenuOpen(false);
-      if (!isDesktopWidth(window.innerWidth)) setNowPlayingOpen(false);
+      if (!isDesktopWidth(window.innerWidth)) {
+        setNowPlayingOpen(false);
+        setLayersOpen(false);
+      }
     }
     setFiltersOpen(open);
   }, []);
@@ -1765,6 +1846,12 @@ export default function AtlasMap({
     const nextId = randomDeckRef.current.nextEntryId(selectedGroupIdRef.current || null);
     if (!nextId || nextId === selectedRef.current?.id) return;
     const entry = sitesById.get(nextId);
+    if (!layersRef.current.monuments || !layersRef.current.inscriptions) {
+      const restored = { ...layersRef.current, monuments: true, inscriptions: true, cities: true };
+      layersRef.current = restored;
+      setLayers(restored);
+      setTimelinePlaying(false);
+    }
     setCreditsOpen(false);
     setFiltersOpen(false);
     setSiteChooser(null);
@@ -1783,6 +1870,13 @@ export default function AtlasMap({
         setSelectedFamilies([]);
         setPeriodFilter("all");
         cleared.push("filters");
+      }
+      if (!layersRef.current.monuments || !layersRef.current.inscriptions) {
+        const restored = { ...layersRef.current, monuments: true, inscriptions: true, cities: true };
+        layersRef.current = restored;
+        setLayers(restored);
+        setTimelinePlaying(false);
+        cleared.push("political map");
       }
       if (activeReignIdRef.current !== "all") {
         const info = siteDateById.get(id);
@@ -1820,6 +1914,11 @@ export default function AtlasMap({
     (city: City) => {
       const map = mapRef.current?.getMap();
       if (!map) return;
+      if (!layersRef.current.cities) {
+        const restored = { ...layersRef.current, cities: true };
+        layersRef.current = restored;
+        setLayers(restored);
+      }
       setCreditsOpen(false);
       setFiltersOpen(false);
       setSiteChooser(null);
@@ -2754,7 +2853,7 @@ export default function AtlasMap({
   useEffect(() => {
     const raf = window.requestAnimationFrame(() => syncSiteLabels());
     return () => window.cancelAnimationFrame(raf);
-  }, [activeReignId, filteredSiteGroups, filtersOpen, selectedSceneGroupId, syncSiteLabels]);
+  }, [activeReignId, filteredSiteGroups, filtersOpen, layers, selectedSceneGroupId, syncSiteLabels, timelineExpanded]);
 
   const handleSheetMetricsChange = useCallback(
     ({ heightCss, dragging, coversControls }: SheetMetrics) => {
@@ -3347,13 +3446,10 @@ export default function AtlasMap({
 
   const handleTimelineExpandedChange = useCallback(
     (expanded: boolean) => {
-      setTimelineExpanded(expanded);
-      if (expanded && !isDesktopWidth(window.innerWidth)) {
-        setNowPlayingOpen(false);
-      }
-      window.requestAnimationFrame(() => syncSiteLabels());
+      const next = setTimelineDrawerExpanded(readViewMode(), expanded);
+      applyViewMode(next);
     },
-    [syncSiteLabels],
+    [applyViewMode, readViewMode],
   );
 
   const settleOverviewCamera = useCallback((animate: boolean) => {
@@ -3777,7 +3873,8 @@ export default function AtlasMap({
         <div className={styles.politicalCaption} role="status" aria-live="polite">
           <span className={styles.politicalCaptionTitle}>{politicalCaptionTitle(activeReignId)}</span>
           <span className={styles.politicalCaptionSub}>
-            {REIGNS_BY_ID.get(activeReignId)?.dateRange} · with the kingdoms of the time
+            {REIGNS_BY_ID.get(activeReignId)?.dateRange}
+            {layers.kingdoms ? " · with the kingdoms of the time" : ""}
           </span>
           {timelinePlaying ? (
             <span
@@ -3794,33 +3891,16 @@ export default function AtlasMap({
         reigns={REIGNS}
         activeReignId={activeReignId}
         onSelectReign={handleSelectReign}
+        expanded={timelineExpanded}
         onExpandedChange={handleTimelineExpandedChange}
-        onOpenPeak={() => handleSelectReign(PEAK_REIGN_ID)}
-        onResetAll={() => {
-          setTimelinePlaying(false);
-          setLayers(ALL_SITES_LAYERS);
-          handleSelectReign("all");
-        }}
+        onResetAll={handleResetAll}
         siteDates={siteDatesList}
         showBoundaries={layers.boundaries}
-        onShowBoundariesChange={(show) => {
-          setTimelinePlaying(false);
-          setLayers((prev) => ({ ...prev, boundaries: show }));
-          if (show && activeReignIdRef.current === "all") {
-            handleSelectReign(PEAK_REIGN_ID);
-          }
-        }}
+        onShowBoundariesChange={(show) => handlePoliticalOverlayChange("boundaries", show)}
         showKingdoms={layers.kingdoms}
-        onShowKingdomsChange={(show) => {
-          setTimelinePlaying(false);
-          setLayers((prev) => ({ ...prev, kingdoms: show }));
-          if (show && activeReignIdRef.current === "all") {
-            handleSelectReign(PEAK_REIGN_ID);
-          }
-        }}
+        onShowKingdomsChange={(show) => handlePoliticalOverlayChange("kingdoms", show)}
         isPlaying={timelinePlaying}
         onTogglePlay={toggleTimelinePlay}
-        expandSignal={timelineExpandSignal}
         getSiteName={getSiteName}
         onOpenSite={select}
         disabled={selected !== null || !introDone || guideMode !== null}
@@ -3837,6 +3917,8 @@ export default function AtlasMap({
           <LayersControl
             layers={layers}
             onToggleLayer={toggleLayer}
+            open={layersOpen}
+            onOpenChange={handleLayersOpenChange}
             disabled={selected !== null || !introDone}
           />
 
@@ -3908,7 +3990,7 @@ export default function AtlasMap({
 
         <NowPlaying
           open={nowPlayingOpen}
-          onOpenChange={setNowPlayingOpen}
+          onOpenChange={handleNowPlayingOpenChange}
           autoPlay
           ducked={selected !== null}
           onPlayingChange={handleMusicPlayingChange}
@@ -4024,8 +4106,8 @@ export default function AtlasMap({
       {genealogyOpen ? (
         <Genealogy
           onSelectReign={(id) => {
-            handleSelectReign(id);
-            setTimelineExpandSignal((value) => value + 1);
+            const next = selectReignStop({ ...readViewMode(), timelineExpanded: true }, id);
+            applyViewMode(next);
           }}
           onClose={() => setGenealogyOpen(false)}
         />

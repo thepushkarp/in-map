@@ -57,7 +57,7 @@ export default function MapLayers({
           <path d="M3 5.5 7.5 4l5 1.8L17 4v10.5L12.5 16l-5-1.8L3 16V5.5Z" />
           <path d="M7.5 4v10.2M12.5 5.8V16" />
         </svg>
-        <span>{political ? "Back to the monuments" : "India at the peak of Gupta Empire"}</span>
+        <span>{political ? "Back to all monuments" : "India at the peak of Gupta Empire"}</span>
       </button>
     </div>
   );
@@ -66,6 +66,8 @@ export default function MapLayers({
 type LayersControlProps = {
   layers: LayerState;
   onToggleLayer: (id: LayerId) => void;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   disabled?: boolean;
 };
 
@@ -73,11 +75,18 @@ type LayersControlProps = {
 export function LayersControl({
   layers,
   onToggleLayer,
+  open: controlledOpen,
+  onOpenChange,
   disabled = false,
 }: LayersControlProps) {
   const panelId = useId();
   const headingId = useId();
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = (next: boolean) => {
+    if (controlledOpen === undefined) setUncontrolledOpen(next);
+    onOpenChange?.(next);
+  };
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -85,11 +94,13 @@ export function LayersControl({
     if (!open) return;
     const onPointerDown = (event: PointerEvent) => {
       if (rootRef.current?.contains(event.target as Node)) return;
-      setOpen(false);
+      if (controlledOpen === undefined) setUncontrolledOpen(false);
+      onOpenChange?.(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      setOpen(false);
+      if (controlledOpen === undefined) setUncontrolledOpen(false);
+      onOpenChange?.(false);
       buttonRef.current?.focus();
     };
     document.addEventListener("pointerdown", onPointerDown);
@@ -98,7 +109,7 @@ export function LayersControl({
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [open]);
+  }, [controlledOpen, onOpenChange, open]);
 
   return (
     <div ref={rootRef} className={styles.layersWrap} inert={disabled}>
@@ -132,7 +143,7 @@ export function LayersControl({
         aria-expanded={open}
         aria-controls={panelId}
         data-tooltip="Map layers"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => setOpen(!open)}
       >
         <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
           <path d="m10 3 7 3.6-7 3.6-7-3.6L10 3Z" />

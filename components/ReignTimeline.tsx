@@ -20,10 +20,10 @@ export type ReignTimelineProps = {
   reigns: readonly ReignStop[];
   activeReignId: ReignId;
   onSelectReign: (id: ReignId) => void;
-  onExpandedChange?: (expanded: boolean) => void;
-  /** Called when the collapsed bottom pill is opened while set to All eras (jumps to Chandragupta II peak). */
-  onOpenPeak?: () => void;
-  /** Resets reign to All eras and restores site layers (clears political overlays). */
+  /** Controlled expanded state for the bottom reign drawer. */
+  expanded: boolean;
+  onExpandedChange: (expanded: boolean) => void;
+  /** Resets reign to All eras, restores site layers, and collapses the timeline. */
   onResetAll?: () => void;
   siteDates: readonly { id: string; info: SiteDateInfo }[];
   /** Whether the approximate Gupta territory outline is drawn for the chosen reign. */
@@ -35,8 +35,6 @@ export type ReignTimelineProps = {
   /** True while the atlas is stepping through the reigns by itself. */
   isPlaying: boolean;
   onTogglePlay: () => void;
-  /** Each change opens the panel (used when triggered from elsewhere, e.g. India at the peak). */
-  expandSignal?: number;
   /** Looks up an entry's name, for the list of dated records in a ruler's profile. */
   getSiteName?: (id: string) => string | undefined;
   onOpenSite?: (id: string) => void;
@@ -262,8 +260,8 @@ export function ReignTimeline({
   reigns,
   activeReignId,
   onSelectReign,
+  expanded,
   onExpandedChange,
-  onOpenPeak,
   onResetAll,
   siteDates,
   showBoundaries,
@@ -272,44 +270,27 @@ export function ReignTimeline({
   onShowKingdomsChange,
   isPlaying,
   onTogglePlay,
-  expandSignal = 0,
   getSiteName,
   onOpenSite,
   disabled = false,
 }: ReignTimelineProps) {
   const drawerId = useId();
-  const [isExpanded, setIsExpanded] = useState(false);
   const [rulerTab, setRulerTab] = useState<RulerTab | null>(null);
   const [failedCoins, setFailedCoins] = useState<Partial<Record<ReignId, boolean>>>({});
   const stopButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  // Opened from outside (e.g. India at the peak of Gupta Empire or Family tree): adopt during render.
-  const [seenExpandSignal, setSeenExpandSignal] = useState(expandSignal);
-  if (expandSignal !== seenExpandSignal) {
-    setSeenExpandSignal(expandSignal);
-    setIsExpanded(true);
-  }
-
   const handleToggleDrawer = useCallback(() => {
-    const next = !isExpanded;
-    if (next && activeReignId === "all") {
-      onOpenPeak?.();
-    }
-    setIsExpanded(next);
-    onExpandedChange?.(next);
-  }, [activeReignId, isExpanded, onExpandedChange, onOpenPeak]);
+    onExpandedChange(!expanded);
+  }, [expanded, onExpandedChange]);
 
   const handleResetAndClose = useCallback(() => {
     if (onResetAll) {
       onResetAll();
     } else {
       onSelectReign("all");
+      if (expanded) onExpandedChange(false);
     }
-    if (isExpanded) {
-      setIsExpanded(false);
-      onExpandedChange?.(false);
-    }
-  }, [isExpanded, onExpandedChange, onResetAll, onSelectReign]);
+  }, [expanded, onExpandedChange, onResetAll, onSelectReign]);
 
   const handleImageError = useCallback((id: ReignId) => {
     setFailedCoins((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
@@ -381,7 +362,7 @@ export function ReignTimeline({
       className={styles.root}
       style={rootStyle}
       data-tour-target="reign-timeline"
-      data-expanded={isExpanded ? "true" : "false"}
+      data-expanded={expanded ? "true" : "false"}
       data-specific={isSpecificReign ? "true" : "false"}
       data-disabled={disabled ? "true" : "false"}
       aria-label="Reign timeline"
@@ -391,7 +372,7 @@ export function ReignTimeline({
         <button
           type="button"
           className={styles.collapsedPill}
-          aria-expanded={isExpanded}
+          aria-expanded={expanded}
           aria-controls={drawerId}
           data-tooltip={
             isSpecificReign
@@ -499,7 +480,7 @@ export function ReignTimeline({
               type="button"
               className={styles.collapseButton}
               aria-label="Collapse reign timeline"
-              aria-expanded={isExpanded}
+              aria-expanded={expanded}
               aria-controls={drawerId}
               data-tooltip="Collapse reign timeline"
               onClick={handleToggleDrawer}
