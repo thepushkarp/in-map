@@ -351,8 +351,9 @@ export default function AtlasGuide({
                     <div className={styles.guideCardCopy}>
                       <h3 className={styles.guideCardTitle}>Clusters &amp; 3D Miniatures</h3>
                       <p className={styles.guideCardText}>
-                        Select a numbered seal to zoom in. Select a monument to see its miniature,
-                        then open <strong>View photos &amp; history</strong> for photos, dates, and
+                        Select a numbered seal to zoom in. Select a monument to inspect its symbolic
+                        3D miniature (not to geographic scale), then open{" "}
+                        <strong>View photos &amp; history</strong> for photos, dates, and
                         inscriptions.
                       </p>
                     </div>
@@ -390,8 +391,10 @@ export default function AtlasGuide({
                     <div className={styles.guideCardCopy}>
                       <h3 className={styles.guideCardTitle}>Reigns &amp; Borders</h3>
                       <p className={styles.guideCardText}>
-                        Open <strong>Explore reigns</strong> along the bottom to move through rulers
-                        and see approximate Gupta and neighbour borders.
+                        Open <strong>Explore reigns</strong> along the bottom (or{" "}
+                        <strong>India at the peak of Gupta Empire</strong> on the left) to jump to
+                        Chandragupta II’s peak and toggle <strong>Political boundaries</strong> or{" "}
+                        <strong>Contemporary kingdoms</strong>.
                       </p>
                     </div>
                   </article>
@@ -438,10 +441,10 @@ export default function AtlasGuide({
                       </svg>
                     </div>
                     <div className={styles.guideCardCopy}>
-                      <h3 className={styles.guideCardTitle}>Search &amp; Filter</h3>
+                      <h3 className={styles.guideCardTitle}>Search &amp; Site Type</h3>
                       <p className={styles.guideCardText}>
-                        Search for a site or city, or open <strong>Filter sites</strong>. Outlines
-                        mark <span className={styles.eraGupta}>Imperial Gupta</span>,{" "}
+                        Search for a site or city, or open <strong>Site type</strong> in the top
+                        bar. Outlines mark <span className={styles.eraGupta}>Imperial Gupta</span>,{" "}
                         <span className={styles.eraRegional}>Regional</span>, and{" "}
                         <span className={styles.eraLater}>Post-Gupta</span> sites.
                       </p>
@@ -468,11 +471,12 @@ export default function AtlasGuide({
                       </svg>
                     </div>
                     <div className={styles.guideCardCopy}>
-                      <h3 className={styles.guideCardTitle}>Move Around the Map</h3>
+                      <h3 className={styles.guideCardTitle}>Sound, Random &amp; 3D</h3>
                       <p className={styles.guideCardText}>
-                        Drag to pan. On touchscreens, use two fingers to tilt and rotate (right-drag
-                        with a mouse). Toggle <strong>3D / 2D</strong> or use{" "}
-                        <strong>Random</strong> to discover a site.
+                        Controls at the bottom left let you toggle{" "}
+                        <strong>Tunes before war</strong>, adjust volume, jump to a{" "}
+                        <strong>Random</strong> site, or switch <strong>3D / 2D view</strong>. Drag
+                        to pan; right-drag or use two fingers to tilt and rotate.
                       </p>
                     </div>
                   </article>

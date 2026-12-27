@@ -9,8 +9,8 @@
  * geometry with no political boundaries or inland frontier slivers.
  *
  * Output layers:
- *   land.geojson           worldwide continuous physical land cover (incl. subcontinent & islands)
- *   ocean.geojson          banded worldwide ocean mask; hides terrain relief outside land
+ *   land.geojson           regional continuous physical land cover (South Asia & surroundings)
+ *   ocean.geojson          banded regional ocean mask; hides terrain relief outside land
  *   coastline.geojson      single-geometry regional physical shoreline lines, zero inland seams
  *   rivers.geojson         major rivers + Gupta heartland tributaries (Betwa, Son, Ken) with taper
  */
@@ -25,9 +25,9 @@ const WORK = join(CACHE, "work");
 const OUT = join(ROOT, "public/geo");
 const MAPSHAPER = join(ROOT, "node_modules/.bin/mapshaper");
 
-/** [west, south, east, north]. Ocean coverage reaches the Web Mercator latitude limits. */
-const WORLD_BBOX = [-180, -85, 180, 85] as const;
-const OCEAN_BAND_COUNT = 32;
+/** [west, south, east, north]. Generous South Asia & surroundings envelope far outside ATLAS_BOUNDS. */
+const LAND_BBOX = [24, -22, 144, 58] as const;
+const OCEAN_BAND_COUNT = 12;
 const COASTLINE_BBOX = [36, -20, 128, 54] as const;
 const RIVER_BBOX = [58, -1, 102, 40] as const;
 
@@ -287,11 +287,12 @@ async function buildMapshaperLayers() {
     ...(target ? [`target=${target}`] : []),
   ];
 
-  // Dissolve all 1:10m countries into continuous physical land, explode so keep-shapes protects
-  // every individual island/atoll during simplification, then re-dissolve into one geometry.
+  // Clip to generous South Asia envelope, dissolve 1:10m countries into continuous physical land,
+  // explode so keep-shapes protects every island/atoll during simplification, then re-dissolve.
   await mapshaper(
     join(CACHE, "ne_10m_admin_0_countries/ne_10m_admin_0_countries.shp"),
     "-filter-fields",
+    "-clip", `bbox=${LAND_BBOX.join(",")}`,
     "-clean", `gap-fill-area=${GAP_FILL_AREA}`,
     "-dissolve",
     "-explode",
@@ -301,8 +302,8 @@ async function buildMapshaperLayers() {
   );
 
   // Separate longitude bands keep island holes in independent polygons. MapLibre retains at
-  // most 500 rings per polygon; one world polygon loses small Maldives islands at low zoom.
-  const [west, south, east, north] = WORLD_BBOX;
+  // most 500 rings per polygon; one big polygon loses small Maldives islands at low zoom.
+  const [west, south, east, north] = LAND_BBOX;
   await writeFile(
     join(WORK, "bbox.geojson"),
     JSON.stringify({

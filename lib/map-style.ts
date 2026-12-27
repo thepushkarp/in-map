@@ -10,12 +10,7 @@ import {
   RELIEF_DETAIL_DEM_SOURCE,
   RELIEF_MID_DEM_SOURCE,
   TERRAIN_SOURCE,
-  buildColorReliefLayer,
-  buildDetailHillshadeLayer,
-  buildDetailTerrariumSource,
   buildHillshadeLayer,
-  buildMidHillshadeLayer,
-  buildMidTerrariumSource,
   buildSkySpec,
   buildReliefSource,
   buildTerrariumSource,
@@ -33,36 +28,6 @@ export const SATELLITE_FAR_LAYER = "satellite-imagery-far";
 /** Map zoom at which the wide-view imagery hands over to the full-detail imagery. */
 export const SATELLITE_HANDOVER_ZOOM = 6.5;
 export const EMPIRES_SOURCE = "empires";
-export const THAR_SOURCE = "thar-desert";
-
-/** Rough outline of the Thar desert (for tinting only; not a boundary of anything). */
-const THAR_OUTER: [number, number][] = [
-  [70.0, 24.7], [69.5, 25.9], [69.6, 27.2], [70.3, 28.3], [71.5, 29.2], [72.9, 29.7],
-  [74.2, 29.4], [75.0, 28.5], [75.2, 27.3], [74.6, 26.2], [73.6, 25.3], [72.3, 24.7],
-  [71.0, 24.4], [70.0, 24.7],
-];
-const THAR_CENTRE: [number, number] = [72.4, 27.1];
-const THAR_INNER: [number, number][] = THAR_OUTER.map(([lng, lat]) => [
-  THAR_CENTRE[0] + (lng - THAR_CENTRE[0]) * 0.68,
-  THAR_CENTRE[1] + (lat - THAR_CENTRE[1]) * 0.68,
-]);
-
-const THAR_OPACITY: ExpressionSpecification = ["interpolate", ["linear"], ["zoom"], 3, 0.34, 7, 0.26, 9.5, 0];
-
-function buildTharSource() {
-  const ring = (name: string, coordinates: [number, number][]) => ({
-    type: "Feature" as const,
-    properties: { ring: name },
-    geometry: { type: "Polygon" as const, coordinates: [coordinates] },
-  });
-  return {
-    type: "geojson" as const,
-    data: {
-      type: "FeatureCollection" as const,
-      features: [ring("outer", THAR_OUTER), ring("inner", THAR_INNER)],
-    },
-  };
-}
 export const EMPIRE_MORPH_SOURCE = "empire-morph";
 export const EMPIRE_MORPH_FILL_LAYER = "empire-morph-fill";
 export const EMPIRE_MORPH_EDGE_BLUR_LAYER = "empire-morph-edge-blur";
@@ -102,17 +67,15 @@ export function computeImageryBlend(): number {
   return 1;
 }
 
-/** MapLibre raster-opacity expression for the historical-toned satellite layer. */
+/** MapLibre raster-opacity expression for the streamlined satellite basemap. */
 export function satelliteOpacityExpression(): ExpressionSpecification {
   return [
     "interpolate",
     ["linear"],
     ["zoom"],
-    // Imagery gives the land its real greens, browns and snow from the first view;
-    // the elevation tints and hillshade underneath keep the relief readable.
-    3, 0.74,
-    6.5, 0.84,
-    9.5, 0.94,
+    3, 0.9,
+    6.5, 0.95,
+    9.5, 0.98,
   ];
 }
 
@@ -280,12 +243,11 @@ export function riverCasingOpacityExpression(): ExpressionSpecification {
 }
 
 /**
- * Handcrafted historical satellite atlas basemap with toggleable historical empire colour washes:
- *   mineral teal sea -> continuous land -> hypsometric color-relief underlay (fading at close zoom) ->
- *   base z0–z6 multidirectional hillshade (fading above z6.2) -> warm historical-toned satellite ->
- *   mid-zoom z7–z8 hillshade (z6.2+) -> supplemental local z10 hillshade (z8.5+) ->
+ * Streamlined satellite atlas basemap with toggleable historical empire colour washes:
+ *   mineral teal sea -> regional land fill -> far/near Esri satellite imagery ->
+ *   single lightweight standard hillshade (fading above z7.5) ->
  *   historical empire & neighbour colour washes -> clean ocean mask ->
- *   coastal shelf wash & shoreline -> narrow 3-tier mineral blue hydrography.
+ *   coastal shelf glow & crisp shoreline -> 3-tier mineral blue hydrography.
  */
 export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification {
   const enableTerrain = options.terrain ?? true;
@@ -294,18 +256,15 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
     version: 8,
     sources: {
       [LAND_SOURCE]: { type: "geojson", data: "/geo/land.geojson" },
-      [OCEAN_SOURCE]: { type: "geojson", data: "/geo/ocean.geojson", tolerance: 0 },
+      [OCEAN_SOURCE]: { type: "geojson", data: "/geo/ocean.geojson" },
       [COASTLINE_SOURCE]: { type: "geojson", data: "/geo/coastline.geojson" },
       [RIVERS_SOURCE]: { type: "geojson", data: "/geo/rivers.geojson" },
       [EMPIRES_SOURCE]: { type: "geojson", data: "/geo/empires.geojson" },
       // The Gupta extent itself is drawn from this source, so it can slide from one reign's outline
-      // to the next. It starts empty and is filled by the atlas.
+      // to the next. It starts empty and is filled by the atlas on demand.
       [EMPIRE_MORPH_SOURCE]: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
-      [THAR_SOURCE]: buildTharSource(),
       [TERRAIN_SOURCE]: buildTerrariumSource(),
       [RELIEF_DEM_SOURCE]: buildReliefSource(),
-      [RELIEF_MID_DEM_SOURCE]: buildMidTerrariumSource(),
-      [RELIEF_DETAIL_DEM_SOURCE]: buildDetailTerrariumSource(),
       [SATELLITE_FAR_SOURCE]: buildSatelliteFarSource(),
       [SATELLITE_SOURCE]: buildSatelliteSource(),
     },
@@ -324,27 +283,9 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
         source: LAND_SOURCE,
         paint: { "fill-color": PALETTE.land },
       },
-      buildColorReliefLayer(),
-      // Thar desert: elevation alone cannot tell it from the river plains, so it gets its own sand wash.
-      {
-        id: "thar-sand-outer",
-        type: "fill",
-        source: THAR_SOURCE,
-        filter: ["==", ["get", "ring"], "outer"],
-        paint: { "fill-color": PALETTE.tharSand, "fill-opacity": THAR_OPACITY, "fill-antialias": false },
-      },
-      {
-        id: "thar-sand-inner",
-        type: "fill",
-        source: THAR_SOURCE,
-        filter: ["==", ["get", "ring"], "inner"],
-        paint: { "fill-color": PALETTE.tharSand, "fill-opacity": THAR_OPACITY, "fill-antialias": false },
-      },
-      buildHillshadeLayer(),
       buildSatelliteFarLayer(),
       buildSatelliteLayer(),
-      buildMidHillshadeLayer(),
-      buildDetailHillshadeLayer(),
+      buildHillshadeLayer(),
       // Historical empire & neighbour colour washes (hidden by default; clipped cleanly beneath ocean mask)
       {
         id: EMPIRE_FILL_LAYER,
@@ -418,7 +359,7 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
         source: OCEAN_SOURCE,
         paint: { "fill-color": PALETTE.sea },
       },
-      // Luminous coastal shelf glow, fine copperplate double waterline, and crisp mineral shoreline
+      // Luminous coastal shelf glow and crisp mineral shoreline
       {
         id: "coast-shelf",
         type: "line",
@@ -426,33 +367,9 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
         layout: { "line-cap": "round", "line-join": "round" },
         paint: {
           "line-color": PALETTE.seaShelf,
-          "line-opacity": 0.48,
-          "line-width": ["interpolate", ["linear"], ["zoom"], 3, 9, 6, 12, 10, 16],
-          "line-blur": ["interpolate", ["linear"], ["zoom"], 3, 6, 10, 10],
-        },
-      },
-      {
-        id: "coast-glow",
-        type: "line",
-        source: COASTLINE_SOURCE,
-        layout: { "line-cap": "round", "line-join": "round" },
-        paint: {
-          "line-color": PALETTE.seaGlow,
-          "line-opacity": 0.56,
-          "line-width": ["interpolate", ["linear"], ["zoom"], 3, 2.6, 6, 3.4, 10, 4.4],
-          "line-blur": 1.4,
-        },
-      },
-      {
-        id: "coast-waterline",
-        type: "line",
-        source: COASTLINE_SOURCE,
-        layout: { "line-cap": "round", "line-join": "round" },
-        paint: {
-          "line-color": PALETTE.coastWaterline,
-          "line-opacity": 0.28,
-          "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.65, 6, 0.8, 10, 0.95],
-          "line-gap-width": ["interpolate", ["linear"], ["zoom"], 3, 2.2, 6, 3.0, 10, 3.8],
+          "line-opacity": 0.45,
+          "line-width": ["interpolate", ["linear"], ["zoom"], 3, 8, 6, 11, 10, 14],
+          "line-blur": ["interpolate", ["linear"], ["zoom"], 3, 5, 10, 8],
         },
       },
       {

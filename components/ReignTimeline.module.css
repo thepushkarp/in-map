@@ -21,14 +21,6 @@
   max-width: calc(100vw - 380px);
 }
 
-@media (min-width: 860px) and (max-width: 1260px) {
-  .root[data-expanded="true"] {
-    left: calc(50% + 56px);
-    width: min(620px, calc(100vw - 410px));
-    max-width: min(620px, calc(100vw - 410px));
-  }
-}
-
 /* Collapsed square-cornered engraved parchment trigger + inline reset */
 .collapsedWrap {
   pointer-events: auto;
@@ -237,12 +229,13 @@
     transform: none;
     align-items: flex-start;
     width: auto;
-    max-width: calc(100vw - 148px - var(--controls-inset, 10px));
+    max-width: calc(100vw - 70px);
     bottom: calc(var(--controls-inset, 10px) + 46px + env(safe-area-inset-bottom, 0px));
+    z-index: 8;
   }
 
   .collapsedWrap {
-    height: 42px;
+    height: 40px;
   }
 
   .pillDot[data-all-eras="true"],
@@ -251,7 +244,7 @@
   }
 
   .root[data-expanded="false"] {
-    max-width: calc(100vw - 148px - var(--controls-inset, 10px));
+    max-width: calc(100vw - 70px);
   }
 
   .root[data-expanded="true"] {
@@ -259,34 +252,35 @@
     right: var(--controls-inset, 10px);
     width: auto;
     max-width: calc(100vw - 2 * var(--controls-inset, 10px));
-    bottom: calc(var(--controls-inset, 10px) + 100px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--controls-inset, 10px) + 46px + env(safe-area-inset-bottom, 0px));
+    z-index: 15;
   }
 
   .root[data-expanded="true"] .plate {
     max-height: max(
-      190px,
-      calc(100dvh - var(--header-bottom, 76px) - 116px - env(safe-area-inset-bottom, 0px))
+      200px,
+      calc(100dvh - var(--header-bottom, 56px) - 114px - env(safe-area-inset-bottom, 0px))
     );
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 9px 10px 8px;
+    padding: 10px 11px 9px;
   }
 
   /* Clear an open mobile site sheet cleanly */
   :global([data-panel-open="true"]) .root {
     bottom: calc(
-      var(--sheet-live-height, var(--sheet-height, 42dvh)) + var(--controls-inset, 10px) + 46px
+      var(--sheet-live-height, var(--sheet-height, 42dvh)) + var(--controls-inset, 10px)
     );
   }
 
   :global([data-panel-open="true"]) .root[data-expanded="true"] {
     bottom: calc(
-      var(--sheet-live-height, var(--sheet-height, 42dvh)) + var(--controls-inset, 10px) + 100px
+      var(--sheet-live-height, var(--sheet-height, 42dvh)) + var(--controls-inset, 10px)
     );
     max-height: max(
       140px,
       calc(
-        100dvh - var(--sheet-live-height, var(--sheet-height, 42dvh)) - var(--header-bottom, 76px) - 112px
+        100dvh - var(--sheet-live-height, var(--sheet-height, 42dvh)) - var(--header-bottom, 56px) - 70px
       )
     );
   }
@@ -469,6 +463,34 @@
 
 .collapseButton:active {
   background: var(--paper-deep);
+}
+
+.resetCloseButton {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--vermilion-rule) 38%, var(--rule));
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--geru) 6%, transparent);
+  color: var(--geru);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.resetCloseButton:hover {
+  background: color-mix(in srgb, var(--geru) 14%, var(--paper));
+  border-color: var(--vermilion-rule);
+}
+
+.resetCloseButton:active {
+  background: color-mix(in srgb, var(--geru) 22%, var(--paper));
 }
 
 /* One-sentence ruler summary */
@@ -1021,9 +1043,10 @@
     padding: 0 10px;
   }
 
-  .collapseButton {
-    width: 40px;
-    height: 40px;
+  .collapseButton,
+  .resetCloseButton {
+    width: 38px;
+    height: 38px;
   }
 
   .stopsScroll {
@@ -1086,13 +1109,21 @@
   color: var(--ink);
 }
 
+.boundaryToggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 18px;
+  margin-top: 4px;
+}
+
 .boundaryToggle {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: 36px;
   font-family: var(--font-ui);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 600;
   color: var(--ink);
   cursor: pointer;
@@ -1170,101 +1201,17 @@
   margin-bottom: 8px;
 }
 
-/* ── Moving and shrinking the box ─────────────────────────────────────────────────────────── */
-.boxTools {
-  display: inline-flex;
-  gap: 2px;
-}
-
-.boxTool {
-  appearance: none;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 32px;
-  padding: 0;
-  border: 1px solid var(--rule-strong);
-  border-radius: 2px;
-  background: var(--paper);
-  color: var(--ink);
-  cursor: pointer;
-}
-
-.boxTool:hover:not(:disabled),
-.boxTool[aria-pressed="true"] {
-  border-color: var(--teal, #214948);
-  color: var(--teal, #214948);
-}
-
-.boxTool:disabled {
-  opacity: 0.38;
-  cursor: default;
-}
-
 @media (min-width: 860px) {
-  .root {
-    transition:
-      left 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      right 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      width 240ms ease,
-      bottom 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      opacity 180ms ease;
-  }
-
-  /* Left: above the Now Playing tab. Right: clear of the zoom buttons and the scale. */
-  .root[data-dock="left"][data-expanded="true"] {
-    left: var(--controls-inset, 20px);
-    bottom: calc(var(--controls-inset, 20px) + 46px);
-    transform: none;
-    align-items: flex-start;
-  }
-
-  .root[data-dock="right"][data-expanded="true"] {
-    left: auto;
-    right: calc(var(--controls-inset, 20px) + 64px);
-    bottom: calc(var(--controls-inset, 20px) + 46px);
-    transform: none;
-    align-items: flex-end;
-  }
-
-  .root[data-compact="true"][data-expanded="true"] {
-    width: min(430px, calc(100vw - 40px));
-    max-width: min(430px, calc(100vw - 40px));
+  .root[data-expanded="true"] {
+    width: min(600px, calc(100vw - 470px));
+    max-width: min(600px, calc(100vw - 470px));
   }
 }
 
-@media (max-width: 859px) {
-  .boxTool[aria-label^="Move"] {
-    display: none;
+@media (min-width: 860px) and (max-width: 1339px) {
+  .root[data-expanded="true"] {
+    left: calc(50% + 36px);
+    width: min(580px, calc(100vw - 348px));
+    max-width: min(580px, calc(100vw - 348px));
   }
-}
-
-/* Smaller box: the name, the play button and the coins stay; the reading matter is put away. */
-.root[data-compact="true"] .summary,
-.root[data-compact="true"] .rulerActions,
-.root[data-compact="true"] .rangeSection,
-.root[data-compact="true"] .reignsHint {
-  display: none;
-}
-
-/* In the smaller box the name gets a line to itself, so it is never cut short by the buttons. */
-.root[data-compact="true"] .header {
-  flex-wrap: wrap;
-  row-gap: 6px;
-}
-
-.root[data-compact="true"] .headerTitleGroup {
-  flex: 1 0 100%;
-  flex-direction: row;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.root[data-compact="true"] .headerActions {
-  flex: 1 0 100%;
-  justify-content: flex-start;
-}
-
-.root[data-compact="true"] .allErasButton {
-  display: none;
 }

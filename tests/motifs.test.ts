@@ -158,7 +158,7 @@ describe("motifs contract & resolution", () => {
 
   test("groupMotifs returns distinct motifs of filtered entryIds in first-seen order", () => {
     const sanchi = GROUP_BY_ID.get("group-001")!;
-    expect(groupMotifs(sanchi, SITES_BY_ID)).toEqual(["sanchi", "pillar", "stupa", "monastery"]);
+    expect(groupMotifs(sanchi, SITES_BY_ID)).toEqual(["sanchi", "pillar", "stupa", "monastery", "slab"]);
 
     // Filtered subset (e.g. only archaeological_site entries at Sanchi)
     const filteredSanchi: SiteGroup = {
@@ -176,7 +176,7 @@ describe("motifs contract & resolution", () => {
 
     // Complex with bespoke primary + mixed reusable motifs
     const eran = GROUP_BY_ID.get("group-029")!;
-    expect(groupMotifs(eran, SITES_BY_ID)).toEqual(["eran", "pillar", "shrine"]);
+    expect(groupMotifs(eran, SITES_BY_ID)).toEqual(["eran", "pillar", "shrine", "slab"]);
 
     const ajanta = GROUP_BY_ID.get("group-093")!;
     expect(groupMotifs(ajanta, SITES_BY_ID)).toEqual(["ajanta", "cave"]);
@@ -192,15 +192,20 @@ describe("motifs contract & resolution", () => {
     expect(groupMotifs({ ...sanchi, entryIds: ["999"] }, SITES_BY_ID)).toEqual([]);
   });
 
-  test("bundled catalogue assigns evidence-based reusable motifs to all 130 entries and keeps label-only groupOverrides", () => {
-    expect(SITES).toHaveLength(130);
+  test("bundled catalogue resolves reusable or bespoke motifs across all 153 entries and keeps label-only groupOverrides", () => {
+    expect(SITES).toHaveLength(153);
 
     const usedMotifs = new Set<string>();
     for (const entry of SITES) {
-      expect(entry.motif, `#${entry.id} missing reusable motif`).toBeDefined();
-      expect(isReusableMotifId(entry.motif), `#${entry.id} motif "${entry.motif}" must be reusable`).toBe(true);
-      expect(isBespokeMotifId(entry.motif), `#${entry.id} must not store bespoke motif in JSON`).toBe(false);
-      usedMotifs.add(entry.motif!);
+      if (entry.motif !== undefined) {
+        expect(isReusableMotifId(entry.motif), `#${entry.id} motif "${entry.motif}" must be reusable`).toBe(true);
+        expect(isBespokeMotifId(entry.motif), `#${entry.id} must not store bespoke motif in JSON`).toBe(false);
+        usedMotifs.add(entry.motif);
+      } else {
+        const resolved = resolveMotif(entry);
+        expect(isReusableMotifId(resolved) || isBespokeMotifId(resolved), `#${entry.id} invalid resolved motif`).toBe(true);
+        if (isReusableMotifId(resolved)) usedMotifs.add(resolved);
+      }
     }
 
     // All 7 canonical family motifs are represented across the 130-site corpus

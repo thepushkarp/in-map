@@ -630,7 +630,7 @@
   position: absolute;
   top: var(--controls-inset);
   left: var(--controls-inset);
-  z-index: 6;
+  z-index: 18;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1191,25 +1191,6 @@
   -webkit-overflow-scrolling: touch;
 }
 
-.creditsGuide {
-  margin: 0 0 0.7rem;
-  padding-bottom: 0.7rem;
-  border-bottom: 1px solid var(--rule);
-  font-size: 0.82rem;
-  line-height: 1.48;
-  color: var(--ink-secondary);
-}
-
-.creditsSectionTitle {
-  margin: 0 0 0.45rem;
-  font-family: var(--font-display);
-  font-variant-caps: all-small-caps;
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  color: var(--ink);
-}
-
 .creditsList {
   margin: 0;
   padding: 0;
@@ -1236,6 +1217,96 @@
 
 .creditsList a:hover {
   color: var(--geru);
+}
+
+.creditsAuthors {
+  margin-top: 0.95rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--rule);
+  text-align: center;
+}
+
+.creditsAuthorsLabel {
+  margin: 0 0 0.55rem;
+  font-family: var(--font-display);
+  font-variant-caps: all-small-caps;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink-secondary);
+}
+
+.creditsAuthorsRow {
+  display: inline-grid;
+  grid-template-columns: minmax(92px, 1fr) auto minmax(92px, 1fr);
+  align-items: start;
+  justify-items: center;
+  gap: 0 14px;
+}
+
+.creditsAuthor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.creditsAuthorFirst {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.creditsAuthorLast {
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: var(--ink-secondary);
+}
+
+.creditsAuthorAmp {
+  padding-top: 1px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.08rem;
+  line-height: 1.15;
+  color: var(--geru);
+}
+
+.creditsAuthorSocials {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.creditsSocialLink {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--paper-inset);
+  color: var(--ink-secondary);
+  transition:
+    border-color 140ms ease,
+    color 140ms ease,
+    background-color 140ms ease;
+}
+
+.creditsSocialLink:hover {
+  border-color: var(--vermilion-rule);
+  color: var(--geru);
+  background: var(--paper);
+}
+
+.creditsSocialLink:focus-visible {
+  outline: 2px solid var(--geru);
+  outline-offset: 2px;
 }
 
 /* Centered exhibition showcase floats over the map; desktop map instruments stay anchored cleanly in their corners. */
@@ -1325,33 +1396,34 @@
   }
 
   .controls {
-    width: auto;
-    height: 42px;
-    display: grid;
-    grid-template-columns: repeat(3, 42px);
+    width: 40px;
+    height: auto;
+    display: flex;
+    flex-direction: column;
   }
 
   .controls button {
-    height: 100%;
+    width: 100%;
+    height: 38px;
   }
 
   .controls button + button::before {
-    top: 7px;
-    bottom: 7px;
-    left: 0;
-    right: auto;
-    width: 1px;
-    height: auto;
+    top: 0;
+    bottom: auto;
+    left: 7px;
+    right: 7px;
+    width: auto;
+    height: 1px;
   }
 
   .scale {
-    height: 40px;
+    height: 36px;
     justify-content: center;
-    padding: 3px 8px 4px;
+    padding: 3px 6px 4px;
   }
 
   .scaleLabel {
-    font-size: 0.74rem;
+    font-size: 0.72rem;
   }
 
   .bottomBar {
@@ -1452,6 +1524,7 @@
     .compass,
     .column,
     .bottomBar,
+    .bottomLeftDock,
     .arrivalBar,
     .searchNotice,
     [data-tour-target="reign-timeline"]
@@ -1720,19 +1793,144 @@
     0 0 6px rgba(20, 46, 46, 0.55);
 }
 
+/* Bottom-left instrument cluster: Tunes before war card beside Random & 3D view. */
+.bottomLeftDock {
+  position: absolute;
+  left: var(--controls-inset, 20px);
+  bottom: calc(var(--controls-inset, 20px) + env(safe-area-inset-bottom, 0px));
+  z-index: 7;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.bottomLeftToolsCol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.dockActions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.dockButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background-color: var(--paper);
+  background-image: var(--parchment-sheen);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow:
+    var(--shadow-plate),
+    inset 0 0 0 1px rgba(255, 252, 244, 0.72);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.dockButton:hover:not(:disabled) {
+  background: var(--paper-inset);
+  border-color: color-mix(in srgb, var(--vermilion-rule) 55%, var(--rule-strong));
+}
+
+.dockButton:active:not(:disabled) {
+  background: var(--paper-deep);
+}
+
+.dockButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dockButton[data-active="true"] {
+  border-color: var(--geru);
+  color: var(--geru);
+  background: color-mix(in srgb, var(--geru) 8%, var(--paper));
+}
+
+.dockButton svg {
+  flex: none;
+}
+
+@media (max-width: 859px) {
+  .bottomLeftDock {
+    left: var(--controls-inset, 10px);
+    bottom: calc(var(--controls-inset, 10px) + env(safe-area-inset-bottom, 0px));
+    gap: 5px;
+    align-items: center;
+  }
+
+  .bottomLeftToolsCol {
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .dockActions {
+    gap: 5px;
+  }
+
+  .dockButton {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+  }
+
+  .root[data-panel-open="true"] .bottomLeftDock {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* Subtle warm parchment glow underneath historical region names so they read gently on satellite. */
 .root .regionLabel {
+  position: relative;
+  padding: 1px 6px;
+  border-radius: 999px;
   font-family: var(--font-map);
-  font-size: clamp(0.86rem, 0.78rem + 0.3vw, 1.04rem);
-  font-weight: 600;
-  color: #3a2c1f;
+  font-size: clamp(0.8rem, 0.74rem + 0.24vw, 0.96rem);
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  color: rgba(48, 38, 27, 0.84);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(252, 247, 234, 0.26) 0%,
+    rgba(252, 247, 234, 0.1) 48%,
+    rgba(252, 247, 234, 0) 74%
+  );
   text-shadow:
-    0 0 2px #f8f1df,
-    0 0 4px #f8f1df,
-    0 0 7px #f8f1df;
+    0 0 3px rgba(248, 241, 223, 0.72),
+    0 0 7px rgba(248, 241, 223, 0.36);
+  opacity: clamp(
+    0,
+    min(
+      calc((var(--zoom) - var(--min-zoom, 3.1)) * 1.8),
+      calc((var(--max-zoom, 6.4) - var(--zoom)) * 1.5)
+    ),
+    0.76
+  );
 }
 
 .root .regionLabel[data-kind="range"] {
-  color: #29241f;
+  color: rgba(38, 30, 21, 0.86);
+  font-weight: 600;
+  letter-spacing: 0.34em;
 }
 
 .root .siteLabel:not([data-selected="true"]),
@@ -2046,18 +2244,22 @@
 
 @media (max-width: 859px) {
   .politicalCaption {
-    top: auto;
-    bottom: calc(var(--controls-inset, 12px) + 104px + env(safe-area-inset-bottom, 0px));
-    width: max-content;
-    padding: 6px 14px 8px;
+    top: calc(var(--header-bottom, 56px) + 98px);
+    bottom: auto;
+    left: 10px;
+    transform: none;
+    width: auto;
+    max-width: calc(100vw - 20px);
+    padding: 5px 12px 7px;
+    text-align: left;
   }
 
   .politicalCaptionTitle {
-    font-size: 1.08rem;
+    font-size: 0.98rem;
   }
 
   .politicalCaptionSub {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
   }
 }
 

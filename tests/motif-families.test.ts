@@ -125,23 +125,24 @@ describe("motif families & site filtering", () => {
     }
   });
 
-  test("splits the Sanchi complex (group-001) accurately across temples, pillars, stupas, and monasteries", () => {
+  test("splits the Sanchi complex (group-001) accurately across temples, pillars, stupas, monasteries, and inscriptions", () => {
     const sanchiGroup = GROUP_BY_ID.get("group-001")!;
     const sanchiEntries = sanchiGroup.entryIds.map((id) => SITES_BY_ID.get(id)!);
-    expect(sanchiGroup.entryIds).toEqual(["001", "026", "027", "028"]);
+    expect(sanchiGroup.entryIds).toEqual(["001", "026", "027", "028", "133"]);
 
     const matchingIds = (families: readonly MotifFamily[], period: PeriodFilter = "all") =>
       sanchiEntries
         .filter((entry) => matchesSiteFilters(entry, families, period))
         .map((entry) => entry.id);
 
-    expect(matchingIds([])).toEqual(["001", "026", "027", "028"]);
+    expect(matchingIds([])).toEqual(["001", "026", "027", "028", "133"]);
     expect(matchingIds(["temples"])).toEqual(["001"]);
     expect(matchingIds(["pillars"])).toEqual(["026"]);
     expect(matchingIds(["stupas"])).toEqual(["027"]);
     expect(matchingIds(["monasteries"])).toEqual(["028"]);
+    expect(matchingIds(["inscriptions"])).toEqual(["133"]);
     expect(matchingIds(["pillars", "stupas"])).toEqual(["026", "027"]);
-    expect(matchingIds(["caves", "inscriptions", "remains"])).toEqual([]);
+    expect(matchingIds(["caves", "remains"])).toEqual([]);
   });
 
   test("classifies entries by resolveMotif rather than coarse catalogue category, including legacy fallbacks", () => {
@@ -305,21 +306,21 @@ describe("motif families & site filtering", () => {
     expect(matchesSiteFilters(laterTemple, selected, "later")).toBe(true);
     expect(matchesSiteFilters(laterStupa, selected, "later")).toBe(false);
 
-    // Full bundled corpus partitions into exact 3-way buckets (88 gupta + 21 regional + 21 later = 130)
+    // Full bundled corpus partitions into exact 3-way buckets (104 gupta + 21 regional + 28 later = 153)
     const guptaCount = SITES.filter((s) => periodBucketForEntry(s) === "gupta").length;
     const regionalCount = SITES.filter((s) => periodBucketForEntry(s) === "regional").length;
     const laterCount = SITES.filter((s) => periodBucketForEntry(s) === "later").length;
 
-    expect(guptaCount).toBe(88);
+    expect(guptaCount).toBe(104);
     expect(regionalCount).toBe(21);
-    expect(laterCount).toBe(21);
-    expect(guptaCount + regionalCount + laterCount).toBe(130);
-    expect(SITES).toHaveLength(130);
+    expect(laterCount).toBe(28);
+    expect(guptaCount + regionalCount + laterCount).toBe(153);
+    expect(SITES).toHaveLength(153);
 
-    expect(SITES.filter((s) => matchesSiteFilters(s, [], "gupta"))).toHaveLength(88);
+    expect(SITES.filter((s) => matchesSiteFilters(s, [], "gupta"))).toHaveLength(104);
     expect(SITES.filter((s) => matchesSiteFilters(s, [], "regional"))).toHaveLength(21);
-    expect(SITES.filter((s) => matchesSiteFilters(s, [], "later"))).toHaveLength(21);
-    expect(SITES.filter((s) => matchesSiteFilters(s, [], "all"))).toHaveLength(130);
+    expect(SITES.filter((s) => matchesSiteFilters(s, [], "later"))).toHaveLength(28);
+    expect(SITES.filter((s) => matchesSiteFilters(s, [], "all"))).toHaveLength(153);
 
     for (const def of MOTIF_FAMILIES) {
       const count = SITES.filter((s) => matchesSiteFilters(s, [def.id], "all")).length;

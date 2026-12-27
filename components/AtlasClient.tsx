@@ -1,7 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Suspense, useCallback, useState, useSyncExternalStore } from "react";
+import { Suspense, useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { startAmbientAutoPlay } from "@/lib/ambient-audio";
 import type { CatalogueDocument } from "@/lib/catalogue";
 import OpeningScreen from "./OpeningScreen";
 
@@ -24,8 +25,8 @@ type Props = {
 
 const subscribeNever = () => () => {};
 /**
- * True for a reader who has already seen the opening in this browser session, or who followed a
- * link to one site. The page head sets the attribute before the first paint (see app/layout.tsx).
+ * True when the reader followed a direct link to one site (`?site=`).
+ * The page head sets the attribute before the first paint (see app/layout.tsx).
  */
 const introSkippedOnClient = () => document.documentElement.dataset.intro === "skip";
 const introSkippedOnServer = () => false;
@@ -36,20 +37,23 @@ export default function AtlasClient({ initialCatalogue, versionHash }: Props) {
   const [openingRevealed, setOpeningRevealed] = useState(false);
   const [openingGone, setOpeningGone] = useState(false);
 
+  // Attempt unmuted looped audio immediately on mount and arm synchronous gesture listeners
+  // from the very first paint (even while AtlasMap is still loading its dynamic chunk).
+  useEffect(() => {
+    startAmbientAutoPlay();
+  }, []);
+
   const handleMapDrawn = useCallback(() => setMapDrawn(true), []);
-  const handleReveal = useCallback(() => setOpeningRevealed(true), []);
+  const handleReveal = useCallback(() => {
+    setOpeningRevealed(true);
+  }, []);
   const handleGone = useCallback(() => setOpeningGone(true), []);
 
   return (
     <>
       {/* The opening is part of the first HTML, so it is on screen while the map's code loads. */}
       {!introSkipped && !openingGone ? (
-        <OpeningScreen
-          siteCount={initialCatalogue.sites.length}
-          ready={mapDrawn}
-          onReveal={handleReveal}
-          onGone={handleGone}
-        />
+        <OpeningScreen ready={mapDrawn} onReveal={handleReveal} onGone={handleGone} />
       ) : null}
       {/* AtlasMap reads the URL (`?site=`); during prerender that suspends up to this boundary. */}
       <Suspense fallback={<MapLoading />}>

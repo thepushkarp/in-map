@@ -28,7 +28,6 @@ import PhotoLightbox, { type LightboxPhoto } from "./PhotoLightbox";
 import SiteCategoryIcon from "./SiteCategoryIcon";
 import { isSiteSaved, toggleSavedSite } from "@/lib/reader-lists";
 import CompareDialog from "./CompareDialog";
-import FirstUseHint from "./FirstUseHint";
 import styles from "./PlacePanel.module.css";
 
 export type SheetMetrics = {
@@ -603,97 +602,103 @@ export default function PlacePanel({
           <>
             {/* Top navigation bar */}
             <header className={styles.topBar}>
-              <nav className={styles.navGroup} aria-label="Monument navigation">
-                <button
-                  type="button"
-                  className={styles.navBtn}
-                  onClick={onPrevEntry}
-                  aria-label="Previous monument"
-                  data-tooltip="Previous monument (←)"
-                >
-                  <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
-                    <path
-                      d="M12.5 4.8 7.3 10l5.2 5.2"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.75"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </button>
-                <span className={styles.ordinal}>
-                  <span className={styles.ordinalPrefix}>Catalogue </span>
-                  {String(displayOrdinal).padStart(3, "0")} / {totalSites}
-                </span>
-                <button
-                  type="button"
-                  className={styles.navBtn}
-                  onClick={onNextEntry}
-                  aria-label="Next monument"
-                  data-tooltip="Next monument (→)"
-                >
-                  <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
-                    <path
-                      d="m7.5 4.8 5.2 5.2-5.2 5.2"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.75"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </button>
-              </nav>
-
-              <div className={styles.topBadges}>
-                {section ? (() => {
-                  const badge = formatSectionBadge(section);
-                  return (
-                    <span className={styles.sectionPill} data-tooltip={badge.tooltip}>
-                      {badge.label}
-                    </span>
-                  );
-                })() : null}
-                {shown.factCheck.commissionLabel ? (
-                  <span className={entryPeriod === "later" ? styles.laterPill : styles.regionalPill}>
-                    {shown.factCheck.commissionLabel}
+              <div className={styles.topBarRow}>
+                <nav className={styles.navGroup} aria-label="Monument navigation">
+                  <button
+                    type="button"
+                    className={styles.navBtn}
+                    onClick={onPrevEntry}
+                    aria-label="Previous monument"
+                    data-tooltip="Previous monument (←)"
+                  >
+                    <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                      <path
+                        d="M12.5 4.8 7.3 10l5.2 5.2"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
+                  <span className={styles.ordinal}>
+                    <span className={styles.ordinalPrefix}>Catalogue </span>
+                    {String(displayOrdinal).padStart(3, "0")} / {totalSites}
                   </span>
-                ) : (
-                  <span className={styles.guptaPill}>Gupta era</span>
-                )}
+                  <button
+                    type="button"
+                    className={styles.navBtn}
+                    onClick={onNextEntry}
+                    aria-label="Next monument"
+                    data-tooltip="Next monument (→)"
+                  >
+                    <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                      <path
+                        d="m7.5 4.8 5.2 5.2-5.2 5.2"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
+                </nav>
+
+                <button
+                  type="button"
+                  className={styles.closeBtn}
+                  onClick={onClose}
+                  aria-label={`Close ${shown.name}`}
+                  data-tooltip="Close monument view (Esc)"
+                >
+                  <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
+                    <path
+                      d="M5 5l10 10M15 5L5 15"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      fill="none"
+                    />
+                  </svg>
+                </button>
               </div>
 
-              <SaveSiteButton key={shown.id} id={shown.id} name={shown.name} />
-              {allSites ? (
-                <button
-                  type="button"
-                  className={styles.saveBtn}
-                  data-compare="true"
-                  data-tooltip="Set this monument beside another"
-                  onClick={() => setCompareOpen(true)}
-                >
-                  Compare
-                </button>
-              ) : null}
+              <div className={styles.topBarMeta}>
+                <div className={styles.topBadges}>
+                  {section ? (() => {
+                    const badge = formatSectionBadge(section);
+                    return (
+                      <span className={styles.sectionPill} data-tooltip={badge.tooltip}>
+                        {badge.label}
+                      </span>
+                    );
+                  })() : null}
+                  {shown.factCheck.commissionLabel ? (
+                    <span className={entryPeriod === "later" ? styles.laterPill : styles.regionalPill}>
+                      {shown.factCheck.commissionLabel}
+                    </span>
+                  ) : (
+                    <span className={styles.guptaPill}>Gupta era</span>
+                  )}
+                </div>
 
-              <button
-                type="button"
-                className={styles.closeBtn}
-                onClick={onClose}
-                aria-label={`Close ${shown.name}`}
-                data-tooltip="Close monument view (Esc)"
-              >
-                <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
-                  <path
-                    d="M5 5l10 10M15 5L5 15"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    fill="none"
-                  />
-                </svg>
-              </button>
+                <div className={styles.topActions}>
+                  <SaveSiteButton key={shown.id} id={shown.id} name={shown.name} />
+                  {allSites ? (
+                    <button
+                      type="button"
+                      className={styles.saveBtn}
+                      data-compare="true"
+                      data-tooltip="Set this monument beside another"
+                      onClick={() => setCompareOpen(true)}
+                    >
+                      Compare
+                    </button>
+                  ) : null}
+                </div>
+              </div>
             </header>
 
             {/* Co-located archaeological complex quick-switcher strip */}
@@ -731,10 +736,6 @@ export default function PlacePanel({
 
             {/* Scrollable exhibition stage: 2 vivid images prominently centered first, then description */}
             <div ref={scrollRef} key={shown.id} className={styles.scrollBody}>
-              <FirstUseHint id="site-panel" className={styles.panelHint}>
-                Use the arrows on the photograph to see more. Save keeps this monument in your list,
-                and Compare sets it beside another.
-              </FirstUseHint>
               {/* 1. Name, date and place */}
               <div className={styles.titleWrap}>
                 <div className={styles.titleBlock}>

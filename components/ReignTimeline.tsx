@@ -12,7 +12,6 @@ import {
 import { NEIGHBOUR_LABELS_BY_ID, type ReignId, type ReignStop } from "@/data/reigns";
 import { RULER_PROFILES } from "@/data/rulers";
 import { evaluateSiteForReign } from "@/lib/site-dates";
-import FirstUseHint from "./FirstUseHint";
 import RulerPanel, { type RulerTab } from "./RulerPanel";
 import type { SiteDateInfo } from "@/lib/site-dates";
 import styles from "./ReignTimeline.module.css";
@@ -21,18 +20,21 @@ export type ReignTimelineProps = {
   reigns: readonly ReignStop[];
   activeReignId: ReignId;
   onSelectReign: (id: ReignId) => void;
-  onExpandedChange?: (expanded: boolean) => void;
+  /** Controlled expanded state for the bottom reign drawer. */
+  expanded: boolean;
+  onExpandedChange: (expanded: boolean) => void;
+  /** Resets reign to All eras, restores site layers, and collapses the timeline. */
+  onResetAll?: () => void;
   siteDates: readonly { id: string; info: SiteDateInfo }[];
-  exactCount: number;
-  rangeCount: number;
-  /** Whether the approximate territory outlines are drawn for the chosen reign. Off at first. */
+  /** Whether the approximate Gupta territory outline is drawn for the chosen reign. */
   showBoundaries: boolean;
   onShowBoundariesChange: (show: boolean) => void;
+  /** Whether contemporary neighbouring kingdoms are drawn for the chosen reign. */
+  showKingdoms: boolean;
+  onShowKingdomsChange: (show: boolean) => void;
   /** True while the atlas is stepping through the reigns by itself. */
   isPlaying: boolean;
   onTogglePlay: () => void;
-  /** Each change opens the panel (used when a journey is started from elsewhere). */
-  expandSignal?: number;
   /** Looks up an entry's name, for the list of dated records in a ruler's profile. */
   getSiteName?: (id: string) => string | undefined;
   onOpenSite?: (id: string) => void;
@@ -44,7 +46,7 @@ const TIMELINE_END_YEAR = 675;
 const TIMELINE_SPAN = TIMELINE_END_YEAR - TIMELINE_START_YEAR;
 
 const STOP_SHORT_LABELS: Readonly<Record<ReignId, string>> = {
-  all: "All",
+  all: "All eras",
   "chandragupta-i": "Chandra I",
   samudragupta: "Samudra",
   "chandragupta-ii": "Chandra II",
@@ -258,50 +260,37 @@ export function ReignTimeline({
   reigns,
   activeReignId,
   onSelectReign,
+  expanded,
   onExpandedChange,
+  onResetAll,
   siteDates,
-  exactCount,
-  rangeCount,
   showBoundaries,
   onShowBoundariesChange,
+  showKingdoms,
+  onShowKingdomsChange,
   isPlaying,
   onTogglePlay,
-  expandSignal = 0,
   getSiteName,
   onOpenSite,
   disabled = false,
 }: ReignTimelineProps) {
   const drawerId = useId();
-  const [isExpanded, setIsExpanded] = useState(false);
   const [rulerTab, setRulerTab] = useState<RulerTab | null>(null);
-  // The reader can slide the box to the left or right edge and shrink it, to uncover the map.
-  const [dock, setDock] = useState<"left" | "center" | "right">("center");
-  const [compact, setCompact] = useState(false);
-  // When the reigns start playing, the box makes itself small and steps aside so the map can be watched.
-  const [seenPlaying, setSeenPlaying] = useState(isPlaying);
-  if (seenPlaying !== isPlaying) {
-    setSeenPlaying(isPlaying);
-    if (isPlaying) {
-      setCompact(true);
-      // Out of the middle of the map, unless the reader has already placed it.
-      setDock((current) => (current === "center" ? "left" : current));
-    }
-  }
   const [failedCoins, setFailedCoins] = useState<Partial<Record<ReignId, boolean>>>({});
   const stopButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  // Opened from outside (a journey started on the opening screen): adopt the request during render.
-  const [seenExpandSignal, setSeenExpandSignal] = useState(expandSignal);
-  if (expandSignal !== seenExpandSignal) {
-    setSeenExpandSignal(expandSignal);
-    setIsExpanded(true);
-  }
-
   const handleToggleDrawer = useCallback(() => {
-    const next = !isExpanded;
-    setIsExpanded(next);
-    onExpandedChange?.(next);
-  }, [isExpanded, onExpandedChange]);
+    onExpandedChange(!expanded);
+  }, [expanded, onExpandedChange]);
+
+  const handleResetAndClose = useCallback(() => {
+    if (onResetAll) {
+      onResetAll();
+    } else {
+      onSelectReign("all");
+      if (expanded) onExpandedChange(false);
+    }
+  }, [expanded, onExpandedChange, onResetAll, onSelectReign]);
 
   const handleImageError = useCallback((id: ReignId) => {
     setFailedCoins((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
@@ -366,15 +355,14 @@ export function ReignTimeline({
   } as CSSProperties;
 
   const isSpecificReign = activeReign.id !== "all";
+  const canResetAll = isSpecificReign || showBoundaries || showKingdoms;
 
   return (
     <section
       className={styles.root}
       style={rootStyle}
       data-tour-target="reign-timeline"
-      data-expanded={isExpanded ? "true" : "false"}
-      data-dock={dock}
-      data-compact={compact ? "true" : "false"}
+      data-expanded={expanded ? "true" : "false"}
       data-specific={isSpecificReign ? "true" : "false"}
       data-disabled={disabled ? "true" : "false"}
       aria-label="Reign timeline"
@@ -384,7 +372,7 @@ export function ReignTimeline({
         <button
           type="button"
           className={styles.collapsedPill}
-          aria-expanded={isExpanded}
+          aria-expanded={expanded}
           aria-controls={drawerId}
           data-tooltip={
             isSpecificReign
@@ -446,13 +434,13 @@ export function ReignTimeline({
           </svg>
         </button>
 
-        {isSpecificReign ? (
+        {canResetAll ? (
           <button
             type="button"
             className={styles.collapsedReset}
-            aria-label="Clear reign filter and show all eras"
-            data-tooltip="Return to all eras (319–675 CE)"
-            onClick={() => onSelectReign("all")}
+            aria-label="Reset to all eras"
+            data-tooltip="Close and reset to all eras"
+            onClick={handleResetAndClose}
           >
             ×
           </button>
@@ -461,11 +449,7 @@ export function ReignTimeline({
 
       {/* Expanded museum parchment instrument */}
       <div id={drawerId} className={styles.plate} data-tour-target="reign-timeline-plate">
-        <FirstUseHint id="reigns" className={styles.reignsHint}>
-          Choose a coin to see that reign. “Play the reigns” steps through them one after another.
-        </FirstUseHint>
-
-        {/* Header: ruler name, date span, All eras reset, collapse chevron */}
+        {/* Header: ruler name, date span, play/reset/collapse controls */}
         <div className={styles.header}>
           <div className={styles.headerTitleGroup}>
             <h2 className={styles.rulerName}>{activeReign.label}</h2>
@@ -473,48 +457,6 @@ export function ReignTimeline({
           </div>
 
           <div className={styles.headerActions}>
-            <div className={styles.boxTools} role="group" aria-label="Place and size of this box">
-              <button
-                type="button"
-                className={styles.boxTool}
-                aria-label="Move this box to the left"
-                data-tooltip="Move left"
-                disabled={dock === "left"}
-                onClick={() => setDock(dock === "right" ? "center" : "left")}
-              >
-                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-                  <path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                className={styles.boxTool}
-                aria-label="Move this box to the right"
-                data-tooltip="Move right"
-                disabled={dock === "right"}
-                onClick={() => setDock(dock === "left" ? "center" : "right")}
-              >
-                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-                  <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                className={styles.boxTool}
-                aria-pressed={compact}
-                aria-label={compact ? "Make this box larger" : "Make this box smaller"}
-                data-tooltip={compact ? "Larger box" : "Smaller box"}
-                onClick={() => setCompact((value) => !value)}
-              >
-                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-                  {compact ? (
-                    <path d="M3 6V3h3M13 10v3h-3M3 3l4 4M13 13 9 9" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                  ) : (
-                    <path d="M7 4v3H4M9 12V9h3M7 7 3 3M9 9l4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                  )}
-                </svg>
-              </button>
-            </div>
             <button
               type="button"
               className={styles.playButton}
@@ -534,22 +476,11 @@ export function ReignTimeline({
               )}
               {isPlaying ? "Pause" : "Play the reigns"}
             </button>
-            {isSpecificReign ? (
-              <button
-                type="button"
-                className={styles.allErasButton}
-                aria-label="Return to all eras"
-                data-tooltip="Clear empire wash and show all eras"
-                onClick={() => onSelectReign("all")}
-              >
-                All eras
-              </button>
-            ) : null}
             <button
               type="button"
               className={styles.collapseButton}
               aria-label="Collapse reign timeline"
-              aria-expanded={isExpanded}
+              aria-expanded={expanded}
               aria-controls={drawerId}
               data-tooltip="Collapse reign timeline"
               onClick={handleToggleDrawer}
@@ -570,6 +501,23 @@ export function ReignTimeline({
                 />
               </svg>
             </button>
+            <button
+              type="button"
+              className={styles.resetCloseButton}
+              aria-label="Close and reset to all eras"
+              data-tooltip="Close and reset to all eras"
+              onClick={handleResetAndClose}
+            >
+              <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+                <path
+                  d="M4 4l8 8M12 4 4 12"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
           </div>
         </div>
 
@@ -580,16 +528,12 @@ export function ReignTimeline({
           <div className={styles.rulerActions}>
             <button type="button" className={styles.rulerAction} onClick={() => setRulerTab("profile")}>
               About {activeReign.id === "later-imperial" ? "these kings" : activeReign.label}
+              {rulerProfile.coin ? " & their coins" : ""}
             </button>
-            {rulerProfile.coin ? (
-              <button type="button" className={styles.rulerAction} onClick={() => setRulerTab("coin")}>
-                Inspect the coin
-              </button>
-            ) : null}
           </div>
         ) : null}
 
-        {/* A plain range in place of the old chronology ribbon, with counts and the boundary switch */}
+        {/* A plain range in place of the old chronology ribbon, with the boundary toggles */}
         <div className={styles.rangeSection}>
           <div className={styles.rangeTrack} aria-hidden="true">
             <span
@@ -604,23 +548,28 @@ export function ReignTimeline({
             <span>319 CE</span>
             <span>675 CE</span>
           </div>
-          <p className={styles.counts} aria-live="polite">
-            <strong>{exactCount}</strong> securely dated · <strong>{rangeCount}</strong> may overlap
-            {activeReign.id === "all" ? " the period" : " this reign"}
-          </p>
-          <label className={styles.boundaryToggle}>
-            <input
-              type="checkbox"
-              checked={showBoundaries}
-              disabled={activeReign.id === "all"}
-              onChange={(event) => onShowBoundariesChange(event.target.checked)}
-            />
-            <span>Show approximate boundaries (monuments are hidden while they show)</span>
-          </label>
+          <div className={styles.boundaryToggles} role="group" aria-label="Political map overlays">
+            <label className={styles.boundaryToggle}>
+              <input
+                type="checkbox"
+                checked={showBoundaries}
+                onChange={(event) => onShowBoundariesChange(event.target.checked)}
+              />
+              <span>Political boundaries</span>
+            </label>
+            <label className={styles.boundaryToggle}>
+              <input
+                type="checkbox"
+                checked={showKingdoms}
+                onChange={(event) => onShowKingdomsChange(event.target.checked)}
+              />
+              <span>Contemporary kingdoms</span>
+            </label>
+          </div>
           <p className={styles.uncertainty}>
             {activeReign.id === "all"
-              ? "Choose a ruler to see how many sites fall in that reign. Boundaries can then be switched on."
-              : "Boundaries are approximate. No surveyed frontier survives: the outlines follow inscriptions, coin finds and modern historical maps, and a ruler’s reach changed within a reign."}
+              ? "Toggling boundaries or kingdoms opens the empire at Chandragupta II’s peak (375–415 CE)."
+              : "Boundaries are approximate, reconstructed from inscriptions, coin finds, and historical maps."}
           </p>
         </div>
 

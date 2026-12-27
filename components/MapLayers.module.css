@@ -1,13 +1,22 @@
-/* Side controls on the left edge of the map, under the title bar. */
+/* Top-left shortcut under the title bar. */
 .root {
   position: absolute;
   top: calc(var(--header-h, 74px) + var(--controls-inset, 20px));
   left: var(--controls-inset, 20px);
-  z-index: 6;
+  z-index: 5;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
+}
+
+/* Bottom-left Layers button anchored above the music control; panel opens upward. */
+.layersWrap {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  pointer-events: auto;
 }
 
 .political,
@@ -51,9 +60,13 @@
 }
 
 .panel {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 12;
   width: min(292px, calc(100vw - 2 * var(--controls-inset, 20px)));
   margin: 0;
-  padding: 10px 12px 12px;
+  padding: 12px 14px 12px;
   border: 1px solid var(--rule-strong);
   border-radius: 3px;
   background: var(--paper);
@@ -63,7 +76,8 @@
 }
 
 .legend {
-  padding: 0 4px;
+  margin: 0 0 6px;
+  padding: 0;
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -112,15 +126,39 @@
 
 @media (max-width: 859px) {
   .root {
-    top: calc(var(--header-bottom, 56px) + 56px);
+    top: calc(var(--header-bottom, 56px) + 54px);
     left: 10px;
+    max-width: calc(100vw - 72px);
     gap: 6px;
   }
 
-  .political,
-  .layersButton {
+  .political {
     min-height: 36px;
+    max-width: 100%;
     padding: 0 10px;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .layersButton {
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+  }
+
+  .layersLabel {
+    display: none;
+  }
+
+  .panel {
+    position: fixed;
+    left: 10px;
+    bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+    width: min(280px, calc(100vw - 20px));
+    z-index: 15;
   }
 }

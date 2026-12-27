@@ -877,28 +877,6 @@
   }
 }
 
-.reignNote {
-  margin: 0 0 8px;
-  padding: 7px 10px;
-  border: 1px solid var(--teal, #214948);
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--teal, #214948) 7%, var(--paper));
-  font-family: var(--font-ui);
-  font-size: 0.8rem;
-  line-height: 1.4;
-}
-
-.reignNote button {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--geru);
-  font: inherit;
-  font-weight: 700;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
 /* In the title bar the selector stays one line: the count shows that a choice is active, and
    Reset lives inside the panel. This keeps the search box clear of the Brahmi signature. */
 @media (min-width: 860px) {

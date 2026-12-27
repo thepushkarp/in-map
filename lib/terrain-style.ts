@@ -161,39 +161,31 @@ export function buildColorReliefLayer(): ColorReliefLayerSpecification {
 }
 
 /**
- * Three-azimuth multidirectional hillshade oriented across the NW quadrant (315°, 355°, 270°)
- * so the WNW–ESE Himalayas/Vindhyas and NNW–SSE Western Ghats catch sculptural relief at country
- * scale, fading cleanly out above z6.2 as z7–z8 mid-zoom DEM relief takes over.
+ * Lightweight single-azimuth hillshade over satellite imagery so the Himalayas and Western Ghats
+ * read with subtle relief at overview zoom without the shader cost of multidirectional DEM passes.
  */
 export function buildHillshadeLayer(): HillshadeLayerSpecification {
   return {
     id: HILLSHADE_LAYER,
     type: "hillshade",
     source: RELIEF_DEM_SOURCE,
+    maxzoom: 8.5,
     paint: {
-      "hillshade-method": "multidirectional",
-      "hillshade-illumination-direction": [315, 355, 270],
-      "hillshade-illumination-altitude": [38, 42, 34],
+      "hillshade-method": "standard",
+      "hillshade-illumination-direction": 315,
       "hillshade-illumination-anchor": "map",
       "hillshade-exaggeration": [
         "interpolate",
         ["linear"],
         ["zoom"],
-        3, 0.62,
-        5.5, 0.72,
-        6.2, 0.64,
-        7.4, 0,
+        3, 0.28,
+        6, 0.22,
+        7.5, 0.08,
+        8.5, 0,
       ],
-      "hillshade-shadow-color": [
-        PALETTE.reliefShadow,
-        PALETTE.reliefShadowWarm,
-        PALETTE.reliefShadowDeep,
-      ],
-      "hillshade-highlight-color": [
-        PALETTE.reliefHighlight,
-        PALETTE.reliefHighlightWarm,
-        PALETTE.reliefHighlightSoft,
-      ],
+      "hillshade-shadow-color": PALETTE.reliefShadow,
+      "hillshade-highlight-color": PALETTE.reliefHighlight,
+      "hillshade-accent-color": PALETTE.reliefAccent,
       resampling: "linear",
     },
   };
