@@ -1603,7 +1603,7 @@ export default function AtlasMap({
     setTimelineExpanded(next.timelineExpanded);
     setTimelinePlaying(next.timelinePlaying);
     if (next.timelineExpanded) {
-      if (window.innerWidth < 1340) setNowPlayingOpen(false);
+      if (window.innerWidth < 1400) setNowPlayingOpen(false);
       if (!isDesktopWidth(window.innerWidth)) setLayersOpen(false);
     }
   }, []);
@@ -1624,7 +1624,7 @@ export default function AtlasMap({
 
   const handleNowPlayingOpenChange = useCallback((open: boolean) => {
     setNowPlayingOpen(open);
-    if (open && window.innerWidth < 1340) {
+    if (open && window.innerWidth < 1400) {
       if (timelineExpandedRef.current) {
         timelineExpandedRef.current = false;
         setTimelineExpanded(false);

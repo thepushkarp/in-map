@@ -108,12 +108,12 @@ describe("Gupta catalogue data", () => {
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
     expect(multiCounts).toEqual([
       ["Udayagiri", 6],
-      ["Sanchi", 5],
-      ["Eran", 4],
-      ["Ajanta", 3],
-      ["Ahichhatra", 2],
-      ["Kolhua", 2],
-      ["Nachna", 2],
+      ["Sāñcī", 5],
+      ["Eraṇ", 4],
+      ["Ajaṇṭā", 3],
+      ["Ahicchatra", 2],
+      ["Kolhuā", 2],
+      ["Nāchnā", 2],
     ]);
   });
 
@@ -122,8 +122,8 @@ describe("Gupta catalogue data", () => {
     const withImages = SITES.filter((s) => Boolean(s.image));
     const withDetails = SITES.filter((s) => Boolean(s.detailImage));
     const extraImageCount = SITES.reduce((sum, s) => sum + (s.extraImages?.length ?? 0), 0);
-    expect(withImages.length).toBeGreaterThanOrEqual(122);
-    expect(withDetails.length).toBeGreaterThanOrEqual(100);
+    expect(withImages.length).toBeGreaterThanOrEqual(138);
+    expect(withDetails.length).toBeGreaterThanOrEqual(110);
     expect(files).toHaveLength(withImages.length + withDetails.length + extraImageCount);
 
     for (const entry of SITES) {

@@ -4,13 +4,13 @@ import { ANCIENT_REGIONS } from "../data/regions";
 import { classifyCityDotVisibility, layoutCityLabels } from "../lib/city-labels";
 import { rectsOverlap } from "../lib/hits";
 
-const city = cities.find((item) => item.name === "Dashapura")!;
+const city = cities.find((item) => item.name === "Daśapura")!;
 const point = { city, x: 100, y: 100 };
 const bounds = { top: 0, left: 0, bottom: 200, right: 200 };
 const measure = (text: string) => ({ width: text.length * 7, height: 16 });
 
 test("assigns capital tier exclusively to Pataliputra first and exports ancient regions", () => {
-  expect(cities[0]?.name).toBe("Pataliputra");
+  expect(cities[0]?.name).toBe("Pāṭaliputra");
   expect(cities[0]?.tier).toBe("capital");
   expect(cities.slice(1).every((c) => c.tier !== "capital")).toBe(true);
   expect(cities.slice(1, 10).every((c) => c.tier === "major")).toBe(true);
@@ -22,14 +22,14 @@ test("assigns capital tier exclusively to Pataliputra first and exports ancient 
 
   expect(ANCIENT_REGIONS.map((r) => r.name)).toEqual([
     "MAGADHA",
-    "MALAVA",
-    "SAURASHTRA",
-    "VANGA",
-    "DAKSHINAPATHA",
-    "HIMALAYA",
+    "MĀLAVA",
+    "SAURĀṢṬRA",
+    "VAṄGA",
+    "DAKṢIṆĀPATHA",
+    "HIMĀLAYA",
     "HINDU KUSH",
     "VINDHYA",
-    "ARAVALLI",
+    "ARĀVALLĪ",
     "WESTERN GHATS",
   ]);
   for (const region of ANCIENT_REGIONS) {
@@ -41,32 +41,32 @@ test("assigns capital tier exclusively to Pataliputra first and exports ancient 
 test("uses the historical name at overview and restores both names at close zoom", () => {
   const labels = (zoom: number, width: number) =>
     layoutCityLabels([point], zoom, { ...bounds, right: width }, [], measure);
-  expect(labels(4, 200)[0].text).toBe("Dashapura");
-  expect(labels(12, 150)[0].text).toBe("Dashapura");
-  expect(labels(12, 200)[0].text).toBe("Dashapura (Mandsaur)");
+  expect(labels(4, 200)[0].text).toBe("Daśapura");
+  expect(labels(12, 150)[0].text).toBe("Daśapura");
+  expect(labels(12, 200)[0].text).toBe("Daśapura (Mandsaur)");
 });
 
 test("tries another side before dropping the modern name and hides obstructed text", () => {
   const panel = { ...bounds, left: 105 };
   const wide = { ...bounds, left: -120 };
   const [label] = layoutCityLabels([point], 10, wide, [panel], measure);
-  expect(label.text).toBe("Dashapura (Mandsaur)");
+  expect(label.text).toBe("Daśapura (Mandsaur)");
   expect(label.dx).toBeLessThan(0);
   expect(layoutCityLabels([point], 10, bounds, [bounds], measure)).toEqual([]);
 });
 
 test("keeps names apart, returns bounding boxes, and omits redundant modern names", () => {
-  const mathura = cities.find((item) => item.name === "Mathura")!;
+  const mathura = cities.find((item) => item.name === "Mathurā")!;
   const labels = layoutCityLabels(
     [point, { ...point, city: mathura }], 12, bounds, [], measure,
   );
-  expect(labels[1].text).toBe("Mathura");
+  expect(labels[1].text).toBe("Mathurā");
   expect([labels[1].dx, labels[1].dy]).not.toEqual([labels[0].dx, labels[0].dy]);
   expect(rectsOverlap(labels[0].box, labels[1].box)).toBe(false);
 });
 
 test("omits overview city labels rather than floating them far from their dot", () => {
-  const mathura = cities.find((item) => item.name === "Mathura")!;
+  const mathura = cities.find((item) => item.name === "Mathurā")!;
   const crowded = [{ left: 82, right: 118, top: 82, bottom: 118 }];
   const placed = layoutCityLabels(
     [{ city: mathura, x: 100, y: 100 }],
@@ -79,7 +79,7 @@ test("omits overview city labels rather than floating them far from their dot", 
 });
 
 test("keeps Pataliputra labelled at overview zoom when co-located with Kumrahar", () => {
-  const pataliputra = cities.find((item) => item.name === "Pataliputra")!;
+  const pataliputra = cities.find((item) => item.name === "Pāṭaliputra")!;
   // Kumrahar sits directly on top of Pataliputra (d = 0) with a wide overview obstacle box.
   const kumraharObstacle = {
     x: 200,
@@ -104,15 +104,15 @@ test("keeps Pataliputra labelled at overview zoom when co-located with Kumrahar"
   );
 
   expect(placed).toHaveLength(1);
-  expect(placed[0]?.city.name).toBe("Pataliputra");
-  expect(placed[0]?.text).toBe("Pataliputra");
+  expect(placed[0]?.city.name).toBe("Pāṭaliputra");
+  expect(placed[0]?.text).toBe("Pāṭaliputra");
   // Cleared the city's own dot box and the non-co-located eastern site obstacle.
   expect(rectsOverlap(placed[0]!.box, dotBox)).toBe(false);
   expect(rectsOverlap(placed[0]!.box, nearbyEastObstacle.box)).toBe(false);
 });
 
 test("falls back to diagonal compass offsets when all four cardinal directions are blocked", () => {
-  const ujjayini = cities.find((item) => item.name === "Ujjayini")!;
+  const ujjayini = cities.find((item) => item.name === "Ujjayinī")!;
   const blockers = [
     { left: 208, right: 235, top: 192, bottom: 208 }, // E
     { left: 165, right: 192, top: 192, bottom: 208 }, // W
@@ -137,7 +137,7 @@ test("falls back to diagonal compass offsets when all four cardinal directions a
 });
 
 test("keeps primary Gupta cities like Ujjayini labelled over soft icon obstacles while still rejecting hard obstacles", () => {
-  const ujjayini = cities.find((item) => item.name === "Ujjayini")!;
+  const ujjayini = cities.find((item) => item.name === "Ujjayinī")!;
   const softRing = [{ left: 120, right: 280, top: 150, bottom: 250 }];
 
   const placedWithSoft = layoutCityLabels(
@@ -149,7 +149,7 @@ test("keeps primary Gupta cities like Ujjayini labelled over soft icon obstacles
     { softObstacles: softRing },
   );
   expect(placedWithSoft).toHaveLength(1);
-  expect(placedWithSoft[0]!.city.name).toBe("Ujjayini");
+  expect(placedWithSoft[0]!.city.name).toBe("Ujjayinī");
 
   // Hard obstacles still reject placement completely.
   const placedWithHard = layoutCityLabels(
@@ -163,10 +163,10 @@ test("keeps primary Gupta cities like Ujjayini labelled over soft icon obstacles
 });
 
 test("suppresses colliding city dots (including capital) at overview while preserving unobstructed and close-zoom dots", () => {
-  const pataliputra = cities.find((item) => item.name === "Pataliputra")!;
-  const dashapura = cities.find((item) => item.name === "Dashapura")!;
-  const mathura = cities.find((item) => item.name === "Mathura")!;
-  const ujjayini = cities.find((item) => item.name === "Ujjayini")!;
+  const pataliputra = cities.find((item) => item.name === "Pāṭaliputra")!;
+  const dashapura = cities.find((item) => item.name === "Daśapura")!;
+  const mathura = cities.find((item) => item.name === "Mathurā")!;
+  const ujjayini = cities.find((item) => item.name === "Ujjayinī")!;
 
   const pts = [
     { city: pataliputra, x: 100, y: 100 },
@@ -184,14 +184,14 @@ test("suppresses colliding city dots (including capital) at overview while prese
   const placedLabels = [
     {
       city: pataliputra,
-      text: "Pataliputra",
+      text: "Pāṭaliputra",
       dx: 0,
       dy: -24,
       box: { left: 60, right: 140, top: 68, bottom: 84 },
     },
     {
       city: mathura,
-      text: "Mathura",
+      text: "Mathurā",
       dx: 30,
       dy: 0,
       box: { left: 310, right: 360, top: 92, bottom: 108 },
@@ -199,19 +199,19 @@ test("suppresses colliding city dots (including capital) at overview while prese
   ];
 
   const overview = classifyCityDotVisibility(pts, placedLabels, clusterObstacles, 4.3);
-  expect(overview.Pataliputra).toBe("dot-hidden");
-  expect(overview.Dashapura).toBe("hidden");
-  expect(overview.Mathura).toBe("dot-hidden");
-  expect(overview.Ujjayini).toBe("visible");
+  expect(overview["Pāṭaliputra"]).toBe("dot-hidden");
+  expect(overview["Daśapura"]).toBe("hidden");
+  expect(overview["Mathurā"]).toBe("dot-hidden");
+  expect(overview["Ujjayinī"]).toBe("visible");
 
   // Unobstructed capital dot stays visible at overview zoom.
   const clearCapital = classifyCityDotVisibility(pts, placedLabels, clusterObstacles.slice(1), 4.3);
-  expect(clearCapital.Pataliputra).toBe("visible");
+  expect(clearCapital["Pāṭaliputra"]).toBe("visible");
 
   // At close zoom (z >= 6.5), all city dots stay visible.
   const closeZoom = classifyCityDotVisibility(pts, placedLabels, clusterObstacles, 7.0);
-  expect(closeZoom.Pataliputra).toBe("visible");
-  expect(closeZoom.Dashapura).toBe("visible");
-  expect(closeZoom.Mathura).toBe("visible");
-  expect(closeZoom.Ujjayini).toBe("visible");
+  expect(closeZoom["Pāṭaliputra"]).toBe("visible");
+  expect(closeZoom["Daśapura"]).toBe("visible");
+  expect(closeZoom["Mathurā"]).toBe("visible");
+  expect(closeZoom["Ujjayinī"]).toBe("visible");
 });

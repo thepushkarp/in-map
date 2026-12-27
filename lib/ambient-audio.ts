@@ -16,6 +16,8 @@ export type AmbientAudioSnapshot = {
   playing: boolean;
   awaitingGesture: boolean;
   failed: boolean;
+  currentTime: number;
+  duration: number;
 };
 
 type Listener = (snapshot: AmbientAudioSnapshot) => void;
@@ -60,6 +62,8 @@ let snapshot: AmbientAudioSnapshot = {
   playing: false,
   awaitingGesture: false,
   failed: false,
+  currentTime: 0,
+  duration: 0,
 };
 
 const subscribers = new Set<Listener>();
@@ -74,11 +78,15 @@ function emit(patch: Partial<AmbientAudioSnapshot>) {
     playing: patch.playing ?? snapshot.playing,
     awaitingGesture: patch.awaitingGesture ?? snapshot.awaitingGesture,
     failed: patch.failed ?? snapshot.failed,
+    currentTime: patch.currentTime ?? snapshot.currentTime,
+    duration: patch.duration ?? snapshot.duration,
   };
   if (
     next.playing === snapshot.playing &&
     next.awaitingGesture === snapshot.awaitingGesture &&
-    next.failed === snapshot.failed
+    next.failed === snapshot.failed &&
+    next.currentTime === snapshot.currentTime &&
+    next.duration === snapshot.duration
   ) {
     return;
   }
@@ -110,6 +118,18 @@ function ensureAudio(): HTMLAudioElement | null {
   audio.muted = false;
   audio.volume = computeEffectiveVolume();
 
+  audio.addEventListener("loadedmetadata", () => {
+    const dur = Number.isFinite(audio.duration) ? audio.duration : 0;
+    emit({ duration: dur });
+  });
+  audio.addEventListener("durationchange", () => {
+    const dur = Number.isFinite(audio.duration) ? audio.duration : 0;
+    emit({ duration: dur });
+  });
+  audio.addEventListener("timeupdate", () => {
+    const cur = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+    emit({ currentTime: cur });
+  });
   audio.addEventListener("play", () => {
     detachGestureListeners();
     emit({ playing: true, awaitingGesture: false, failed: false });
@@ -250,7 +270,6 @@ export function toggleAmbientAudio() {
     writeUserStopped(true);
     detachGestureListeners();
     audio.pause();
-    audio.currentTime = 0;
     emit({ playing: false, awaitingGesture: false });
     return;
   }

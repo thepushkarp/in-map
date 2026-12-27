@@ -277,22 +277,22 @@ test("empire colour wash source and layers sit strictly after hillshade and befo
   expect(fillLayer.paint?.["fill-opacity"]).toEqual([
     "case",
     ["==", ["get", "kind"], "empire"],
-    0.4,
-    0.3,
+    0.52,
+    0.45,
   ]);
 
   const blurLayer = style.layers[blurIdx] as LineLayerSpecification;
   expect(blurLayer.type).toBe("line");
   expect(blurLayer.source).toBe(EMPIRES_SOURCE);
   expect(blurLayer.filter).toEqual(["==", ["get", "id"], "__none__"]);
-  expect(blurLayer.paint?.["line-opacity"]).toBe(0.62);
+  expect(blurLayer.paint?.["line-opacity"]).toBe(0.56);
 
   const dashLayer = style.layers[dashIdx] as LineLayerSpecification;
   expect(dashLayer.type).toBe("line");
   expect(dashLayer.source).toBe(EMPIRES_SOURCE);
   expect(dashLayer.filter).toEqual(["==", ["get", "id"], "__none__"]);
-  expect(dashLayer.paint?.["line-dasharray"]).toEqual([4, 4]);
-  expect(dashLayer.paint?.["line-opacity"]).toBe(0.52);
+  expect(dashLayer.paint?.["line-dasharray"]).toBeUndefined();
+  expect(dashLayer.paint?.["line-opacity"]).toBe(0.28);
 
   // Coastal shelf glow and crisp shoreline sit strictly after ocean and before rivers.
   const coastShelfIdx = ids.indexOf("coast-shelf");

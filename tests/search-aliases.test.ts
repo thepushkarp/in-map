@@ -27,7 +27,7 @@ describe("search spellings", () => {
 
   test("ancient, modern and scholarly names of Dashapura find the same entries", () => {
     const expected = ids("Dashapura");
-    expect(expected).toContain("city:Dashapura");
+    expect(expected).toContain("city:Daśapura");
     expect(expected).toContain("120");
     for (const query of ["Daśapura", "Dasapura", "Mandsaur"]) expect(ids(query)).toEqual(expected);
   });
@@ -35,7 +35,7 @@ describe("search spellings", () => {
   test("Prayaga, Allahabad and Prayagraj find the pillar and the city", () => {
     for (const query of ["Prayāga", "Allahabad", "Prayagraj"]) {
       const found = ids(query);
-      expect(found).toContain("city:Prayaga");
+      expect(found).toContain("city:Prayāga");
       expect(found).toContain("130");
     }
   });

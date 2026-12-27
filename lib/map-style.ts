@@ -108,7 +108,7 @@ export function buildSatelliteLayer(): RasterLayerSpecification {
       "raster-opacity": satelliteOpacityExpression(),
       "raster-saturation": SATELLITE_SATURATION,
       "raster-contrast": SATELLITE_CONTRAST,
-      "raster-brightness-min": 0.04,
+      "raster-brightness-min": 0.08,
       "raster-brightness-max": 1,
       "raster-hue-rotate": 0,
       "raster-resampling": "linear",
@@ -286,7 +286,7 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
       buildSatelliteFarLayer(),
       buildSatelliteLayer(),
       buildHillshadeLayer(),
-      // Historical empire & neighbour colour washes (hidden by default; clipped cleanly beneath ocean mask)
+      // Historical empire & neighbour luminous watercolour washes (soft diffused edges, no sharp border)
       {
         id: EMPIRE_FILL_LAYER,
         type: "fill",
@@ -294,7 +294,7 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
         filter: ["==", ["get", "id"], "__none__"],
         paint: {
           "fill-color": ["get", "fillColor"],
-          "fill-opacity": ["case", ["==", ["get", "kind"], "empire"], 0.4, 0.3],
+          "fill-opacity": ["case", ["==", ["get", "kind"], "empire"], 0.52, 0.45],
         },
       },
       {
@@ -304,10 +304,10 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
         filter: ["==", ["get", "id"], "__none__"],
         layout: { "line-cap": "round", "line-join": "round" },
         paint: {
-          "line-color": ["get", "edgeColor"],
-          "line-width": ["interpolate", ["linear"], ["zoom"], 3, 18, 7, 28],
-          "line-blur": ["interpolate", ["linear"], ["zoom"], 3, 12, 7, 20],
-          "line-opacity": 0.62,
+          "line-color": ["get", "fillColor"],
+          "line-width": ["interpolate", ["linear"], ["zoom"], 3, 28, 7, 44],
+          "line-blur": ["interpolate", ["linear"], ["zoom"], 3, 24, 7, 38],
+          "line-opacity": 0.56,
         },
       },
       {
@@ -317,17 +317,17 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
         filter: ["==", ["get", "id"], "__none__"],
         layout: { "line-cap": "round", "line-join": "round" },
         paint: {
-          "line-color": ["get", "edgeColor"],
-          "line-width": 1.6,
-          "line-dasharray": [4, 4],
-          "line-opacity": 0.52,
+          "line-color": ["get", "fillColor"],
+          "line-width": ["interpolate", ["linear"], ["zoom"], 3, 50, 7, 78],
+          "line-blur": ["interpolate", ["linear"], ["zoom"], 3, 44, 7, 68],
+          "line-opacity": 0.28,
         },
       },
       {
         id: EMPIRE_MORPH_FILL_LAYER,
         type: "fill",
         source: EMPIRE_MORPH_SOURCE,
-        paint: { "fill-color": ["get", "fillColor"], "fill-opacity": 0.42 },
+        paint: { "fill-color": ["get", "fillColor"], "fill-opacity": 0.54 },
       },
       {
         id: EMPIRE_MORPH_EDGE_BLUR_LAYER,
@@ -335,10 +335,10 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
         source: EMPIRE_MORPH_SOURCE,
         layout: { "line-cap": "round", "line-join": "round" },
         paint: {
-          "line-color": ["get", "edgeColor"],
-          "line-width": ["interpolate", ["linear"], ["zoom"], 3, 14, 7, 24],
-          "line-blur": ["interpolate", ["linear"], ["zoom"], 3, 10, 7, 18],
-          "line-opacity": 0.6,
+          "line-color": ["get", "fillColor"],
+          "line-width": ["interpolate", ["linear"], ["zoom"], 3, 28, 7, 46],
+          "line-blur": ["interpolate", ["linear"], ["zoom"], 3, 24, 7, 40],
+          "line-opacity": 0.58,
         },
       },
       {
@@ -347,10 +347,10 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
         source: EMPIRE_MORPH_SOURCE,
         layout: { "line-cap": "round", "line-join": "round" },
         paint: {
-          "line-color": ["get", "edgeColor"],
-          "line-width": 1.6,
-          "line-dasharray": [4, 4],
-          "line-opacity": 0.55,
+          "line-color": ["get", "fillColor"],
+          "line-width": ["interpolate", ["linear"], ["zoom"], 3, 52, 7, 80],
+          "line-blur": ["interpolate", ["linear"], ["zoom"], 3, 46, 7, 70],
+          "line-opacity": 0.3,
         },
       },
       {

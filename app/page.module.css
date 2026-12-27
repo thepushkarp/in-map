@@ -77,10 +77,10 @@
 }
 
 .brahmi {
-  font-family: var(--font-brahmi), "Noto Sans Brahmi", sans-serif;
-  font-size: 1.28rem;
-  line-height: 1.25;
-  letter-spacing: 0;
+  display: inline-flex;
+  align-items: center;
+  font-size: 1.15rem;
+  line-height: 1;
   color: var(--geru);
 }
 

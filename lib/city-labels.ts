@@ -72,11 +72,11 @@ export function classifyCityDotVisibility(
 
 /** Principal Gupta-age cities guaranteed soft-obstacle fallback at overview zoom while clearing hard obstacles. */
 export const PRIMARY_OVERVIEW_CITIES: ReadonlySet<string> = new Set([
-  "Pataliputra",
-  "Ujjayini",
-  "Mathura",
-  "Prayaga",
-  "Vidisha",
+  "Pāṭaliputra",
+  "Ujjayinī",
+  "Mathurā",
+  "Prayāga",
+  "Vidiśā",
 ]);
 
 const DEFAULT_COLOCATED_RADIUS_PX = 16;

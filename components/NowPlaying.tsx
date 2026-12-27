@@ -15,6 +15,12 @@ import styles from "./NowPlaying.module.css";
 
 export { NOW_PLAYING_TRACK };
 
+function formatTime(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+  const whole = Math.floor(seconds);
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+}
+
 function MusicIcon({ active }: { active: boolean }) {
   return (
     <svg
@@ -42,7 +48,7 @@ function MusicIcon({ active }: { active: boolean }) {
 }
 
 type Props = {
-  /** Whether the compact player card is expanded. Audio keeps playing when minimised. */
+  /** Whether the Spotify-style player card is expanded. Audio keeps playing when minimised. */
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Attempts to start looped ambient playback automatically (and retries on first gesture if blocked). */
@@ -74,7 +80,7 @@ export default function NowPlaying({
   const wasOpenRef = useRef(open);
   const focusOnToggleRef = useRef(false);
 
-  const { playing, awaitingGesture, failed } = audioState;
+  const { playing, awaitingGesture, failed, currentTime, duration } = audioState;
 
   useEffect(() => {
     const unsubscribe = subscribeAmbientAudio(setAudioState);
@@ -106,6 +112,8 @@ export default function NowPlaying({
   };
 
   const displayVolume = muted ? 0 : volume;
+  const safeDuration = Number.isFinite(duration) && duration > 0 ? duration : 0;
+  const progressPct = safeDuration > 0 ? Math.min(100, (currentTime / safeDuration) * 100) : 0;
   const eyebrowLabel = playing
     ? "Now Playing"
     : awaitingGesture
@@ -121,8 +129,8 @@ export default function NowPlaying({
           data-music-toggle="true"
           data-playing={playing || undefined}
           aria-pressed={playing}
-          aria-label={playing ? "Turn music off" : "Turn music on"}
-          data-tooltip={playing ? "Turn music off" : "Turn music on"}
+          aria-label={playing ? "Pause music" : "Play music"}
+          data-tooltip={playing ? "Pause music" : "Play music"}
           onClick={toggleAmbientAudio}
         >
           <MusicIcon active={playing} />
@@ -213,25 +221,56 @@ export default function NowPlaying({
             className={styles.coin}
             src={NOW_PLAYING_TRACK.artwork}
             alt={NOW_PLAYING_TRACK.artworkAlt}
-            width={44}
-            height={44}
+            width={52}
+            height={52}
             decoding="async"
           />
+        </div>
+
+        {/* Non-interactive progress indicator (looping continuously, no seek/skip controls) */}
+        <div
+          className={styles.progressWrap}
+          role="progressbar"
+          aria-label="Track progress"
+          aria-valuemin={0}
+          aria-valuemax={Math.round(safeDuration)}
+          aria-valuenow={Math.round(currentTime)}
+          aria-valuetext={`${formatTime(currentTime)} of ${safeDuration ? formatTime(safeDuration) : "unknown length"}`}
+        >
+          <div className={styles.progressTrack} aria-hidden="true">
+            <span className={styles.progressFill} style={{ width: `${progressPct}%` }} />
+          </div>
+          <div className={styles.times} aria-hidden="true">
+            <span>{formatTime(currentTime)}</span>
+            <span>{safeDuration ? formatTime(safeDuration) : "–:––"}</span>
+          </div>
         </div>
 
         <div className={styles.controls}>
           <button
             ref={playRef}
             type="button"
-            className={styles.playStop}
+            className={styles.play}
             data-music-toggle="true"
             data-playing={playing || undefined}
             aria-pressed={playing}
-            aria-label={playing ? "Turn music off" : "Turn music on"}
-            data-tooltip={playing ? "Turn music off" : "Turn music on"}
+            aria-label={playing ? "Pause music" : "Play music"}
+            data-tooltip={playing ? "Pause" : "Play"}
             onClick={toggleAmbientAudio}
           >
-            <MusicIcon active={playing} />
+            {playing ? (
+              <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+                <rect x="6.5" y="5" width="3.8" height="14" rx="1" fill="currentColor" />
+                <rect x="13.7" y="5" width="3.8" height="14" rx="1" fill="currentColor" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+                <path
+                  d="M8.4 5.2v13.6a.8.8 0 0 0 1.2.7l10.4-6.8a.8.8 0 0 0 0-1.4L9.6 4.5a.8.8 0 0 0-1.2.7Z"
+                  fill="currentColor"
+                />
+              </svg>
+            )}
           </button>
 
           <div className={styles.volume}>
