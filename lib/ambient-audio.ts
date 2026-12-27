@@ -3,9 +3,9 @@
 export const NOW_PLAYING_TRACK = {
   title: "Tunes before war",
   artist: "Emperor Samudragupta",
-  src: "/audio/bansuri-venu.mp3",
+  src: "/audio/veena-kiravani.mp3",
   artwork: "/coins/samudragupta-lyrist-dinar.jpg",
-  artworkAlt: "Gold dinar of Samudragupta showing the king seated on a couch, playing a lyre",
+  artworkAlt: "Gold dinar of Samudragupta showing the king seated on a couch, playing a veena",
 } as const;
 
 export const DEFAULT_AUDIO_VOLUME = 0.35;

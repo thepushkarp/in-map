@@ -68,9 +68,9 @@ export const CREDITS: readonly Credit[] = [
   },
   {
     subject: "Music (Now Playing)",
-    source: "Bass Bansuri (Veṇu) — Prithoo",
-    href: "https://commons.wikimedia.org/wiki/File:Bansuri_sample_E_bass.ogg",
-    note: "Unaccompanied bamboo flute · Public Domain; shown in the player as “Tunes before war”",
+    source: "Veena Alapana in Rāga Kīravāṇī — L. Ramakrishnan",
+    href: "https://commons.wikimedia.org/wiki/File:Kiravani-L_Ramakrishnan.ogg",
+    note: "Solo Saraswati veena · CC0 Public Domain; excerpt shown in the player as “Tunes before war”",
   },
   {
     subject: "Player artwork",
