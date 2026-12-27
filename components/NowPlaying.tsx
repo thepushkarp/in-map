@@ -13,29 +13,54 @@ export const NOW_PLAYING_TRACK = {
 
 const DEFAULT_VOLUME = 0.35;
 const DUCK_MULTIPLIER = 0.72;
-const SEEK_STEP_SECONDS = 10;
+
+function MusicIcon({ active }: { active: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.65"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M8.5 14.2V5.4l7.5-1.6v8.8" />
+      <circle cx="6.2" cy="14.5" r="2.2" />
+      <circle cx="13.7" cy="12.9" r="2.2" />
+      {!active ? (
+        <>
+          <path d="M3.2 3.2 16.8 16.8" stroke="var(--music-slash-bg, #ede3cf)" strokeWidth="3.6" />
+          <path d="M3.2 3.2 16.8 16.8" stroke="currentColor" strokeWidth="1.8" />
+        </>
+      ) : null}
+    </svg>
+  );
+}
 
 type Props = {
-  /** Whether the player panel is open. The audio keeps its state when the panel is minimised. */
+  /** Whether the compact player card is expanded. Audio keeps playing when minimised. */
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Attempts to start looped ambient playback automatically (and retries on first gesture if blocked). */
+  autoPlay?: boolean;
+  /** Incremented on an explicit user gesture (such as clicking Enter on the opening screen). */
+  unlockSignal?: number;
   /** Gently lowers the volume while a site panel is being read. */
   ducked?: boolean;
-  /** Tells the parent whenever playback starts or pauses. */
+  /** Tells the parent whenever playback starts or stops. */
   onPlayingChange?: (playing: boolean) => void;
-  /** Hides the collapsed tab (the panel can still be opened from the menu). */
+  /** Hides the player while another full-screen overlay is active. */
   disabled?: boolean;
 };
-
-function formatTime(seconds: number): string {
-  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
-  const whole = Math.floor(seconds);
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
-}
 
 export default function NowPlaying({
   open,
   onOpenChange,
+  autoPlay = true,
+  unlockSignal = 0,
   ducked = false,
   onPlayingChange,
   disabled = false,
@@ -43,36 +68,37 @@ export default function NowPlaying({
   const panelId = useId();
   const titleId = useId();
   const [playing, setPlaying] = useState(false);
-  const [current, setCurrent] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [loop, setLoop] = useState(true);
   const [volume, setVolume] = useState(DEFAULT_VOLUME);
+  const [muted, setMuted] = useState(false);
   const [failed, setFailed] = useState(false);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const tabRef = useRef<HTMLButtonElement>(null);
   const playRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(open);
-  const loopRef = useRef(loop);
+  const focusOnToggleRef = useRef(false);
+  const userStoppedRef = useRef(false);
   const volumeRef = useRef(volume);
+  const mutedRef = useRef(muted);
   const duckedRef = useRef(ducked);
 
   useEffect(() => {
     onPlayingChange?.(playing);
   }, [onPlayingChange, playing]);
 
-  // One persistent audio element for the life of the page. It is created on first use,
-  // so nothing is fetched and nothing plays until the reader asks for it.
+  const effectiveVolume = useCallback((vol: number, isMuted: boolean, isDucked: boolean) => {
+    if (isMuted) return 0;
+    return Math.min(1, Math.max(0, vol * (isDucked ? DUCK_MULTIPLIER : 1)));
+  }, []);
+
   const ensureAudio = useCallback(() => {
     let audio = audioRef.current;
     if (audio) return audio;
     audio = new Audio(NOW_PLAYING_TRACK.src);
-    audio.preload = "metadata";
-    audio.loop = loopRef.current;
-    audio.volume = volumeRef.current * (duckedRef.current ? DUCK_MULTIPLIER : 1);
-    audio.addEventListener("timeupdate", () => setCurrent(audio!.currentTime));
-    audio.addEventListener("loadedmetadata", () => setDuration(audio!.duration));
-    audio.addEventListener("durationchange", () => setDuration(audio!.duration));
+    audio.preload = "auto";
+    audio.loop = true;
+    audio.muted = false;
+    audio.volume = effectiveVolume(volumeRef.current, mutedRef.current, duckedRef.current);
     audio.addEventListener("play", () => setPlaying(true));
     audio.addEventListener("pause", () => setPlaying(false));
     audio.addEventListener("ended", () => setPlaying(false));
@@ -82,68 +108,112 @@ export default function NowPlaying({
     });
     audioRef.current = audio;
     return audio;
-  }, []);
+  }, [effectiveVolume]);
 
-  const togglePlay = useCallback(() => {
+  const startPlayback = useCallback(async (): Promise<boolean> => {
     const audio = ensureAudio();
-    if (!audio.paused) {
-      audio.pause();
-      return;
-    }
+    audio.loop = true;
+    if (!audio.paused) return true;
     setFailed(false);
-    void audio.play().catch(() => setPlaying(false));
-    if ("mediaSession" in navigator && typeof MediaMetadata !== "undefined") {
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: NOW_PLAYING_TRACK.title,
-        artist: NOW_PLAYING_TRACK.artist,
-        album: "Remnants of the Gupta Age",
-        artwork: [{ src: NOW_PLAYING_TRACK.artwork, sizes: "560x560", type: "image/jpeg" }],
-      });
+    try {
+      await audio.play();
+      if ("mediaSession" in navigator && typeof MediaMetadata !== "undefined") {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: NOW_PLAYING_TRACK.title,
+          artist: NOW_PLAYING_TRACK.artist,
+          album: "Remnants of the Gupta Age",
+          artwork: [{ src: NOW_PLAYING_TRACK.artwork, sizes: "560x560", type: "image/jpeg" }],
+        });
+      }
+      return true;
+    } catch {
+      setPlaying(false);
+      return false;
     }
   }, [ensureAudio]);
 
-  const seekBy = useCallback(
-    (delta: number) => {
-      const audio = ensureAudio();
-      const end = Number.isFinite(audio.duration) ? audio.duration : 0;
-      const next = Math.min(Math.max(audio.currentTime + delta, 0), end || 0);
-      audio.currentTime = next;
-      setCurrent(next);
-    },
-    [ensureAudio],
-  );
+  const toggleMusic = useCallback(() => {
+    const audio = ensureAudio();
+    if (!audio.paused) {
+      userStoppedRef.current = true;
+      audio.pause();
+      audio.currentTime = 0;
+      return;
+    }
+    userStoppedRef.current = false;
+    void startPlayback();
+  }, [ensureAudio, startPlayback]);
 
-  const seekTo = useCallback(
-    (value: number) => {
-      const audio = ensureAudio();
-      audio.currentTime = value;
-      setCurrent(value);
-    },
-    [ensureAudio],
-  );
+  // Attempt default unmuted looped playback immediately on load; if the browser's autoplay
+  // policy blocks it until user activation, keep listening on valid activation events
+  // (click, touchend, pointerup, keydown) until playback actually starts or the user turns it off.
+  useEffect(() => {
+    if (!autoPlay || userStoppedRef.current) return;
+    let active = true;
+    let listenersAttached = false;
+    const activationEvents = ["click", "touchend", "pointerup", "keydown"] as const;
+
+    const removeGestureListeners = () => {
+      if (!listenersAttached) return;
+      listenersAttached = false;
+      for (const evt of activationEvents) {
+        window.removeEventListener(evt, onActivation, true);
+      }
+    };
+
+    const onActivation = (event: Event) => {
+      if (!active || userStoppedRef.current) {
+        removeGestureListeners();
+        return;
+      }
+      // If the reader explicitly clicked our music toggle button, let its own onClick handle it.
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('[data-music-toggle="true"]')) {
+        removeGestureListeners();
+        return;
+      }
+      void startPlayback().then((started) => {
+        if (started || !active || userStoppedRef.current) {
+          removeGestureListeners();
+        }
+      });
+    };
+
+    void startPlayback().then((started) => {
+      if (!active || started || userStoppedRef.current) return;
+      listenersAttached = true;
+      for (const evt of activationEvents) {
+        window.addEventListener(evt, onActivation, { capture: true });
+      }
+    });
+
+    return () => {
+      active = false;
+      removeGestureListeners();
+    };
+  }, [autoPlay, startPlayback]);
 
   useEffect(() => {
-    loopRef.current = loop;
-    if (audioRef.current) audioRef.current.loop = loop;
-  }, [loop]);
+    if (unlockSignal <= 0 || userStoppedRef.current) return;
+    void startPlayback();
+  }, [unlockSignal, startPlayback]);
 
   useEffect(() => {
     volumeRef.current = volume;
+    mutedRef.current = muted;
     duckedRef.current = ducked;
     if (audioRef.current) {
-      audioRef.current.volume = Math.min(1, volume * (ducked ? DUCK_MULTIPLIER : 1));
+      audioRef.current.volume = effectiveVolume(volume, muted, ducked);
     }
-  }, [volume, ducked]);
+  }, [volume, muted, ducked, effectiveVolume]);
 
-  // Load the length of the track when the panel is first opened, so the time shows before play.
+  // Only move focus when open/minimise was triggered by keyboard (never on mouse click or initial paint).
   useEffect(() => {
-    if (open) ensureAudio();
-  }, [open, ensureAudio]);
-
-  // Move focus into the panel when it opens and back to the tab when it is minimised.
-  useEffect(() => {
-    if (open && !wasOpenRef.current) playRef.current?.focus({ preventScroll: true });
-    if (!open && wasOpenRef.current) tabRef.current?.focus({ preventScroll: true });
+    if (focusOnToggleRef.current) {
+      if (open && !wasOpenRef.current) playRef.current?.focus({ preventScroll: true });
+      if (!open && wasOpenRef.current) tabRef.current?.focus({ preventScroll: true });
+      focusOnToggleRef.current = false;
+    }
     wasOpenRef.current = open;
   }, [open]);
 
@@ -154,29 +224,62 @@ export default function NowPlaying({
     };
   }, []);
 
-  const safeDuration = Number.isFinite(duration) && duration > 0 ? duration : 0;
-  const progress = safeDuration ? Math.min(current / safeDuration, 1) : 0;
+  const setOpenWithIntent = (next: boolean, fromKeyboard: boolean) => {
+    focusOnToggleRef.current = fromKeyboard;
+    onOpenChange(next);
+  };
+
+  const displayVolume = muted ? 0 : volume;
 
   return (
     <div className={styles.root} data-open={open} data-disabled={disabled || undefined}>
-      <button
-        ref={tabRef}
-        type="button"
-        className={styles.tab}
-        data-playing={playing || undefined}
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => onOpenChange(!open)}
-      >
-        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M8.5 14.2V5.4l7.5-1.6v8.8" />
-          <circle cx="6.2" cy="14.5" r="2.2" />
-          <circle cx="13.7" cy="12.9" r="2.2" />
-        </svg>
-        <span>Now Playing</span>
-        <span className={styles.tabDot} aria-hidden="true" />
-        <span className={styles.srOnly}>{playing ? "(playing)" : "(paused)"}</span>
-      </button>
+      <div className={styles.tabGroup} data-open={open} data-playing={playing || undefined}>
+        <button
+          type="button"
+          className={styles.tabToggle}
+          data-music-toggle="true"
+          data-playing={playing || undefined}
+          aria-pressed={playing}
+          aria-label={playing ? "Turn music off" : "Turn music on"}
+          data-tooltip={playing ? "Turn music off" : "Turn music on"}
+          onClick={toggleMusic}
+        >
+          <MusicIcon active={playing} />
+        </button>
+        <button
+          ref={tabRef}
+          type="button"
+          className={styles.tabExpand}
+          aria-expanded={open}
+          aria-controls={panelId}
+          aria-label={
+            open
+              ? `Minimise ${NOW_PLAYING_TRACK.title} audio card`
+              : `Expand ${NOW_PLAYING_TRACK.title} audio card`
+          }
+          data-tooltip={open ? "Minimise audio card" : `Expand ${NOW_PLAYING_TRACK.title}`}
+          onClick={(event) => setOpenWithIntent(!open, event.detail === 0)}
+        >
+          <span className={styles.tabLabel}>{NOW_PLAYING_TRACK.title}</span>
+          <svg
+            className={styles.tabChevron}
+            data-open={open || undefined}
+            viewBox="0 0 16 16"
+            width="13"
+            height="13"
+            aria-hidden="true"
+          >
+            <path
+              d="m3.8 9.8 4.2-4.2 4.2 4.2"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
 
       <section
         id={panelId}
@@ -187,20 +290,32 @@ export default function NowPlaying({
         onKeyDown={(event) => {
           if (event.key !== "Escape") return;
           event.stopPropagation();
-          onOpenChange(false);
+          setOpenWithIntent(false, true);
         }}
       >
-        <p className={styles.eyebrow}>Now Playing</p>
-        <button
-          type="button"
-          className={styles.close}
-          aria-label="Minimise the player (music keeps playing)"
-          onClick={() => onOpenChange(false)}
-        >
-          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
-            <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
-        </button>
+        <div className={styles.topBar}>
+          <p className={styles.eyebrow}>
+            <span className={styles.liveDot} data-playing={playing || undefined} aria-hidden="true" />
+            {playing ? "Now Playing" : "Soundtrack"}
+          </p>
+          <button
+            type="button"
+            className={styles.minimize}
+            aria-label="Minimise audio card (music keeps playing)"
+            data-tooltip="Minimise (music keeps playing)"
+            onClick={(event) => setOpenWithIntent(false, event.detail === 0)}
+          >
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path
+                d="M3.5 8h9"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                fill="none"
+              />
+            </svg>
+          </button>
+        </div>
 
         <div className={styles.head}>
           <div className={styles.titles}>
@@ -214,107 +329,90 @@ export default function NowPlaying({
             className={styles.coin}
             src={NOW_PLAYING_TRACK.artwork}
             alt={NOW_PLAYING_TRACK.artworkAlt}
-            width={64}
-            height={64}
-            loading="lazy"
+            width={44}
+            height={44}
             decoding="async"
           />
         </div>
 
-        <input
-          className={styles.seek}
-          type="range"
-          min={0}
-          max={safeDuration || 1}
-          step={0.1}
-          value={Math.min(current, safeDuration || 1)}
-          disabled={!safeDuration}
-          aria-label="Position in the track"
-          aria-valuetext={`${formatTime(current)} of ${formatTime(safeDuration)}`}
-          style={{ "--progress": `${progress * 100}%` } as React.CSSProperties}
-          onChange={(event) => seekTo(Number(event.target.value))}
-        />
-        <div className={styles.times} aria-hidden="true">
-          <span>{formatTime(current)}</span>
-          <span>{safeDuration ? formatTime(safeDuration) : "–:––"}</span>
-        </div>
-
         <div className={styles.controls}>
-          <button
-            type="button"
-            className={styles.small}
-            data-active={loop || undefined}
-            aria-pressed={loop}
-            aria-label="Repeat the track"
-            onClick={() => setLoop((value) => !value)}
-          >
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M17 2.5l3 3-3 3" />
-              <path d="M4 11V9.5a4 4 0 0 1 4-4h12" />
-              <path d="M7 21.5l-3-3 3-3" />
-              <path d="M20 13v1.5a4 4 0 0 1-4 4H4" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            className={styles.small}
-            aria-label="Back 10 seconds"
-            onClick={() => seekBy(-SEEK_STEP_SECONDS)}
-          >
-            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5" />
-              <path d="M4 3.5v3.4h3.4" />
-              <text x="12.2" y="15" textAnchor="middle" fontSize="6.6" fontWeight="700" fill="currentColor" stroke="none">10</text>
-            </svg>
-          </button>
           <button
             ref={playRef}
             type="button"
-            className={styles.play}
-            aria-label={playing ? "Pause" : "Play"}
-            onClick={togglePlay}
+            className={styles.playStop}
+            data-music-toggle="true"
+            data-playing={playing || undefined}
+            aria-pressed={playing}
+            aria-label={playing ? "Turn music off" : "Turn music on"}
+            data-tooltip={playing ? "Turn music off" : "Turn music on"}
+            onClick={toggleMusic}
           >
-            {playing ? (
-              <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-                <rect x="6.5" y="5" width="3.8" height="14" rx="1" fill="currentColor" />
-                <rect x="13.7" y="5" width="3.8" height="14" rx="1" fill="currentColor" />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-                <path d="M8.2 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.4 4.5a.8.8 0 0 0-1.2.7Z" fill="currentColor" />
-              </svg>
-            )}
+            <MusicIcon active={playing} />
           </button>
-          <button
-            type="button"
-            className={styles.small}
-            aria-label="Forward 10 seconds"
-            onClick={() => seekBy(SEEK_STEP_SECONDS)}
-          >
-            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5" />
-              <path d="M20 3.5v3.4h-3.4" />
-              <text x="11.8" y="15" textAnchor="middle" fontSize="6.6" fontWeight="700" fill="currentColor" stroke="none">10</text>
-            </svg>
-          </button>
-          <label className={styles.volume}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z" />
-              <path d="M15.5 9a4 4 0 0 1 0 6" />
-            </svg>
-            <span className={styles.srOnly}>Volume</span>
+
+          <div className={styles.volume}>
+            <button
+              type="button"
+              className={styles.muteBtn}
+              aria-label={muted || volume === 0 ? "Unmute volume" : "Mute volume"}
+              onClick={() => {
+                if (muted || volume === 0) {
+                  setMuted(false);
+                  if (volume === 0) setVolume(DEFAULT_VOLUME);
+                } else {
+                  setMuted(true);
+                }
+              }}
+            >
+              {muted || volume === 0 ? (
+                <svg
+                  viewBox="0 0 24 24"
+                  width="17"
+                  height="17"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z" />
+                  <path d="m16 9 5 6M21 9l-5 6" />
+                </svg>
+              ) : (
+                <svg
+                  viewBox="0 0 24 24"
+                  width="17"
+                  height="17"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z" />
+                  <path d="M15.5 9a4 4 0 0 1 0 6" />
+                </svg>
+              )}
+            </button>
             <input
               className={styles.volumeRange}
               type="range"
               min={0}
               max={1}
               step={0.05}
-              value={volume}
-              aria-valuetext={`${Math.round(volume * 100)} percent`}
-              style={{ "--progress": `${volume * 100}%` } as React.CSSProperties}
-              onChange={(event) => setVolume(Number(event.target.value))}
+              value={displayVolume}
+              aria-label="Volume"
+              aria-valuetext={`${Math.round(displayVolume * 100)} percent`}
+              style={{ "--progress": `${displayVolume * 100}%` } as React.CSSProperties}
+              onChange={(event) => {
+                const next = Number(event.target.value);
+                setVolume(next);
+                if (next > 0 && muted) setMuted(false);
+              }}
             />
-          </label>
+          </div>
         </div>
 
         {failed ? <p className={styles.credit}>The recording could not be loaded.</p> : null}

@@ -14,9 +14,6 @@ import styles from "./ExploreSites.module.css";
 const MOTIF_ICON_SIZE = 50;
 
 type Props = {
-  /** Set when a reign is chosen: only that reign's sites are on the map. */
-  reignLabel?: string;
-  onClearReign?: () => void;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   triggerRef: Ref<HTMLButtonElement>;
@@ -60,8 +57,6 @@ function summarizeActiveFilters(
 }
 
 export default function ExploreSites({
-  reignLabel,
-  onClearReign,
   open,
   onOpenChange,
   triggerRef,
@@ -177,14 +172,6 @@ export default function ExploreSites({
 
       {open ? (
         <div id={panelId} className={styles.panel} role="region" aria-label="Site type">
-          {reignLabel ? (
-            <p className={styles.reignNote}>
-              Only sites of the reign of {reignLabel} are on the map.{" "}
-              <button type="button" onClick={onClearReign}>
-                Show all eras
-              </button>
-            </p>
-          ) : null}
           <div
             className={styles.motifGrid}
             role="group"
@@ -248,18 +235,13 @@ export default function ExploreSites({
                     cy="9"
                     r="6.9"
                     fill="var(--paper)"
-                    stroke="var(--ink)"
-                    strokeWidth="1.2"
+                    stroke="var(--geru)"
+                    strokeWidth="1.4"
                   />
-                  <circle
-                    cx="9"
-                    cy="9"
-                    r="4.7"
-                    fill="none"
-                    stroke="var(--gold-rosette)"
-                    strokeWidth="1.35"
+                  <path
+                    d="M9 4.2l1.15 3.15h3.3l-2.65 1.95 1 3.2L9 10.6l-2.8 1.9 1-3.2-2.65-1.95h3.3L9 4.2Z"
+                    fill="var(--geru)"
                   />
-                  <rect x="7.1" y="7.1" width="3.8" height="3.8" rx="0.4" fill="var(--ink)" />
                 </svg>
                 <span>Capital</span>
               </li>

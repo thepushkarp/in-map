@@ -27,31 +27,56 @@ export function isPoliticalView(layers: LayerState): boolean {
   return (layers.boundaries || layers.kingdoms) && !layers.monuments && !layers.inscriptions;
 }
 
-const LAYER_ROWS: readonly { id: LayerId; label: string; hint: string }[] = [
+const LAYER_ROWS: readonly { id: Extract<LayerId, "monuments" | "inscriptions" | "cities">; label: string; hint: string }[] = [
   { id: "monuments", label: "Monuments", hint: "Temples, caves, stupas, monasteries, pillars and other remains" },
   { id: "inscriptions", label: "Inscriptions", hint: "Places where inscribed records were found" },
   { id: "cities", label: "Ancient cities", hint: "Important towns of the period" },
-  { id: "boundaries", label: "Political boundaries", hint: "Approximate extent of Gupta rule in the chosen reign" },
-  { id: "kingdoms", label: "Contemporary kingdoms", hint: "Vakatakas, Western Kshatrapas and others, by reign" },
 ];
 
-type Props = {
-  layers: LayerState;
-  onToggleLayer: (id: LayerId) => void;
+type PoliticalButtonProps = {
   political: boolean;
   onTogglePolitical: () => void;
   disabled?: boolean;
 };
 
-/** Side controls: the "India in the age of the Guptas" view and the Layers switches. */
+/** Top-left shortcut to view India at the peak of the Gupta Empire (Chandragupta II). */
 export default function MapLayers({
-  layers,
-  onToggleLayer,
   political,
   onTogglePolitical,
   disabled = false,
-}: Props) {
+}: PoliticalButtonProps) {
+  return (
+    <div className={styles.root} inert={disabled}>
+      <button
+        type="button"
+        className={styles.political}
+        aria-pressed={political}
+        onClick={onTogglePolitical}
+      >
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3 5.5 7.5 4l5 1.8L17 4v10.5L12.5 16l-5-1.8L3 16V5.5Z" />
+          <path d="M7.5 4v10.2M12.5 5.8V16" />
+        </svg>
+        <span>{political ? "Back to the monuments" : "India at the peak of Gupta Empire"}</span>
+      </button>
+    </div>
+  );
+}
+
+type LayersControlProps = {
+  layers: LayerState;
+  onToggleLayer: (id: LayerId) => void;
+  disabled?: boolean;
+};
+
+/** Bottom-left Layers button and upward-opening popover anchored above the music control. */
+export function LayersControl({
+  layers,
+  onToggleLayer,
+  disabled = false,
+}: LayersControlProps) {
   const panelId = useId();
+  const headingId = useId();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -76,38 +101,10 @@ export default function MapLayers({
   }, [open]);
 
   return (
-    <div ref={rootRef} className={styles.root} inert={disabled}>
-      <button
-        type="button"
-        className={styles.political}
-        aria-pressed={political}
-        onClick={onTogglePolitical}
-      >
-        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
-          <path d="M3 5.5 7.5 4l5 1.8L17 4v10.5L12.5 16l-5-1.8L3 16V5.5Z" />
-          <path d="M7.5 4v10.2M12.5 5.8V16" />
-        </svg>
-        <span>{political ? "Back to the monuments" : "India in the age of the Guptas"}</span>
-      </button>
-
-      <button
-        ref={buttonRef}
-        type="button"
-        className={styles.layersButton}
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen((value) => !value)}
-      >
-        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
-          <path d="m10 3 7 3.6-7 3.6-7-3.6L10 3Z" />
-          <path d="m3 10 7 3.6 7-3.6M3 13.4 10 17l7-3.6" />
-        </svg>
-        <span>Layers</span>
-      </button>
-
+    <div ref={rootRef} className={styles.layersWrap} inert={disabled}>
       {open ? (
-        <fieldset id={panelId} className={styles.panel}>
-          <legend className={styles.legend}>Show on the map</legend>
+        <div id={panelId} className={styles.panel} role="group" aria-labelledby={headingId}>
+          <p id={headingId} className={styles.legend}>Show on the map</p>
           {LAYER_ROWS.map((row) => (
             <label key={row.id} className={styles.row}>
               <input
@@ -122,10 +119,27 @@ export default function MapLayers({
             </label>
           ))}
           <p className={styles.note}>
-            Boundaries are approximate. Choose a ruler under “Explore reigns” to see another reign.
+            Political boundaries and contemporary kingdoms can be toggled from “Explore reigns” along the bottom.
           </p>
-        </fieldset>
+        </div>
       ) : null}
+
+      <button
+        ref={buttonRef}
+        type="button"
+        className={styles.layersButton}
+        aria-label="Map layers"
+        aria-expanded={open}
+        aria-controls={panelId}
+        data-tooltip="Map layers"
+        onClick={() => setOpen((value) => !value)}
+      >
+        <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
+          <path d="m10 3 7 3.6-7 3.6-7-3.6L10 3Z" />
+          <path d="m3 10 7 3.6 7-3.6M3 13.4 10 17l7-3.6" />
+        </svg>
+        <span className={styles.layersLabel}>Layers</span>
+      </button>
     </div>
   );
 }

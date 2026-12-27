@@ -24,8 +24,8 @@ type Props = {
 
 const subscribeNever = () => () => {};
 /**
- * True for a reader who has already seen the opening in this browser session, or who followed a
- * link to one site. The page head sets the attribute before the first paint (see app/layout.tsx).
+ * True when the reader followed a direct link to one site (`?site=`).
+ * The page head sets the attribute before the first paint (see app/layout.tsx).
  */
 const introSkippedOnClient = () => document.documentElement.dataset.intro === "skip";
 const introSkippedOnServer = () => false;
@@ -35,9 +35,13 @@ export default function AtlasClient({ initialCatalogue, versionHash }: Props) {
   const [mapDrawn, setMapDrawn] = useState(false);
   const [openingRevealed, setOpeningRevealed] = useState(false);
   const [openingGone, setOpeningGone] = useState(false);
+  const [audioUnlockSignal, setAudioUnlockSignal] = useState(0);
 
   const handleMapDrawn = useCallback(() => setMapDrawn(true), []);
-  const handleReveal = useCallback(() => setOpeningRevealed(true), []);
+  const handleReveal = useCallback((fromUserGesture: boolean) => {
+    setOpeningRevealed(true);
+    if (fromUserGesture) setAudioUnlockSignal((n) => n + 1);
+  }, []);
   const handleGone = useCallback(() => setOpeningGone(true), []);
 
   return (
@@ -57,6 +61,7 @@ export default function AtlasClient({ initialCatalogue, versionHash }: Props) {
           catalogue={initialCatalogue}
           versionHash={versionHash}
           openingRevealed={openingRevealed}
+          audioUnlockSignal={audioUnlockSignal}
           onMapDrawn={handleMapDrawn}
         />
       </Suspense>

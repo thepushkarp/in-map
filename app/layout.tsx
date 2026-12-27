@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import {
-  Cormorant_Garamond,
-  EB_Garamond,
   Noto_Sans_Brahmi,
   Noto_Serif_Devanagari,
   Source_Sans_3,
@@ -10,9 +8,7 @@ import {
 import AtlasTooltips from "@/components/AtlasTooltips";
 import "./globals.css";
 
-// `subsets` only chooses which files are fetched ahead of time; the Latin Extended letters used in
-// transliteration (ā, ī, ś, ṣ …) still load when a page needs them. Keeping the list to "latin"
-// roughly halves the font download that the first view waits on.
+// Unified editorial serif across headings, opening screen, map labels, and site folios.
 const display = Spectral({
   subsets: ["latin"],
   weight: ["400", "600"],
@@ -31,22 +27,6 @@ const brahmi = Noto_Sans_Brahmi({
   subsets: ["brahmi"],
   weight: "400",
   variable: "--font-brahmi",
-  display: "swap",
-});
-
-// Main title.
-const title = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["600"],
-  variable: "--font-cormorant",
-  display: "swap",
-});
-
-// Names on the map: cities, rivers, seas, regions.
-const mapLabels = EB_Garamond({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  variable: "--font-eb-garamond",
   display: "swap",
 });
 
@@ -93,14 +73,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${display.variable} ${ui.variable} ${brahmi.variable} ${title.variable} ${mapLabels.variable} ${devanagari.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${display.variable} ${ui.variable} ${brahmi.variable} ${devanagari.variable}`}>
       <head>
-        {/* Before the first paint: a reader who has already seen the opening in this session, or who
-            followed a link to one site, goes straight to the map (see OpeningScreen.module.css). */}
+        {/* Before the first paint: a reader who followed a direct link to one site goes straight
+            to the map; normal visits and hard reloads always show the opening (see OpeningScreen.module.css). */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              'try{if(sessionStorage.getItem("gupta-atlas-intro-seen-v1")==="1"||new URLSearchParams(location.search).get("site"))document.documentElement.dataset.intro="skip"}catch(e){}',
+              'try{if(new URLSearchParams(location.search).get("site"))document.documentElement.dataset.intro="skip"}catch(e){}',
           }}
         />
         <link rel="preconnect" href="https://server.arcgisonline.com" crossOrigin="anonymous" />

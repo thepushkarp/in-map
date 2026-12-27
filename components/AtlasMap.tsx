@@ -74,8 +74,6 @@ import {
   EMPIRE_EDGE_DASH_LAYER,
   EMPIRE_FILL_LAYER,
   EMPIRE_MORPH_SOURCE,
-  HILLSHADE_DETAIL_LAYER,
-  HILLSHADE_MID_LAYER,
   RELIEF_DEM_SOURCE,
   RIVERS_SOURCE,
   SATELLITE_CONTRAST,
@@ -87,8 +85,6 @@ import {
   STARTUP_SOURCE,
   buildMapStyle,
   buildSkySpec,
-  detailHillshadeExaggerationExpression,
-  midHillshadeExaggerationExpression,
 } from "@/lib/map-style";
 import {
   MOTIF_FAMILIES,
@@ -137,6 +133,7 @@ import {
 } from "@/lib/ring-morph";
 import MapLayers, {
   ALL_SITES_LAYERS,
+  LayersControl,
   POLITICAL_LAYERS,
   isPoliticalView,
   type LayerId,
@@ -147,7 +144,6 @@ import AtlasGuide from "./AtlasGuide";
 import Compass from "./Compass";
 import Credits from "./Credits";
 import ExploreSites from "./ExploreSites";
-import FirstUseHint from "./FirstUseHint";
 import Genealogy from "./Genealogy";
 import MapControls from "./MapControls";
 import MapFailure, { type MapFailureReason } from "./MapFailure";
@@ -507,7 +503,7 @@ const WATERBODY_LABELS: readonly { name: string; coordinates: [number, number] }
 
 /** How long the map may take to start before it is declared failed; slow connections need several seconds. */
 const LOAD_TIMEOUT_MS = 30_000;
-const AUTO_OPEN_GUIDE = false;
+const AUTO_OPEN_GUIDE = true;
 
 /** "5 temples · 3 caves · 2 inscriptions" for the sites inside a cluster seal. */
 function clusterTypeSummary(
@@ -548,23 +544,6 @@ const REIGN_PLAY_STEP_MS = 3800;
 /** How long the extent takes to slide from one reign's outline to the next. */
 const EMPIRE_MORPH_MS = 1900;
 const EMPIRE_MORPH_POINTS = 128;
-const INTRO_SEEN_KEY = "gupta-atlas-intro-seen-v1";
-
-function hasSeenIntro(): boolean {
-  try {
-    return window.sessionStorage.getItem(INTRO_SEEN_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function markIntroSeen(): void {
-  try {
-    window.sessionStorage.setItem(INTRO_SEEN_KEY, "1");
-  } catch {
-    // Private browsing: the reveal simply plays again next time.
-  }
-}
 
 // Built once: a new style object would make the map re-diff its whole style.
 const MAP_STYLE = buildMapStyle();
@@ -778,11 +757,19 @@ type AtlasMapProps = {
   versionHash: string;
   /** True once the opening screen has begun to open onto the map. */
   openingRevealed?: boolean;
+  /** Incremented when the reader explicitly enters the atlas via click/key to unlock audio. */
+  audioUnlockSignal?: number;
   /** Called when the map is drawn and ready to be shown. */
   onMapDrawn?: () => void;
 };
 
-export default function AtlasMap({ catalogue, versionHash, openingRevealed = false, onMapDrawn }: AtlasMapProps) {
+export default function AtlasMap({
+  catalogue,
+  versionHash,
+  openingRevealed = false,
+  audioUnlockSignal = 0,
+  onMapDrawn,
+}: AtlasMapProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const derived = useMemo(() => deriveCatalogue(catalogue), [catalogue]);
@@ -809,7 +796,6 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
   const [empireRingsReady, setEmpireRingsReady] = useState(false);
   const [timelineExpandSignal, setTimelineExpandSignal] = useState(0);
   const timelinePlayingRef = useRef(false);
-  const showBoundaries = layers.boundaries || layers.kingdoms;
   const politicalView = isPoliticalView(layers);
   const hasActiveFilters =
     selectedFamilies.length > 0 ||
@@ -894,24 +880,6 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
       })),
     [countedSites, siteDateById],
   );
-
-  const timelineCounts = useMemo(() => {
-    let exactCount = 0;
-    let rangeCount = 0;
-    if (activeReignId === "all") {
-      for (const { info } of siteDatesList) {
-        if (info.isExact) exactCount += 1;
-        else rangeCount += 1;
-      }
-      return { exactCount, rangeCount };
-    }
-    for (const { info } of siteDatesList) {
-      const status = evaluateSiteForReign(info, activeReign.startYear, activeReign.endYear);
-      if (status === "exact") exactCount += 1;
-      else if (status === "range") rangeCount += 1;
-    }
-    return { exactCount, rangeCount };
-  }, [activeReign, activeReignId, siteDatesList]);
 
   const filteredSiteGroups = useMemo<readonly SiteGroup[]>(() => {
     if (!hasActiveFilters) return siteGroups;
@@ -1077,6 +1045,16 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
   const [listsOpen, setListsOpen] = useState(false);
   const [genealogyOpen, setGenealogyOpen] = useState(false);
   const [nowPlayingOpen, setNowPlayingOpen] = useState(false);
+  const [timelineExpanded, setTimelineExpanded] = useState(false);
+  const nowPlayingInitRef = useRef(false);
+  const bottomLeftDockRef = useRef<HTMLDivElement>(null);
+
+  // Default Tunes before war card to expanded on desktop, minimised on narrow mobile viewports.
+  useEffect(() => {
+    if (nowPlayingInitRef.current) return;
+    nowPlayingInitRef.current = true;
+    setNowPlayingOpen(isDesktopWidth(window.innerWidth));
+  }, []);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [guideMode, setGuideMode] = useState<AtlasGuideMode | null>(null);
   const [guideStep, setGuideStep] = useState(0);
@@ -1089,9 +1067,8 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
   const [, setRiversLoaded] = useState(false);
   const [, setReliefLoaded] = useState(false);
   const [satelliteReady, setSatelliteReady] = useState(false);
-  // The opening screen greets each new visit. Direct links to a site, and reloads in the same
-  // browser session, go straight to the map.
-  const [skipIntro] = useState(() => Boolean(siteId) || hasSeenIntro());
+  // Show the opening screen on every full load / hard reload; only direct `?site=` links skip straight to the map.
+  const [skipIntro] = useState(() => Boolean(siteId));
   const [introDone, setIntroDone] = useState(skipIntro);
   const [focusedArrival, setFocusedArrival] = useState<FocusedArrivalState | null>(null);
   const [searchNotice, setSearchNotice] = useState<string | null>(null);
@@ -1153,6 +1130,7 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
   const selectedRef = useRef<CatalogueEntry | null>(selected);
   const selectedGroupIdRef = useRef<string>(selectedSceneGroupId);
   const creditsOpenRef = useRef(creditsOpen);
+  const listsOpenRef = useRef(listsOpen);
   const filtersOpenRef = useRef(filtersOpen);
   const siteChooserRef = useRef<ChooserState | null>(siteChooser);
   const filteredSiteGroupsRef = useRef<readonly SiteGroup[]>(filteredSiteGroups);
@@ -1173,6 +1151,9 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
   useEffect(() => {
     creditsOpenRef.current = creditsOpen;
   }, [creditsOpen]);
+  useEffect(() => {
+    listsOpenRef.current = listsOpen;
+  }, [listsOpen]);
   useEffect(() => {
     filtersOpenRef.current = filtersOpen;
   }, [filtersOpen]);
@@ -1598,7 +1579,7 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
           filtersOpenRef.current ||
           siteChooserRef.current !== null,
       });
-      // The guide no longer opens by itself; it is one tap away in the menu.
+      // Open the guide automatically on unobstructed first visits after the opening clears.
       if (canOpen && AUTO_OPEN_GUIDE) {
         setGuideStep(0);
         setGuideMode("overview");
@@ -1645,8 +1626,11 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
       return;
     }
     setLayers(POLITICAL_LAYERS);
-    // "India in the age of the Guptas" always opens on the empire at its height.
+    // "India at the peak of Gupta Empire" opens on Chandragupta II and expands the bottom control.
     handleSelectReign(PEAK_REIGN_ID);
+    setTimelineExpandSignal((value) => value + 1);
+    setTimelineExpanded(true);
+    if (!isDesktopWidth(window.innerWidth)) setNowPlayingOpen(false);
     frameSubcontinent();
   }, [handleSelectReign, frameSubcontinent]);
 
@@ -1705,8 +1689,10 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
         return null;
       });
       setCreditsOpen(false);
+      setListsOpen(false);
       setSiteChooser(null);
       setMenuOpen(false);
+      if (!isDesktopWidth(window.innerWidth)) setNowPlayingOpen(false);
     }
     setFiltersOpen(open);
   }, []);
@@ -1932,6 +1918,7 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
       addElRect(headerEl, 6);
       addElRect(filterWrapRef.current, 6);
       addElRect(bottomBarRef.current, 6);
+      addElRect(bottomLeftDockRef.current, 6);
       addElRect(
         rootRef.current?.querySelector('section[aria-label="Reign timeline"]') ?? null,
         6,
@@ -2095,20 +2082,6 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
         map.setPaintProperty(imageryLayer, "raster-saturation", SATELLITE_SATURATION);
         map.setPaintProperty(imageryLayer, "raster-contrast", SATELLITE_CONTRAST);
       }
-      if (map.getLayer(HILLSHADE_MID_LAYER)) {
-        map.setPaintProperty(
-          HILLSHADE_MID_LAYER,
-          "hillshade-exaggeration",
-          midHillshadeExaggerationExpression(),
-        );
-      }
-      if (map.getLayer(HILLSHADE_DETAIL_LAYER)) {
-        map.setPaintProperty(
-          HILLSHADE_DETAIL_LAYER,
-          "hillshade-exaggeration",
-          detailHillshadeExaggerationExpression(),
-        );
-      }
       applyEmpireFilter(map);
       const currentZoomVal = map.getZoom();
       syncTerrainMesh(map);
@@ -2157,16 +2130,18 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
   }, []);
 
   const syncCameraReadouts = useCallback(
-    (map: MapLibreMap) => {
+    (map: MapLibreMap, commitState = true) => {
       const zoom = map.getZoom();
       const pitched = isTiltedPitch(map.getPitch());
       syncTerrainMesh(map);
       syncZoom(zoom);
       syncScale(map.getCenter().lat, zoom, pitched);
       rootRef.current?.style.setProperty("--bearing", `${-map.getBearing()}deg`);
-      setIsTilted(pitched);
-      setCurrentZoom((prev) => (Math.abs(prev - zoom) >= 0.2 ? zoom : prev));
-      setIsZoomedPastOverview((prev) => (prev ? zoom >= 4.9 : zoom >= 5.2));
+      if (commitState) {
+        setIsTilted((prev) => (prev === pitched ? prev : pitched));
+        setCurrentZoom((prev) => (Math.abs(prev - zoom) >= 0.2 ? zoom : prev));
+        setIsZoomedPastOverview((prev) => (prev ? zoom >= 4.9 : zoom >= 5.2));
+      }
     },
     [syncTerrainMesh, syncZoom, syncScale],
   );
@@ -2617,8 +2592,8 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
         tiers: ["primary"],
       });
 
-      // 4. Place ancient regions only in All-eras overview (hidden when a reign empire wash is active)
-      // checking against city labels, primary rivers, cluster seals, and UI chrome.
+      // 4. Place ancient regions only in All-eras overview (hidden when a reign empire wash is active).
+      // Only avoid hard UI chrome and major city labels so region names like Dakshinapatha stay visible.
       const { regions: nextRegions, boxes: regionBoxes } =
         currentReignId === "all"
           ? layoutRegions({
@@ -2626,7 +2601,7 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
               zoom,
               bearing: map.getBearing(),
               safeBounds,
-              obstacles: [...occludedRects, ...cityObstacles, ...primaryRiverBoxes, ...softIconBoxes],
+              obstacles: [...occludedRects, ...politicalObstacles],
             })
           : { regions: [], boxes: [] };
 
@@ -2837,6 +2812,10 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
         setCreditsOpen(false);
         return;
       }
+      if (listsOpenRef.current) {
+        setListsOpen(false);
+        return;
+      }
       if (filtersOpenRef.current) {
         setFiltersOpen(false);
         filterTriggerRef.current?.focus();
@@ -2977,7 +2956,7 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
 
   const onMove = useCallback(
     (event: ViewStateChangeEvent) => {
-      syncCameraReadouts(event.target);
+      syncCameraReadouts(event.target, false);
       if (event.originalEvent && event.target.getZoom() < SITE_OPEN_MIN_ZOOM - 0.8) {
         setFocusedArrival(null);
       }
@@ -2989,8 +2968,10 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
   );
 
   const onMoveEnd = useCallback(() => {
+    const map = mapRef.current?.getMap();
+    if (map) syncCameraReadouts(map, true);
     syncSiteLabels();
-  }, [syncSiteLabels]);
+  }, [syncCameraReadouts, syncSiteLabels]);
 
   const onMouseMove = useCallback(
     (event: MapLayerMouseEvent) => {
@@ -3217,9 +3198,11 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
       setHoverPreview(null);
       const hadOverlay =
         creditsOpenRef.current ||
+        listsOpenRef.current ||
         filtersOpenRef.current ||
         siteChooserRef.current !== null;
       if (creditsOpenRef.current) setCreditsOpen(false);
+      if (listsOpenRef.current) setListsOpen(false);
       if (filtersOpenRef.current) setFiltersOpen(false);
       if (siteChooserRef.current !== null) setSiteChooser(null);
       syncCanvasTooltip(null);
@@ -3365,9 +3348,16 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
     [],
   );
 
-  const handleTimelineExpandedChange = useCallback(() => {
-    window.requestAnimationFrame(() => syncSiteLabels());
-  }, [syncSiteLabels]);
+  const handleTimelineExpandedChange = useCallback(
+    (expanded: boolean) => {
+      setTimelineExpanded(expanded);
+      if (expanded && !isDesktopWidth(window.innerWidth)) {
+        setNowPlayingOpen(false);
+      }
+      window.requestAnimationFrame(() => syncSiteLabels());
+    },
+    [syncSiteLabels],
+  );
 
   const settleOverviewCamera = useCallback((animate: boolean) => {
     const map = mapRef.current?.getMap();
@@ -3387,10 +3377,6 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
       animate: shouldAnimate,
     });
   }, []);
-
-  useEffect(() => {
-    if (introDone) markIntroSeen();
-  }, [introDone]);
 
   // The opening screen (outside this component) waits for the map to be drawn, then opens. As it
   // opens, the map glides in from its distant starting view to the whole subcontinent.
@@ -3465,7 +3451,7 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
           maxZoom={MAX_ZOOM}
           maxPitch={MAX_PITCH}
           pixelRatio={MAP_PIXEL_RATIO}
-          maxTileCacheSize={512}
+          maxTileCacheSize={256}
           cursor={cursor}
           dragRotate
           touchZoomRotate
@@ -3703,8 +3689,6 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
             triggerRef={filterTriggerRef}
             selected={selectedFamilies}
             onToggle={toggleFamilyFilter}
-            reignLabel={activeReignId === "all" ? undefined : REIGNS_BY_ID.get(activeReignId)?.label}
-            onClearReign={() => handleSelectReign("all")}
             period={periodFilter}
             onPeriodToggle={togglePeriodFilter}
             familyCounts={familyCounts}
@@ -3727,10 +3711,11 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
         aria-haspopup="true"
         aria-expanded={menuOpen}
         aria-controls="atlas-menu"
-        data-tour-target="bottom-tools"
         disabled={selected !== null || !introDone}
         onClick={() => {
           setFiltersOpen(false);
+          setCreditsOpen(false);
+          setListsOpen(false);
           setMenuOpen((value) => !value);
         }}
       >
@@ -3786,14 +3771,12 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
       <Compass onReset={resetNorth} />
 
       <MapLayers
-        layers={layers}
-        onToggleLayer={toggleLayer}
         political={politicalView}
         onTogglePolitical={togglePolitical}
         disabled={selected !== null || !introDone}
       />
 
-      {politicalView && introDone && selected === null && activeReignId !== "all" ? (
+      {politicalView && introDone && selected === null && activeReignId !== "all" && !timelineExpanded ? (
         <div className={styles.politicalCaption} role="status" aria-live="polite">
           <span className={styles.politicalCaptionTitle}>{politicalCaptionTitle(activeReignId)}</span>
           <span className={styles.politicalCaptionSub}>
@@ -3815,13 +3798,28 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
         activeReignId={activeReignId}
         onSelectReign={handleSelectReign}
         onExpandedChange={handleTimelineExpandedChange}
+        onOpenPeak={() => handleSelectReign(PEAK_REIGN_ID)}
+        onResetAll={() => {
+          setTimelinePlaying(false);
+          setLayers(ALL_SITES_LAYERS);
+          handleSelectReign("all");
+        }}
         siteDates={siteDatesList}
-        exactCount={timelineCounts.exactCount}
-        rangeCount={timelineCounts.rangeCount}
-        showBoundaries={showBoundaries}
+        showBoundaries={layers.boundaries}
         onShowBoundariesChange={(show) => {
           setTimelinePlaying(false);
-          setLayers(show ? POLITICAL_LAYERS : ALL_SITES_LAYERS);
+          setLayers((prev) => ({ ...prev, boundaries: show }));
+          if (show && activeReignIdRef.current === "all") {
+            handleSelectReign(PEAK_REIGN_ID);
+          }
+        }}
+        showKingdoms={layers.kingdoms}
+        onShowKingdomsChange={(show) => {
+          setTimelinePlaying(false);
+          setLayers((prev) => ({ ...prev, kingdoms: show }));
+          if (show && activeReignIdRef.current === "all") {
+            handleSelectReign(PEAK_REIGN_ID);
+          }
         }}
         isPlaying={timelinePlaying}
         onTogglePlay={toggleTimelinePlay}
@@ -3830,6 +3828,97 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
         onOpenSite={select}
         disabled={selected !== null || !introDone || guideMode !== null}
       />
+
+      {/* Bottom-left instrument cluster: Layers above Random & 3D/2D view, with Tunes before war rightmost */}
+      <div
+        ref={bottomLeftDockRef}
+        className={styles.bottomLeftDock}
+        data-tour-target="bottom-tools"
+        inert={selected !== null || !introDone}
+      >
+        <div className={styles.bottomLeftToolsCol}>
+          <LayersControl
+            layers={layers}
+            onToggleLayer={toggleLayer}
+            disabled={selected !== null || !introDone}
+          />
+
+          <div className={styles.dockActions}>
+            <button
+              type="button"
+              className={styles.dockButton}
+              disabled={reignEligibleGroups.length === 0}
+              onClick={openRandomSite}
+              aria-label="Visit a random site"
+              data-tooltip={
+                reignEligibleGroups.length === 0
+                  ? "No monuments match the active reign and filters"
+                  : activeReignId === "all"
+                    ? "Visit a random monument"
+                    : `Visit a random ${activeReign.shortLabel}-era monument`
+              }
+            >
+              <svg
+                className={styles.randomDice}
+                viewBox="0 0 20 20"
+                width="18"
+                height="18"
+                aria-hidden="true"
+              >
+                <rect
+                  x="2.25"
+                  y="2.25"
+                  width="15.5"
+                  height="15.5"
+                  rx="2.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                />
+                <circle cx="6.25" cy="6.25" r="1.25" fill="currentColor" />
+                <circle cx="13.75" cy="6.25" r="1.25" fill="currentColor" />
+                <circle cx="10" cy="10" r="1.25" fill="currentColor" />
+                <circle cx="6.25" cy="13.75" r="1.25" fill="currentColor" />
+                <circle cx="13.75" cy="13.75" r="1.25" fill="currentColor" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              className={styles.dockButton}
+              data-active={isTilted ? "true" : undefined}
+              aria-pressed={isTilted}
+              aria-label={isTilted ? "Switch to flat 2D view" : "Switch to 3D tilted view"}
+              data-tooltip={isTilted ? "Switch to flat view" : "Switch to 3D view"}
+              onClick={toggleTilt}
+            >
+              {isTilted ? (
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M5.5 11.5L2.5 18.5h19l-3-7h-13Z" />
+                  <path d="M12 4.5l3.2 4.5H8.8L12 4.5Z" />
+                  <path d="M12 9v5.5" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="4.5" y="4.5" width="15" height="15" rx="1.5" />
+                  <path d="M12 4.5v3M12 16.5v3M4.5 12h3M16.5 12h3" />
+                  <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
+                </svg>
+              )}
+            </button>
+          </div>
+        </div>
+
+        <NowPlaying
+          open={nowPlayingOpen}
+          onOpenChange={setNowPlayingOpen}
+          autoPlay
+          unlockSignal={audioUnlockSignal}
+          ducked={selected !== null}
+          onPlayingChange={handleMusicPlayingChange}
+          disabled={selected !== null || !introDone}
+        />
+      </div>
 
       <div
         ref={bottomBarRef}
@@ -3841,99 +3930,6 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
         aria-label="Menu"
         inert={selected !== null || !introDone}
       >
-        <button
-          type="button"
-          className={styles.labeledBarButton}
-          disabled={reignEligibleGroups.length === 0}
-          onClick={() => {
-            setMenuOpen(false);
-            openRandomSite();
-          }}
-          aria-label="Visit a random site"
-          data-tooltip={
-            reignEligibleGroups.length === 0
-              ? "No monuments match the active reign and filters"
-              : activeReignId === "all"
-                ? "Visit a random monument"
-                : `Visit a random ${activeReign.shortLabel}-era monument`
-          }
-        >
-          <svg
-            className={styles.randomDice}
-            viewBox="0 0 20 20"
-            width="16"
-            height="16"
-            aria-hidden="true"
-          >
-            <rect
-              x="2.25"
-              y="2.25"
-              width="15.5"
-              height="15.5"
-              rx="2.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            />
-            <circle cx="6.25" cy="6.25" r="1.25" fill="currentColor" />
-            <circle cx="13.75" cy="6.25" r="1.25" fill="currentColor" />
-            <circle cx="10" cy="10" r="1.25" fill="currentColor" />
-            <circle cx="6.25" cy="13.75" r="1.25" fill="currentColor" />
-            <circle cx="13.75" cy="13.75" r="1.25" fill="currentColor" />
-          </svg>
-          <span className={styles.barButtonText}>Random</span>
-        </button>
-
-        <button
-          type="button"
-          className={styles.labeledBarButton}
-          data-active={isTilted ? "true" : undefined}
-          aria-pressed={isTilted}
-          aria-label={
-            isTilted
-              ? "Switch to flat 2D view"
-              : "Switch to 3D tilted view"
-          }
-          data-tooltip={
-            isTilted
-              ? "Switch to flat view"
-              : "Switch to 3D view"
-          }
-          onClick={toggleTilt}
-        >
-          {isTilted ? (
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M5.5 11.5L2.5 18.5h19l-3-7h-13Z" />
-              <path d="M12 4.5l3.2 4.5H8.8L12 4.5Z" />
-              <path d="M12 9v5.5" />
-            </svg>
-          ) : (
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="4.5" y="4.5" width="15" height="15" rx="1.5" />
-              <path d="M12 4.5v3M12 16.5v3M4.5 12h3M16.5 12h3" />
-              <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
-            </svg>
-          )}
-          <span className={styles.barButtonText}>{isTilted ? "3D view" : "2D view"}</span>
-        </button>
-
-        <button
-          type="button"
-          className={`${styles.labeledBarButton} ${styles.menuNowPlaying}`}
-          aria-expanded={nowPlayingOpen}
-          onClick={() => {
-            setMenuOpen(false);
-            setNowPlayingOpen(true);
-          }}
-        >
-          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M8.5 14.2V5.4l7.5-1.6v8.8" />
-            <circle cx="6.2" cy="14.5" r="2.2" />
-            <circle cx="13.7" cy="12.9" r="2.2" />
-          </svg>
-          <span className={styles.barButtonText}>Now Playing</span>
-        </button>
-
         <button
           type="button"
           className={styles.labeledBarButton}
@@ -4039,21 +4035,6 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
         />
       ) : null}
 
-      {introDone && selected === null && !politicalView ? (
-        <FirstUseHint id="map" className={styles.mapHint}>
-          Press a numbered seal to open a group of sites. Press a monument, then press it again, to
-          read about it.
-        </FirstUseHint>
-      ) : null}
-
-      <NowPlaying
-        open={nowPlayingOpen}
-        onOpenChange={setNowPlayingOpen}
-        ducked={selected !== null}
-        onPlayingChange={handleMusicPlayingChange}
-        disabled={selected !== null || !introDone}
-      />
-
       <p className={styles.srOnly} role="status" aria-live="polite">
         {liveStatus}
       </p>
@@ -4084,6 +4065,8 @@ export default function AtlasMap({ catalogue, versionHash, openingRevealed = fal
                   src={hoverPreview.photoSrc}
                   alt=""
                   className={styles.hoverCardImg}
+                  loading="lazy"
+                  decoding="async"
                 />
               ) : (
                 <div className={styles.hoverCardFallback}>

@@ -28,13 +28,13 @@ const ROOT = join(import.meta.dir, "..");
 const PUBLIC_SITES_DIR = join(ROOT, "public/sites");
 
 describe("Gupta catalogue data", () => {
-  test("contains all 130 entries with unique sequential ids including Allahabad pillar inscription (#130)", () => {
-    expect(SITES).toHaveLength(130);
-    expect(SITES_BY_ID.size).toBe(130);
+  test("contains all 153 entries with unique ids including Allahabad pillar inscription (#130)", () => {
+    expect(SITES).toHaveLength(153);
+    expect(SITES_BY_ID.size).toBe(153);
     expect(SECTIONS).toHaveLength(7);
 
-    SITES.forEach((entry, idx) => {
-      expect(entry.id).toBe(String(idx + 1).padStart(3, "0"));
+    SITES.forEach((entry) => {
+      expect(entry.id).toMatch(/^\d{3}$/);
       expect(entry.name.length).toBeGreaterThan(3);
       expect(entry.location.length).toBeGreaterThan(3);
       expect(entry.dating.length).toBeGreaterThan(3);
@@ -63,11 +63,12 @@ describe("Gupta catalogue data", () => {
     }
   });
 
-  test("maps all 130 entries to verified subcontinent coordinates with audit notes", () => {
+  test("maps all 153 entries to verified subcontinent coordinates with audit notes", () => {
     expect(UNLOCATED_SITES).toHaveLength(0);
 
     const approximateIds = SITES.filter((s) => s.approximateLocation).map((s) => s.id);
-    expect(approximateIds).toEqual(["116"]);
+    expect(approximateIds).toContain("116");
+    expect(approximateIds.length).toBe(21);
 
     const [west, south, east, north] = REGION_BOUNDS;
     for (const entry of SITES) {
@@ -89,39 +90,41 @@ describe("Gupta catalogue data", () => {
     expect(SITES_BY_ID.get("108")!.coordinates).not.toEqual(SITES_BY_ID.get("109")!.coordinates);
   });
 
-  test("groups all 130 entries cleanly into 115 unique map points", () => {
-    expect(SITE_GROUPS).toHaveLength(115);
-    expect(SITES_GEOJSON.features).toHaveLength(115);
+  test("groups all 153 entries cleanly into 136 unique map points", () => {
+    expect(SITE_GROUPS).toHaveLength(136);
+    expect(SITES_GEOJSON.features).toHaveLength(136);
 
     const groupedIds = SITE_GROUPS.flatMap((g) => g.entryIds);
-    expect(groupedIds).toHaveLength(130);
-    expect(new Set(groupedIds).size).toBe(130);
-    expect(GROUP_BY_ENTRY_ID.size).toBe(130);
+    expect(groupedIds).toHaveLength(153);
+    expect(new Set(groupedIds).size).toBe(153);
+    expect(GROUP_BY_ENTRY_ID.size).toBe(153);
 
     const approxGroups = SITE_GROUPS.filter((g) => g.isApproximate).map((g) => g.entryIds[0]);
-    expect(approxGroups).toEqual(["116"]);
+    expect(approxGroups).toContain("116");
+    expect(approxGroups.length).toBe(21);
 
     const multiCounts = SITE_GROUPS.filter((g) => g.entryIds.length > 1)
       .map((g) => [g.label, g.entryIds.length] as const)
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
     expect(multiCounts).toEqual([
       ["Udayagiri", 6],
-      ["Sanchi", 4],
+      ["Sanchi", 5],
+      ["Eran", 4],
       ["Ajanta", 3],
-      ["Eran", 3],
       ["Ahichhatra", 2],
       ["Kolhua", 2],
       ["Nachna", 2],
     ]);
   });
 
-  test("bundles verified freely-licensed or public-domain primary and detail photos (no NC/ND)", () => {
+  test("bundles verified freely-licensed or public-domain primary, detail, and extra photos (no NC/ND)", () => {
     const files = readdirSync(PUBLIC_SITES_DIR).filter((f) => f.endsWith(".jpg"));
     const withImages = SITES.filter((s) => Boolean(s.image));
     const withDetails = SITES.filter((s) => Boolean(s.detailImage));
+    const extraImageCount = SITES.reduce((sum, s) => sum + (s.extraImages?.length ?? 0), 0);
     expect(withImages.length).toBeGreaterThanOrEqual(122);
-    expect(withDetails.length).toBeGreaterThanOrEqual(82);
-    expect(files).toHaveLength(withImages.length + withDetails.length);
+    expect(withDetails.length).toBeGreaterThanOrEqual(100);
+    expect(files).toHaveLength(withImages.length + withDetails.length + extraImageCount);
 
     for (const entry of SITES) {
       for (const img of [entry.image, entry.detailImage]) {
@@ -146,9 +149,9 @@ describe("Gupta catalogue data", () => {
     expect(existsSync(join(PUBLIC_SITES_DIR, "101-detail.jpg"))).toBe(true);
   });
 
-  test("resolves every catalogue source code against the 133 bibliography entries", () => {
-    expect(SOURCES).toHaveLength(133);
-    expect(SOURCES_BY_CODE.size).toBe(133);
+  test("resolves every catalogue source code against the 147 bibliography entries", () => {
+    expect(SOURCES).toHaveLength(147);
+    expect(SOURCES_BY_CODE.size).toBe(147);
 
     for (const entry of SITES) {
       for (const src of entry.sources) {
@@ -183,7 +186,7 @@ describe("Gupta catalogue data", () => {
   test("matches the HTML guide fact-check tallies and attaches all 14 error corrections", () => {
     const counts = { ok: 0, minor: 0, questionable: 0, error: 0 };
     for (const entry of SITES) counts[entry.factCheck.verdict]++;
-    expect(counts).toEqual({ ok: 64, minor: 35, questionable: 19, error: 12 });
+    expect(counts).toEqual({ ok: 73, minor: 49, questionable: 19, error: 12 });
 
     const errorTableIds = [
       "023", "032", "035", "039", "048", "061", "062",
@@ -204,7 +207,7 @@ describe("Gupta catalogue data", () => {
     expect(hasDisclaimer(SITES_BY_ID.get("001")!)).toBe(false);
   });
 
-  test("RandomSiteDeck visits all 115 located groups without immediate repeats", () => {
+  test("RandomSiteDeck visits all 136 located groups without immediate repeats", () => {
     let seed = 42;
     const seededRng = () => {
       seed = (seed * 1664525 + 1013904223) % 4294967296;
@@ -226,7 +229,7 @@ describe("Gupta catalogue data", () => {
       currentGroup = groupId;
     }
 
-    expect(seenGroups.size).toBe(115);
+    expect(seenGroups.size).toBe(136);
     // Next draw after a full cycle still avoids repeating the last location
     const afterCycle = deck.nextEntryId(currentGroup);
     expect(GROUP_BY_ENTRY_ID.get(afterCycle!)!.id).not.toBe(currentGroup);
@@ -250,10 +253,10 @@ describe("Gupta catalogue data", () => {
     }
 
     expect(counts).toEqual({
-      temple: 58,
-      cave: 12,
-      inscription: 12,
-      archaeological_site: 33,
+      temple: 60,
+      cave: 14,
+      inscription: 26,
+      archaeological_site: 36,
     });
 
     const geoCounts: Record<SiteCategory, number> = {

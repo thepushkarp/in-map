@@ -21,27 +21,27 @@ export type TourStep = {
 export const TOUR_STEPS: readonly TourStep[] = [
   {
     id: "search-filter",
-    title: "Search & choose site types",
-    body: "Search for a site or city, or open Filter sites to narrow by architecture and era — vermilion for Imperial Gupta, blue for Regional, plum for Post-Gupta.",
+    title: "Search & site types",
+    body: "Search for any monument, inscription, or ancient city, or open Site type to filter by architecture — temples, caves, stupas, monasteries, pillars, and more.",
     preferredSide: "bottom",
   },
   {
     id: "map-center",
     title: "Clusters, icons & 3D miniatures",
-    body: "Select a numbered seal to zoom in. Select a monument to see its 3D miniature, then open View photos & history for photos, dates, and Brahmi inscriptions.",
+    body: "Select a numbered seal to zoom in. Select a monument to inspect its 3D miniature, then open View photos & history for photos, dates, and Brahmi inscriptions.",
     preferredSide: "bottom",
   },
   {
     id: "reign-timeline",
-    title: "Explore reigns & empire extents",
-    body: "Open Explore reigns to step through gold-dinar ruler stops from 319 to 675 CE, view approximate Gupta and neighbour borders, and highlight dated inscriptions.",
+    title: "Reigns, boundaries & kingdoms",
+    body: "Open Explore reigns (or use India at the peak of Gupta Empire on the left) to jump to Chandragupta II's peak, step through every ruler, and toggle Political boundaries or Contemporary kingdoms.",
     preferredSide: "top",
   },
   {
     id: "bottom-tools",
-    title: "Menu: Random, 3D view & guide",
-    body: "Open the menu for Random to discover a site, for the 3D / 2D view (two-finger drag or twist on touch, right-drag on desktop), and to reopen this guide or read the credits. Music is under Now Playing.",
-    preferredSide: "bottom",
+    title: "Audio, Random & 3D view",
+    body: "At the bottom left, Tunes before war loops softly with play/stop and volume controls (minimise any time). Beside it sit Random and 3D / 2D view. Use the top-right menu for Saved & recent, the Family tree, this Guide, and Credits.",
+    preferredSide: "top",
   },
 ];
 

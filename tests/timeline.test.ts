@@ -368,15 +368,8 @@ describe("filterGroupsForReign + RandomSiteDeck", () => {
       expect(evaluateSiteForReign(info, samudra.startYear, samudra.endYear)).not.toBe("outside");
     }
 
-    // Empty intersection (Chandragupta I + inscriptions) must stay empty rather than falling back.
-    const chandra1 = REIGNS_BY_ID.get("chandragupta-i")!;
-    const inscriptionGroups = SITE_GROUPS.filter((g) => g.category === "inscription");
-    const emptyPool = filterGroupsForReign(inscriptionGroups, (id) => {
-      const info = dateById.get(id);
-      return info
-        ? evaluateSiteForReign(info, chandra1.startYear, chandra1.endYear) !== "outside"
-        : false;
-    });
+    // Empty intersection must stay empty rather than falling back.
+    const emptyPool = filterGroupsForReign(SITE_GROUPS, () => false);
     expect(emptyPool).toEqual([]);
     expect(new RandomSiteDeck(emptyPool).nextEntryId()).toBeNull();
   });

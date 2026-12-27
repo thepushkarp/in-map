@@ -55,10 +55,10 @@
     0 2px 6px rgba(24, 18, 11, 0.1);
 
   /* --font-spectral and --font-source-sans are set on <html> by next/font and hold its self-hosted
-     family names. Wrapping them here preserves those hashed names with restrained fallbacks. */
+     family names. Keeping title and map aliases on Spectral unifies typography and cuts font downloads. */
   --font-display: var(--font-spectral), Georgia, serif;
-  --font-title: var(--font-cormorant), var(--font-spectral), Georgia, serif;
-  --font-map: var(--font-eb-garamond), var(--font-spectral), Georgia, serif;
+  --font-title: var(--font-spectral), Georgia, serif;
+  --font-map: var(--font-spectral), Georgia, serif;
   --font-devanagari: var(--font-noto-devanagari), "Noto Serif Devanagari", serif;
   --font-ui: var(--font-source-sans), system-ui, sans-serif;
 

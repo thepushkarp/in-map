@@ -110,21 +110,21 @@ describe("physical geo outputs", () => {
 });
 
 describe("land.geojson and ocean.geojson", () => {
-  test("exports worldwide continuous physical land in a single dissolved feature", () => {
+  test("exports regional continuous physical land in a single dissolved feature", () => {
     expect(land.type).toBe("FeatureCollection");
     expect(land.features).toHaveLength(1);
     const { minLon, maxLon, minLat, maxLat } = boundsOf(
       land.features.flatMap((feature) => ringsOf(feature.geometry).flat()),
     );
-    expect(minLon).toBeLessThan(-160);
-    expect(maxLon).toBeGreaterThan(160);
-    expect(minLat).toBeLessThan(-50);
-    expect(maxLat).toBeGreaterThan(70);
+    expect(minLon).toBeLessThanOrEqual(24);
+    expect(maxLon).toBeGreaterThanOrEqual(144);
+    expect(minLat).toBeLessThanOrEqual(-22);
+    expect(maxLat).toBeGreaterThanOrEqual(58);
   });
 
-  test("keeps ocean bands worldwide and within MapLibre's 500-ring fill limit", () => {
+  test("keeps ocean bands regional and within MapLibre's 500-ring fill limit", () => {
     expect(ocean.type).toBe("FeatureCollection");
-    expect(ocean.features).toHaveLength(32);
+    expect(ocean.features).toHaveLength(12);
     for (const feature of ocean.features) {
       for (const polygon of polygonsOf(feature.geometry)) {
         expect(polygon.length).toBeLessThanOrEqual(500);
@@ -133,10 +133,10 @@ describe("land.geojson and ocean.geojson", () => {
     const { minLon, maxLon, minLat, maxLat } = boundsOf(
       ocean.features.flatMap((feature) => ringsOf(feature.geometry).flat()),
     );
-    expect(minLon).toBe(-180);
-    expect(maxLon).toBe(180);
-    expect(minLat).toBeLessThanOrEqual(-75);
-    expect(maxLat).toBe(85);
+    expect(minLon).toBe(24);
+    expect(maxLon).toBe(144);
+    expect(minLat).toBeLessThanOrEqual(-22);
+    expect(maxLat).toBe(58);
   });
 
   test("covers the full subcontinent without inland political slivers", () => {
