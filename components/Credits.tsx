@@ -49,15 +49,15 @@ export default function Credits({ open: controlledOpen, onOpenChange }: Props = 
         >
           <div className={styles.creditsHeader}>
             <h2 id={titleId} className={styles.creditsTitle}>
-              Atlas guide &amp; credits
+              Credits &amp; sources
             </h2>
             <button
               ref={closeRef}
               type="button"
               className={styles.creditsClose}
               onClick={close}
-              aria-label="Close atlas guide and credits"
-              data-tooltip="Close atlas guide & credits (Esc)"
+              aria-label="Close credits and sources"
+              data-tooltip="Close credits & sources (Esc)"
             >
               <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
                 <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" fill="none" />
@@ -66,14 +66,6 @@ export default function Credits({ open: controlledOpen, onOpenChange }: Props = 
           </div>
 
           <div className={styles.creditsBody}>
-            <p className={styles.creditsGuide}>
-              Click a site to zoom in to its 3D monument miniature, then click again (or use the
-              bottom card) to open its photos and history. Drag to pan; right-drag or two-finger
-              drag to tilt and rotate. 3D miniatures are symbolic architectural illustrations, not
-              to geographic scale.
-            </p>
-
-            <h3 className={styles.creditsSectionTitle}>Sources &amp; attribution</h3>
             <ul className={styles.creditsList}>
               {CREDITS.map((credit) => (
                 <li key={credit.source}>
@@ -171,8 +163,8 @@ export default function Credits({ open: controlledOpen, onOpenChange }: Props = 
         ref={buttonRef}
         type="button"
         className={styles.creditsButton}
-        aria-label="Atlas guide and credits"
-        data-tooltip={open ? "Close atlas guide & credits" : "Atlas guide & credits"}
+        aria-label="Credits and sources"
+        data-tooltip={open ? "Close credits & sources" : "Credits & sources"}
         aria-expanded={open}
         aria-controls={open ? popoverId : undefined}
         onClick={() => setOpen(!open)}

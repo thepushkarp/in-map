@@ -1191,25 +1191,6 @@
   -webkit-overflow-scrolling: touch;
 }
 
-.creditsGuide {
-  margin: 0 0 0.7rem;
-  padding-bottom: 0.7rem;
-  border-bottom: 1px solid var(--rule);
-  font-size: 0.82rem;
-  line-height: 1.48;
-  color: var(--ink-secondary);
-}
-
-.creditsSectionTitle {
-  margin: 0 0 0.45rem;
-  font-family: var(--font-display);
-  font-variant-caps: all-small-caps;
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  color: var(--ink);
-}
-
 .creditsList {
   margin: 0;
   padding: 0;

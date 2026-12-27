@@ -39,8 +39,8 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: "bottom-tools",
-    title: "Audio, Random & 3D view",
-    body: "At the bottom left, Tunes before war loops softly with play/stop and volume controls (minimise any time). Beside it sit Random and 3D / 2D view. Use the top-right menu for Saved & recent, the Family tree, this Guide, and Credits.",
+    title: "Layers, Random, 3D & Audio",
+    body: "At the bottom left sit Layers, Random, 3D / 2D view, and Tunes before war (looping softly with a music toggle and volume slider; minimise any time). Use the top-right menu for Saved & recent, the Family tree, this Guide, and Credits.",
     preferredSide: "top",
   },
 ];

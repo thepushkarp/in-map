@@ -351,8 +351,9 @@ export default function AtlasGuide({
                     <div className={styles.guideCardCopy}>
                       <h3 className={styles.guideCardTitle}>Clusters &amp; 3D Miniatures</h3>
                       <p className={styles.guideCardText}>
-                        Select a numbered seal to zoom in. Select a monument to see its miniature,
-                        then open <strong>View photos &amp; history</strong> for photos, dates, and
+                        Select a numbered seal to zoom in. Select a monument to inspect its symbolic
+                        3D miniature (not to geographic scale), then open{" "}
+                        <strong>View photos &amp; history</strong> for photos, dates, and
                         inscriptions.
                       </p>
                     </div>
@@ -472,9 +473,9 @@ export default function AtlasGuide({
                     <div className={styles.guideCardCopy}>
                       <h3 className={styles.guideCardTitle}>Sound, Random &amp; 3D</h3>
                       <p className={styles.guideCardText}>
-                        Controls at the bottom left let you play/stop{" "}
+                        Controls at the bottom left let you toggle{" "}
                         <strong>Tunes before war</strong>, adjust volume, jump to a{" "}
-                        <strong>Random</strong> site, or toggle <strong>3D / 2D view</strong>. Drag
+                        <strong>Random</strong> site, or switch <strong>3D / 2D view</strong>. Drag
                         to pan; right-drag or use two fingers to tilt and rotate.
                       </p>
                     </div>
