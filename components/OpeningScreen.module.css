@@ -93,13 +93,6 @@
   color: var(--geru);
 }
 
-.coords {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--ink-secondary);
-}
-
 /* Main two-column museum plate body */
 .body {
   display: grid;
@@ -244,16 +237,6 @@
   font-family: var(--font-display);
   font-style: italic;
   font-size: 0.84rem;
-  color: var(--ink-secondary);
-}
-
-.count {
-  font-family: var(--font-ui);
-  font-size: 0.72rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--ink-secondary);
 }
 

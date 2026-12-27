@@ -14,7 +14,6 @@ const MAX_WAIT_MS = 3800;
 const REVEAL_MS = 320;
 
 type Props = {
-  siteCount: number;
   /** True once the map behind is drawn. */
   ready: boolean;
   /** Called as the plate begins to fade away: the map may settle and audio may begin. */
@@ -29,7 +28,7 @@ type Props = {
  * Gupta shakha corners, left-aligned Spectral typography, the Udayagiri Brahmi excerpt, and
  * Samudragupta's lyrist dinar specimen. Clears automatically once the map is ready.
  */
-export default function OpeningScreen({ siteCount, ready, onReveal, onGone }: Props) {
+export default function OpeningScreen({ ready, onReveal, onGone }: Props) {
   const readyRef = useRef(ready);
   const revealedRef = useRef(false);
   const mountedAtRef = useRef<number>(0);
@@ -88,9 +87,6 @@ export default function OpeningScreen({ siteCount, ready, onReveal, onGone }: Pr
         <div className={styles.inner}>
           <header className={styles.colophon}>
             <span className={styles.dates}>319–675 CE</span>
-            <span className={styles.coords} aria-hidden="true">
-              6°N–36°N · 66°E–97°E
-            </span>
           </header>
 
           <div className={styles.body}>
@@ -109,8 +105,8 @@ export default function OpeningScreen({ siteCount, ready, onReveal, onGone }: Pr
               </p>
 
               <p className={styles.scope}>
-                A cartographic catalogue of {siteCount} temples, caves, stupas, pillars and dated
-                inscriptions across the Indian subcontinent.
+                An interactive atlas of Gupta-age temples, caves, stupas, pillars, ancient cities,
+                and dated inscriptions across the Indian subcontinent.
               </p>
             </div>
 
@@ -133,7 +129,6 @@ export default function OpeningScreen({ siteCount, ready, onReveal, onGone }: Pr
               <span className={styles.status}>
                 {ready ? "Opening the map…" : "Drawing the subcontinent…"}
               </span>
-              <span className={styles.count}>{siteCount} entries</span>
             </div>
           </footer>
         </div>

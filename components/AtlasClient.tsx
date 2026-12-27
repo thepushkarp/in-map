@@ -48,12 +48,7 @@ export default function AtlasClient({ initialCatalogue, versionHash }: Props) {
     <>
       {/* The opening is part of the first HTML, so it is on screen while the map's code loads. */}
       {!introSkipped && !openingGone ? (
-        <OpeningScreen
-          siteCount={initialCatalogue.sites.length}
-          ready={mapDrawn}
-          onReveal={handleReveal}
-          onGone={handleGone}
-        />
+        <OpeningScreen ready={mapDrawn} onReveal={handleReveal} onGone={handleGone} />
       ) : null}
       {/* AtlasMap reads the URL (`?site=`); during prerender that suspends up to this boundary. */}
       <Suspense fallback={<MapLoading />}>
