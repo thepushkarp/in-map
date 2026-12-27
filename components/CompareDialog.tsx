@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { CatalogueEntry } from "@/lib/catalogue";
@@ -25,8 +26,14 @@ function Column({ entry }: { entry: CatalogueEntry }) {
   return (
     <div className={styles.column}>
       {photo ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className={styles.photo} src={photo.src} alt={photo.caption} loading="lazy" />
+        <Image
+          className={styles.photo}
+          src={photo.src}
+          alt={photo.caption}
+          width={photo.width}
+          height={photo.height}
+          sizes="(max-width: 700px) calc(100vw - 70px), (max-width: 1008px) calc(50vw - 55px), 450px"
+        />
       ) : (
         <div className={styles.noPhoto}>No photograph in the atlas</div>
       )}

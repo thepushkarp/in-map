@@ -14,7 +14,6 @@
   --gold-deep: #9b7334;
   --ivory: #f4ead6;
   --frame-inset: clamp(12px, 2.2vw, 22px);
-  --progress: 0;
   --iris: -16vmax;
   --iris-x: 50%;
   --iris-y: 44%;
@@ -50,16 +49,6 @@
     radial-gradient(56% 44% at 50% 34%, rgba(196, 152, 82, 0.17) 0%, rgba(196, 152, 82, 0) 70%),
     radial-gradient(120% 95% at 50% 34%, #2a2117 0%, #17120d 52%, #0b0907 100%);
   color: var(--ivory);
-  -webkit-mask-image: radial-gradient(
-    circle at var(--iris-x) var(--iris-y),
-    transparent var(--iris),
-    #000 calc(var(--iris) + 16vmax)
-  );
-  mask-image: radial-gradient(
-    circle at var(--iris-x) var(--iris-y),
-    transparent var(--iris),
-    #000 calc(var(--iris) + 16vmax)
-  );
 }
 
 /* Subtle architectural museum border with stepped Gupta shakha brass corners */
@@ -140,7 +129,7 @@
   content: "";
   position: absolute;
   top: -20%;
-  left: -70%;
+  left: 0;
   width: 46%;
   height: 140%;
   background: linear-gradient(
@@ -149,7 +138,7 @@
     rgba(255, 246, 214, 0.5),
     rgba(255, 246, 214, 0)
   );
-  transform: rotate(12deg);
+  transform: translateX(-152%) rotate(12deg);
   animation: openingGlint 3.2s 1.1s ease-in-out infinite;
 }
 
@@ -347,6 +336,8 @@
 }
 
 .track {
+  --progress: 0;
+  --roller-size: 32px;
   position: relative;
   height: 34px;
   margin: 4px 16px 0;
@@ -380,26 +371,31 @@
   position: absolute;
   top: 50%;
   right: 0;
-  width: calc(var(--progress) * 100%);
+  width: 100%;
   height: 2px;
   background: linear-gradient(270deg, rgba(213, 176, 107, 0.25), var(--gold-bright));
   box-shadow: 0 0 10px rgba(213, 176, 107, 0.65);
-  transform: translateY(-50%);
+  transform: translateY(-50%) scaleX(var(--progress));
+  transform-origin: right;
+  will-change: transform;
 }
 
 .roller {
   position: absolute;
   top: 50%;
-  left: calc((1 - var(--progress)) * 100%);
+  right: 0;
   z-index: 1;
-  width: 32px;
-  height: 32px;
-  transform: translate(-50%, -50%);
+  width: 100%;
+  height: var(--roller-size);
+  transform: translate(calc(var(--progress) * -100%), -50%);
+  will-change: transform;
 }
 
 .rollerCoin {
+  position: absolute;
+  right: calc(var(--roller-size) * -0.5);
   display: block;
-  width: 100%;
+  width: var(--roller-size);
   height: 100%;
   border-radius: 50%;
   box-shadow:
@@ -407,6 +403,7 @@
     0 0 14px 2px rgba(213, 176, 107, 0.55);
   /* Seven turns over the length of the line: the coin rolls back towards 319 CE. */
   transform: rotate(calc(var(--progress) * -2520deg));
+  will-change: transform;
 }
 
 .trackEnds {
@@ -444,6 +441,11 @@
 }
 
 .root[data-phase="reveal"] .veil {
+  mask-image: radial-gradient(
+    circle at var(--iris-x) var(--iris-y),
+    transparent var(--iris),
+    #000 calc(var(--iris) + 16vmax)
+  );
   animation: openingVeilOut 1050ms ease-in forwards;
 }
 
@@ -552,10 +554,10 @@
 @keyframes openingGlint {
   0%,
   55% {
-    left: -70%;
+    transform: translateX(-152%) rotate(12deg);
   }
   100% {
-    left: 130%;
+    transform: translateX(283%) rotate(12deg);
   }
 }
 
@@ -619,14 +621,11 @@
   }
 
   .track {
+    --roller-size: 28px;
     height: 30px;
     margin-inline: 14px;
   }
 
-  .roller {
-    width: 28px;
-    height: 28px;
-  }
 }
 
 /* Very short viewports (e.g., mobile in-app browser with tall toolbars or landscape phone) */
@@ -667,6 +666,7 @@
   }
 
   .root[data-phase="reveal"] .veil {
+    mask-image: none;
     animation: openingVeilOutPlain 240ms linear forwards;
   }
 }

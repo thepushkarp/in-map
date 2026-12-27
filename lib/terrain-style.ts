@@ -12,8 +12,8 @@ import {
   TERRAIN_ENCODING,
   TERRAIN_EXAGGERATION,
   TERRAIN_MAX_ZOOM,
-  TERRAIN_PATH,
   TERRAIN_TILE_SIZE,
+  TERRAIN_TILE_URL,
 } from "./terrain";
 import {
   TERRAIN_DETAIL_BOUNDS,
@@ -65,7 +65,7 @@ export function buildTerrariumSource(tileSize: number = TERRAIN_TILE_SIZE): Rast
   return {
     type: "raster-dem",
     encoding: TERRAIN_ENCODING,
-    tiles: [`${TERRAIN_PATH}/{z}/{x}/{y}.png`],
+    tiles: [TERRAIN_TILE_URL],
     bounds: TERRAIN_BOUNDS,
     tileSize,
     maxzoom: TERRAIN_MAX_ZOOM,
@@ -96,7 +96,7 @@ export function buildMidTerrariumSource(): RasterDEMSourceSpecification {
   return {
     type: "raster-dem",
     encoding: TERRAIN_ENCODING,
-    tiles: [`${TERRAIN_PATH}/{z}/{x}/{y}.png`],
+    tiles: [TERRAIN_TILE_URL],
     bounds: TERRAIN_MID_BOUNDS,
     tileSize: TERRAIN_TILE_SIZE,
     minzoom: TERRAIN_MID_MIN_ZOOM,
@@ -113,7 +113,7 @@ export function buildDetailTerrariumSource(): RasterDEMSourceSpecification {
   return {
     type: "raster-dem",
     encoding: TERRAIN_ENCODING,
-    tiles: [`${TERRAIN_PATH}/{z}/{x}/{y}.png`],
+    tiles: [TERRAIN_TILE_URL],
     bounds: TERRAIN_DETAIL_BOUNDS,
     tileSize: TERRAIN_TILE_SIZE,
     minzoom: TERRAIN_DETAIL_ZOOM,

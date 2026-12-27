@@ -1,4 +1,5 @@
 import { expect, spyOn, test } from "bun:test";
+import sharp from "sharp";
 import { RELIEF_DEM_SOURCE, RELIEF_TILE_SIZE, TERRAIN_MESH_OFF_ZOOM, TERRAIN_MESH_ON_ZOOM } from "../lib/terrain-style";
 import type { FeatureCollection, MultiPolygon, Polygon } from "geojson";
 import type {
@@ -36,6 +37,8 @@ import {
   TERRAIN_EXAGGERATION,
   TERRAIN_MAX_ZOOM,
   TERRAIN_PATH,
+  TERRAIN_TILE_EXTENSION,
+  TERRAIN_TILE_URL,
   terrainExaggerationForZoom,
   terrainTiles,
 } from "../lib/terrain";
@@ -60,7 +63,7 @@ import {
   terrainMidTiles,
   transformTerrainRequest,
 } from "../lib/terrain-detail";
-import { fetchTerrainTile, validateTerrainPng } from "../scripts/fetch-terrain";
+import { encodeTerrainWebp, fetchTerrainTile, validateTerrainPng, validateTerrainWebp } from "../scripts/fetch-terrain";
 
 test("the committed snapshot contains every required terrain tile listed in manifests", async () => {
   const baseTiles = terrainTiles();
@@ -78,8 +81,8 @@ test("the committed snapshot contains every required terrain tile listed in mani
     expect(y).toBeGreaterThanOrEqual(0);
     expect(x).toBeLessThan(2 ** z);
     expect(y).toBeLessThan(2 ** z);
-    const path = `${import.meta.dir}/../public${TERRAIN_PATH}/${z}/${x}/${y}.png`;
-    validateTerrainPng(new Uint8Array(await Bun.file(path).arrayBuffer()), path);
+    const path = `${import.meta.dir}/../public${TERRAIN_PATH}/${z}/${x}/${y}.${TERRAIN_TILE_EXTENSION}`;
+    validateTerrainWebp(await Bun.file(path).bytes(), path);
   }
 });
 
@@ -156,14 +159,14 @@ test("transformTerrainRequest rewrites missing z7/z8/z10 gaps to empty URI and l
   // Covered z10 tile passes through unchanged.
   const coveredKey = TERRAIN_DETAIL_TILE_KEYS[0];
   expect(coveredKey).toBeDefined();
-  const coveredRel = `${TERRAIN_PATH}/${coveredKey}.png`;
+  const coveredRel = `${TERRAIN_PATH}/${coveredKey}.${TERRAIN_TILE_EXTENSION}`;
   const coveredAbs = `https://atlas.example${coveredRel}`;
   expect(transformTerrainRequest(coveredRel)).toEqual({ url: coveredRel });
   expect(transformTerrainRequest(coveredAbs)).toEqual({ url: coveredAbs });
 
   // Covered z7/z8 tile (when manifest is populated) passes through unchanged.
   if (TERRAIN_MID_TILE_KEYS.length > 0) {
-    const midCoveredRel = `${TERRAIN_PATH}/${TERRAIN_MID_TILE_KEYS[0]}.png`;
+    const midCoveredRel = `${TERRAIN_PATH}/${TERRAIN_MID_TILE_KEYS[0]}.${TERRAIN_TILE_EXTENSION}`;
     expect(transformTerrainRequest(midCoveredRel)).toEqual({ url: midCoveredRel });
   }
 
@@ -171,16 +174,17 @@ test("transformTerrainRequest rewrites missing z7/z8/z10 gaps to empty URI and l
   for (const gapKey of [`${TERRAIN_MID_MIN_ZOOM}/1/1`, `${TERRAIN_MID_MAX_ZOOM}/174/123`, `${TERRAIN_DETAIL_ZOOM}/700/490`]) {
     expect(TERRAIN_MID_TILE_SET.has(gapKey)).toBe(false);
     expect(TERRAIN_DETAIL_TILE_SET.has(gapKey)).toBe(false);
-    expect(transformTerrainRequest(`${TERRAIN_PATH}/${gapKey}.png`)).toEqual({
+    const gapUrl = `${TERRAIN_PATH}/${gapKey}.${TERRAIN_TILE_EXTENSION}`;
+    expect(transformTerrainRequest(gapUrl)).toEqual({
       url: "data:application/octet-stream;base64,",
     });
-    expect(transformTerrainRequest(`https://atlas.example${TERRAIN_PATH}/${gapKey}.png`)).toEqual({
+    expect(transformTerrainRequest(`https://atlas.example${gapUrl}`)).toEqual({
       url: "data:application/octet-stream;base64,",
     });
   }
 
   // Base z0–z6 terrain tiles, the empty data URI itself, and non-terrain URLs pass through unchanged.
-  const z6Url = `${TERRAIN_PATH}/6/45/27.png`;
+  const z6Url = `${TERRAIN_PATH}/6/45/27.${TERRAIN_TILE_EXTENSION}`;
   expect(transformTerrainRequest(z6Url)).toEqual({ url: z6Url });
   expect(transformTerrainRequest(TERRAIN_EMPTY_TILE_URL)).toEqual({ url: TERRAIN_EMPTY_TILE_URL });
   expect(transformTerrainRequest("/geo/land.geojson")).toEqual({ url: "/geo/land.geojson" });
@@ -226,6 +230,8 @@ test("streamlined relief source, single-azimuth hillshade, and 3D terrain mesh s
   expect(terrainSource.maxzoom).toBe(TERRAIN_MAX_ZOOM);
   expect(terrainSource.minzoom).toBeUndefined();
   expect(terrainSource.bounds).toEqual(TERRAIN_BOUNDS);
+  expect(terrainSource.tiles).toEqual([TERRAIN_TILE_URL]);
+  expect((style.sources[RELIEF_DEM_SOURCE] as RasterDEMSourceSpecification).tiles).toEqual([TERRAIN_TILE_URL]);
 
   // Redundant heavy DEM sources are omitted from the streamlined map style.
   expect(style.sources[RELIEF_MID_DEM_SOURCE]).toBeUndefined();
@@ -315,16 +321,18 @@ test("cached terrain does not require the upstream service", async () => {
   }
 });
 
-test("terrain validation rejects an error document and a truncated tile", async () => {
-  const tile = new Uint8Array(
-    await Bun.file(`${import.meta.dir}/../public${TERRAIN_PATH}/0/0/0.png`).arrayBuffer(),
-  );
+test("terrain encoding preserves the elevation channels and rejects truncated tiles", async () => {
+  const image = sharp({ create: { width: 256, height: 256, channels: 3, background: { r: 132, g: 23, b: 207 } } });
+  const png = await image.clone().png().toBuffer();
+  const webp = await encodeTerrainWebp(png, "source.png");
+  expect(await sharp(webp).raw().toBuffer()).toEqual(await image.raw().toBuffer());
   expect(() =>
     validateTerrainPng(new TextEncoder().encode("<html>Unavailable</html>"), "error.png"),
   ).toThrow("error.png");
-  expect(() => validateTerrainPng(tile.subarray(0, tile.length - 12), "partial.png")).toThrow(
+  expect(() => validateTerrainPng(png.subarray(0, png.length - 12), "partial.png")).toThrow(
     "partial.png",
   );
+  expect(() => validateTerrainWebp(webp.subarray(0, webp.length - 1), "partial.webp")).toThrow("partial.webp");
 });
 
 test("streamlined satellite layer sits beneath single-azimuth hillshade and ocean mask", () => {

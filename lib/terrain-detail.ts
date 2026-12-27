@@ -2,7 +2,7 @@ import type { FeatureCollection, MultiPolygon, Polygon } from "geojson";
 import { REGION_BOUNDS } from "./camera";
 import coverageManifest from "./terrain-coverage.json";
 import midCoverageManifest from "./terrain-mid-coverage.json";
-import { TERRAIN_BOUNDS, TERRAIN_PATH, type TerrainTile } from "./terrain";
+import { TERRAIN_BOUNDS, TERRAIN_PATH, TERRAIN_TILE_EXTENSION, type TerrainTile } from "./terrain";
 
 /** Subcontinent mid-zoom hillshade envelope covering India, Himalayas, Sri Lanka, Pakistan, Nepal, Bangladesh. */
 export const TERRAIN_MID_BOUNDS: [number, number, number, number] = [64, 5, 98, 37];
@@ -33,7 +33,7 @@ const MAX_MERCATOR_LAT = 85.0511;
 
 const ESCAPED_TERRAIN_PATH = TERRAIN_PATH.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const TERRAIN_TILE_URL_RE = new RegExp(
-  `^(?:https?:\\/\\/[^/?#]+)?${ESCAPED_TERRAIN_PATH}\\/((\\d+)\\/\\d+\\/\\d+)\\.png(?:[?#].*)?$`,
+  `^(?:https?:\\/\\/[^/?#]+)?${ESCAPED_TERRAIN_PATH}\\/((\\d+)\\/\\d+\\/\\d+)\\.${TERRAIN_TILE_EXTENSION}(?:[?#].*)?$`,
 );
 
 export type LandPolygonsInput =

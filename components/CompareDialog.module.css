@@ -97,6 +97,10 @@
   object-fit: cover;
 }
 
+.photo {
+  height: auto;
+}
+
 .noPhoto {
   display: grid;
   place-items: center;
