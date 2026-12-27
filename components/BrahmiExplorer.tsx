@@ -2,19 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { GUPTA_AKSHARAS, GuptaBrahmiGlyph, GuptaBrahmiWord } from "./GuptaBrahmi";
 import styles from "./BrahmiExplorer.module.css";
 
 /** Asked for by other parts of the page (the opening screen) to open the explorer. */
 export const OPEN_BRAHMI_EVENT = "gupta-atlas:open-brahmi";
-
-// Śrī-Candragupta, letter group by letter group, as cut in Udayagiri Cave 6 (Gupta year 82, 401 CE).
-const AKSHARAS: readonly { brahmi: string; roman: string; note: string }[] = [
-  { brahmi: "\u{11030}\u{11046}\u{1102D}\u{1103B}", roman: "śrī", note: "śa + ra joined, with the long vowel ī" },
-  { brahmi: "\u{11018}", roman: "ca", note: "the letter ca; its short a is not written" },
-  { brahmi: "\u{11026}\u{11046}\u{11024}\u{11046}\u{1102D}", roman: "ndra", note: "na + da + ra joined into one group" },
-  { brahmi: "\u{11015}\u{1103C}", roman: "gu", note: "ga with the vowel u" },
-  { brahmi: "\u{11027}\u{11046}\u{11022}", roman: "pta", note: "pa + ta joined" },
-];
 
 /** The Brahmi signature in the title bar. A click opens it letter by letter. */
 export default function BrahmiExplorer({
@@ -70,8 +62,8 @@ export default function BrahmiExplorer({
         aria-label="Śrī-Candragupta, from the inscription of Udayagiri Cave 6. Read the letters one by one"
         onClick={() => setOpen((value) => !value)}
       >
-        <span className={brahmiClassName} lang="sa-Brah" aria-hidden="true">
-          {AKSHARAS.map((item) => item.brahmi).join("")}
+        <span className={brahmiClassName} aria-hidden="true">
+          <GuptaBrahmiWord />
         </span>
         <span className={captionClassName} aria-hidden="true">
           Śrī-Candragupta · Udayagiri, Cave 6
@@ -79,12 +71,12 @@ export default function BrahmiExplorer({
       </button>
 
       {open ? (
-        <div ref={panelRef} id={panelId} className={styles.panel} role="dialog" aria-label="The Brahmi letters of Śrī-Candragupta">
-          <p className={styles.eyebrow}>Read the letters</p>
+        <div ref={panelRef} id={panelId} className={styles.panel} role="dialog" aria-label="The Gupta Brahmi letters of Śrī-Candragupta">
+          <p className={styles.eyebrow}>Read the Gupta Brahmi</p>
           <div className={styles.letters} role="group" aria-label="Letter groups">
-            {AKSHARAS.map((item, index) => (
+            {GUPTA_AKSHARAS.map((item, index) => (
               <button
-                key={item.roman}
+                key={item.id}
                 type="button"
                 className={styles.letter}
                 aria-pressed={active === index}
@@ -92,21 +84,21 @@ export default function BrahmiExplorer({
                 onMouseEnter={() => setActive(index)}
                 onFocus={() => setActive(index)}
               >
-                <span className={styles.glyph} lang="sa-Brah" aria-hidden="true">
-                  {item.brahmi}
+                <span className={styles.glyph} aria-hidden="true">
+                  <GuptaBrahmiGlyph id={item.id} />
                 </span>
                 <span className={styles.roman}>{item.roman}</span>
               </button>
             ))}
           </div>
           <p className={styles.note} aria-live="polite">
-            <strong>{AKSHARAS[active].roman}</strong>: {AKSHARAS[active].note}.
+            <strong>{GUPTA_AKSHARAS[active].roman}</strong>: {GUPTA_AKSHARAS[active].note}.
           </p>
           <p className={styles.text}>
-            Together they read <em>Śrī-Candragupta</em>, “the illustrious Chandragupta”. <em>Śrī</em> is a
-            title of honour, and <em>Candra-gupta</em> means “protected by the Moon”. The words are
-            cut in Cave 6 at Udayagiri, in an inscription dated in the year 82 of the Gupta era
-            (401 CE), in the reign of Chandragupta II.
+            Together they read <em>Śrī-Candragupta</em>, “the illustrious Candragupta”, rendered in
+            Northern Gupta Brāhmī with its characteristic nail-headed serifs and curved medial vowels.
+            The words are cut in Cave 6 at Udayagiri, in an inscription dated Gupta year 82 (401 CE),
+            during the reign of Candragupta II.
           </p>
           <button
             type="button"

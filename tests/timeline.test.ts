@@ -342,6 +342,10 @@ describe("public/geo/empires.geojson", () => {
     expect(insideRing([76.817, 29.967], ringOf("yaudheyas"))).toBe(true); // Thanesar country
     expect(insideRing([73.03, 26.35], ringOf("gupta-chandragupta-ii"))).toBe(false); // Marwar left outside
     expect(insideRing([90.976, 23.586], ringOf("gupta-samudragupta"))).toBe(false); // Samatata was a frontier tributary
+    expect(insideRing([75.77, 23.208], ringOf("western-kshatrapas"))).toBe(false); // Western Kshatrapas ruled Gujarat, not Ujjayini
+    expect(insideRing([70.483, 21.526], ringOf("western-kshatrapas"))).toBe(true); // Gujarat/Junagadh inside Western Kshatrapas
+    expect(insideRing([82.253, 17.117], ringOf("gupta-chandragupta-ii"))).toBe(true); // Coastal Andhra (Pishtapura) in Gupta peak
+    expect(insideRing([79.7, 12.83], ringOf("gupta-chandragupta-ii"))).toBe(true); // Eastern South India coast in Gupta peak
   });
 });
 

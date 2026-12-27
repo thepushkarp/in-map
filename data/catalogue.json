@@ -777,7 +777,7 @@
     {
       "id": "001",
       "section": 1,
-      "name": "Sanchi Temple 17",
+      "name": "Sāñcī Temple 17",
       "location": "Main terrace south of Stupa 1, Sanchi, Raisen, Madhya Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -889,7 +889,7 @@
     {
       "id": "003",
       "section": 1,
-      "name": "Nachna Parvati temple",
+      "name": "Nāchnā Pārvatī temple",
       "location": "Nachna or Nachne, near Saleha, Panna, Madhya Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -951,7 +951,7 @@
     {
       "id": "004",
       "section": 1,
-      "name": "Bhitargaon brick temple",
+      "name": "Bhitargāon brick temple",
       "location": "Bhitargaon village, Kanpur Nagar, Uttar Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -1006,7 +1006,7 @@
     {
       "id": "005",
       "section": 1,
-      "name": "Deogarh Dashavatara temple",
+      "name": "Deogaṛh Daśāvatāra temple",
       "location": "Below the fort, near the Betwa, Deogarh, Lalitpur, Uttar Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -1061,7 +1061,7 @@
     {
       "id": "006",
       "section": 1,
-      "name": "Tigawa Kankali Devi temple",
+      "name": "Tigawā Kaṅkālī Devī temple",
       "location": "Tigawa near Bahoriband, Katni, Madhya Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -1115,7 +1115,7 @@
     {
       "id": "007",
       "section": 1,
-      "name": "Bhumara Shiva temple",
+      "name": "Bhūmarā Śiva temple",
       "location": "Bharkuleshwar shrine, near Bhumara, Satna, Madhya Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -1170,7 +1170,7 @@
     {
       "id": "008",
       "section": 1,
-      "name": "Sakor Shiva temple",
+      "name": "Sakor Śiva temple",
       "location": "Sakor or Sakour, Hatta area, Damoh, Madhya Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -1221,7 +1221,7 @@
     {
       "id": "009",
       "section": 1,
-      "name": "Marha Deori Vamana temple",
+      "name": "Maṛhā Deorī Vāmana temple",
       "location": "Marha Deori or Madhia, near the source of the Ken or Kiyan, Katni, Madhya Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -1263,7 +1263,7 @@
     {
       "id": "010",
       "section": 1,
-      "name": "Darra Bhim ki Chauri",
+      "name": "Darrā Bhīm kī Caurī",
       "location": "Mukundara pass, Darra, Kota, Rajasthan",
       "category": "temple",
       "motif": "shrine",
@@ -1308,7 +1308,7 @@
     {
       "id": "011",
       "section": 1,
-      "name": "Pawaya terraced temple of Padmavati",
+      "name": "Pawayā terraced temple of Padmāvatī",
       "location": "Pawaya, near the Sindh and Parvati confluence, Gwalior, Madhya Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -1359,7 +1359,7 @@
     {
       "id": "012",
       "section": 1,
-      "name": "Nandangarh terraced stupa",
+      "name": "Nandangaṛh terraced stūpa",
       "location": "Nandangarh excavation, southwest of Lauriya, West Champaran, Bihar",
       "category": "archaeological_site",
       "motif": "stupa",
@@ -1412,7 +1412,7 @@
     {
       "id": "013",
       "section": 1,
-      "name": "Ahichhatra terraced Shiva temple ACI",
+      "name": "Ahicchatra terraced Śiva temple ACI",
       "location": "Bhimgaja or Adichhatra, near Ramnagar, Bareilly, Uttar Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -1464,7 +1464,7 @@
     {
       "id": "014",
       "section": 1,
-      "name": "Maniyar Math serpent shrine",
+      "name": "Maṇiyār Maṭh serpent shrine",
       "location": "Old Rajgir, Nalanda, Bihar",
       "category": "temple",
       "motif": "shrine",
@@ -1519,7 +1519,7 @@
     {
       "id": "015",
       "section": 1,
-      "name": "Nalanda Temple 3 and its fifth building phase",
+      "name": "Nālandā Temple 3 and its fifth building phase",
       "location": "Temple row, excavated mahavihara, Nalanda, Bihar",
       "category": "archaeological_site",
       "motif": "shrine",
@@ -1580,7 +1580,7 @@
     {
       "id": "016",
       "section": 1,
-      "name": "Bodh Gaya Mahabodhi temple",
+      "name": "Bodh Gayā Mahābodhi temple",
       "location": "Bodhi Tree precinct, Bodh Gaya, Gaya, Bihar",
       "category": "temple",
       "motif": "shrine",
@@ -1635,7 +1635,7 @@
     {
       "id": "017",
       "section": 1,
-      "name": "Nalanda stone Temple 2",
+      "name": "Nālandā stone Temple 2",
       "location": "Eastern side of the excavated mahavihara, Nalanda, Bihar",
       "category": "temple",
       "motif": "shrine",
@@ -1688,7 +1688,7 @@
     {
       "id": "018",
       "section": 1,
-      "name": "Aphsad terraced Vishnu temple",
+      "name": "Aphsaḍ terraced Viṣṇu temple",
       "location": "Apsadh or Aphsad, Warsaliganj area, Nawada, Bihar",
       "category": "temple",
       "motif": "shrine",
@@ -1750,7 +1750,7 @@
     {
       "id": "019",
       "section": 1,
-      "name": "Mundeshwari temple",
+      "name": "Muṇḍeśvarī temple",
       "location": "Pawara hill, Ramgarh near Bhagwanpur, Kaimur, Bihar",
       "category": "temple",
       "motif": "shrine",
@@ -1807,7 +1807,7 @@
     {
       "id": "020",
       "section": 1,
-      "name": "Bhitari temple ruins and Skandagupta’s pillar",
+      "name": "Bhitarī temple ruins and Skandagupta’s pillar",
       "location": "Bhitari, near Saidpur, Ghazipur, Uttar Pradesh",
       "category": "temple",
       "motif": "pillar",
@@ -1871,7 +1871,7 @@
     {
       "id": "021",
       "section": 2,
-      "name": "Udayagiri Cave 5 and the Varaha relief",
+      "name": "Udayagiri Cave 5 and the Varāha relief",
       "location": "Central passage, Udayagiri hill, Vidisha, Madhya Pradesh",
       "category": "cave",
       "motif": "cave",
@@ -1927,7 +1927,7 @@
     {
       "id": "022",
       "section": 2,
-      "name": "Udayagiri Cave 6 and the Sanakanika dedication",
+      "name": "Udayagiri Cave 6 and the Sanakānīka dedication",
       "location": "Beside the central passage, Udayagiri hill, Vidisha, Madhya Pradesh",
       "category": "cave",
       "motif": "cave",
@@ -1991,7 +1991,7 @@
     {
       "id": "023",
       "section": 2,
-      "name": "Udayagiri Shaiva cave of Virasena",
+      "name": "Udayagiri Śaiva cave of Vīrasena",
       "location": "Cave 8, known as the Tawa cave, Udayagiri hill, Vidisha, Madhya Pradesh",
       "category": "cave",
       "motif": "cave",
@@ -2166,7 +2166,7 @@
     {
       "id": "026",
       "section": 2,
-      "name": "Sanchi pillars 26, 34 and 35",
+      "name": "Sāñcī pillars 26, 34 and 35",
       "location": "Main terrace and site museum, Sanchi, Raisen, Madhya Pradesh",
       "category": "archaeological_site",
       "motif": "pillar",
@@ -2219,7 +2219,7 @@
     {
       "id": "027",
       "section": 2,
-      "name": "Sanchi image shrines, minor stupas and temple phases",
+      "name": "Sāñcī image shrines, minor stūpas and temple phases",
       "location": "Main terrace, Sanchi, Raisen, Madhya Pradesh",
       "category": "archaeological_site",
       "motif": "stupa",
@@ -2271,7 +2271,7 @@
     {
       "id": "028",
       "section": 6,
-      "name": "Sanchi monasteries and the early eastern shrine",
+      "name": "Sāñcī monasteries and the early eastern shrine",
       "location": "Southern and eastern precincts, Sanchi, Raisen, Madhya Pradesh",
       "category": "archaeological_site",
       "motif": "monastery",
@@ -2319,7 +2319,7 @@
     {
       "id": "029",
       "section": 2,
-      "name": "Eran Vishnu and Narasimha shrine remains",
+      "name": "Eraṇ Viṣṇu and Narasiṃha shrine remains",
       "location": "Bina river temple terrace, Eran, Sagar, Madhya Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -2375,7 +2375,7 @@
     {
       "id": "030",
       "section": 2,
-      "name": "Eran standard of Janardana",
+      "name": "Eraṇ standard of Janārdana",
       "location": "In front of the Vishnu precinct, Eran, Sagar, Madhya Pradesh",
       "category": "archaeological_site",
       "motif": "pillar",
@@ -2435,7 +2435,7 @@
     {
       "id": "031",
       "section": 2,
-      "name": "Eran Varaha sanctuary and inscribed boar",
+      "name": "Eraṇ Varāha sanctuary and inscribed boar",
       "location": "Vaishnava temple terrace, Eran, Sagar, Madhya Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -2491,7 +2491,7 @@
     {
       "id": "032",
       "section": 2,
-      "name": "Eran memorial pillar of Goparaja",
+      "name": "Eraṇ memorial pillar of Goparāja",
       "location": "Near Pahlejpur, separate from the main Eran temple terrace, Sagar, Madhya Pradesh",
       "category": "archaeological_site",
       "motif": "pillar",
@@ -2547,7 +2547,7 @@
     {
       "id": "033",
       "section": 2,
-      "name": "Behti Math temple",
+      "name": "Behṭī Maṭh temple",
       "location": "Three kilometres from Behti village, southeast of Chanderi, Ashoknagar, Madhya Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -2597,7 +2597,7 @@
     {
       "id": "034",
       "section": 2,
-      "name": "Khoh Shaiva temple fragments",
+      "name": "Khoh Śaiva temple fragments",
       "location": "Khoh, former Nagod State, Unchehara area, Satna, Madhya Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -2664,7 +2664,7 @@
     {
       "id": "035",
       "section": 2,
-      "name": "Dithwara brick temple",
+      "name": "Diṭhwārā brick temple",
       "location": "Dithwara or Dhitwara, Katni, Madhya Pradesh",
       "category": "temple",
       "motif": "mound",
@@ -2718,7 +2718,7 @@
     {
       "id": "036",
       "section": 2,
-      "name": "Bagh Buddhist cave monasteries",
+      "name": "Bāgh Buddhist cave monasteries",
       "location": "Baghini river cliff, Bagh, Dhar, Madhya Pradesh",
       "category": "cave",
       "motif": "cave",
@@ -2773,7 +2773,7 @@
     {
       "id": "037",
       "section": 2,
-      "name": "Dhamnar Buddhist caves",
+      "name": "Dhamnār Buddhist caves",
       "location": "Laterite ridge above Dhamnar, Mandsaur, Madhya Pradesh",
       "category": "cave",
       "motif": "cave",
@@ -2824,7 +2824,7 @@
     {
       "id": "038",
       "section": 2,
-      "name": "Sondani victory pillars of Yashodharman",
+      "name": "Sondanī victory pillars of Yaśodharman",
       "location": "Sondani or Sondhni, southeast of Mandsaur, Madhya Pradesh",
       "category": "archaeological_site",
       "motif": "pillar",
@@ -2877,7 +2877,7 @@
     {
       "id": "039",
       "section": 2,
-      "name": "Bhumara inscribed pillar of the time of Hastin and Sharvanatha",
+      "name": "Bhūmarā inscribed pillar of the time of Hastin and Śarvanātha",
       "location": "By Bhumara village on the plateau west of Unchehra, Satna, Madhya Pradesh",
       "category": "archaeological_site",
       "motif": "pillar",
@@ -2929,7 +2929,7 @@
     {
       "id": "041",
       "section": 2,
-      "name": "Kunda flat-roofed shrine near Tigawa",
+      "name": "Kuṇḍā flat-roofed shrine near Tigawā",
       "location": "Kunda village, about 3 km north-east of Tigawa, Bahoriband area, Katni, Madhya Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -2978,7 +2978,7 @@
     {
       "id": "042",
       "section": 3,
-      "name": "Bayana sacrificial pillar of Vishnuvardhana",
+      "name": "Bayānā sacrificial pillar of Viṣṇuvardhana",
       "location": "Vijayagarh or Bijayagadh fort hill, Bayana, Bharatpur, Rajasthan",
       "category": "archaeological_site",
       "motif": "pillar",
@@ -3035,7 +3035,7 @@
     {
       "id": "043",
       "section": 3,
-      "name": "Charchoma Shiva temple",
+      "name": "Cārcomā Śiva temple",
       "location": "Charchoma, Digod area, Kota, Rajasthan",
       "category": "temple",
       "motif": "shrine",
@@ -3077,7 +3077,7 @@
     {
       "id": "044",
       "section": 3,
-      "name": "Khanderia Shiva temple foundations",
+      "name": "Khaṇḍeriyā Śiva temple foundations",
       "location": "Plateau near Bhimlat gorge and the railway, southwest of Bundi, Rajasthan",
       "category": "temple",
       "motif": "mound",
@@ -3107,7 +3107,7 @@
     {
       "id": "045",
       "section": 3,
-      "name": "Rangpur carved architectural block",
+      "name": "Raṅgpur carved architectural block",
       "location": "Panchamukhi Hanuman Devalaya vicinity, Rangpur, right bank of the Chambal, Kota, Rajasthan",
       "category": "temple",
       "motif": "shrine",
@@ -3138,7 +3138,7 @@
     {
       "id": "046",
       "section": 3,
-      "name": "Nagari Mahadeva temple and sculptured gateway",
+      "name": "Nagarī Mahādeva temple and sculptured gateway",
       "location": "South of Nagari village on the Berach, ancient Madhyamika, Chittorgarh, Rajasthan",
       "category": "temple",
       "motif": "mound",
@@ -3178,7 +3178,7 @@
     {
       "id": "047",
       "section": 3,
-      "name": "Kolvi Buddhist caves and rock-cut stupas",
+      "name": "Kolvī Buddhist caves and rock-cut stūpas",
       "location": "Kolvi near Dag, Jhalawar, Rajasthan",
       "category": "cave",
       "motif": "cave",
@@ -3231,7 +3231,7 @@
     {
       "id": "048",
       "section": 3,
-      "name": "Bihar Kotra Buddhist rock shelters and dedication",
+      "name": "Bihār Koṭrā Buddhist rock shelters and dedication",
       "location": "Cliff west of Bihar Kotra village, Rajgarh, Madhya Pradesh",
       "category": "cave",
       "motif": "cave",
@@ -3281,7 +3281,7 @@
     {
       "id": "049",
       "section": 3,
-      "name": "Supia family memorial pillar",
+      "name": "Supiā family memorial pillar",
       "location": "Supia or Supiya, Rewa region of Madhya Pradesh",
       "category": "archaeological_site",
       "motif": "pillar",
@@ -3325,7 +3325,7 @@
     {
       "id": "050",
       "section": 3,
-      "name": "Mehrauli iron pillar of Chandra",
+      "name": "Mehraulī iron pillar of Candra",
       "location": "Qutb complex, Mehrauli, Delhi. Present position",
       "category": "archaeological_site",
       "motif": "pillar",
@@ -3387,7 +3387,7 @@
     {
       "id": "051",
       "section": 3,
-      "name": "Mathura inscribed Shaiva pillar",
+      "name": "Mathurā inscribed Śaiva pillar",
       "location": "Rangeshwar temple vicinity, Mathura, Uttar Pradesh; Government Museum, Mathura, no. 29.1931",
       "category": "archaeological_site",
       "motif": "pillar",
@@ -3435,7 +3435,7 @@
     {
       "id": "052",
       "section": 3,
-      "name": "Bilsar Mahasena temple gateway, pillars and steps",
+      "name": "Bilsaḍ Mahāsena temple gateway, pillars and steps",
       "location": "Bilsar Pachhiya and Purva, near Aliganj, Etah, Uttar Pradesh",
       "category": "temple",
       "motif": "mound",
@@ -3538,7 +3538,7 @@
     {
       "id": "054",
       "section": 3,
-      "name": "Garhwa carved temple members and charitable foundation",
+      "name": "Gaṛhwā carved temple members and charitable foundation",
       "location": "Within Garhwa fort near Shankargarh, Prayagraj, Uttar Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -3592,7 +3592,7 @@
     {
       "id": "055",
       "section": 3,
-      "name": "Sarnath Dhamekh stupa",
+      "name": "Sārnāth Dhamekh stūpa",
       "location": "Deer Park archaeological precinct, Sarnath, Varanasi, Uttar Pradesh",
       "category": "archaeological_site",
       "motif": "stupa",
@@ -3647,7 +3647,7 @@
     {
       "id": "056",
       "section": 3,
-      "name": "Sarnath Dharmarajika stupa",
+      "name": "Sārnāth Dharmarājika stūpa",
       "location": "West of the Dhamekh stupa, Sarnath archaeological precinct, Varanasi, Uttar Pradesh",
       "category": "archaeological_site",
       "motif": "stupa",
@@ -3700,7 +3700,7 @@
     {
       "id": "057",
       "section": 3,
-      "name": "Sarnath main shrine and Monastery V",
+      "name": "Sārnāth main shrine and Monastery V",
       "location": "Excavated Deer Park, Sarnath, Varanasi, Uttar Pradesh",
       "category": "archaeological_site",
       "motif": "monastery",
@@ -3754,7 +3754,7 @@
     {
       "id": "058",
       "section": 3,
-      "name": "Chaukhandi terraced stupa",
+      "name": "Caukhaṇḍī terraced stūpa",
       "location": "South of the main Sarnath precinct, Varanasi, Uttar Pradesh",
       "category": "archaeological_site",
       "motif": "stupa",
@@ -3807,7 +3807,7 @@
     {
       "id": "059",
       "section": 3,
-      "name": "Kushinagar Nirvana shrine and main stupa",
+      "name": "Kuśīnagara Nirvāṇa shrine and main stūpa",
       "location": "Nirvana precinct, Kasia or Kushinagar, Uttar Pradesh",
       "category": "archaeological_site",
       "motif": "stupa",
@@ -3864,7 +3864,7 @@
     {
       "id": "060",
       "section": 3,
-      "name": "Kaushambi Ghoshitarama monastery",
+      "name": "Kauśāmbī Ghoṣitārāma monastery",
       "location": "Ghositarama excavation, Kosam, Kaushambi, Uttar Pradesh",
       "category": "archaeological_site",
       "motif": "monastery",
@@ -3909,7 +3909,7 @@
     {
       "id": "061",
       "section": 3,
-      "name": "Shravasti twin brick shrines at Maheth",
+      "name": "Śrāvastī twin brick shrines at Maheth",
       "location": "Inside the fortified city, about 200 m northwest of Kandbhari Gate, Shravasti, Uttar Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -3948,7 +3948,7 @@
     {
       "id": "062",
       "section": 3,
-      "name": "Bhita excavated urban buildings",
+      "name": "Bhīṭā excavated urban buildings",
       "location": "Bhita, near the Yamuna southwest of Prayagraj, Uttar Pradesh",
       "category": "archaeological_site",
       "motif": "mound",
@@ -3996,7 +3996,7 @@
     {
       "id": "063",
       "section": 3,
-      "name": "Ahichhatra second terraced brick monument, ACII",
+      "name": "Ahicchatra second terraced brick monument, ACII",
       "location": "Within the ancient walled city, near Ramnagar, Bareilly, Uttar Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -4036,7 +4036,7 @@
     {
       "id": "064",
       "section": 4,
-      "name": "Bihar Sharif inscribed pillar",
+      "name": "Bihār Śarīf inscribed pillar",
       "location": "Northern gate area of the old fort, Bihar Sharif, Nalanda, Bihar. Recorded in Patna Museum",
       "category": "archaeological_site",
       "motif": "pillar",
@@ -4075,7 +4075,7 @@
     {
       "id": "065",
       "section": 4,
-      "name": "Rajgir Son Bhandar Jain caves",
+      "name": "Rājgīr Son Bhaṇḍār Jain caves",
       "location": "Vaibhara hill, west of the ancient city, Rajgir, Nalanda, Bihar",
       "category": "cave",
       "motif": "cave",
@@ -4126,7 +4126,7 @@
     {
       "id": "066",
       "section": 4,
-      "name": "Kumrahar Arogya Vihara",
+      "name": "Kumrahār Ārogya Vihāra",
       "location": "Kumrahar archaeological park, Patna, Bihar",
       "category": "archaeological_site",
       "motif": "monastery",
@@ -4176,7 +4176,7 @@
     {
       "id": "067",
       "section": 4,
-      "name": "Kolhua stupa encasements and Kutagarashala",
+      "name": "Kolhuā stūpa encasements and Kūṭāgāraśālā",
       "location": "Kolhua, Vaishali archaeological landscape, Muzaffarpur district, Bihar",
       "category": "archaeological_site",
       "motif": "stupa",
@@ -4227,7 +4227,7 @@
     {
       "id": "068",
       "section": 4,
-      "name": "Kolhua swastika-plan monastery",
+      "name": "Kolhuā svastika-plan monastery",
       "location": "Kolhua excavated precinct, near Vaishali, Muzaffarpur, Bihar",
       "category": "archaeological_site",
       "motif": "monastery",
@@ -4278,7 +4278,7 @@
     {
       "id": "069",
       "section": 4,
-      "name": "Kesariya terraced Buddhist stupa",
+      "name": "Kesariyā terraced Buddhist stūpa",
       "location": "Tajpur Deur, Kesariya, East Champaran, Bihar",
       "category": "archaeological_site",
       "motif": "stupa",
@@ -4330,7 +4330,7 @@
     {
       "id": "070",
       "section": 4,
-      "name": "Bakraur Sujata stupa",
+      "name": "Bakraur Sujātā stūpa",
       "location": "Bakraur, east of the river from Bodh Gaya, Gaya, Bihar",
       "category": "archaeological_site",
       "motif": "stupa",
@@ -4388,7 +4388,7 @@
     {
       "id": "071",
       "section": 4,
-      "name": "Telhara monastic remains",
+      "name": "Telhāṛā monastic remains",
       "location": "Bulandi excavation, Telhara, Ekangarsarai, Nalanda, Bihar",
       "category": "archaeological_site",
       "motif": "monastery",
@@ -4443,7 +4443,7 @@
     {
       "id": "072",
       "section": 4,
-      "name": "Moghalmari monastery, early stucco phase",
+      "name": "Moghalmārī monastery, early stucco phase",
       "location": "Sakhisener Dhibi, Moghalmari near Dantan, Paschim Medinipur, West Bengal",
       "category": "archaeological_site",
       "motif": "monastery",
@@ -4494,7 +4494,7 @@
     {
       "id": "073",
       "section": 4,
-      "name": "Bangarh, Gupta-period occupation",
+      "name": "Bāṅgaṛh, Gupta-period occupation",
       "location": "Fortified city at Gangarampur, Dakshin Dinajpur, West Bengal",
       "category": "archaeological_site",
       "motif": "mound",
@@ -4551,7 +4551,7 @@
     {
       "id": "074",
       "section": 4,
-      "name": "Chandraketugarh temple at Khana Mihirer Dhipi",
+      "name": "Candraketugaṛh temple at Khanā Mihirer Ḍhipi",
       "location": "Berachampa, Debalaya area, North 24 Parganas, West Bengal",
       "category": "temple",
       "motif": "mound",
@@ -4608,7 +4608,7 @@
     {
       "id": "075",
       "section": 4,
-      "name": "Baigram temple of Govindasvamin",
+      "name": "Bāigrām temple of Govindasvāmin",
       "location": "Siver Mandap, Baigram, near Hili in historic Dinajpur, Bangladesh",
       "category": "temple",
       "motif": "mound",
@@ -4659,7 +4659,7 @@
     {
       "id": "076",
       "section": 4,
-      "name": "Mahasthan Govinda Bhita temple platforms",
+      "name": "Mahāsthān Govinda Bhīṭā temple platforms",
       "location": "Outside the northern defences of Mahasthangarh, Bogura, Bangladesh",
       "category": "temple",
       "motif": "mound",
@@ -4709,7 +4709,7 @@
     {
       "id": "077",
       "section": 4,
-      "name": "Gokul Medh terraced shrine",
+      "name": "Gokul Meḍh terraced shrine",
       "location": "Gokul village, south of Mahasthangarh, Bogura, Bangladesh",
       "category": "temple",
       "motif": "shrine",
@@ -4760,7 +4760,7 @@
     {
       "id": "078",
       "section": 4,
-      "name": "Bharat Bhayna terraced brick shrine",
+      "name": "Bharat Bhāynā terraced brick shrine",
       "location": "Bharat Rajar Deul, Keshabpur, Jashore, Bangladesh",
       "category": "temple",
       "motif": "shrine",
@@ -4814,7 +4814,7 @@
     {
       "id": "079",
       "section": 4,
-      "name": "Lalitagiri apsidal chaitya and Monastery 3",
+      "name": "Lalitāgiri apsidal caitya and Monastery 3",
       "location": "Lalitgiri Buddhist complex, Cuttack, Odisha",
       "category": "archaeological_site",
       "motif": "monastery",
@@ -4865,7 +4865,7 @@
     {
       "id": "080",
       "section": 4,
-      "name": "Da Parbatia stone temple doorway",
+      "name": "Dā Parbatiyā stone temple doorway",
       "location": "Da Parbatia village, west of Tezpur, Sonitpur, Assam",
       "category": "temple",
       "motif": "mound",
@@ -4915,7 +4915,7 @@
     {
       "id": "081",
       "section": 4,
-      "name": "Changu Narayan pillar of Manadeva",
+      "name": "Cāṅgu Nārāyaṇa pillar of Mānadeva",
       "location": "Temple courtyard, Changu hill, Bhaktapur, Kathmandu Valley, Nepal",
       "category": "archaeological_site",
       "motif": "pillar",
@@ -4968,7 +4968,7 @@
     {
       "id": "082",
       "section": 4,
-      "name": "Basarh excavated administrative buildings and fort phases",
+      "name": "Basāṛh excavated administrative buildings and fort phases",
       "location": "Raja Vishal ka Garh area, Basarh, Vaishali, Bihar",
       "category": "archaeological_site",
       "motif": "mound",
@@ -5023,7 +5023,7 @@
     {
       "id": "083",
       "section": 5,
-      "name": "Govishana temple platform at Bhim Gaja",
+      "name": "Goviṣāṇa temple platform at Bhīm Gajā",
       "location": "Dronasagar excavation, Kashipur, Udham Singh Nagar, Uttarakhand",
       "category": "temple",
       "motif": "mound",
@@ -5078,7 +5078,7 @@
     {
       "id": "084",
       "section": 5,
-      "name": "Lakhamandal early flat-roofed shrine",
+      "name": "Lākhāmaṇḍal early flat-roofed shrine",
       "location": "Southern part of the temple premises, Lakhamandal, Dehradun, Uttarakhand",
       "category": "temple",
       "motif": "shrine",
@@ -5119,7 +5119,7 @@
     {
       "id": "085",
       "section": 5,
-      "name": "Koteshwar excavated brick temple remains",
+      "name": "Koṭeśvar excavated brick temple remains",
       "location": "Near Koteshwar Mahadev, Alaknanda riverbank, Rudraprayag, Uttarakhand",
       "category": "temple",
       "motif": "shrine",
@@ -5161,7 +5161,7 @@
     {
       "id": "086",
       "section": 5,
-      "name": "Devni Mori stupa and monastery",
+      "name": "Devnī Morī stūpa and monastery",
       "location": "Near Shamlaji, under the Meshvo reservoir, Aravalli, Gujarat",
       "category": "archaeological_site",
       "motif": "stupa",
@@ -5213,7 +5213,7 @@
     {
       "id": "087",
       "section": 5,
-      "name": "Khambhalida Buddhist cave group",
+      "name": "Khambhālīḍā Buddhist cave group",
       "location": "Khambhalida near Gondal, Rajkot district, Gujarat",
       "category": "cave",
       "motif": "cave",
@@ -5265,7 +5265,7 @@
     {
       "id": "088",
       "section": 5,
-      "name": "Gop temple at Zinavari",
+      "name": "Gop temple at Zināvārī",
       "location": "Zinavari or Juna Gop, Jamjodhpur area, Jamnagar, Gujarat",
       "category": "temple",
       "motif": "shrine",
@@ -5315,7 +5315,7 @@
     {
       "id": "089",
       "section": 5,
-      "name": "Ramtek hill temples of Narasimha, Varaha and Trivikrama",
+      "name": "Rāmṭek hill temples of Narasiṃha, Varāha and Trivikrama",
       "location": "Ramagiri hill, Ramtek, Nagpur, Maharashtra",
       "category": "temple",
       "motif": "shrine",
@@ -5367,7 +5367,7 @@
     {
       "id": "090",
       "section": 5,
-      "name": "Mandhal temples at Bomgi Hudki",
+      "name": "Māṇḍhal temples at Bomgī Huḍkī",
       "location": "Bomgi Hudki near Mandhal, Kuhi, Nagpur, Maharashtra",
       "category": "temple",
       "motif": "mound",
@@ -5414,7 +5414,7 @@
     {
       "id": "091",
       "section": 5,
-      "name": "Mansar palace or royal residence MNS II",
+      "name": "Mānsar palace or royal residence MNS II",
       "location": "Mansar archaeological complex, west of Ramtek, Nagpur, Maharashtra",
       "category": "archaeological_site",
       "motif": "mound",
@@ -5468,7 +5468,7 @@
     {
       "id": "092",
       "section": 5,
-      "name": "Mansar sanctuary on Hidimba Tekdi MNS III",
+      "name": "Mānsar sanctuary on Hiḍimbā Ṭekḍī MNS III",
       "location": "Hillock above the Mansar complex, Nagpur, Maharashtra",
       "category": "temple",
       "motif": "shrine",
@@ -5523,7 +5523,7 @@
     {
       "id": "093",
       "section": 5,
-      "name": "Ajanta monasteries of the Vakataka campaign",
+      "name": "Ajaṇṭā monasteries of the Vākāṭaka campaign",
       "location": "Waghora gorge, Ajanta, Chhatrapati Sambhajinagar, Maharashtra",
       "category": "cave",
       "motif": "cave",
@@ -5581,7 +5581,7 @@
     {
       "id": "094",
       "section": 5,
-      "name": "Ajanta chaitya Cave 19",
+      "name": "Ajaṇṭā caitya Cave 19",
       "location": "Western Deccan, Ajanta cliff, Chhatrapati Sambhajinagar, Maharashtra",
       "category": "cave",
       "motif": "cave",
@@ -5639,7 +5639,7 @@
     {
       "id": "095",
       "section": 5,
-      "name": "Ajanta chaitya Cave 26 and its dependencies",
+      "name": "Ajaṇṭā caitya Cave 26 and its dependencies",
       "location": "Western end of the Ajanta cliff, Chhatrapati Sambhajinagar, Maharashtra",
       "category": "cave",
       "motif": "cave",
@@ -5697,7 +5697,7 @@
     {
       "id": "096",
       "section": 5,
-      "name": "Ghatotkacha Buddhist vihara",
+      "name": "Ghaṭotkaca Buddhist vihāra",
       "location": "Ghatotkacha ravine near Jinjala, west of Ajanta, Maharashtra",
       "category": "cave",
       "motif": "cave",
@@ -5750,7 +5750,7 @@
     {
       "id": "097",
       "section": 5,
-      "name": "Tala Devrani and Jethani temples",
+      "name": "Tālā Devrānī and Jeṭhānī temples",
       "location": "Ameri Kapa or Tala, Maniyari river, Bilaspur, Chhattisgarh",
       "category": "temple",
       "motif": "shrine",
@@ -5804,7 +5804,7 @@
     {
       "id": "098",
       "section": 5,
-      "name": "Sirpur Lakshmana temple",
+      "name": "Sirpur Lakṣmaṇa temple",
       "location": "Sirpur, Mahasamund, Chhattisgarh",
       "category": "temple",
       "motif": "shrine",
@@ -5861,7 +5861,7 @@
     {
       "id": "099",
       "section": 5,
-      "name": "Rajim Rajiv Lochan temple",
+      "name": "Rājim Rājīva Locana temple",
       "location": "River confluence, Rajim, Gariaband, Chhattisgarh",
       "category": "temple",
       "motif": "shrine",
@@ -5914,7 +5914,7 @@
     {
       "id": "100",
       "section": 5,
-      "name": "Kahu jo Daro Buddhist stupa",
+      "name": "Kāhū jo Daṛo Buddhist stūpa",
       "location": "Mirpur Khas, Sindh, Pakistan",
       "category": "archaeological_site",
       "motif": "stupa",
@@ -5964,7 +5964,7 @@
     {
       "id": "101",
       "section": 5,
-      "name": "Paithan north and south brick temples",
+      "name": "Paiṭhaṇ north and south brick temples",
       "location": "Trench A, ancient settlement beside the Godavari at Paithan, Chhatrapati Sambhajinagar, Maharashtra",
       "category": "temple",
       "motif": "shrine",
@@ -6011,7 +6011,7 @@
     {
       "id": "102",
       "section": 5,
-      "name": "Aurangabad Cave 3, western group",
+      "name": "Auraṅgābād Cave 3, western group",
       "location": "Western cave group above the city of Chhatrapati Sambhajinagar, Maharashtra",
       "category": "cave",
       "motif": "cave",
@@ -6122,7 +6122,7 @@
     {
       "id": "104",
       "section": 5,
-      "name": "Sirpur Anandaprabhu Kutivihara",
+      "name": "Sirpur Ānandaprabhu Kuṭīvihāra",
       "location": "Sirpur monastery precinct, Mahasamund, Chhattisgarh",
       "category": "archaeological_site",
       "motif": "monastery",
@@ -6169,7 +6169,7 @@
     {
       "id": "105",
       "section": 6,
-      "name": "Pataini Devi stone shrine",
+      "name": "Patainī Devī stone shrine",
       "location": "Patian Dai near Unchehra, Satna, Madhya Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -6219,7 +6219,7 @@
     {
       "id": "106",
       "section": 6,
-      "name": "Nachna Chaumukhnath, early architectural members",
+      "name": "Nāchnā Caumukhnāth, early architectural members",
       "location": "Beside the Parvati temple, Nachna, Panna, Madhya Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -6277,7 +6277,7 @@
     {
       "id": "107",
       "section": 6,
-      "name": "Ramgarh hill shrines and rock-cut caves",
+      "name": "Rāmgaṛh hill shrines and rock-cut caves",
       "location": "Satmarhia, Ramgarh hill, north of Badoh–Pathari, Vidisha, Madhya Pradesh",
       "category": "cave",
       "motif": "cave",
@@ -6321,7 +6321,7 @@
     {
       "id": "108",
       "section": 6,
-      "name": "Badoh–Pathari Mothers’ rock sanctuary",
+      "name": "Baḍoh–Paṭhārī Mothers’ rock sanctuary",
       "location": "Southwest face of Gyannath hill between Badoh and Pathari, Vidisha, Madhya Pradesh",
       "category": "temple",
       "motif": "cave",
@@ -6380,7 +6380,7 @@
     {
       "id": "109",
       "section": 6,
-      "name": "Chhapara flat-roofed shrines",
+      "name": "Chaparā flat-roofed shrines",
       "location": "Chhapara, in the Badoh–Pathari region, Vidisha, Madhya Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -6424,7 +6424,7 @@
     {
       "id": "110",
       "section": 6,
-      "name": "Badoh–Pathari freestanding shrine group",
+      "name": "Baḍoh–Paṭhārī freestanding shrine group",
       "location": "Badoh and Pathari, Vidisha, Madhya Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -6482,7 +6482,7 @@
     {
       "id": "111",
       "section": 6,
-      "name": "Kundalpur flat-roofed shrines",
+      "name": "Kuṇḍalpur flat-roofed shrines",
       "location": "Kundalpur, Damoh, Madhya Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -6527,7 +6527,7 @@
     {
       "id": "112",
       "section": 6,
-      "name": "Mahua Shiva temple, mandapika shrine",
+      "name": "Mahuā Śiva temple, maṇḍapikā shrine",
       "location": "Mahua village, Khaniadhana area, Shivpuri, Madhya Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -6587,7 +6587,7 @@
     {
       "id": "113",
       "section": 6,
-      "name": "Makanganj pair of stone temples",
+      "name": "Makāngañj pair of stone temples",
       "location": "Makanganj. Krishna Deva gives Mandsaur district, Madhya Pradesh. The only village of this name found is in Begun tehsil, Chittorgarh, Rajasthan",
       "category": "temple",
       "motif": "shrine",
@@ -6624,7 +6624,7 @@
     {
       "id": "114",
       "section": 6,
-      "name": "Baraho Varaha shrine and early architectural fragments",
+      "name": "Barāho Varāha shrine and early architectural fragments",
       "location": "Baraho village, about 12 km east of Pawai and south-west of Nachna, Panna, Madhya Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -6663,7 +6663,7 @@
     {
       "id": "115",
       "section": 6,
-      "name": "Karnasuvarna Raktamrittika monastery",
+      "name": "Karṇasuvarṇa Raktamṛttikā monastery",
       "location": "Rajbaridanga, Chiruti near Karnasuvarna, Murshidabad, West Bengal",
       "category": "archaeological_site",
       "motif": "monastery",
@@ -6715,7 +6715,7 @@
     {
       "id": "116",
       "section": 6,
-      "name": "Shankargarh early tower temple",
+      "name": "Śaṅkargaṛh early tower temple",
       "location": "Sankargadh in former Nagod State, historical Satna district, Madhya Pradesh",
       "category": "temple",
       "motif": "shrine",
@@ -6771,7 +6771,7 @@
     {
       "id": "117",
       "section": 6,
-      "name": "Bhubaneswar Shatrughneshvara, Bharateshvara and Lakshmaneshvara shrines",
+      "name": "Bhubaneśvar Śatrughneśvara, Bharateśvara and Lakṣmaṇeśvara shrines",
       "location": "Opposite Rameshvara temple, Old Town, Bhubaneswar, Khordha, Odisha",
       "category": "temple",
       "motif": "shrine",
@@ -6827,7 +6827,7 @@
     {
       "id": "118",
       "section": 6,
-      "name": "Bhubaneswar Parashurameshvara temple",
+      "name": "Bhubaneśvar Paraśurāmeśvara temple",
       "location": "Near Bindu Sagar and Mukteshvara, Old Town, Bhubaneswar, Khordha, Odisha",
       "category": "temple",
       "motif": "shrine",
@@ -6883,7 +6883,7 @@
     {
       "id": "119",
       "section": 7,
-      "name": "Gangdhar temples of Vishnu and the Mothers, and well",
+      "name": "Gaṅgdhār temples of Viṣṇu and the Mothers, and well",
       "location": "Gangdhar, Jhalawar, Rajasthan. Inscribed stone in Government Museum, Jhalawar",
       "category": "inscription",
       "motif": "slab",
@@ -6934,7 +6934,7 @@
     {
       "id": "120",
       "section": 7,
-      "name": "Dashapura Sun temple of the silk weavers",
+      "name": "Daśapura Sun temple of the silk weavers",
       "location": "Mandsaur, Madhya Pradesh. Slab in Gujri Mahal Museum, Gwalior",
       "category": "inscription",
       "motif": "slab",
@@ -6984,7 +6984,7 @@
     {
       "id": "121",
       "section": 7,
-      "name": "Dashapura Lokottara monastery stupa and public works",
+      "name": "Daśapura Lokottara monastery stūpa and public works",
       "location": "Mandsaur, Madhya Pradesh. Inscription recovered from the east wall of the fort",
       "category": "inscription",
       "motif": "slab",
@@ -7033,7 +7033,7 @@
     {
       "id": "122",
       "section": 7,
-      "name": "Chhoti Sadri goddess temple",
+      "name": "Choṭī Sādṛī goddess temple",
       "location": "Bhamwar Mata precinct, Chhoti Sadri, Pratapgarh, Rajasthan. Inscription in Udaipur",
       "category": "inscription",
       "motif": "slab",
@@ -7081,7 +7081,7 @@
     {
       "id": "123",
       "section": 7,
-      "name": "Risthal reservoir and Shiva temple of Prakashadharman",
+      "name": "Risthal reservoir and Śiva temple of Prakāśadharman",
       "location": "Risthal, Sitamau area, Mandsaur, Madhya Pradesh. Slab at Natnagar Shodh Samsthan, Sitamau",
       "category": "inscription",
       "motif": "slab",
@@ -7129,7 +7129,7 @@
     {
       "id": "124",
       "section": 7,
-      "name": "Dashapura memorial well of Nirdosha",
+      "name": "Daśapura memorial well of Nirdoṣa",
       "location": "Mandsaur, Madhya Pradesh. Inscription now in National Museum, New Delhi",
       "category": "inscription",
       "motif": "slab",
@@ -7267,7 +7267,7 @@
     {
       "id": "127",
       "section": 7,
-      "name": "Junagadh Sudarshana dam repairs and Vishnu shrine",
+      "name": "Junāgaḍh Sudarśana dam repairs and Viṣṇu shrine",
       "location": "Girnar foothills, Junagadh, Gujarat. Rock inscription on the road from the city",
       "category": "inscription",
       "motif": "slab",
@@ -7328,7 +7328,7 @@
     {
       "id": "128",
       "section": 7,
-      "name": "Gwalior hill Sun temple of Matricheta",
+      "name": "Gwālior hill Sun temple of Mātṛceṭa",
       "location": "Gopagiri, Gwalior fort, Madhya Pradesh. Stone associated with the Suraj Kund area",
       "category": "inscription",
       "motif": "slab",
@@ -7379,7 +7379,7 @@
     {
       "id": "129",
       "section": 7,
-      "name": "Gunaighar Avalokiteshvara monastery",
+      "name": "Guṇāighar Avalokiteśvara monastery",
       "location": "Gunaighar, Debidwar, Cumilla, Bangladesh. Monastery in ancient Uttaramandala",
       "category": "inscription",
       "motif": "slab",
@@ -7429,7 +7429,7 @@
     {
       "id": "130",
       "section": 3,
-      "name": "Allahabad pillar inscription (Prayaga Prashasti)",
+      "name": "Allahabad pillar inscription (Prayāga Praśasti)",
       "location": "Allahabad Fort, near the Ganga–Yamuna confluence (Triveni Sangam), Prayagraj, Uttar Pradesh",
       "category": "inscription",
       "motif": "pillar",
@@ -7492,7 +7492,7 @@
     {
       "id": "131",
       "section": 2,
-      "name": "Eran stone inscription of Samudragupta",
+      "name": "Eraṇ stone inscription of Samudragupta",
       "location": "Eran, Sagar, Madhya Pradesh. Found a little to the west of the ruined Varaha temple and now in the Indian Museum at Kolkata",
       "category": "inscription",
       "coordinates": [
@@ -7514,20 +7514,26 @@
           "detail": "Eran; Samudragupta"
         }
       ],
-      "illustrationDoc": {
-        "label": "Plate from Fleet (1888), on Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:Eran_inscription_of_Samudragupta.jpg"
-      },
       "tabLabel": "Inscription of Samudragupta",
       "factCheck": {
         "verdict": "minor",
         "openQuestion": "The facts here are from summary articles. Check them in Fleet’s edition."
+      },
+      "image": {
+        "src": "/sites/131.jpg",
+        "caption": "The inscribed Gupta temple and pillar precinct at Eraṇ, find-spot of Samudragupta’s stone inscription.",
+        "credit": "Ms Sarah Welch",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:0112321_Ancient_Varaha_Narasimha_Vishnu_Varaha_and_inscriptions_site%2C_Eran_Madhya_Pradesh_001.jpg",
+        "licence": "CC0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "width": 1400,
+        "height": 1050
       }
     },
     {
       "id": "132",
       "section": 2,
-      "name": "Durjanpur Jain images of Ramagupta",
+      "name": "Durjanpur Jain images of Rāmagupta",
       "location": "Durjanpur (Durjanpura), a village near Vidisha, Madhya Pradesh. The images were reported in the museum at Vidisha",
       "category": "inscription",
       "coordinates": [
@@ -7568,7 +7574,7 @@
     {
       "id": "133",
       "section": 2,
-      "name": "Sanchi rail inscription of Gupta year 93",
+      "name": "Sāñcī rail inscription of Gupta year 93",
       "location": "Sanchi, Raisen, Madhya Pradesh. On the stone railing of the Great Stupa just left of the east gate and still in place",
       "category": "inscription",
       "coordinates": [
@@ -7598,19 +7604,25 @@
           "detail": "Sanchi inscription of Chandragupta II"
         }
       ],
-      "illustrationDoc": {
-        "label": "Photograph of the inscription, Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:Sanchi,_inscription_of_Chandragupta_II.jpg"
-      },
       "tabLabel": "Rail inscription of year 93",
       "factCheck": {
         "verdict": "ok"
+      },
+      "image": {
+        "src": "/sites/133.jpg",
+        "caption": "Candragupta II’s Gupta year 93 (412–413 CE) Sanskrit inscription carved on the balustrade of Sāñcī Stūpa 1.",
+        "credit": "Zippymarmalade",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Sanchi%2C_inscription_of_Chandragupta_II.jpg",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "width": 1400,
+        "height": 1050
       }
     },
     {
       "id": "134",
       "section": 3,
-      "name": "Mathura and Govindnagar dated images",
+      "name": "Mathurā and Govindnagar dated images",
       "location": "Mathura city and the Govindnagar mound, Mathura, Uttar Pradesh. Two of the images are in the Government Museum at Mathura (nos. 76-25 and 82-240)",
       "category": "inscription",
       "coordinates": [
@@ -7634,19 +7646,25 @@
           "detail": "Kumaragupta I; Budhagupta"
         }
       ],
-      "illustrationDoc": {
-        "label": "Buddha of Gupta year 115, Government Museum, Mathura (Wikimedia Commons)",
-        "url": "https://commons.wikimedia.org/wiki/File:Standing_Buddha_Set-up_by_Buddist_Monk_Yasadinna_-_434_CE_-_Govind_Nagar_-_ACCN_76-25_-_Government_Museum_-_Mathura_2013-02-23_5548.JPG"
-      },
       "factCheck": {
         "verdict": "minor",
         "openQuestion": "The donors of the images of years 113, 125 and 135 were not checked."
+      },
+      "image": {
+        "src": "/sites/134.jpg",
+        "caption": "Standing Gupta Buddha dedicated by the monk Yaśadinna in Gupta year 115 (434–435 CE) at Govindnagar, Mathurā Museum.",
+        "credit": "Biswarup Ganguly",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Standing_Buddha_Set-up_by_Buddist_Monk_Yasadinna_-_434_CE_-_Govind_Nagar_-_ACCN_76-25_-_Government_Museum_-_Mathura_2013-02-23_5548.JPG",
+        "licence": "CC BY 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "width": 930,
+        "height": 1400
       }
     },
     {
       "id": "135",
       "section": 3,
-      "name": "Karamdanda linga inscription",
+      "name": "Karamdaṇḍā liṅga inscription",
       "location": "Bharadhi Dih mound near Karamdanda village, about 12 miles from Faizabad on the Shahganj road, Ayodhya district, Uttar Pradesh",
       "category": "inscription",
       "coordinates": [
@@ -7684,7 +7702,7 @@
     {
       "id": "136",
       "section": 3,
-      "name": "Mankuwar Buddha image",
+      "name": "Mankuwār Buddha image",
       "location": "Mankuwar (Mankuar), Karchhana tahsil, near Bhita, Prayagraj district, Uttar Pradesh. Now in the State Museum at Lucknow",
       "category": "inscription",
       "coordinates": [
@@ -7711,18 +7729,24 @@
           "detail": "IN00029 and OB00027"
         }
       ],
-      "illustrationDoc": {
-        "label": "Photograph of the image, Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:Mankuwar_Buddha_with_background.jpg"
-      },
       "factCheck": {
         "verdict": "ok"
+      },
+      "image": {
+        "src": "/sites/136.jpg",
+        "caption": "Seated sandstone Buddha from Mankuwar, dated Gupta year 129 (448–449 CE) in the reign of Kumāragupta I.",
+        "credit": "State Museum, Lucknow (Wikimedia Commons)",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Mankuwar_Buddha_with_background.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "width": 1067,
+        "height": 1400
       }
     },
     {
       "id": "137",
       "section": 7,
-      "name": "Damodarpur copper plates",
+      "name": "Dāmodarpur copper plates",
       "location": "Damodarpur village, Dinajpur district, Bangladesh. The plates are in the Varendra Research Museum at Rajshahi",
       "category": "inscription",
       "coordinates": [
@@ -7749,19 +7773,24 @@
           "detail": "OB00024, OB00042 and OB00051"
         }
       ],
-      "illustrationDoc": {
-        "label": "Plate of the year 224, Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:Damodarpur_copper_plate_of_Vishnugupta_Year_224_%3D_542-543_CE.jpg"
-      },
       "factCheck": {
         "verdict": "ok",
         "extraNote": "The date of the fifth plate was first read as 214, and the king was taken to be Bhanugupta. K. N. Dikshit corrected the date to 224. The revised Corpus assigns the plate to Vishnugupta."
+      },
+      "image": {
+        "src": "/sites/137.jpg",
+        "caption": "Fifth of the Dāmodarpur copper-plate land grants, dated Gupta year 224 (542–543 CE) under Viṣṇugupta.",
+        "credit": "John Faithfull Fleet (1847 –1917)",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Damodarpur_copper_plate_of_Vishnugupta_Year_224_%3D_542-543_CE.jpg",
+        "licence": "Public domain",
+        "width": 1212,
+        "height": 1400
       }
     },
     {
       "id": "138",
       "section": 7,
-      "name": "Paharpur copper plate",
+      "name": "Pāhāṛpur copper plate",
       "location": "Paharpur, Naogaon, Bangladesh. Found in 1927 in the north-east corner of the monastery",
       "category": "inscription",
       "coordinates": [
@@ -7790,12 +7819,22 @@
       ],
       "factCheck": {
         "verdict": "ok"
+      },
+      "image": {
+        "src": "/sites/138.jpg",
+        "caption": "The monastic ruins at Paharpur, find-spot of the Gupta year 159 (479 CE) copper-plate grant.",
+        "credit": "Rangan Datta Wiki",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Somapura_Mahavihara_2024_1.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "width": 1400,
+        "height": 928
       }
     },
     {
       "id": "139",
       "section": 4,
-      "name": "Dhanaidaha, Kalaikuri–Sultanpur and Jagadishpur copper plates",
+      "name": "Dhanāidaha, Kālāikurī–Sultānpur and Jagadīśpur copper plates",
       "location": "North Bengal, now Bangladesh. Dhanaidaha is in Natore district. The Jagadishpur plate is from Rajshahi district and is kept in the Varendra Research Museum (no. 2911)",
       "category": "inscription",
       "coordinates": [
@@ -7831,7 +7870,7 @@
     {
       "id": "140",
       "section": 3,
-      "name": "Sarnath dated Buddha images",
+      "name": "Sārnāth dated Buddha images",
       "location": "Sarnath, Varanasi, Uttar Pradesh. Found in the excavations and now in the Sarnath Museum",
       "category": "inscription",
       "coordinates": [
@@ -7858,19 +7897,34 @@
           "detail": "Budhagupta; Kumaragupta II"
         }
       ],
-      "illustrationDoc": {
-        "label": "Buddha of Gupta year 154, Sarnath Museum (Wikimedia Commons)",
-        "url": "https://commons.wikimedia.org/wiki/File:Buddha,_standing,_inscribed_Gift_of_Abhayamira_in_154_GE_474_CE_in_the_reign_of_Kumaragupta_II_Sarnath_Museum.jpg"
-      },
       "factCheck": {
         "verdict": "minor",
         "openQuestion": "The facts here are from summary articles and Sharma’s list. Check the ASI Annual Report 1914–15."
+      },
+      "image": {
+        "src": "/sites/140.jpg",
+        "caption": "Pedestal inscription of Gupta year 154 (474 CE) naming Kumāragupta II on Abhayamitra’s standing Buddha at Sārnāth.",
+        "credit": "Ministry of Culture",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Buddha_inscription_of_Kumaragupta_in_Gupta_Era_154.jpg",
+        "licence": "Public domain",
+        "width": 1400,
+        "height": 739
+      },
+      "detailImage": {
+        "src": "/sites/140-detail.jpg",
+        "caption": "Fifth-century Sārnāth-school standing Gupta Buddha in abhaya-mudrā.",
+        "credit": "Photo Dharma from Penang, Malaysia",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Indian_Museum_Sculpture_-_Buddha%2C_Fearless_Posture%2C_5c%2C_Sarnath_%289220763324%29.jpg",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "width": 782,
+        "height": 1400
       }
     },
     {
       "id": "141",
       "section": 3,
-      "name": "Varanasi pillar of Budhagupta’s time",
+      "name": "Vārāṇasī pillar of Budhagupta’s time",
       "location": "Varanasi, Uttar Pradesh. Standard accounts give the find-spot as Rajghat and the present place as Bharat Kala Bhavan",
       "category": "inscription",
       "coordinates": [
@@ -7902,7 +7956,7 @@
     {
       "id": "142",
       "section": 2,
-      "name": "Shankarpur copper plate",
+      "name": "Śaṅkarpur copper plate",
       "location": "Shankarpur, Sidhi district, Madhya Pradesh. Now in the Rani Durgawati Museum at Jabalpur",
       "category": "inscription",
       "coordinates": [
@@ -7932,7 +7986,7 @@
     {
       "id": "143",
       "section": 4,
-      "name": "Nalanda and Gaya copper plates of Samudragupta (spurious)",
+      "name": "Nālandā and Gayā copper plates of Samudragupta (spurious)",
       "location": "Nalanda and Gaya, Bihar",
       "category": "inscription",
       "coordinates": [
@@ -7969,7 +8023,7 @@
     {
       "id": "144",
       "section": 3,
-      "name": "Tosham rock inscription",
+      "name": "Tośām rock inscription",
       "location": "Rock face on Tosham hill, above Tosham town, Bhiwani district, Haryana. In place",
       "category": "inscription",
       "coordinates": [
@@ -8001,18 +8055,24 @@
           "detail": "Tosham rock inscription"
         }
       ],
-      "illustrationDoc": {
-        "label": "Photograph of the rock, Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:Tosham_rock.JPG"
-      },
       "factCheck": {
         "verdict": "ok"
+      },
+      "image": {
+        "src": "/sites/144.jpg",
+        "caption": "The granite hillside at Tosham bearing the fifth-century Sanskrit Vaiṣṇava rock inscription.",
+        "credit": "Zippymarmalade",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Tosham_rock.JPG",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "width": 1050,
+        "height": 1400
       }
     },
     {
       "id": "145",
       "section": 4,
-      "name": "Susunia rock inscription",
+      "name": "Śuśuniyā rock inscription",
       "location": "Susunia hill, about 12 miles north-west of Bankura town, Bankura district, West Bengal. In place",
       "category": "inscription",
       "coordinates": [
@@ -8035,20 +8095,36 @@
           "detail": "Chandravarman"
         }
       ],
-      "illustrationDoc": {
-        "label": "Photographs of the inscription, Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/Category:Stone_Inscription,_Susunia_hill"
-      },
       "factCheck": {
         "verdict": "ok",
         "commissionLabel": "Regional",
         "extraNote": "H. P. Shastri, the first editor, placed Pushkarana at Pokharan in Rajasthan. He linked this king with the Chandra of the Mehrauli pillar. D. C. Sircar took him to be a local ruler of south-west Bengal and identified Pushkarana with Pokharna on the Damodar. The second view is now the usual one."
+      },
+      "image": {
+        "src": "/sites/145.jpg",
+        "caption": "King Candravarman’s fourth-century rock inscription with the wheel emblem on Śuśuniyā Hill.",
+        "credit": "Bodhisattwa",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Stone_inscription_of_Chandravarman_-_Susunia_hill.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "width": 1400,
+        "height": 1050
+      },
+      "detailImage": {
+        "src": "/sites/145-detail.jpg",
+        "caption": "The rock-cut shelter housing Candravarman’s inscription on Śuśuniyā Hill.",
+        "credit": "Bodhisattwa",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Stone_inscription_site_of_Chandravarman_-_Susunia_hill.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "width": 1400,
+        "height": 1050
       }
     },
     {
       "id": "146",
       "section": 4,
-      "name": "Barabar and Nagarjuni cave inscriptions of Anantavarman",
+      "name": "Barābar and Nāgārjunī cave inscriptions of Anantavarman",
       "location": "Barabar and Nagarjuni hills, Jehanabad district, Bihar. In place",
       "category": "cave",
       "coordinates": [
@@ -8071,20 +8147,36 @@
           "detail": "Barabar Caves"
         }
       ],
-      "illustrationDoc": {
-        "label": "Gopika cave inscription, Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:Gopika_cave_inscription,_Sanskrit,_Shaktism,_Anantavarman,_Gupta_script.jpg"
-      },
       "factCheck": {
         "verdict": "minor",
         "commissionLabel": "Regional",
         "openQuestion": "The inscription numbers in Fleet’s volume were not checked."
+      },
+      "image": {
+        "src": "/sites/146.jpg",
+        "caption": "Maukhari prince Anantavarman’s Gupta-script Sanskrit inscription at the Barābar and Nāgārjunī caves.",
+        "credit": "Photo Dharma from Penang, Malaysia",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Barabar_Nagarjuni_Caves%2C_Anantavarman_Inscription_Sanskrit.jpg",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "width": 1400,
+        "height": 1050
+      },
+      "detailImage": {
+        "src": "/sites/146-detail.jpg",
+        "caption": "Approach to the Gopikā rock-cut cave in the Nāgārjunī hills.",
+        "credit": "Photo Dharma from Penang, Malaysia",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Gopika_cave_outside.jpg",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "width": 1400,
+        "height": 786
       }
     },
     {
       "id": "147",
       "section": 5,
-      "name": "Kura inscription of Toramana",
+      "name": "Kurā inscription of Toramāṇa",
       "location": "Kura (Khura), Salt Range, Punjab, Pakistan. Now at Lahore",
       "category": "inscription",
       "coordinates": [
@@ -8104,20 +8196,25 @@
           "detail": "Toramana"
         }
       ],
-      "illustrationDoc": {
-        "label": "Photograph of the inscription, Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:Kura_inscription_of_Toramana.jpg"
-      },
       "factCheck": {
         "verdict": "minor",
         "commissionLabel": "Regional",
         "openQuestion": "The village of Kura is not securely located. The facts here are from the Wikipedia article on Toramana."
+      },
+      "image": {
+        "src": "/sites/147.jpg",
+        "caption": "Stone inscription of the Hūṇa ruler Toramāṇa Shāha Jaüvla from Kurā in the Salt Range (published 1892).",
+        "credit": "Burgess, published in 1892",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Kura_inscription_of_Toramana.jpg",
+        "licence": "Public domain",
+        "width": 1400,
+        "height": 965
       }
     },
     {
       "id": "148",
       "section": 3,
-      "name": "Mandor carved monoliths",
+      "name": "Maṇḍor carved monoliths",
       "location": "Mandor, the old capital of Marwar, near Jodhpur, Rajasthan. The monoliths were moved to the museum at Jodhpur",
       "category": "archaeological_site",
       "coordinates": [
@@ -8143,12 +8240,22 @@
       ],
       "factCheck": {
         "verdict": "ok"
+      },
+      "image": {
+        "src": "/sites/148.jpg",
+        "caption": "Early carved sandstone temple remains on the hill above Maṇḍor, site of the Gupta-period carved monoliths.",
+        "credit": "Ms Sarah Welch",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Brahma_complex%2C_Visnu_temple_Mandore_Fort%2C_Jodhpur_Rajasthan.jpg",
+        "licence": "CC0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "width": 1400,
+        "height": 906
       }
     },
     {
       "id": "149",
       "section": 6,
-      "name": "Deogarh fort: Varaha temple and Nahar Ghati",
+      "name": "Deogaṛh fort: Varāha temple and Nahar Ghāṭī",
       "location": "South-east corner of Deogarh fort and the cliff above the Betwa, Deogarh, Lalitpur, Uttar Pradesh",
       "category": "temple",
       "coordinates": [
@@ -8176,12 +8283,32 @@
         "verdict": "questionable",
         "commissionLabel": "Regional",
         "openQuestion": "The seventh-century date of the Varaha temple comes from Wikipedia alone. Check Williams, The Art of Gupta India."
+      },
+      "image": {
+        "src": "/sites/149.jpg",
+        "caption": "Rock-cut shrine and early carvings at Nahar Ghāṭī below Deogarh Fort.",
+        "credit": "ArnoldBetten",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Deogarh_1999_H%C3%B6hlentempel.jpg",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "width": 1400,
+        "height": 933
+      },
+      "detailImage": {
+        "src": "/sites/149-detail.jpg",
+        "caption": "Carved relief sculpture at Deogarh Fort.",
+        "credit": "ArnoldBetten",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Deogarh_1999_Durga.jpg",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "width": 933,
+        "height": 1400
       }
     },
     {
       "id": "150",
       "section": 4,
-      "name": "Sultanganj, find-spot of the copper Buddha",
+      "name": "Sultāngañj, find-spot of the copper Buddha",
       "location": "Sultanganj, Bhagalpur district, Bihar. The statue is in the Birmingham Museum and Art Gallery in England",
       "category": "archaeological_site",
       "coordinates": [
@@ -8201,21 +8328,27 @@
           "detail": "Sultanganj Buddha"
         }
       ],
-      "illustrationDoc": {
-        "label": "Photograph of the statue, Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:The_Sultanganj_Buddha.jpg"
-      },
       "factCheck": {
         "verdict": "minor",
         "commissionLabel": "Regional",
         "extraNote": "Vincent Smith placed the statue around 400 CE. Later scholars moved it as late as 800 CE. A radiocarbon test points to 600–650 CE. The museum uses 500–700 CE. On the later dates the statue falls after the imperial Guptas.",
         "openQuestion": "The find-spot within Sultanganj is not located."
+      },
+      "image": {
+        "src": "/sites/150.jpg",
+        "caption": "The monumental fifth-to-seventh-century copper Sultāngañj Buddha, excavated near Sultāngañj and now in Birmingham.",
+        "credit": "Birmingham Museum and Art Gallery (Wikimedia Commons)",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:The_Sultanganj_Buddha.jpg",
+        "licence": "CC0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "width": 848,
+        "height": 1400
       }
     },
     {
       "id": "151",
       "section": 5,
-      "name": "Shamlaji",
+      "name": "Śāmalājī",
       "location": "Shamlaji, on the Meshwo river, Aravalli district, Gujarat",
       "category": "archaeological_site",
       "coordinates": [
@@ -8239,12 +8372,32 @@
         "verdict": "minor",
         "commissionLabel": "Regional",
         "openQuestion": "The facts here are from the Wikipedia article on Shamlaji. Check a printed source."
+      },
+      "image": {
+        "src": "/sites/151.jpg",
+        "caption": "Sixth-century Gupta-period sculpture of the Mother Goddesses from Śāmalājī, Gujarat.",
+        "credit": "SpeakingArch",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Sculpture_of_the_Mother_Goddesses%2C_circa_6th-7th_century_CE%2C_Shamlaji%2C_Gujarat%2C_Gupta_Period%2C_National_Museum%2C_New_Delhi.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "width": 934,
+        "height": 933
+      },
+      "detailImage": {
+        "src": "/sites/151-detail.jpg",
+        "caption": "The temple precinct at Śāmalājī in northern Gujarat.",
+        "credit": "Nizil Shah",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Shamlaji_Temple_2024.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "width": 1400,
+        "height": 1054
       }
     },
     {
       "id": "152",
       "section": 5,
-      "name": "Kanheri and Jogeshwari caves",
+      "name": "Kaṇherī and Jogeśvarī caves",
       "location": "Kanheri, Sanjay Gandhi National Park, and Jogeshwari, both in Mumbai, Maharashtra",
       "category": "cave",
       "coordinates": [
@@ -8267,12 +8420,32 @@
         "verdict": "minor",
         "commissionLabel": "Regional",
         "openQuestion": "The facts here are from Wikipedia. One marker stands for both caves."
+      },
+      "image": {
+        "src": "/sites/152.jpg",
+        "caption": "Rock-cut Buddhist caves carved into the basalt hillside at Kaṇherī.",
+        "credit": "Vaibhav Gupta",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Buddhist_Caves%2C_Kanheri%2C_Mumbai_Suburban.JPG",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "width": 1400,
+        "height": 763
+      },
+      "detailImage": {
+        "src": "/sites/152-detail.jpg",
+        "caption": "Rock-cut entrance to the sixth-century Śaiva cave temple at Jogeśvarī.",
+        "credit": "Himanshu Sarpotdar",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Jogeshwari_Caves_entrance.jpg",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "width": 1400,
+        "height": 1050
       }
     },
     {
       "id": "153",
       "section": 5,
-      "name": "Amman stone temple",
+      "name": "Ammān stone temple",
       "location": "Amman village, Hamirpur district, Himachal Pradesh",
       "category": "temple",
       "coordinates": [
@@ -8304,7 +8477,7 @@
     {
       "id": "154",
       "section": 3,
-      "name": "Kalinjar: Patthar Mahal mosque, built of Gupta-period and later temple stones",
+      "name": "Kāliñjar: Patthar Mahal mosque, built of Gupta-period and later temple stones",
       "location": "Kalinjar fort, north side of the Koti-tirth tank, Banda district, Uttar Pradesh",
       "category": "temple",
       "coordinates": [
@@ -8386,25 +8559,25 @@
   ],
   "groupOverrides": {
     "23.47944,77.73965": {
-      "label": "Sanchi"
+      "label": "Sāñcī"
     },
     "23.53639,77.77222": {
       "label": "Udayagiri"
     },
     "24.39923,80.4474": {
-      "label": "Nachna"
+      "label": "Nāchnā"
     },
     "28.3725,79.13444": {
-      "label": "Ahichhatra"
+      "label": "Ahicchatra"
     },
     "24.09385,78.1727": {
-      "label": "Eran"
+      "label": "Eraṇ"
     },
     "26.014,85.109": {
-      "label": "Kolhua"
+      "label": "Kolhuā"
     },
     "20.55333,75.70028": {
-      "label": "Ajanta"
+      "label": "Ajaṇṭā"
     }
   }
 }

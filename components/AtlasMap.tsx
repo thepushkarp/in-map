@@ -1603,7 +1603,7 @@ export default function AtlasMap({
     setTimelineExpanded(next.timelineExpanded);
     setTimelinePlaying(next.timelinePlaying);
     if (next.timelineExpanded) {
-      if (window.innerWidth < 1340) setNowPlayingOpen(false);
+      if (window.innerWidth < 1420) setNowPlayingOpen(false);
       if (!isDesktopWidth(window.innerWidth)) setLayersOpen(false);
     }
   }, []);
@@ -1624,7 +1624,7 @@ export default function AtlasMap({
 
   const handleNowPlayingOpenChange = useCallback((open: boolean) => {
     setNowPlayingOpen(open);
-    if (open && window.innerWidth < 1340) {
+    if (open && window.innerWidth < 1420) {
       if (timelineExpandedRef.current) {
         timelineExpandedRef.current = false;
         setTimelineExpanded(false);
@@ -4016,6 +4016,7 @@ export default function AtlasMap({
           aria-expanded={listsOpen}
           onClick={() => {
             setMenuOpen(false);
+            setCreditsOpen(false);
             setListsOpen(true);
           }}
         >
@@ -4030,6 +4031,8 @@ export default function AtlasMap({
           className={styles.labeledBarButton}
           onClick={() => {
             setMenuOpen(false);
+            setCreditsOpen(false);
+            setListsOpen(false);
             setGenealogyOpen(true);
           }}
         >
@@ -4056,6 +4059,7 @@ export default function AtlasMap({
               closeGuide();
             } else {
               setCreditsOpen(false);
+              setListsOpen(false);
               setFiltersOpen(false);
               setSiteChooser(null);
               setHoverPreview(null);
@@ -4078,20 +4082,32 @@ export default function AtlasMap({
           <span className={styles.barButtonText}>Guide</span>
         </button>
 
-        <Credits
-          open={creditsOpen}
-          onOpenChange={(open) => {
-            if (open) {
-              setGuideMode((prev) => {
-                if (prev !== null) markAtlasGuideSeen();
-                return null;
-              });
-              setSiteChooser(null);
-              setFiltersOpen(false);
-            }
-            setCreditsOpen(open);
+        <button
+          type="button"
+          className={styles.creditsButton}
+          aria-label="Credits and sources"
+          aria-haspopup="dialog"
+          aria-expanded={creditsOpen}
+          data-tooltip={creditsOpen ? "Close credits & sources" : "Credits & sources"}
+          onClick={() => {
+            setMenuOpen(false);
+            setListsOpen(false);
+            setGuideMode((prev) => {
+              if (prev !== null) markAtlasGuideSeen();
+              return null;
+            });
+            setSiteChooser(null);
+            setFiltersOpen(false);
+            setCreditsOpen(true);
           }}
-        />
+        >
+          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+            <circle cx="10" cy="10" r="8" stroke="currentColor" strokeWidth="1.6" fill="none" />
+            <circle cx="10" cy="6.2" r="1.15" fill="currentColor" />
+            <path d="M10 9v5.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+          <span className={styles.barButtonText}>Credits</span>
+        </button>
       </div>
 
       {listsOpen && selected === null ? (
@@ -4102,6 +4118,15 @@ export default function AtlasMap({
             select(id);
           }}
           onClose={() => setListsOpen(false)}
+        />
+      ) : null}
+
+      {creditsOpen && selected === null ? (
+        <Credits
+          onClose={() => {
+            setCreditsOpen(false);
+            menuButtonRef.current?.focus({ preventScroll: true });
+          }}
         />
       ) : null}
 

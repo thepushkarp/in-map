@@ -98,8 +98,8 @@ export const REIGNS: readonly ReignStop[] = [
     ],
     summary:
       "Chandragupta I united Magadha with the Licchavi kingdom by marriage and began the Gupta era in 319 CE.",
-    fillColor: "#D97B29",
-    edgeColor: "#9E4612",
+    fillColor: "#F7C644",
+    edgeColor: "#E6A81E",
   },
   {
     id: "samudragupta",
@@ -126,8 +126,8 @@ export const REIGNS: readonly ReignStop[] = [
     ],
     summary:
       "Harishena's inscription on the Allahabad pillar lists the northern kings Samudragupta annexed and the southern rulers who paid him tribute.",
-    fillColor: "#D45E2A",
-    edgeColor: "#9A3412",
+    fillColor: "#F59B1A",
+    edgeColor: "#E0820C",
   },
   {
     id: "chandragupta-ii",
@@ -154,8 +154,8 @@ export const REIGNS: readonly ReignStop[] = [
     ],
     summary:
       "Chandragupta II took western Malwa and Gujarat from the Western Kshatrapas and left dated cave inscriptions at Udayagiri in 401 CE.",
-    fillColor: "#C84628",
-    edgeColor: "#8E2210",
+    fillColor: "#F59216",
+    edgeColor: "#DF7A0A",
   },
   {
     id: "kumaragupta-i",
@@ -184,8 +184,8 @@ export const REIGNS: readonly ReignStop[] = [
     ],
     summary:
       "Stone temples and dated copper-plate land grants survive from Malwa to north Bengal across Kumaragupta I's forty-year reign.",
-    fillColor: "#C23F2B",
-    edgeColor: "#861E14",
+    fillColor: "#F29018",
+    edgeColor: "#DC780C",
   },
   {
     id: "skandagupta",
@@ -214,8 +214,8 @@ export const REIGNS: readonly ReignStop[] = [
     ],
     summary:
       "Inscriptions at Junagadh and Bhitari record the breach and repair of the Sudarshana dam in Gupta years 136 to 138 (455–457 CE), and Skandagupta's defeat of the Hunas.",
-    fillColor: "#CC5429",
-    edgeColor: "#8F2C12",
+    fillColor: "#F09826",
+    edgeColor: "#D87E14",
   },
   {
     id: "later-imperial",
@@ -243,8 +243,8 @@ export const REIGNS: readonly ReignStop[] = [
     ],
     summary:
       "Budhagupta, Narasimhagupta and later rulers held Magadha and Bengal while Huna invasions and regional dynasties redrew central India.",
-    fillColor: "#D48838",
-    edgeColor: "#945418",
+    fillColor: "#F0B244",
+    edgeColor: "#DA9826",
   },
   {
     id: "post-imperial",
@@ -291,8 +291,8 @@ export const NEIGHBOUR_LABELS: readonly NeighbourLabel[] = [
   {
     id: "western-kshatrapas",
     name: "Western Kshatrapas",
-    coordinates: [72.4, 22.6],
-    note: "Saka rulers of Gujarat and western Malwa until Chandragupta II's conquest around 400 CE.",
+    coordinates: [71.5, 22.4],
+    note: "Saka rulers of Gujarat (Saurashtra and Kutch) until Chandragupta II's western conquest around 400 CE.",
   },
   {
     id: "kamarupa",

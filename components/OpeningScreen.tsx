@@ -1,38 +1,46 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { unlockAmbientAudioFromGesture } from "@/lib/ambient-audio";
+import { GuptaBrahmiWord } from "./GuptaBrahmi";
+import OpeningHorizon from "./OpeningHorizon";
 import styles from "./OpeningScreen.module.css";
 
-const BRAHMI_SRI_CANDRAGUPTA =
-  "\u{11030}\u{11046}\u{1102D}\u{1103B}\u{11018}\u{11026}\u{11046}\u{11024}\u{11046}\u{1102D}\u{11015}\u{1103C}\u{11027}\u{11046}\u{11022}";
-
-/** Minimum beat on the title plate so the loading rule finishes cleanly without flashing. */
-const MIN_DISPLAY_MS = 1050;
+/** The journey runs backwards from the present year to the first year of the Gupta era. */
+const FROM_YEAR = 2026;
+const TO_YEAR = 319;
+/** How long the years take to run back when the map behind is ready. */
+const TRAVEL_MS = 2800;
 /** Never hold the map longer than this even on slow networks. */
-const MAX_WAIT_MS = 3800;
-/** Fade-out transition duration matching CSS. */
-const REVEAL_MS = 320;
+const MAX_WAIT_MS = 8500;
+/** A brief beat on "319 CE" before the iris opens. */
+const ARRIVAL_HOLD_MS = 340;
+/** Length of the circular iris reveal; matches CSS. */
+const REVEAL_MS = 1050;
+/** Until the map behind is drawn, hold just short of 319 CE. */
+const HOLD_AT = 0.955;
 
 type Props = {
   /** True once the map behind is drawn. */
   ready: boolean;
-  /** Called as the plate begins to fade away: the map may settle and audio may begin. */
+  /** Called as the iris begins to open: the map settles and audio may begin. */
   onReveal: (fromUserGesture: boolean) => void;
-  /** Called when the fade finishes and this screen can unmount. */
+  /** Called when the reveal finishes and this screen can unmount. */
   onGone: () => void;
 };
 
 /**
- * Opening cartographic title plate styled in the atlas's own museum-folio system:
- * mineral-teal sea ground with fine graticule hairlines and a flat ivory plate framed by stepped
- * Gupta shakha corners, left-aligned Spectral typography, the Udayagiri Brahmi excerpt, and
- * Samudragupta's lyrist dinar specimen. Clears automatically once the map is ready.
+ * Full-screen atmospheric opening for the atlas: a dark umber-sepia hall framed with stepped
+ * Gupta shakha brass corners, Samudragupta's lyrist dinar, gold-line monument silhouettes along
+ * the horizon, the Allahabad pillar epigraph, and a reverse-chronology 2026 -> 319 CE slider with
+ * a rolling dinar coin while the map draws behind. Clicking or pressing a key skips immediately.
  */
 export default function OpeningScreen({ ready, onReveal, onGone }: Props) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const yearRef = useRef<HTMLSpanElement>(null);
   const readyRef = useRef(ready);
+  const hurryRef = useRef(false);
   const revealedRef = useRef(false);
-  const mountedAtRef = useRef<number>(0);
   const onRevealRef = useRef(onReveal);
   const onGoneRef = useRef(onGone);
   const [revealing, setRevealing] = useState(false);
@@ -43,98 +51,140 @@ export default function OpeningScreen({ ready, onReveal, onGone }: Props) {
     onGoneRef.current = onGone;
   }, [ready, onReveal, onGone]);
 
-  const triggerReveal = useCallback((fromUserGesture: boolean) => {
-    if (fromUserGesture) unlockAmbientAudioFromGesture();
-    if (revealedRef.current) return;
-    revealedRef.current = true;
-    setRevealing(true);
-    onRevealRef.current(fromUserGesture);
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.setTimeout(() => onGoneRef.current(), reduced ? 100 : REVEAL_MS);
-  }, []);
-
   useEffect(() => {
-    mountedAtRef.current = performance.now();
-    const fallbackTimer = window.setTimeout(() => triggerReveal(false), MAX_WAIT_MS);
+    const root = rootRef.current;
+    if (!root) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const travel = reduced ? 1100 : TRAVEL_MS;
+    const start = performance.now();
+    let frame = 0;
+    let arrivedAt = 0;
+    let goneTimer = 0;
+    let shown = 0;
+    let last = start;
+
+    const reveal = (fromUserGesture: boolean) => {
+      if (fromUserGesture) unlockAmbientAudioFromGesture();
+      if (revealedRef.current) return;
+      revealedRef.current = true;
+      setRevealing(true);
+      onRevealRef.current(fromUserGesture);
+      goneTimer = window.setTimeout(() => onGoneRef.current(), reduced ? 240 : REVEAL_MS);
+    };
+
+    const tick = (now: number) => {
+      const elapsed = now - start;
+      const t = Math.min(elapsed / travel, 1);
+      // Fast through modern centuries, easing smoothly as the Gupta era approaches.
+      let target = 1 - (1 - t) ** 3;
+      const mayArrive = readyRef.current || hurryRef.current || elapsed >= MAX_WAIT_MS;
+      if (!mayArrive) target = Math.min(target, HOLD_AT);
+      shown += (target - shown) * (1 - Math.exp(-(now - last) / 95));
+      last = now;
+      if (target - shown < 0.0006) shown = target;
+      const progress = shown;
+      const year = Math.round(FROM_YEAR - progress * (FROM_YEAR - TO_YEAR));
+      root.style.setProperty("--progress", progress.toFixed(4));
+      if (yearRef.current) yearRef.current.textContent = String(year);
+
+      if (progress >= 1) {
+        if (!arrivedAt) arrivedAt = now;
+        if (hurryRef.current || now - arrivedAt >= ARRIVAL_HOLD_MS) {
+          reveal(false);
+          return;
+        }
+      }
+      frame = window.requestAnimationFrame(tick);
+    };
+    frame = window.requestAnimationFrame(tick);
+
+    const hurry = () => {
+      hurryRef.current = true;
+      window.cancelAnimationFrame(frame);
+      root.style.setProperty("--progress", "1");
+      if (yearRef.current) yearRef.current.textContent = String(TO_YEAR);
+      reveal(true);
+    };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape" || event.key === "Enter" || event.key === " ") {
         event.preventDefault();
-        triggerReveal(true);
+        hurry();
       }
     };
+    root.addEventListener("pointerdown", hurry);
     window.addEventListener("keydown", onKey);
+
     return () => {
-      window.clearTimeout(fallbackTimer);
+      window.cancelAnimationFrame(frame);
+      if (!revealedRef.current) window.clearTimeout(goneTimer);
+      root.removeEventListener("pointerdown", hurry);
       window.removeEventListener("keydown", onKey);
     };
-  }, [triggerReveal]);
-
-  useEffect(() => {
-    if (!ready || revealedRef.current) return;
-    const elapsed = performance.now() - mountedAtRef.current;
-    const remaining = Math.max(200, MIN_DISPLAY_MS - elapsed);
-    const timer = window.setTimeout(() => triggerReveal(false), remaining);
-    return () => window.clearTimeout(timer);
-  }, [ready, triggerReveal]);
+  }, []);
 
   return (
     <div
+      ref={rootRef}
       className={styles.root}
       data-opening-screen
       data-phase={revealing ? "reveal" : "idle"}
-      data-ready={ready ? "true" : undefined}
-      onClick={() => triggerReveal(true)}
     >
-      <div className={styles.plate}>
-        <div className={styles.inner}>
-          <header className={styles.colophon}>
-            <span className={styles.dates}>319–675 CE</span>
-          </header>
+      <div className={styles.veil}>
+        <span className={styles.frame} aria-hidden="true" />
 
-          <div className={styles.body}>
-            <div className={styles.copy}>
-              <h1 className={styles.title}>Remnants of the Gupta Age</h1>
-
-              <p
-                className={styles.brahmiRow}
-                lang="sa-Brah"
-                aria-label="Śrī-Candragupta, in Brahmi letters"
-              >
-                <span className={styles.brahmi}>{BRAHMI_SRI_CANDRAGUPTA}</span>
-                <span className={styles.brahmiGloss} lang="en">
-                  Śrī-Candragupta
-                </span>
-              </p>
-
-              <p className={styles.scope}>
-                An interactive atlas of Gupta-age temples, caves, stupas, pillars, ancient cities,
-                and dated inscriptions across the Indian subcontinent.
-              </p>
-            </div>
-
-            <figure className={styles.specimen}>
-              <span className={styles.coin} aria-hidden="true">
-                <span className={styles.coinFace} />
-              </span>
-              <figcaption className={styles.specimenCaption}>
-                <span>Lyrist dinar</span>
-                <span>Samudragupta</span>
-              </figcaption>
-            </figure>
+        <div className={styles.stage}>
+          <div className={styles.coin} aria-hidden="true">
+            <span className={styles.coinFace} />
+            <span className={styles.coinGlint} />
           </div>
 
-          <footer className={styles.footer} role="status" aria-live="polite">
-            <div className={styles.loaderTrack} aria-hidden="true">
-              <span className={styles.loaderBar} />
-            </div>
-            <div className={styles.footerMeta}>
-              <span className={styles.status}>
-                {ready ? "Opening the map…" : "Drawing the subcontinent…"}
-              </span>
-            </div>
-          </footer>
+          <h1 className={styles.title}>Remnants of the Gupta Age</h1>
+
+          <p className={styles.period}>
+            <span className={styles.rule} aria-hidden="true" />
+            319–675 CE
+            <span className={styles.rule} aria-hidden="true" />
+          </p>
+
+          <p className={styles.brahmi} aria-label="Śrī-Candragupta, in Gupta Brahmi script">
+            <GuptaBrahmiWord />
+          </p>
+
+          <p className={styles.lead}>
+            Explore the world of the Guptas through temples, caves, stupas, pillars, ancient cities,
+            and dated inscriptions across the Indian subcontinent.
+          </p>
+
+          <figure className={styles.epigraph}>
+            <blockquote>
+              His armies seized a rival king while he took his ease in the city named Pushpa.
+            </blockquote>
+            <figcaption>Of Samudragupta · Allahabad pillar inscription</figcaption>
+          </figure>
+        </div>
+
+        <OpeningHorizon />
+
+        <div className={styles.loader} role="status" aria-label="Taking you back to 319 CE">
+          <div className={styles.loaderHead} aria-hidden="true">
+            <span className={styles.loaderLabel}>Taking you back</span>
+            <span className={styles.loaderYear}>
+              <span ref={yearRef}>{FROM_YEAR}</span> <small>CE</small>
+            </span>
+          </div>
+          <div className={styles.track} aria-hidden="true">
+            <span className={styles.trackFill} />
+            <span className={styles.roller}>
+              <span className={styles.rollerCoin} />
+            </span>
+          </div>
+          <div className={styles.trackEnds} aria-hidden="true">
+            <span>319 CE</span>
+            <span>2026</span>
+          </div>
         </div>
       </div>
+      <span className={styles.irisRing} aria-hidden="true" />
     </div>
   );
 }

@@ -1134,17 +1134,18 @@
 
 .creditsPopover {
   position: absolute;
-  bottom: calc(100% + 9px);
-  left: 0;
+  top: calc(var(--header-h, 74px) + 8px);
+  right: var(--controls-inset, 20px);
+  z-index: 24;
   display: flex;
   flex-direction: column;
-  width: min(23rem, calc(100vw - 2 * var(--controls-inset)));
+  width: min(24rem, calc(100vw - 2 * var(--controls-inset)));
   max-height: min(
-    34rem,
-    calc(100dvh - var(--header-bottom, 136px) - var(--controls-inset) - 62px - env(safe-area-inset-bottom, 0px))
+    38rem,
+    calc(100dvh - var(--header-h, 74px) - 28px - env(safe-area-inset-bottom, 0px))
   );
   border: 1px solid var(--rule-strong);
-  border-radius: 2px;
+  border-radius: 3px;
   background-color: var(--paper);
   background-image: var(--parchment-sheen);
   box-shadow:
@@ -1185,7 +1186,7 @@
 .creditsBody {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 0.72rem 1.1rem 1.05rem;
+  padding: 0.72rem 1.1rem calc(1.35rem + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
@@ -1450,16 +1451,6 @@
     bottom: calc(var(--sheet-live-height, var(--sheet-height)) + var(--controls-inset));
   }
 
-  .creditsPopover {
-    max-height: calc(
-      100dvh - var(--header-bottom, 76px) - var(--controls-inset) - 56px - env(safe-area-inset-bottom, 0px)
-    );
-  }
-
-  .root[data-panel-open="true"] .creditsPopover {
-    max-height: calc(100dvh - var(--sheet-live-height, var(--sheet-height)) - 2 * var(--controls-inset) - 52px);
-  }
-
   .root[data-sheet-dragging="true"] .column,
   .root[data-sheet-dragging="true"] .bottomBar {
     transition: opacity 200ms ease;
@@ -1631,13 +1622,6 @@
   height: 18px;
 }
 
-.bottomBar[data-menu="true"] .creditsPopover {
-  top: 0;
-  bottom: auto;
-  left: auto;
-  right: calc(100% + 10px);
-}
-
 /* On a wide screen the player has its own tab at the bottom left, so the menu does not repeat it. */
 .bottomBar[data-menu="true"] .menuNowPlaying {
   display: none;
@@ -1683,9 +1667,12 @@
     display: flex;
   }
 
-  .bottomBar[data-menu="true"] .creditsPopover {
-    top: calc(100% + 8px);
-    right: 0;
+  .creditsPopover {
+    top: calc(var(--header-h, 56px) + 8px);
+    right: 8px;
+    left: 8px;
+    width: auto;
+    max-height: calc(100dvh - var(--header-h, 56px) - 72px - env(safe-area-inset-bottom, 0px));
   }
 }
 

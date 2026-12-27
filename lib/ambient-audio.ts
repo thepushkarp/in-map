@@ -16,6 +16,9 @@ export type AmbientAudioSnapshot = {
   playing: boolean;
   awaitingGesture: boolean;
   failed: boolean;
+  loop: boolean;
+  currentTime: number;
+  duration: number;
 };
 
 type Listener = (snapshot: AmbientAudioSnapshot) => void;
@@ -55,11 +58,15 @@ function writeUserStopped(stopped: boolean) {
 let currentVolume = DEFAULT_AUDIO_VOLUME;
 let currentMuted = false;
 let currentDucked = false;
+let currentLoop = true;
 let listenersAttached = false;
 let snapshot: AmbientAudioSnapshot = {
   playing: false,
   awaitingGesture: false,
   failed: false,
+  loop: true,
+  currentTime: 0,
+  duration: 0,
 };
 
 const subscribers = new Set<Listener>();
@@ -74,11 +81,17 @@ function emit(patch: Partial<AmbientAudioSnapshot>) {
     playing: patch.playing ?? snapshot.playing,
     awaitingGesture: patch.awaitingGesture ?? snapshot.awaitingGesture,
     failed: patch.failed ?? snapshot.failed,
+    loop: patch.loop ?? snapshot.loop,
+    currentTime: patch.currentTime ?? snapshot.currentTime,
+    duration: patch.duration ?? snapshot.duration,
   };
   if (
     next.playing === snapshot.playing &&
     next.awaitingGesture === snapshot.awaitingGesture &&
-    next.failed === snapshot.failed
+    next.failed === snapshot.failed &&
+    next.loop === snapshot.loop &&
+    next.currentTime === snapshot.currentTime &&
+    next.duration === snapshot.duration
   ) {
     return;
   }
@@ -106,10 +119,22 @@ function ensureAudio(): HTMLAudioElement | null {
 
   const audio = new Audio(NOW_PLAYING_TRACK.src);
   audio.preload = "auto";
-  audio.loop = true;
+  audio.loop = currentLoop;
   audio.muted = false;
   audio.volume = computeEffectiveVolume();
 
+  audio.addEventListener("loadedmetadata", () => {
+    const dur = Number.isFinite(audio.duration) ? audio.duration : 0;
+    emit({ duration: dur });
+  });
+  audio.addEventListener("durationchange", () => {
+    const dur = Number.isFinite(audio.duration) ? audio.duration : 0;
+    emit({ duration: dur });
+  });
+  audio.addEventListener("timeupdate", () => {
+    const cur = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+    emit({ currentTime: cur });
+  });
   audio.addEventListener("play", () => {
     detachGestureListeners();
     emit({ playing: true, awaitingGesture: false, failed: false });
@@ -119,7 +144,7 @@ function ensureAudio(): HTMLAudioElement | null {
   });
   audio.addEventListener("ended", () => {
     // Belt-and-suspenders loop guard for mobile browsers that occasionally ignore `loop = true`.
-    if (audio.loop && !readUserStopped()) {
+    if (currentLoop && !readUserStopped()) {
       audio.currentTime = 0;
       void audio.play().catch(() => emit({ playing: false }));
       return;
@@ -174,7 +199,7 @@ export function tryStartAmbientAudio(): Promise<boolean> {
   const audio = ensureAudio();
   if (!audio) return Promise.resolve(false);
 
-  audio.loop = true;
+  audio.loop = currentLoop;
   audio.muted = false;
   audio.volume = computeEffectiveVolume();
 
@@ -250,13 +275,33 @@ export function toggleAmbientAudio() {
     writeUserStopped(true);
     detachGestureListeners();
     audio.pause();
-    audio.currentTime = 0;
     emit({ playing: false, awaitingGesture: false });
     return;
   }
   writeUserStopped(false);
   emit({ awaitingGesture: false });
   void tryStartAmbientAudio();
+}
+
+export function setAmbientAudioLoop(loop: boolean) {
+  currentLoop = loop;
+  if (audioEl) audioEl.loop = loop;
+  emit({ loop });
+}
+
+export function seekAmbientAudioTo(seconds: number) {
+  const audio = ensureAudio();
+  if (!audio) return;
+  const end = Number.isFinite(audio.duration) ? audio.duration : 0;
+  const next = Math.min(Math.max(seconds, 0), end || 0);
+  audio.currentTime = next;
+  emit({ currentTime: next });
+}
+
+export function seekAmbientAudioBy(deltaSeconds: number) {
+  const audio = ensureAudio();
+  if (!audio) return;
+  seekAmbientAudioTo(audio.currentTime + deltaSeconds);
 }
 
 export function setAmbientAudioMix(volume: number, muted: boolean, ducked: boolean) {
