@@ -33,6 +33,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.0",
     "mapshaper": "^0.7.101",
+    "sharp": "0.35.6",
     "typescript": "^5.9.3"
   },
   "packageManager": "bun@1.4.2",

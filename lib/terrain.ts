@@ -1,5 +1,7 @@
 // Bump the version when refreshing tile bytes; these URLs are cached as immutable assets.
-export const TERRAIN_PATH = "/terrain/mapzen-v1";
+export const TERRAIN_PATH = "/terrain/mapzen-v2";
+export const TERRAIN_TILE_EXTENSION = "webp";
+export const TERRAIN_TILE_URL = `${TERRAIN_PATH}/{z}/{x}/{y}.${TERRAIN_TILE_EXTENSION}`;
 export const TERRAIN_MAX_ZOOM = 6;
 export const TERRAIN_TILE_SIZE = 256;
 export const TERRAIN_ENCODING = "terrarium" as const;

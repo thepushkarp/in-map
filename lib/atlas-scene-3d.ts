@@ -33,6 +33,8 @@ const SUN_CAST_DX = 145 / SUN_AZIMUTH_LEN;
 const SUN_CAST_DZ = 95 / SUN_AZIMUTH_LEN;
 const CAST_SHADOW_YAW = -Math.atan2(SUN_CAST_DZ, SUN_CAST_DX);
 
+const SITE_BUILD_BUDGET_MS = 6;
+
 type MotifPrototype = {
   group: THREE.Group;
   minX: number;
@@ -265,11 +267,13 @@ export function createScene3DController(): Scene3DController {
   let hitCandidatesDirty = true;
   let loggedRenderError = false;
 
-  // Reusable math scratch objects (zero per-frame allocations)
+  // Reuse the camera transforms and frustum across renders.
   const mainMat = new THREE.Matrix4();
   const worldToMercator = new THREE.Matrix4();
   const clipMatrix = new THREE.Matrix4();
   const camShift = new THREE.Matrix4();
+  const frustum = new THREE.Frustum();
+  const siteBounds = new THREE.Sphere();
   const tempBox = new THREE.Box3();
 
   function getOrBuildPrototype(motif: MotifId): MotifPrototype | null {
@@ -285,14 +289,6 @@ export function createScene3DController(): Scene3DController {
       console.error(`[atlas-scene-3d] failed to create miniature "${motif}":`, err);
       return null;
     }
-
-    group.traverse((child) => {
-      child.frustumCulled = false;
-      if (child instanceof THREE.Mesh) {
-        child.castShadow = false;
-        child.receiveShadow = false;
-      }
-    });
 
     group.updateMatrixWorld(true);
     tempBox.setFromObject(group);
@@ -328,7 +324,6 @@ export function createScene3DController(): Scene3DController {
     }
 
     const root = new THREE.Group();
-    root.frustumCulled = false;
 
     const localObbs: LocalObb[] = [];
     let maxAbsX = 0.42;
@@ -336,9 +331,6 @@ export function createScene3DController(): Scene3DController {
 
     for (const { placement, proto } of resolved) {
       const instance = proto.group.clone(true);
-      instance.traverse((child) => {
-        child.frustumCulled = false;
-      });
       instance.position.set(placement.x, 0.002, placement.z);
       instance.rotation.y = MODEL_YAW;
       instance.scale.setScalar(placement.scale);
@@ -348,7 +340,6 @@ export function createScene3DController(): Scene3DController {
       const shadowW = Math.max(0.5, proto.maxX - proto.minX) * placement.scale * 1.18;
       const shadowD = Math.max(0.5, proto.maxZ - proto.minZ) * placement.scale * 1.18;
       const motifShadow = new THREE.Mesh(assets.quadGeo, assets.contactShadowMat);
-      motifShadow.frustumCulled = false;
       motifShadow.position.set(placement.x, 0.004, placement.z);
       motifShadow.rotation.y = MODEL_YAW;
       motifShadow.scale.set(shadowW, 1, shadowD);
@@ -361,7 +352,6 @@ export function createScene3DController(): Scene3DController {
       const castBreadth = Math.max(shadowW, shadowD) * 0.88;
       const castOffset = buildingH * 0.52;
       const castShadow = new THREE.Mesh(assets.quadGeo, assets.castShadowMat);
-      castShadow.frustumCulled = false;
       castShadow.position.set(
         placement.x + SUN_CAST_DX * castOffset,
         0.003,
@@ -412,7 +402,6 @@ export function createScene3DController(): Scene3DController {
           ? assets.rimLaterMat
           : assets.rimGuptaMat;
     const pigmentRim = new THREE.Mesh(assets.quadGeo, rimMat);
-    pigmentRim.frustumCulled = false;
     pigmentRim.position.y = 0.008;
     pigmentRim.scale.set(rimW, 1, rimD);
     pigmentRim.renderOrder = 2;
@@ -421,7 +410,6 @@ export function createScene3DController(): Scene3DController {
     let approxRing: THREE.Mesh | null = null;
     if (point.isApproximate) {
       approxRing = new THREE.Mesh(assets.quadGeo, assets.approxRingMat);
-      approxRing.frustumCulled = false;
       approxRing.position.y = 0.011;
       approxRing.scale.set(rimW * 1.14, 1, rimD * 1.14);
       approxRing.renderOrder = 3;
@@ -652,6 +640,7 @@ export function createScene3DController(): Scene3DController {
 
         mainMat.fromArray(mainMatrixSource as ArrayLike<number>);
         clipMatrix.multiplyMatrices(mainMat, worldToMercator);
+        frustum.setFromProjectionMatrix(clipMatrix);
 
         const pitchRad = (map.getPitch() * Math.PI) / 180;
         const bearingRad = (map.getBearing() * Math.PI) / 180;
@@ -695,6 +684,8 @@ export function createScene3DController(): Scene3DController {
         const nextHits: HitCandidate[] = [];
         let visibleCount = 0;
         let visibleModelFailed = false;
+        let pendingModels = false;
+        let buildDeadline = 0;
 
         for (const point of currentPoints) {
           const [lng, lat] = point.coordinates;
@@ -702,18 +693,6 @@ export function createScene3DController(): Scene3DController {
           if (lng < west || lng > east || lat < south || lat > north) {
             if (existing) existing.root.visible = false;
             continue;
-          }
-
-          let node = existing;
-          if (!node) {
-            const created = buildSiteNode(point, groundAssets);
-            if (!created) {
-              visibleModelFailed = true;
-              continue;
-            }
-            siteNodes.set(point.id, created);
-            scene.add(created.root);
-            node = created;
           }
 
           const rawElev =
@@ -735,6 +714,34 @@ export function createScene3DController(): Scene3DController {
           const selFactor = isSelected ? 1.04 : 1;
           const temporalScale = isOutside ? 0.72 : 1;
           const siteScale = baseWorldScale * selFactor * temporalScale;
+
+          // Use a generous bound before building any meshes. It covers the precinct grid,
+          // diorama props and offset shadows; Three.js then culls individual meshes precisely.
+          siteBounds.center.set(rootX, rootY, rootZ);
+          siteBounds.radius = siteScale * (2 + Math.sqrt(point.motifs.length));
+          if (!frustum.intersectsSphere(siteBounds)) {
+            if (existing) existing.root.visible = false;
+            continue;
+          }
+
+          let node = existing;
+          if (!node) {
+            // Give each frame one construction attempt, then yield to MapLibre once the
+            // budget is spent. The overlay keeps its 2D markers until the scene is ready.
+            const now = performance.now();
+            if (buildDeadline === 0) buildDeadline = now + SITE_BUILD_BUDGET_MS;
+            else if (now >= buildDeadline) {
+              pendingModels = true;
+              continue;
+            }
+            node = buildSiteNode(point, groundAssets) ?? undefined;
+            if (!node) {
+              visibleModelFailed = true;
+              continue;
+            }
+            siteNodes.set(point.id, node);
+            scene.add(node.root);
+          }
 
           node.root.position.set(rootX, rootY, rootZ);
           node.root.scale.setScalar(siteScale);
@@ -853,11 +860,11 @@ export function createScene3DController(): Scene3DController {
           }
         }
 
-        // If any visible site failed to build its miniature, fall back cleanly to actual 2D symbols.
-        if (visibleModelFailed) {
+        if (visibleModelFailed || pendingModels) {
           renderingActive = false;
           lastHitCandidates = [];
           hitCandidatesDirty = true;
+          if (!visibleModelFailed) map.triggerRepaint();
           return;
         }
 

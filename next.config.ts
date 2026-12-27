@@ -7,6 +7,12 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: "security",
   },
+  images: {
+    localPatterns: [
+      { pathname: "/sites/**", search: "" },
+      { pathname: "/api/media/**" },
+    ],
+  },
   // Exclude static site photos, coin medallions, terrain tiles, audio tracks, and local dev caches from serverless function bundles.
   outputFileTracingExcludes: {
     "/*": ["./public/sites/**", "./public/coins/**", "./public/terrain/**", "./public/audio/**", "./.cache/**"],

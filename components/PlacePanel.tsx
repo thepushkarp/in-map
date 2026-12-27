@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import {
   useCallback,
@@ -27,8 +28,9 @@ import { parseSiteDate, reignAttributionLabel } from "@/lib/site-dates";
 import PhotoLightbox, { type LightboxPhoto } from "./PhotoLightbox";
 import SiteCategoryIcon from "./SiteCategoryIcon";
 import { isSiteSaved, toggleSavedSite } from "@/lib/reader-lists";
-import CompareDialog from "./CompareDialog";
 import styles from "./PlacePanel.module.css";
+
+const CompareDialog = dynamic(() => import("./CompareDialog"), { ssr: false });
 
 export type SheetMetrics = {
   heightCss: string | null;
@@ -245,7 +247,6 @@ function PhotoCarousel({
         id={current.id}
         siteName={siteName}
         roleLabel={current.role}
-        sizes="(max-width: 859px) 94vw, 480px"
         indexLabel={`${index + 1} / ${photos.length}`}
         onInspect={onInspect}
       />
@@ -278,7 +279,6 @@ function GalleryPlate({
   id,
   siteName,
   roleLabel,
-  sizes,
   indexLabel,
   onInspect,
 }: {
@@ -286,7 +286,6 @@ function GalleryPlate({
   id: SitePhotoId;
   siteName: string;
   roleLabel: string;
-  sizes: string;
   indexLabel?: string;
   onInspect: (id: SitePhotoId, trigger: HTMLButtonElement | null) => void;
 }) {
@@ -306,9 +305,8 @@ function GalleryPlate({
           alt={photo.caption || `${siteName} — ${roleLabel}`}
           width={photo.width}
           height={photo.height}
-          sizes={sizes}
-          loading="eager"
-          unoptimized
+          sizes={`${isPortrait ? "auto, " : ""}(max-width: 859px) calc(100vw - 28px), 440px`}
+          loading={isPortrait ? "lazy" : "eager"}
           className={isPortrait ? styles.plateImagePortrait : styles.plateImage}
         />
         {indexLabel ? (
@@ -899,7 +897,6 @@ export default function PlacePanel({
                     id={shownMainImage ? "main" : "detail"}
                     siteName={shown.name}
                     roleLabel="Monument view"
-                    sizes="(max-width: 859px) 94vw, 480px"
                     onInspect={openLightbox}
                   />
                 </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
+import Image from "next/image";
 import type { LngLat, Map as MapLibreMap } from "maplibre-gl";
 import {
   Map,
@@ -2053,9 +2054,8 @@ export default function AtlasMap({
   const syncZoom = useCallback((zoom: number) => {
     const root = rootRef.current;
     if (!root) return;
-    root.style.setProperty("--zoom", zoom.toFixed(2));
-    root.style.setProperty("--imagery", "1");
-    root.dataset.imagery = "active";
+    const value = zoom.toFixed(2);
+    if (root.style.getPropertyValue("--zoom") !== value) root.style.setProperty("--zoom", value);
   }, []);
 
   const applyEmpireFilter = useCallback((map: MapLibreMap) => {
@@ -2082,7 +2082,7 @@ export default function AtlasMap({
 
   // The 3D terrain mesh is costly to load and to draw, and adds nothing to the wide view of the
   // subcontinent or to the flat political maps, so it is on only once the reader has zoomed in.
-  const syncTerrainMesh = useCallback((map: MapLibreMap) => {
+  const syncTerrainMesh = useCallback((map: MapLibreMap, settled = true) => {
     const zoom = map.getZoom();
     const active = map.getTerrain();
     const political = isPoliticalView(layersRef.current);
@@ -2092,7 +2092,9 @@ export default function AtlasMap({
       return;
     }
     const targetExag = terrainExaggerationForZoom(zoom);
-    if (!active || (active.exaggeration ?? TERRAIN_EXAGGERATION) !== targetExag) {
+    // MapLibre recreates the terrain and its render-to-texture pipeline on setTerrain.
+    // Keep the active exaggeration until the camera stops crossing the zoom threshold.
+    if (!active || (settled && (active.exaggeration ?? TERRAIN_EXAGGERATION) !== targetExag)) {
       map.setTerrain(buildTerrainSpec(targetExag));
     }
   }, []);
@@ -2221,8 +2223,9 @@ export default function AtlasMap({
 
   const syncScale = useCallback((latitude: number, zoom: number, pitched: boolean) => {
     const metrics = scaleMetrics(latitude, zoom);
-    if (scaleLabelRef.current) {
-      scaleLabelRef.current.textContent = pitched ? `${metrics.label} approx.` : metrics.label;
+    const label = pitched ? `${metrics.label} approx.` : metrics.label;
+    if (scaleLabelRef.current && scaleLabelRef.current.textContent !== label) {
+      scaleLabelRef.current.textContent = label;
     }
     if (scaleBarRef.current) scaleBarRef.current.style.width = `${metrics.widthPx}px`;
   }, []);
@@ -2231,7 +2234,7 @@ export default function AtlasMap({
     (map: MapLibreMap, commitState = true) => {
       const zoom = map.getZoom();
       const pitched = isTiltedPitch(map.getPitch());
-      syncTerrainMesh(map);
+      syncTerrainMesh(map, commitState);
       syncZoom(zoom);
       syncScale(map.getCenter().lat, zoom, pitched);
       rootRef.current?.style.setProperty("--bearing", `${-map.getBearing()}deg`);
@@ -4165,13 +4168,12 @@ export default function AtlasMap({
           >
             <div className={styles.hoverCardMedia}>
               {hoverPreview.photoSrc ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
+                <Image
                   src={hoverPreview.photoSrc}
                   alt=""
                   className={styles.hoverCardImg}
-                  loading="lazy"
-                  decoding="async"
+                  fill
+                  sizes={`${HOVER_CARD_WIDTH}px`}
                 />
               ) : (
                 <div className={styles.hoverCardFallback}>

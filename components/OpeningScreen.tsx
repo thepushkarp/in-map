@@ -37,9 +37,9 @@ type Props = {
  */
 export default function OpeningScreen({ ready, onReveal, onGone }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const yearRef = useRef<HTMLSpanElement>(null);
   const readyRef = useRef(ready);
-  const hurryRef = useRef(false);
   const revealedRef = useRef(false);
   const onRevealRef = useRef(onReveal);
   const onGoneRef = useRef(onGone);
@@ -53,7 +53,8 @@ export default function OpeningScreen({ ready, onReveal, onGone }: Props) {
 
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    const track = trackRef.current;
+    if (!root || !track) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const travel = reduced ? 1100 : TRAVEL_MS;
     const start = performance.now();
@@ -62,10 +63,26 @@ export default function OpeningScreen({ ready, onReveal, onGone }: Props) {
     let goneTimer = 0;
     let shown = 0;
     let last = start;
+    let displayedProgress = "0.0000";
+    let displayedYear = FROM_YEAR;
+
+    const showProgress = (progress: number) => {
+      const value = progress.toFixed(4);
+      const year = Math.round(FROM_YEAR - progress * (FROM_YEAR - TO_YEAR));
+      if (value !== displayedProgress) {
+        track.style.setProperty("--progress", value);
+        displayedProgress = value;
+      }
+      if (year !== displayedYear && yearRef.current) {
+        yearRef.current.textContent = String(year);
+        displayedYear = year;
+      }
+    };
 
     const reveal = (fromUserGesture: boolean) => {
-      if (fromUserGesture) unlockAmbientAudioFromGesture();
       if (revealedRef.current) return;
+      if (fromUserGesture) unlockAmbientAudioFromGesture();
+      window.cancelAnimationFrame(frame);
       revealedRef.current = true;
       setRevealing(true);
       onRevealRef.current(fromUserGesture);
@@ -77,19 +94,16 @@ export default function OpeningScreen({ ready, onReveal, onGone }: Props) {
       const t = Math.min(elapsed / travel, 1);
       // Fast through modern centuries, easing smoothly as the Gupta era approaches.
       let target = 1 - (1 - t) ** 3;
-      const mayArrive = readyRef.current || hurryRef.current || elapsed >= MAX_WAIT_MS;
+      const mayArrive = readyRef.current || elapsed >= MAX_WAIT_MS;
       if (!mayArrive) target = Math.min(target, HOLD_AT);
       shown += (target - shown) * (1 - Math.exp(-(now - last) / 95));
       last = now;
       if (target - shown < 0.0006) shown = target;
-      const progress = shown;
-      const year = Math.round(FROM_YEAR - progress * (FROM_YEAR - TO_YEAR));
-      root.style.setProperty("--progress", progress.toFixed(4));
-      if (yearRef.current) yearRef.current.textContent = String(year);
+      showProgress(shown);
 
-      if (progress >= 1) {
+      if (shown >= 1) {
         if (!arrivedAt) arrivedAt = now;
-        if (hurryRef.current || now - arrivedAt >= ARRIVAL_HOLD_MS) {
+        if (now - arrivedAt >= ARRIVAL_HOLD_MS) {
           reveal(false);
           return;
         }
@@ -99,13 +113,11 @@ export default function OpeningScreen({ ready, onReveal, onGone }: Props) {
     frame = window.requestAnimationFrame(tick);
 
     const hurry = () => {
-      hurryRef.current = true;
-      window.cancelAnimationFrame(frame);
-      root.style.setProperty("--progress", "1");
-      if (yearRef.current) yearRef.current.textContent = String(TO_YEAR);
+      showProgress(1);
       reveal(true);
     };
     const onKey = (event: KeyboardEvent) => {
+      if (revealedRef.current) return;
       if (event.key === "Escape" || event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         hurry();
@@ -116,7 +128,7 @@ export default function OpeningScreen({ ready, onReveal, onGone }: Props) {
 
     return () => {
       window.cancelAnimationFrame(frame);
-      if (!revealedRef.current) window.clearTimeout(goneTimer);
+      window.clearTimeout(goneTimer);
       root.removeEventListener("pointerdown", hurry);
       window.removeEventListener("keydown", onKey);
     };
@@ -172,7 +184,7 @@ export default function OpeningScreen({ ready, onReveal, onGone }: Props) {
               <span ref={yearRef}>{FROM_YEAR}</span> <small>CE</small>
             </span>
           </div>
-          <div className={styles.track} aria-hidden="true">
+          <div ref={trackRef} className={styles.track} aria-hidden="true">
             <span className={styles.trackFill} />
             <span className={styles.roller}>
               <span className={styles.rollerCoin} />

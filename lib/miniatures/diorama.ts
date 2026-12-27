@@ -322,7 +322,6 @@ function mergePartsToMesh(parts: ColoredPart[], name: string): THREE.Mesh | null
 
   const mesh = new THREE.Mesh(merged, material);
   mesh.name = name;
-  mesh.frustumCulled = false;
   mesh.castShadow = false;
   mesh.receiveShadow = false;
   return mesh;
@@ -530,7 +529,6 @@ export function createSiteDioramaProps(
   // ---------------------------------------------------------------------------
   const propsGroup = new THREE.Group();
   propsGroup.name = "diorama_props";
-  propsGroup.frustumCulled = false;
 
   const groundMesh = mergePartsToMesh(groundParts, "diorama_ground_props");
   if (groundMesh) propsGroup.add(groundMesh);

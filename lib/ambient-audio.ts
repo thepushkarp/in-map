@@ -117,8 +117,10 @@ function ensureAudio(): HTMLAudioElement | null {
   if (typeof window === "undefined") return null;
   if (audioEl) return audioEl;
 
-  const audio = new Audio(NOW_PLAYING_TRACK.src);
-  audio.preload = "auto";
+  const audio = new Audio();
+  // A browser that blocks autoplay can wait for the first gesture before downloading the track.
+  audio.preload = "none";
+  audio.src = NOW_PLAYING_TRACK.src;
   audio.loop = currentLoop;
   audio.muted = false;
   audio.volume = computeEffectiveVolume();
