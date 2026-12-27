@@ -5,6 +5,9 @@ import {
   DEFAULT_AUDIO_VOLUME,
   NOW_PLAYING_TRACK,
   getAmbientAudioSnapshot,
+  seekAmbientAudioBy,
+  seekAmbientAudioTo,
+  setAmbientAudioLoop,
   setAmbientAudioMix,
   startAmbientAutoPlay,
   subscribeAmbientAudio,
@@ -14,6 +17,8 @@ import {
 import styles from "./NowPlaying.module.css";
 
 export { NOW_PLAYING_TRACK };
+
+const SEEK_STEP_SECONDS = 10;
 
 function formatTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -80,7 +85,7 @@ export default function NowPlaying({
   const wasOpenRef = useRef(open);
   const focusOnToggleRef = useRef(false);
 
-  const { playing, awaitingGesture, failed, currentTime, duration } = audioState;
+  const { playing, awaitingGesture, failed, loop, currentTime, duration } = audioState;
 
   useEffect(() => {
     const unsubscribe = subscribeAmbientAudio(setAudioState);
@@ -221,32 +226,92 @@ export default function NowPlaying({
             className={styles.coin}
             src={NOW_PLAYING_TRACK.artwork}
             alt={NOW_PLAYING_TRACK.artworkAlt}
-            width={52}
-            height={52}
+            width={54}
+            height={54}
             decoding="async"
           />
         </div>
 
-        {/* Non-interactive progress indicator (looping continuously, no seek/skip controls) */}
-        <div
-          className={styles.progressWrap}
-          role="progressbar"
-          aria-label="Track progress"
-          aria-valuemin={0}
-          aria-valuemax={Math.round(safeDuration)}
-          aria-valuenow={Math.round(currentTime)}
+        <input
+          className={styles.seek}
+          type="range"
+          min={0}
+          max={safeDuration || 1}
+          step={0.1}
+          value={Math.min(currentTime, safeDuration || 1)}
+          disabled={!safeDuration}
+          aria-label="Position in the track"
           aria-valuetext={`${formatTime(currentTime)} of ${safeDuration ? formatTime(safeDuration) : "unknown length"}`}
-        >
-          <div className={styles.progressTrack} aria-hidden="true">
-            <span className={styles.progressFill} style={{ width: `${progressPct}%` }} />
-          </div>
-          <div className={styles.times} aria-hidden="true">
-            <span>{formatTime(currentTime)}</span>
-            <span>{safeDuration ? formatTime(safeDuration) : "–:––"}</span>
-          </div>
+          style={{ "--progress": `${progressPct}%` } as React.CSSProperties}
+          onChange={(event) => seekAmbientAudioTo(Number(event.target.value))}
+        />
+        <div className={styles.times} aria-hidden="true">
+          <span>{formatTime(currentTime)}</span>
+          <span>{safeDuration ? formatTime(safeDuration) : "–:––"}</span>
         </div>
 
         <div className={styles.controls}>
+          <button
+            type="button"
+            className={styles.small}
+            data-active={loop || undefined}
+            aria-pressed={loop}
+            aria-label={loop ? "Disable repeat" : "Repeat the track"}
+            data-tooltip={loop ? "Repeat: on" : "Repeat: off"}
+            onClick={() => setAmbientAudioLoop(!loop)}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M17 2.5l3 3-3 3" />
+              <path d="M4 11V9.5a4 4 0 0 1 4-4h12" />
+              <path d="M7 21.5l-3-3 3-3" />
+              <path d="M20 13v1.5a4 4 0 0 1-4 4H4" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            className={styles.small}
+            aria-label="Back 10 seconds"
+            data-tooltip="Back 10s"
+            onClick={() => seekAmbientAudioBy(-SEEK_STEP_SECONDS)}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="21"
+              height="21"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5" />
+              <path d="M4 3.5v3.4h3.4" />
+              <text
+                x="12.2"
+                y="15"
+                textAnchor="middle"
+                fontSize="6.6"
+                fontWeight="700"
+                fill="currentColor"
+                stroke="none"
+              >
+                10
+              </text>
+            </svg>
+          </button>
+
           <button
             ref={playRef}
             type="button"
@@ -273,6 +338,40 @@ export default function NowPlaying({
             )}
           </button>
 
+          <button
+            type="button"
+            className={styles.small}
+            aria-label="Forward 10 seconds"
+            data-tooltip="Forward 10s"
+            onClick={() => seekAmbientAudioBy(SEEK_STEP_SECONDS)}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="21"
+              height="21"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5" />
+              <path d="M20 3.5v3.4h-3.4" />
+              <text
+                x="11.8"
+                y="15"
+                textAnchor="middle"
+                fontSize="6.6"
+                fontWeight="700"
+                fill="currentColor"
+                stroke="none"
+              >
+                10
+              </text>
+            </svg>
+          </button>
+
           <div className={styles.volume}>
             <button
               type="button"
@@ -290,8 +389,8 @@ export default function NowPlaying({
               {muted || volume === 0 ? (
                 <svg
                   viewBox="0 0 24 24"
-                  width="17"
-                  height="17"
+                  width="16"
+                  height="16"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="1.75"
@@ -305,8 +404,8 @@ export default function NowPlaying({
               ) : (
                 <svg
                   viewBox="0 0 24 24"
-                  width="17"
-                  height="17"
+                  width="16"
+                  height="16"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="1.75"

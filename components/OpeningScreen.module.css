@@ -71,48 +71,7 @@
   pointer-events: none;
 }
 
-/* ── Beaded rings ── */
-.rings {
-  position: absolute;
-  top: var(--iris-y);
-  left: 50%;
-  width: min(124vh, 1120px);
-  height: min(124vh, 1120px);
-  translate: -50% -50%;
-  opacity: 0;
-  animation:
-    openingFade 1.8s 0.15s ease-out forwards,
-    openingTurn 220s linear infinite;
-  pointer-events: none;
-}
-
-.ringBeads,
-.ringBeadsFar,
-.ringLine {
-  fill: none;
-  stroke: var(--gold);
-}
-
-.ringBeads {
-  stroke-width: 4.5;
-  stroke-linecap: round;
-  stroke-dasharray: 0.1 15;
-  opacity: 0.28;
-}
-
-.ringBeadsFar {
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-dasharray: 0.1 22;
-  opacity: 0.16;
-}
-
-.ringLine {
-  stroke-width: 0.8;
-  opacity: 0.22;
-}
-
-/* ── Monuments along the horizon ── */
+/* ── Architectural monument elevations along the horizon ── */
 .horizon {
   position: absolute;
   left: 0;
@@ -123,7 +82,15 @@
   pointer-events: none;
 }
 
+.monumentsFill path {
+  fill: rgba(213, 176, 107, 0.055);
+  stroke: none;
+  opacity: 0;
+  animation: openingFade 1.4s 0.7s ease-out forwards;
+}
+
 .monuments path,
+.monumentsDetail path,
 .ground {
   fill: none;
   stroke: var(--gold);
@@ -134,15 +101,21 @@
 }
 
 .monuments path {
-  stroke-width: 1.45;
-  opacity: 0.52;
-  animation: openingDraw 2.1s cubic-bezier(0.3, 0.1, 0.2, 1) forwards;
+  stroke-width: 1.5;
+  opacity: 0.62;
+  animation: openingDraw 1.85s cubic-bezier(0.3, 0.1, 0.2, 1) forwards;
+}
+
+.monumentsDetail path {
+  stroke-width: 0.9;
+  opacity: 0.42;
+  animation: openingDraw 1.6s cubic-bezier(0.3, 0.1, 0.2, 1) forwards;
 }
 
 .ground {
   stroke-width: 1.2;
-  opacity: 0.34;
-  animation: openingDraw 1.8s 0.2s ease-out forwards;
+  opacity: 0.36;
+  animation: openingDraw 1.6s 0.18s ease-out forwards;
 }
 
 /* ── Centre stage ── */
@@ -458,7 +431,6 @@
 .root[data-phase="reveal"] .stage,
 .root[data-phase="reveal"] .loader,
 .root[data-phase="reveal"] .horizon,
-.root[data-phase="reveal"] .rings,
 .root[data-phase="reveal"] .frame {
   animation: openingContentOut 560ms ease-in forwards;
 }
@@ -511,12 +483,6 @@
   }
   to {
     opacity: 1;
-  }
-}
-
-@keyframes openingTurn {
-  to {
-    rotate: 360deg;
   }
 }
 
@@ -584,11 +550,17 @@
     left: -24%;
     width: 148%;
     bottom: clamp(106px, 15.5vh, 138px);
+    -webkit-mask-image: linear-gradient(90deg, transparent 12%, #000 24%, #000 76%, transparent 88%);
+    mask-image: linear-gradient(90deg, transparent 12%, #000 24%, #000 76%, transparent 88%);
   }
 
   .monuments path,
   .ground {
-    stroke-width: 2.8;
+    stroke-width: 2.6;
+  }
+
+  .monumentsDetail path {
+    stroke-width: 1.5;
   }
 
   .stage {
@@ -622,7 +594,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rings,
   .coin,
   .coinGlint::before,
   .title,
@@ -630,12 +601,14 @@
   .brahmi,
   .lead,
   .epigraph,
-  .loader {
+  .loader,
+  .monumentsFill path {
     animation: none;
     opacity: 1;
   }
 
   .monuments path,
+  .monumentsDetail path,
   .ground {
     animation: none;
     stroke-dashoffset: 0;

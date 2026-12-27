@@ -1208,7 +1208,7 @@
   }
 }
 
-@media (min-width: 860px) and (max-width: 1399px) {
+@media (min-width: 860px) and (max-width: 1419px) {
   .root[data-expanded="true"] {
     left: calc(50% + 36px);
     width: min(580px, calc(100vw - 348px));
