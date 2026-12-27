@@ -10,6 +10,7 @@ export const NOW_PLAYING_TRACK = {
 
 export const DEFAULT_AUDIO_VOLUME = 0.35;
 const DUCK_MULTIPLIER = 0.72;
+const USER_STOPPED_STORAGE_KEY = "gupta-atlas-music-off-v1";
 
 export type AmbientAudioSnapshot = {
   playing: boolean;
@@ -22,7 +23,35 @@ type Listener = (snapshot: AmbientAudioSnapshot) => void;
 const ACTIVATION_EVENTS = ["pointerdown", "mousedown", "touchstart", "click", "keydown"] as const;
 
 let audioEl: HTMLAudioElement | null = null;
+let userStoppedLoaded = false;
 let userStopped = false;
+
+function readUserStopped(): boolean {
+  if (userStoppedLoaded) return userStopped;
+  userStoppedLoaded = true;
+  if (typeof window === "undefined") return false;
+  try {
+    userStopped = window.localStorage.getItem(USER_STOPPED_STORAGE_KEY) === "1";
+  } catch {
+    userStopped = false;
+  }
+  return userStopped;
+}
+
+function writeUserStopped(stopped: boolean) {
+  userStoppedLoaded = true;
+  userStopped = stopped;
+  if (typeof window === "undefined") return;
+  try {
+    if (stopped) {
+      window.localStorage.setItem(USER_STOPPED_STORAGE_KEY, "1");
+    } else {
+      window.localStorage.removeItem(USER_STOPPED_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage quota or private browsing errors.
+  }
+}
 let currentVolume = DEFAULT_AUDIO_VOLUME;
 let currentMuted = false;
 let currentDucked = false;
@@ -90,7 +119,7 @@ function ensureAudio(): HTMLAudioElement | null {
   });
   audio.addEventListener("ended", () => {
     // Belt-and-suspenders loop guard for mobile browsers that occasionally ignore `loop = true`.
-    if (audio.loop && !userStopped) {
+    if (audio.loop && !readUserStopped()) {
       audio.currentTime = 0;
       void audio.play().catch(() => emit({ playing: false }));
       return;
@@ -107,7 +136,7 @@ function ensureAudio(): HTMLAudioElement | null {
 }
 
 function onActivationGesture(event: Event) {
-  if (userStopped) {
+  if (readUserStopped()) {
     detachGestureListeners();
     return;
   }
@@ -141,7 +170,7 @@ function detachGestureListeners() {
  * Safe to call inside click/pointerdown/touchstart/keydown handlers without losing browser user activation.
  */
 export function tryStartAmbientAudio(): Promise<boolean> {
-  if (userStopped) return Promise.resolve(false);
+  if (readUserStopped()) return Promise.resolve(false);
   const audio = ensureAudio();
   if (!audio) return Promise.resolve(false);
 
@@ -179,7 +208,7 @@ export function tryStartAmbientAudio(): Promise<boolean> {
         }
         // Browser autoplay policy blocked unmuted playback before user activation:
         // keep synchronous capture listeners armed for the very first interaction.
-        if (!userStopped) {
+        if (!readUserStopped()) {
           attachGestureListeners();
           emit({ playing: false, awaitingGesture: true });
         } else {
@@ -189,7 +218,7 @@ export function tryStartAmbientAudio(): Promise<boolean> {
       },
     );
   } catch {
-    if (!userStopped) {
+    if (!readUserStopped()) {
       attachGestureListeners();
       emit({ playing: false, awaitingGesture: true });
     }
@@ -203,14 +232,14 @@ export function tryStartAmbientAudio(): Promise<boolean> {
  * so the very first click, tap, map drag, or keypress starts audio with zero delay.
  */
 export function startAmbientAutoPlay() {
-  if (userStopped) return;
+  if (readUserStopped()) return;
   attachGestureListeners();
   void tryStartAmbientAudio();
 }
 
 /** Called synchronously from OpeningScreen click/key handlers before AtlasMap finishes mounting. */
 export function unlockAmbientAudioFromGesture() {
-  if (userStopped) return;
+  if (readUserStopped()) return;
   void tryStartAmbientAudio();
 }
 
@@ -218,14 +247,14 @@ export function toggleAmbientAudio() {
   const audio = ensureAudio();
   if (!audio) return;
   if (!audio.paused) {
-    userStopped = true;
+    writeUserStopped(true);
     detachGestureListeners();
     audio.pause();
     audio.currentTime = 0;
     emit({ playing: false, awaitingGesture: false });
     return;
   }
-  userStopped = false;
+  writeUserStopped(false);
   emit({ awaitingGesture: false });
   void tryStartAmbientAudio();
 }
