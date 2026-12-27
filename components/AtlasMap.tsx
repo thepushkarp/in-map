@@ -757,8 +757,6 @@ type AtlasMapProps = {
   versionHash: string;
   /** True once the opening screen has begun to open onto the map. */
   openingRevealed?: boolean;
-  /** Incremented when the reader explicitly enters the atlas via click/key to unlock audio. */
-  audioUnlockSignal?: number;
   /** Called when the map is drawn and ready to be shown. */
   onMapDrawn?: () => void;
 };
@@ -767,7 +765,6 @@ export default function AtlasMap({
   catalogue,
   versionHash,
   openingRevealed = false,
-  audioUnlockSignal = 0,
   onMapDrawn,
 }: AtlasMapProps) {
   const router = useRouter();
@@ -3913,7 +3910,6 @@ export default function AtlasMap({
           open={nowPlayingOpen}
           onOpenChange={setNowPlayingOpen}
           autoPlay
-          unlockSignal={audioUnlockSignal}
           ducked={selected !== null}
           onPlayingChange={handleMusicPlayingChange}
           disabled={selected !== null || !introDone}

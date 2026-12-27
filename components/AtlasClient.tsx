@@ -1,7 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Suspense, useCallback, useState, useSyncExternalStore } from "react";
+import { Suspense, useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { startAmbientAutoPlay } from "@/lib/ambient-audio";
 import type { CatalogueDocument } from "@/lib/catalogue";
 import OpeningScreen from "./OpeningScreen";
 
@@ -35,12 +36,16 @@ export default function AtlasClient({ initialCatalogue, versionHash }: Props) {
   const [mapDrawn, setMapDrawn] = useState(false);
   const [openingRevealed, setOpeningRevealed] = useState(false);
   const [openingGone, setOpeningGone] = useState(false);
-  const [audioUnlockSignal, setAudioUnlockSignal] = useState(0);
+
+  // Attempt unmuted looped audio immediately on mount and arm synchronous gesture listeners
+  // from the very first paint (even while AtlasMap is still loading its dynamic chunk).
+  useEffect(() => {
+    startAmbientAutoPlay();
+  }, []);
 
   const handleMapDrawn = useCallback(() => setMapDrawn(true), []);
-  const handleReveal = useCallback((fromUserGesture: boolean) => {
+  const handleReveal = useCallback(() => {
     setOpeningRevealed(true);
-    if (fromUserGesture) setAudioUnlockSignal((n) => n + 1);
   }, []);
   const handleGone = useCallback(() => setOpeningGone(true), []);
 
@@ -56,7 +61,6 @@ export default function AtlasClient({ initialCatalogue, versionHash }: Props) {
           catalogue={initialCatalogue}
           versionHash={versionHash}
           openingRevealed={openingRevealed}
-          audioUnlockSignal={audioUnlockSignal}
           onMapDrawn={handleMapDrawn}
         />
       </Suspense>

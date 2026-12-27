@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { unlockAmbientAudioFromGesture } from "@/lib/ambient-audio";
 import styles from "./OpeningScreen.module.css";
 
 const BRAHMI_SRI_CANDRAGUPTA =
@@ -43,6 +44,7 @@ export default function OpeningScreen({ ready, onReveal, onGone }: Props) {
   }, [ready, onReveal, onGone]);
 
   const triggerReveal = useCallback((fromUserGesture: boolean) => {
+    if (fromUserGesture) unlockAmbientAudioFromGesture();
     if (revealedRef.current) return;
     revealedRef.current = true;
     setRevealing(true);

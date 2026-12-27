@@ -1,18 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import {
+  DEFAULT_AUDIO_VOLUME,
+  NOW_PLAYING_TRACK,
+  getAmbientAudioSnapshot,
+  setAmbientAudioMix,
+  startAmbientAutoPlay,
+  subscribeAmbientAudio,
+  toggleAmbientAudio,
+  type AmbientAudioSnapshot,
+} from "@/lib/ambient-audio";
 import styles from "./NowPlaying.module.css";
 
-export const NOW_PLAYING_TRACK = {
-  title: "Tunes before war",
-  artist: "Emperor Samudragupta",
-  src: "/audio/bansuri-venu.mp3",
-  artwork: "/coins/samudragupta-lyrist-dinar.jpg",
-  artworkAlt: "Gold dinar of Samudragupta showing the king seated on a couch, playing a lyre",
-} as const;
-
-const DEFAULT_VOLUME = 0.35;
-const DUCK_MULTIPLIER = 0.72;
+export { NOW_PLAYING_TRACK };
 
 function MusicIcon({ active }: { active: boolean }) {
   return (
@@ -46,8 +47,6 @@ type Props = {
   onOpenChange: (open: boolean) => void;
   /** Attempts to start looped ambient playback automatically (and retries on first gesture if blocked). */
   autoPlay?: boolean;
-  /** Incremented on an explicit user gesture (such as clicking Enter on the opening screen). */
-  unlockSignal?: number;
   /** Gently lowers the volume while a site panel is being read. */
   ducked?: boolean;
   /** Tells the parent whenever playback starts or stops. */
@@ -60,152 +59,36 @@ export default function NowPlaying({
   open,
   onOpenChange,
   autoPlay = true,
-  unlockSignal = 0,
   ducked = false,
   onPlayingChange,
   disabled = false,
 }: Props) {
   const panelId = useId();
   const titleId = useId();
-  const [playing, setPlaying] = useState(false);
-  const [volume, setVolume] = useState(DEFAULT_VOLUME);
+  const [audioState, setAudioState] = useState<AmbientAudioSnapshot>(getAmbientAudioSnapshot);
+  const [volume, setVolume] = useState(DEFAULT_AUDIO_VOLUME);
   const [muted, setMuted] = useState(false);
-  const [failed, setFailed] = useState(false);
 
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const tabRef = useRef<HTMLButtonElement>(null);
   const playRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(open);
   const focusOnToggleRef = useRef(false);
-  const userStoppedRef = useRef(false);
-  const volumeRef = useRef(volume);
-  const mutedRef = useRef(muted);
-  const duckedRef = useRef(ducked);
+
+  const { playing, awaitingGesture, failed } = audioState;
+
+  useEffect(() => {
+    const unsubscribe = subscribeAmbientAudio(setAudioState);
+    if (autoPlay) startAmbientAutoPlay();
+    return unsubscribe;
+  }, [autoPlay]);
 
   useEffect(() => {
     onPlayingChange?.(playing);
   }, [onPlayingChange, playing]);
 
-  const effectiveVolume = useCallback((vol: number, isMuted: boolean, isDucked: boolean) => {
-    if (isMuted) return 0;
-    return Math.min(1, Math.max(0, vol * (isDucked ? DUCK_MULTIPLIER : 1)));
-  }, []);
-
-  const ensureAudio = useCallback(() => {
-    let audio = audioRef.current;
-    if (audio) return audio;
-    audio = new Audio(NOW_PLAYING_TRACK.src);
-    audio.preload = "auto";
-    audio.loop = true;
-    audio.muted = false;
-    audio.volume = effectiveVolume(volumeRef.current, mutedRef.current, duckedRef.current);
-    audio.addEventListener("play", () => setPlaying(true));
-    audio.addEventListener("pause", () => setPlaying(false));
-    audio.addEventListener("ended", () => setPlaying(false));
-    audio.addEventListener("error", () => {
-      setFailed(true);
-      setPlaying(false);
-    });
-    audioRef.current = audio;
-    return audio;
-  }, [effectiveVolume]);
-
-  const startPlayback = useCallback(async (): Promise<boolean> => {
-    const audio = ensureAudio();
-    audio.loop = true;
-    if (!audio.paused) return true;
-    setFailed(false);
-    try {
-      await audio.play();
-      if ("mediaSession" in navigator && typeof MediaMetadata !== "undefined") {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: NOW_PLAYING_TRACK.title,
-          artist: NOW_PLAYING_TRACK.artist,
-          album: "Remnants of the Gupta Age",
-          artwork: [{ src: NOW_PLAYING_TRACK.artwork, sizes: "560x560", type: "image/jpeg" }],
-        });
-      }
-      return true;
-    } catch {
-      setPlaying(false);
-      return false;
-    }
-  }, [ensureAudio]);
-
-  const toggleMusic = useCallback(() => {
-    const audio = ensureAudio();
-    if (!audio.paused) {
-      userStoppedRef.current = true;
-      audio.pause();
-      audio.currentTime = 0;
-      return;
-    }
-    userStoppedRef.current = false;
-    void startPlayback();
-  }, [ensureAudio, startPlayback]);
-
-  // Attempt default unmuted looped playback immediately on load; if the browser's autoplay
-  // policy blocks it until user activation, keep listening on valid activation events
-  // (click, touchend, pointerup, keydown) until playback actually starts or the user turns it off.
   useEffect(() => {
-    if (!autoPlay || userStoppedRef.current) return;
-    let active = true;
-    let listenersAttached = false;
-    const activationEvents = ["click", "touchend", "pointerup", "keydown"] as const;
-
-    const removeGestureListeners = () => {
-      if (!listenersAttached) return;
-      listenersAttached = false;
-      for (const evt of activationEvents) {
-        window.removeEventListener(evt, onActivation, true);
-      }
-    };
-
-    const onActivation = (event: Event) => {
-      if (!active || userStoppedRef.current) {
-        removeGestureListeners();
-        return;
-      }
-      // If the reader explicitly clicked our music toggle button, let its own onClick handle it.
-      const target = event.target as HTMLElement | null;
-      if (target?.closest('[data-music-toggle="true"]')) {
-        removeGestureListeners();
-        return;
-      }
-      void startPlayback().then((started) => {
-        if (started || !active || userStoppedRef.current) {
-          removeGestureListeners();
-        }
-      });
-    };
-
-    void startPlayback().then((started) => {
-      if (!active || started || userStoppedRef.current) return;
-      listenersAttached = true;
-      for (const evt of activationEvents) {
-        window.addEventListener(evt, onActivation, { capture: true });
-      }
-    });
-
-    return () => {
-      active = false;
-      removeGestureListeners();
-    };
-  }, [autoPlay, startPlayback]);
-
-  useEffect(() => {
-    if (unlockSignal <= 0 || userStoppedRef.current) return;
-    void startPlayback();
-  }, [unlockSignal, startPlayback]);
-
-  useEffect(() => {
-    volumeRef.current = volume;
-    mutedRef.current = muted;
-    duckedRef.current = ducked;
-    if (audioRef.current) {
-      audioRef.current.volume = effectiveVolume(volume, muted, ducked);
-    }
-  }, [volume, muted, ducked, effectiveVolume]);
+    setAmbientAudioMix(volume, muted, ducked);
+  }, [volume, muted, ducked]);
 
   // Only move focus when open/minimise was triggered by keyboard (never on mouse click or initial paint).
   useEffect(() => {
@@ -217,19 +100,17 @@ export default function NowPlaying({
     wasOpenRef.current = open;
   }, [open]);
 
-  useEffect(() => {
-    return () => {
-      audioRef.current?.pause();
-      audioRef.current = null;
-    };
-  }, []);
-
   const setOpenWithIntent = (next: boolean, fromKeyboard: boolean) => {
     focusOnToggleRef.current = fromKeyboard;
     onOpenChange(next);
   };
 
   const displayVolume = muted ? 0 : volume;
+  const eyebrowLabel = playing
+    ? "Now Playing"
+    : awaitingGesture
+      ? "Tap anywhere to play"
+      : "Soundtrack";
 
   return (
     <div className={styles.root} data-open={open} data-disabled={disabled || undefined}>
@@ -242,7 +123,7 @@ export default function NowPlaying({
           aria-pressed={playing}
           aria-label={playing ? "Turn music off" : "Turn music on"}
           data-tooltip={playing ? "Turn music off" : "Turn music on"}
-          onClick={toggleMusic}
+          onClick={toggleAmbientAudio}
         >
           <MusicIcon active={playing} />
         </button>
@@ -295,8 +176,12 @@ export default function NowPlaying({
       >
         <div className={styles.topBar}>
           <p className={styles.eyebrow}>
-            <span className={styles.liveDot} data-playing={playing || undefined} aria-hidden="true" />
-            {playing ? "Now Playing" : "Soundtrack"}
+            <span
+              className={styles.liveDot}
+              data-playing={playing || undefined}
+              aria-hidden="true"
+            />
+            {eyebrowLabel}
           </p>
           <button
             type="button"
@@ -345,7 +230,7 @@ export default function NowPlaying({
             aria-pressed={playing}
             aria-label={playing ? "Turn music off" : "Turn music on"}
             data-tooltip={playing ? "Turn music off" : "Turn music on"}
-            onClick={toggleMusic}
+            onClick={toggleAmbientAudio}
           >
             <MusicIcon active={playing} />
           </button>
@@ -358,7 +243,7 @@ export default function NowPlaying({
               onClick={() => {
                 if (muted || volume === 0) {
                   setMuted(false);
-                  if (volume === 0) setVolume(DEFAULT_VOLUME);
+                  if (volume === 0) setVolume(DEFAULT_AUDIO_VOLUME);
                 } else {
                   setMuted(true);
                 }
