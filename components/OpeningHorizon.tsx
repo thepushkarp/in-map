@@ -335,27 +335,26 @@ function HorizonDefs({ idPrefix }: { idPrefix: string }) {
 
 /**
  * Responsive Gupta architectural monument frieze rendered in flow between the opening copy and the
- * reverse-chronology coin slider so motifs never collide with typography or clip on mobile edges.
+ * reverse-chronology coin slider, showing all six monuments cleanly on desktop and mobile alike.
  */
 export default function OpeningHorizon() {
   return (
     <div className={styles.horizonWrap} aria-hidden="true">
-      {/* Desktop & tablet panorama: all six Gupta monuments spaced evenly across the horizon */}
       <svg
-        className={`${styles.horizon} ${styles.horizonDesktop}`}
+        className={styles.horizon}
         viewBox="0 0 1036 214"
         preserveAspectRatio="xMidYMax meet"
         shapeRendering="geometricPrecision"
         style={
           {
-            "--horizon-stroke": "url(#op-desk-stroke)",
-            "--horizon-detail": "url(#op-desk-detail)",
-            "--horizon-fill": "url(#op-desk-fill)",
-            "--horizon-ground": "url(#op-desk-ground)",
+            "--horizon-stroke": "url(#op-horizon-stroke)",
+            "--horizon-detail": "url(#op-horizon-detail)",
+            "--horizon-fill": "url(#op-horizon-fill)",
+            "--horizon-ground": "url(#op-horizon-ground)",
           } as React.CSSProperties
         }
       >
-        <HorizonDefs idPrefix="op-desk" />
+        <HorizonDefs idPrefix="op-horizon" />
         <SanchiTemple x={16} delay="0.16s" />
         <MehrauliPillar x={232} delay="0.28s" />
         <DeogarhShikhara x={306} delay="0.40s" />
@@ -367,34 +366,6 @@ export default function OpeningHorizon() {
           pathLength={1}
           vectorEffect="non-scaling-stroke"
           d="M0 185H1036"
-        />
-      </svg>
-
-      {/* Mobile frieze: four complete, uncropped hero monuments evenly framed inside the brass border */}
-      <svg
-        className={`${styles.horizon} ${styles.horizonMobile}`}
-        viewBox="0 0 624 214"
-        preserveAspectRatio="xMidYMax meet"
-        shapeRendering="geometricPrecision"
-        style={
-          {
-            "--horizon-stroke": "url(#op-mob-stroke)",
-            "--horizon-detail": "url(#op-mob-detail)",
-            "--horizon-fill": "url(#op-mob-fill)",
-            "--horizon-ground": "url(#op-mob-ground)",
-          } as React.CSSProperties
-        }
-      >
-        <HorizonDefs idPrefix="op-mob" />
-        <MehrauliPillar x={10} delay="0.18s" />
-        <DeogarhShikhara x={70} delay="0.32s" />
-        <DhamekhStupa x={266} delay="0.46s" />
-        <AjantaCaitya x={452} delay="0.60s" />
-        <path
-          className={styles.ground}
-          pathLength={1}
-          vectorEffect="non-scaling-stroke"
-          d="M0 185H624"
         />
       </svg>
     </div>
