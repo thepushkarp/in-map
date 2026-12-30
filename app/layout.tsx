@@ -11,7 +11,7 @@ import "./globals.css";
 // Refined editorial serif for headings, opening title, and map labels (full IAST Latin diacritic coverage).
 const display = Source_Serif_4({
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "600"],
+  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
   variable: "--font-source-serif",
   display: "swap",

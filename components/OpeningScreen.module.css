@@ -191,29 +191,32 @@
 }
 
 .lead {
-  max-width: 30rem;
-  margin-top: clamp(8px, 1.4dvh, 14px);
-  color: rgba(244, 234, 214, 0.9);
-  font-family: var(--font-display);
-  font-size: clamp(0.9rem, 1.8dvh, 1.08rem);
-  line-height: 1.48;
+  max-width: 32rem;
+  margin-top: clamp(10px, 1.6dvh, 16px);
+  color: rgba(247, 239, 222, 0.92);
+  font-family: var(--font-ui);
+  font-size: clamp(0.88rem, 1.65dvh, 1rem);
+  font-weight: 400;
+  line-height: 1.56;
   text-wrap: pretty;
-  animation: openingRise 0.85s 0.82s ease-out both;
+  animation: openingRise 0.75s 0.58s ease-out both;
 }
 
 .epigraph {
-  max-width: 26rem;
-  margin-top: clamp(10px, 2dvh, 22px);
-  animation: openingRise 0.9s 1.05s ease-out both;
+  max-width: 28rem;
+  margin-top: clamp(10px, 1.8dvh, 20px);
+  padding-top: clamp(8px, 1.2dvh, 12px);
+  border-top: 1px solid rgba(213, 176, 107, 0.22);
+  animation: openingRise 0.75s 0.78s ease-out both;
 }
 
 .epigraph blockquote {
   margin: 0;
-  color: rgba(244, 234, 214, 0.74);
+  color: rgba(247, 239, 222, 0.86);
   font-family: var(--font-display);
-  font-size: clamp(0.84rem, 1.6dvh, 0.96rem);
+  font-size: clamp(0.88rem, 1.65dvh, 1rem);
   font-style: italic;
-  line-height: 1.42;
+  line-height: 1.46;
 }
 
 .epigraph blockquote::before {
@@ -225,10 +228,10 @@
 }
 
 .epigraph figcaption {
-  margin-top: 5px;
-  color: rgba(213, 176, 107, 0.76);
+  margin-top: 6px;
+  color: rgba(226, 192, 125, 0.88);
   font-family: var(--font-ui);
-  font-size: 0.64rem;
+  font-size: 0.66rem;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -274,30 +277,51 @@
 
 .monumentLine {
   stroke: var(--horizon-stroke);
-  stroke-width: 1.35;
-  animation: openingDraw 1.7s cubic-bezier(0.3, 0.1, 0.2, 1) forwards;
+  stroke-width: 1.25;
+  animation: openingDraw 1.05s cubic-bezier(0.3, 0.1, 0.2, 1) forwards;
 }
 
 .monumentDetail {
   stroke: var(--horizon-detail);
-  stroke-width: 0.85;
-  animation: openingDraw 1.5s cubic-bezier(0.3, 0.1, 0.2, 1) forwards;
+  stroke-width: 0.75;
+  animation: openingDraw 0.95s cubic-bezier(0.3, 0.1, 0.2, 1) forwards;
+}
+
+.monumentCaption {
+  fill: rgba(232, 203, 146, 0.72);
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-anchor: middle;
+  opacity: 0;
+  animation: openingFade 0.65s ease-out forwards;
 }
 
 .ground {
   stroke: var(--horizon-ground);
-  stroke-width: 1.1;
-  animation: openingDraw 1.4s 0.18s ease-out forwards;
+  stroke-width: 1;
+  animation: openingDraw 1.05s 0.12s ease-out forwards;
 }
 
-/* ── Reverse-chronology slider (2026 -> 319 CE) with rolling dinar (in flow, never overflows) ── */
+/* ── Reverse-chronology slider (2026 -> 319 CE) with rolling dinar (staged Act 2 entrance) ── */
 .loader {
   position: relative;
   flex: 0 0 auto;
   width: min(740px, 100%);
   padding-inline: clamp(4px, 1vw, 12px);
   box-sizing: border-box;
-  animation: openingFade 0.8s 0.55s ease-out both;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 420ms ease-out,
+    transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.loader[data-active="true"] {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .loaderHead {
@@ -613,11 +637,15 @@
   }
 
   .monumentLine {
-    stroke-width: 1.85;
+    stroke-width: 1.35;
   }
 
   .monumentDetail {
-    stroke-width: 1.15;
+    stroke-width: 0.85;
+  }
+
+  .monumentCaption {
+    font-size: 12px;
   }
 
   .track {
@@ -648,9 +676,11 @@
   .lead,
   .epigraph,
   .loader,
-  .monumentFill {
+  .monumentFill,
+  .monumentCaption {
     animation: none;
     opacity: 1;
+    transform: none;
   }
 
   .monumentLine,

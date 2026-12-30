@@ -3,57 +3,70 @@
 import styles from "./OpeningScreen.module.css";
 
 /**
- * Six copperplate-engraved Gupta-age architectural elevations, rendered with a warm gilt gradient
- * stroke, soft vertical interior shading, and fine inner carvings. Each monument is authored in
- * its own local coordinate box (baseline y = 190) so desktop shows all six across a wide panorama
- * while mobile composes four complete hero monuments cleanly with zero edge-chopping.
+ * Six crisp architectural elevations of Gupta-age monuments authored on a shared ground line
+ * (`y = 184`) with exact fill-to-stroke contours, `shapeRendering="geometricPrecision"`,
+ * `vectorEffect="non-scaling-stroke"`, and subtle tracked captions tucked beneath the plinths.
  */
 
 function SanchiTemple({ x, delay }: { x: number; delay: string }) {
   return (
     <g transform={`translate(${x}, 0)`}>
-      {/* Grounding wash */}
+      {/* Exact interior wash matching the flat-roofed sanctum and pillared portico */}
       <path
         className={styles.monumentFill}
-        d="M8 190H188V176H172V104H90V116H24V176H8Z"
+        d="M6 184H186V176H176V168H170V100H88V110H24V168H16V176H6Z"
       />
-      {/* Primary architectural silhouette: stepped plinth, flat sanctum, double cornice, 4 porch pillars */}
+      {/* Primary architectural silhouette */}
       <path
         className={styles.monumentLine}
         pathLength={1}
+        vectorEffect="non-scaling-stroke"
         style={{ animationDelay: delay }}
         d={[
-          "M4 190H192V182H4Z",
-          "M14 182V174H182V182",
-          "M92 174V104H172V174",
-          "M84 104H180V97H84Z",
-          "M88 97H176V91H88Z",
-          "M22 117H92V110H22Z",
-          "M18 110H94V104H18Z",
-          "M30 174V124 M36 174V124",
-          "M50 174V124 M56 174V124",
-          "M70 174V124 M76 174V124",
-          "M88 174V124",
-          "M114 174V126H150V174",
-          "M108 126H156",
+          // Two-step jagatī plinth
+          "M4 184H188V177H4Z",
+          "M14 177V170H178V177",
+          // Sanctum walls & double-tier flat cornice
+          "M92 170V100H170V170",
+          "M85 100H177V94H85Z",
+          "M89 94H173V89H89Z",
+          // Portico architrave & lower eave
+          "M20 112H92V106H20Z",
+          "M24 106H92V101H24Z",
+          // Four evenly spaced portico columns
+          "M30 170V122 M36 170V122",
+          "M49 170V122 M55 170V122",
+          "M68 170V122 M74 170V122",
+          "M87 170V122",
+          // Recessed sanctum doorway & extended lintel
+          "M113 170V122H149V170",
+          "M107 122H155",
         ].join(" ")}
       />
-      {/* Fine details: lotus bell capitals, bracket corbels, frieze medallions, stepped śākhā doorway */}
+      {/* Fine engraved ornament: lotus bell capitals, brackets, śākhā jambs & cornice medallions */}
       <path
         className={styles.monumentDetail}
         pathLength={1}
+        vectorEffect="non-scaling-stroke"
         style={{ animationDelay: delay }}
         d={[
-          "M27 124C27 119 30 117 33 117C36 117 39 119 39 124Z",
-          "M47 124C47 119 50 117 53 117C56 117 59 119 59 124Z",
-          "M67 124C67 119 70 117 73 117C76 117 79 119 79 124Z",
-          "M27 170H39 M47 170H59 M67 170H79",
-          "M120 174V132H144V174 M125 174V137H139V174",
-          "M128 126Q132 121 136 126",
-          "M92 142H114 M150 142H172 M92 162H114 M150 162H172",
-          "M102 104Q106 99 110 104 M128 104Q132 99 136 104 M154 104Q158 99 162 104",
+          // Bell-lotus capitals & abacus blocks
+          "M27 122C27 117 30 114 33 114C36 114 39 117 39 122Z",
+          "M46 122C46 117 49 114 52 114C55 114 58 117 58 122Z",
+          "M65 122C65 117 68 114 71 114C74 114 77 117 77 122Z",
+          "M26 114H40 M45 114H59 M64 114H78",
+          "M27 166H39 M46 166H58 M65 166H77",
+          // Stepped doorway frames & central lalāṭabimba crest
+          "M119 170V128H143V170 M124 170V133H138V170",
+          "M127 122Q131 117 135 122",
+          // Masonry string courses & cornice gavākṣas
+          "M92 140H113 M149 140H170 M92 158H113 M149 158H170",
+          "M102 100Q106 96 110 100 M127 100Q131 96 135 100 M152 100Q156 96 160 100",
         ].join(" ")}
       />
+      <text className={styles.monumentCaption} x={96} y={204} style={{ animationDelay: delay }}>
+        Sāñcī
+      </text>
     </g>
   );
 }
@@ -63,34 +76,43 @@ function MehrauliPillar({ x, delay }: { x: number; delay: string }) {
     <g transform={`translate(${x}, 0)`}>
       <path
         className={styles.monumentFill}
-        d="M12 190L19 58L33 58L40 190Z"
+        d="M12 184V177H18L22 58H34L38 177H44V184Z"
       />
-      {/* Tapered monolithic shaft, inverted lotus bell capital, āmalaka cushion, abacus & cakra crest */}
+      {/* Monolithic tapered iron shaft, inverted lotus bell, ribbed āmalaka, stepped abacus & finial */}
       <path
         className={styles.monumentLine}
         pathLength={1}
+        vectorEffect="non-scaling-stroke"
         style={{ animationDelay: delay }}
         d={[
-          "M6 190H46 M10 190V182H42V190 M14 182V176H38V182",
-          "M18 176L21.5 62 M34 176L30.5 62",
-          "M15 62C16 49 21 43 26 43C31 43 36 49 37 62Z",
-          "M18 43H34V38H18Z",
-          "M15 38C15 33 20 31 26 31C32 31 37 33 37 38Z",
-          "M17 31H35V24H17Z",
-          "M26 24V15 M21 19A5 5 0 1 1 31 19A5 5 0 1 1 21 19",
+          "M8 184H48 M12 184V177H44V184 M16 177V171H40V177",
+          "M20 171L23 60 M36 171L33 60",
+          // Bell-shaped lotus capital
+          "M17 60C18 48 22 43 28 43C34 43 38 48 39 60Z",
+          // Necking ring & ribbed āmalaka cushion
+          "M21 43H35V39H21Z",
+          "M18 39C18 34 22 32 28 32C34 32 38 34 38 39Z",
+          // Stepped abacus & cakra emblem
+          "M19 32H37V26H19Z",
+          "M22 26V22H34V26",
+          "M28 22V14 M23.5 18A4.5 4.5 0 1 1 32.5 18A4.5 4.5 0 1 1 23.5 18",
         ].join(" ")}
       />
-      {/* Lotus petal flutes, rope collar & Sanskrit praśasti inscription band */}
+      {/* Carved lotus flutes, rope moulding & Sanskrit praśasti band */}
       <path
         className={styles.monumentDetail}
         pathLength={1}
+        vectorEffect="non-scaling-stroke"
         style={{ animationDelay: delay }}
         d={[
-          "M20 61V48 M26 61V45 M32 61V48",
-          "M19 65H33 M20 120H32 M20 126H32 M20 132H32",
-          "M22 37V32 M26 37V32 M30 37V32",
+          "M22 59V47 M25 59V45 M28 59V44 M31 59V45 M34 59V47",
+          "M21 63H35 M22 114H34 M22 120H34 M22 126H34",
+          "M23 38V33 M28 38V32 M33 38V33",
         ].join(" ")}
       />
+      <text className={styles.monumentCaption} x={28} y={204} style={{ animationDelay: delay }}>
+        Mehraulī
+      </text>
     </g>
   );
 }
@@ -98,42 +120,48 @@ function MehrauliPillar({ x, delay }: { x: number; delay: string }) {
 function DeogarhShikhara({ x, delay }: { x: number; delay: string }) {
   return (
     <g transform={`translate(${x}, 0)`}>
+      {/* Exact match to sanctum + curvilinear rekha spire */}
       <path
         className={styles.monumentFill}
-        d="M8 190H168V168H138V114C133 74 117 42 88 26C59 42 43 74 38 114V168H8Z"
+        d="M6 184H166V175H156V166H136V112C131 76 115 44 98 28H74C57 44 41 76 36 112V166H16V175H6Z"
       />
-      {/* Terraced jagatī, ascending steps, sanctum, curvilinear rekha spire, ribbed āmalaka & kalaśa */}
+      {/* Terraced jagatī, sanctum, parabolic rekha spire, ribbed āmalaka & kalaśa */}
       <path
         className={styles.monumentLine}
         pathLength={1}
+        vectorEffect="non-scaling-stroke"
         style={{ animationDelay: delay }}
         d={[
-          "M4 190H172V180H4Z",
-          "M16 180V170H160V180",
-          "M36 170V114H140V170",
-          "M68 170V128H108V170 M62 128H114",
-          "M36 114C41 78 57 44 76 26H100C119 44 135 78 140 114",
-          "M72 22C72 17 79 14 88 14C97 14 104 17 104 22C104 26 97 28 88 28C79 28 72 26 72 22Z",
-          "M83 14C82 9 85 5 88 1C91 5 94 9 93 14Z",
+          "M4 184H168V175H4Z",
+          "M16 175V166H156V175",
+          "M36 166V112H136V166",
+          "M67 166V124H105V166 M61 124H111",
+          "M36 112C41 76 57 44 74 28H98C115 44 131 76 136 112",
+          "M70 23C70 18 77 15 86 15C95 15 102 18 102 23C102 27 95 29 86 29C77 29 70 27 70 23Z",
+          "M81 15C80 10 83 6 86 2C89 6 92 10 91 15Z",
         ].join(" ")}
       />
-      {/* Bhūmi tiers, miniature corner bhūmi-āmalakas, central gavākṣa spine, āmalaka ribs & niches */}
+      {/* Bhūmi tiers, corner āmalakas, central gavākṣa spine, ribbed crown & rathikā niches */}
       <path
         className={styles.monumentDetail}
         pathLength={1}
+        vectorEffect="non-scaling-stroke"
         style={{ animationDelay: delay }}
         d={[
-          "M41 96H135 M47 78H129 M55 60H121 M64 43H112",
-          "M78 114Q88 100 98 114 M79 96Q88 83 97 96 M80 78Q88 66 96 78 M81 60Q88 50 95 60 M82 43Q88 35 94 43",
-          "M40 93A3.5 2.5 0 1 0 40 99 M136 93A3.5 2.5 0 1 1 136 99",
-          "M46 75A3 2.5 0 1 0 46 81 M130 75A3 2.5 0 1 1 130 81",
-          "M54 57A3 2.2 0 1 0 54 63 M122 57A3 2.2 0 1 1 122 63",
-          "M79 26V16 M84 27V15 M88 28V14 M92 27V15 M97 26V16",
-          "M74 170V135H102V170 M80 170V141H96V170",
-          "M46 164V136Q54 128 62 136V164 M114 164V136Q122 128 130 136V164",
-          "M72 190V180 M104 190V180 M76 185H100",
+          "M41 94H131 M47 76H125 M55 59H117 M64 43H108",
+          "M76 112Q86 98 96 112 M77 94Q86 82 95 94 M78 76Q86 65 94 76 M79 59Q86 49 93 59 M80 43Q86 35 92 43",
+          "M40 91A3.2 2.4 0 1 0 40 97 M132 91A3.2 2.4 0 1 1 132 97",
+          "M46 73A3 2.3 0 1 0 46 79 M126 73A3 2.3 0 1 1 126 79",
+          "M54 56A2.8 2.1 0 1 0 54 62 M118 56A2.8 2.1 0 1 1 118 62",
+          "M77 27V17 M82 28V16 M86 29V15 M90 28V16 M95 27V17",
+          "M73 166V131H99V166 M78 166V136H94V166",
+          "M45 160V133Q53 125 61 133V160 M111 160V133Q119 125 127 133V160",
+          "M70 184V175 M102 184V175 M74 179.5H98",
         ].join(" ")}
       />
+      <text className={styles.monumentCaption} x={86} y={204} style={{ animationDelay: delay }}>
+        Deogarh
+      </text>
     </g>
   );
 }
@@ -141,40 +169,46 @@ function DeogarhShikhara({ x, delay }: { x: number; delay: string }) {
 function DhamekhStupa({ x, delay }: { x: number; delay: string }) {
   return (
     <g transform={`translate(${x}, 0)`}>
+      {/* Exact fill curve matching the cubic dome `C28 52 55 36 86 36C117 36 144 52 144 86` — zero seam */}
       <path
         className={styles.monumentFill}
-        d="M8 190H168V178H154V120V86Q88 32 22 86V120V178H8Z"
+        d="M6 184H166V173H154V118H144V86C144 52 117 36 86 36C55 36 28 52 28 86V118H18V173H6Z"
       />
-      {/* Cylindrical plinth, carved stone drum, tall hemispherical brick aṇḍa, harmikā & 3-tier chattrāvalī */}
+      {/* Plinth, carved stone drum, hemispherical brick aṇḍa, harmikā & 3-tier chattrāvalī */}
       <path
         className={styles.monumentLine}
         pathLength={1}
+        vectorEffect="non-scaling-stroke"
         style={{ animationDelay: delay }}
         d={[
-          "M4 190H172V178H4Z",
-          "M18 178V120H158V178",
-          "M28 120V88C28 54 55 38 88 38C121 38 148 54 148 88V120",
-          "M72 39H104V28H72Z",
-          "M88 28V7",
-          "M75 21H101 M79 15H97 M83 10H93",
+          "M4 184H168V173H4Z",
+          "M18 173V118H154V173",
+          "M28 118V86C28 52 55 36 86 36C117 36 144 52 144 86V118",
+          "M70 37H102V27H70Z",
+          "M86 27V7",
+          "M73 21H99 M77 15H95 M81 10H91",
         ].join(" ")}
       />
-      {/* Iconic geometric floral scroll frieze, 3 recessed Buddha niches, dome courses & vedikā railing */}
+      {/* Geometric diamond/chevron frieze, three recessed Buddha niches, brick courses & harmikā bars */}
       <path
         className={styles.monumentDetail}
         pathLength={1}
+        vectorEffect="non-scaling-stroke"
         style={{ animationDelay: delay }}
         d={[
-          "M18 145H158 M18 133H158 M18 126H158",
-          "M24 139L32 134L40 139L48 134L56 139L64 134L72 139L80 134L88 139L96 134L104 139L112 134L120 139L128 134L136 139L144 134L152 139",
-          "M32 178V156Q43 145 54 156V178",
-          "M77 178V156Q88 145 99 156V178",
-          "M122 178V156Q133 145 144 156V178",
-          "M38 178V160Q43 154 48 160V178 M83 178V160Q88 154 93 160V178 M128 178V160Q133 154 138 160V178",
-          "M28 102H148 M33 84H143",
-          "M78 39V28 M88 39V28 M98 39V28",
+          "M18 142H154 M18 130H154 M18 124H154",
+          "M22 136L30 131L38 136L46 131L54 136L62 131L70 136L78 131L86 136L94 131L102 136L110 131L118 136L126 131L134 136L142 131L150 136",
+          "M31 173V152Q42 142 53 152V173",
+          "M75 173V152Q86 142 97 152V173",
+          "M119 173V152Q130 142 141 152V173",
+          "M37 173V156Q42 150 47 156V173 M81 173V156Q86 150 91 156V173 M125 173V156Q130 150 135 156V173",
+          "M28 100H144 M33 82H139",
+          "M76 37V27 M86 37V27 M96 37V27",
         ].join(" ")}
       />
+      <text className={styles.monumentCaption} x={86} y={204} style={{ animationDelay: delay }}>
+        Dhāmekh
+      </text>
     </g>
   );
 }
@@ -182,38 +216,47 @@ function DhamekhStupa({ x, delay }: { x: number; delay: string }) {
 function AjantaCaitya({ x, delay }: { x: number; delay: string }) {
   return (
     <g transform={`translate(${x}, 0)`}>
+      {/* Exact fill matching the ogee kūḍu façade */}
       <path
         className={styles.monumentFill}
-        d="M10 190V116C10 82 44 66 80 56C116 66 150 82 150 116V190Z"
+        d="M8 184V114C8 82 36 66 68 60C75 58 78 55 80 48C82 55 85 58 92 60C124 66 152 82 152 114V184Z"
       />
-      {/* Ogee kūḍu rock-cut façade, four-pillar portico, horseshoe gavākṣa window & arched sanctuary */}
+      {/* Bilaterally symmetric ogee façade, portico cornice, horseshoe gavākṣa & arched sanctuary */}
       <path
         className={styles.monumentLine}
         pathLength={1}
+        vectorEffect="non-scaling-stroke"
         style={{ animationDelay: delay }}
         d={[
-          "M8 190V116C8 84 36 68 68 62C75 60 78 57 80 51C82 57 85 60 92 62C124 68 152 84 152 116V190",
-          "M22 190V134H138V190",
-          "M16 134H144V126H16Z",
-          "M48 190V134 M112 190V134",
-          "M52 114C48 84 62 70 80 68C98 70 112 84 108 114",
-          "M44 114H116",
-          "M66 190V152Q80 140 94 152V190",
+          "M8 184V114C8 82 36 66 68 60C75 58 78 55 80 48C82 55 85 58 92 60C124 66 152 82 152 114V184",
+          "M14 132H146V124H14Z",
+          "M22 184V132 M138 184V132",
+          "M48 184V132 M112 184V132",
+          // Horseshoe gavākṣa window & sill
+          "M52 112C48 82 62 68 80 66C98 68 112 82 108 112",
+          "M44 112H116",
+          // Central sanctuary portal
+          "M65 184V149Q80 137 95 149V184",
         ].join(" ")}
       />
-      {/* Timber barrel-vault ribs, flanking bodhisattva niches & inner rock-cut votive stūpa */}
+      {/* Inner arch, radiating timber barrel-vault ribs, flanking niches & votive stūpa */}
       <path
         className={styles.monumentDetail}
         pathLength={1}
+        vectorEffect="non-scaling-stroke"
         style={{ animationDelay: delay }}
         d={[
-          "M61 114C59 93 68 82 80 80C92 82 101 93 99 114",
-          "M80 68V80 M62 88L71 94 M98 88L89 94 M55 102L66 104 M105 102L94 104",
-          "M28 184V154Q35 147 42 154V184 M118 184V154Q125 147 132 154V184",
-          "M72 190V172Q80 160 88 172V190 M76 164H84V160H76Z M80 160V154",
-          "M44 140H52 M108 140H116",
+          "M60 112C58 91 68 80 80 78C92 80 102 91 100 112",
+          "M80 66V78 M63 86L71 92 M97 86L89 92 M55 100L66 102 M105 100L94 102",
+          "M28 179V150Q35 143 42 150V179 M118 179V150Q125 143 132 150V179",
+          "M72 184V168Q80 156 88 168V184 M76 160H84V156H76Z M80 156V150",
+          "M44 137H52 M108 137H116",
+          "M20 124H140",
         ].join(" ")}
       />
+      <text className={styles.monumentCaption} x={80} y={204} style={{ animationDelay: delay }}>
+        Ajaṇṭā
+      </text>
     </g>
   );
 }
@@ -223,36 +266,41 @@ function MahabodhiTower({ x, delay }: { x: number; delay: string }) {
     <g transform={`translate(${x}, 0)`}>
       <path
         className={styles.monumentFill}
-        d="M8 190H108V172H94L72 34H44L22 172H8Z"
+        d="M6 184H110V170H98L72 36H44L18 170H6Z"
       />
-      {/* Terraced plinth, corner miniature śikharas, straight-edged pyramidal spire, āmalaka & stūpa finial */}
+      {/* Plinth, straight-edged pyramidal tower, corner śikharas, āmalaka & stūpa finial */}
       <path
         className={styles.monumentLine}
         pathLength={1}
+        vectorEffect="non-scaling-stroke"
         style={{ animationDelay: delay }}
         d={[
-          "M4 190H112V174H4Z",
-          "M18 174L44 36H72L98 174",
+          "M4 184H112V170H4Z",
+          "M18 170L44 36H72L98 170",
           "M43 32C43 28 49 25 58 25C67 25 73 28 73 32C73 35 67 37 58 37C49 37 43 35 43 32Z",
           "M51 25C51 17 54 12 58 7C62 12 65 17 65 25Z",
-          "M46 174V146Q58 136 70 146V174",
-          "M10 174L14 142H20L24 174",
-          "M92 174L96 142H102L106 174",
+          "M46 170V142Q58 132 70 142V170",
+          "M9 170L13 139H20L24 170",
+          "M92 170L96 139H103L107 170",
         ].join(" ")}
       />
-      {/* Horizontal niche stories, arched Buddha bays & corner finials */}
+      {/* Five tiered niche courses, central arched Buddha bays & corner finials */}
       <path
         className={styles.monumentDetail}
         pathLength={1}
+        vectorEffect="non-scaling-stroke"
         style={{ animationDelay: delay }}
         d={[
-          "M23 148H93 M27 124H89 M31 100H85 M35 78H81 M39 56H77",
-          "M50 124V106Q58 100 66 106V124 M52 78V62Q58 57 64 62V78",
-          "M34 148V130 M82 148V130 M38 100V84 M78 100V84",
+          "M23 146H93 M27 122H89 M31 99H85 M35 77H81 M39 56H77",
+          "M50 122V104Q58 98 66 104V122 M52 77V62Q58 57 64 62V77",
+          "M34 146V128 M82 146V128 M38 99V83 M78 99V83",
           "M54 36V26 M58 37V25 M62 36V26",
-          "M17 142V135 M99 142V135",
+          "M16.5 139V132 M99.5 139V132",
         ].join(" ")}
       />
+      <text className={styles.monumentCaption} x={58} y={204} style={{ animationDelay: delay }}>
+        Mahābodhi
+      </text>
     </g>
   );
 }
@@ -260,24 +308,25 @@ function MahabodhiTower({ x, delay }: { x: number; delay: string }) {
 function HorizonDefs({ idPrefix }: { idPrefix: string }) {
   return (
     <defs>
+      {/* Even, luminous architectural gold from finial down to plinth (no washed-out bases) */}
       <linearGradient id={`${idPrefix}-stroke`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#f6e3b4" stopOpacity="0.92" />
-        <stop offset="52%" stopColor="#d5b06b" stopOpacity="0.72" />
-        <stop offset="100%" stopColor="#9b7334" stopOpacity="0.46" />
+        <stop offset="0%" stopColor="#f8e8be" stopOpacity="0.95" />
+        <stop offset="55%" stopColor="#dfc07f" stopOpacity="0.86" />
+        <stop offset="100%" stopColor="#c59c56" stopOpacity="0.76" />
       </linearGradient>
       <linearGradient id={`${idPrefix}-detail`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#efd8a1" stopOpacity="0.68" />
-        <stop offset="100%" stopColor="#b08742" stopOpacity="0.34" />
+        <stop offset="0%" stopColor="#f1daa4" stopOpacity="0.76" />
+        <stop offset="100%" stopColor="#c29a56" stopOpacity="0.58" />
       </linearGradient>
       <linearGradient id={`${idPrefix}-fill`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#e5c17b" stopOpacity="0.12" />
-        <stop offset="100%" stopColor="#9b7334" stopOpacity="0.02" />
+        <stop offset="0%" stopColor="#e5c17b" stopOpacity="0.065" />
+        <stop offset="100%" stopColor="#9b7334" stopOpacity="0.015" />
       </linearGradient>
       <linearGradient id={`${idPrefix}-ground`} x1="0" y1="0" x2="1" y2="0">
         <stop offset="0%" stopColor="#d5b06b" stopOpacity="0" />
-        <stop offset="10%" stopColor="#d5b06b" stopOpacity="0.45" />
-        <stop offset="50%" stopColor="#f3dca7" stopOpacity="0.58" />
-        <stop offset="90%" stopColor="#d5b06b" stopOpacity="0.45" />
+        <stop offset="8%" stopColor="#d5b06b" stopOpacity="0.48" />
+        <stop offset="50%" stopColor="#f4dfa9" stopOpacity="0.68" />
+        <stop offset="92%" stopColor="#d5b06b" stopOpacity="0.48" />
         <stop offset="100%" stopColor="#d5b06b" stopOpacity="0" />
       </linearGradient>
     </defs>
@@ -294,8 +343,9 @@ export default function OpeningHorizon() {
       {/* Desktop & tablet panorama: all six Gupta monuments spaced evenly across the horizon */}
       <svg
         className={`${styles.horizon} ${styles.horizonDesktop}`}
-        viewBox="0 0 1036 196"
+        viewBox="0 0 1036 214"
         preserveAspectRatio="xMidYMax meet"
+        shapeRendering="geometricPrecision"
         style={
           {
             "--horizon-stroke": "url(#op-desk-stroke)",
@@ -306,20 +356,26 @@ export default function OpeningHorizon() {
         }
       >
         <HorizonDefs idPrefix="op-desk" />
-        <SanchiTemple x={16} delay="0.2s" />
-        <MehrauliPillar x={234} delay="0.35s" />
-        <DeogarhShikhara x={308} delay="0.5s" />
-        <DhamekhStupa x={520} delay="0.65s" />
-        <AjantaCaitya x={720} delay="0.8s" />
-        <MahabodhiTower x={904} delay="0.95s" />
-        <path className={styles.ground} pathLength={1} d="M0 191H1036" />
+        <SanchiTemple x={16} delay="0.16s" />
+        <MehrauliPillar x={232} delay="0.28s" />
+        <DeogarhShikhara x={306} delay="0.40s" />
+        <DhamekhStupa x={516} delay="0.52s" />
+        <AjantaCaitya x={718} delay="0.64s" />
+        <MahabodhiTower x={904} delay="0.76s" />
+        <path
+          className={styles.ground}
+          pathLength={1}
+          vectorEffect="non-scaling-stroke"
+          d="M0 185H1036"
+        />
       </svg>
 
       {/* Mobile frieze: four complete, uncropped hero monuments evenly framed inside the brass border */}
       <svg
         className={`${styles.horizon} ${styles.horizonMobile}`}
-        viewBox="0 0 624 196"
+        viewBox="0 0 624 214"
         preserveAspectRatio="xMidYMax meet"
+        shapeRendering="geometricPrecision"
         style={
           {
             "--horizon-stroke": "url(#op-mob-stroke)",
@@ -330,11 +386,16 @@ export default function OpeningHorizon() {
         }
       >
         <HorizonDefs idPrefix="op-mob" />
-        <MehrauliPillar x={12} delay="0.25s" />
-        <DeogarhShikhara x={72} delay="0.4s" />
-        <DhamekhStupa x={266} delay="0.55s" />
-        <AjantaCaitya x={452} delay="0.7s" />
-        <path className={styles.ground} pathLength={1} d="M0 191H624" />
+        <MehrauliPillar x={10} delay="0.18s" />
+        <DeogarhShikhara x={70} delay="0.32s" />
+        <DhamekhStupa x={266} delay="0.46s" />
+        <AjantaCaitya x={452} delay="0.60s" />
+        <path
+          className={styles.ground}
+          pathLength={1}
+          vectorEffect="non-scaling-stroke"
+          d="M0 185H624"
+        />
       </svg>
     </div>
   );
