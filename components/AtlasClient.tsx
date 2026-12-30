@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { Suspense, useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { startAmbientAutoPlay } from "@/lib/ambient-audio";
+import { afterAtlasPaint, measureAtlasTiming } from "@/lib/atlas-performance";
 import type { CatalogueDocument } from "@/lib/catalogue";
 import OpeningScreen from "./OpeningScreen";
 
@@ -42,6 +43,12 @@ export default function AtlasClient({ initialCatalogue, versionHash }: Props) {
   useEffect(() => {
     startAmbientAutoPlay();
   }, []);
+
+  useEffect(() => {
+    if (!introSkipped && mapDrawn && openingGone) {
+      return afterAtlasPaint(() => measureAtlasTiming("atlas.map_ready"));
+    }
+  }, [introSkipped, mapDrawn, openingGone]);
 
   const handleMapDrawn = useCallback(() => setMapDrawn(true), []);
   const handleReveal = useCallback(() => {

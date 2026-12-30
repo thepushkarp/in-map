@@ -15,6 +15,7 @@ import {
 } from "@vis.gl/react-maplibre";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { afterAtlasPaint, measureAtlasTiming } from "@/lib/atlas-performance";
 import {
   attachScene,
   type ScenePoint,
@@ -1194,7 +1195,9 @@ export default function AtlasMap({
   const guideModeRef = useRef<AtlasGuideMode | null>(guideMode);
   const guideButtonRef = useRef<HTMLButtonElement>(null);
   const guideAutoCheckedRef = useRef(false);
-  const [initialHasSite] = useState(() => Boolean(siteId));
+  const [initialSiteId] = useState(() => siteId || null);
+  const initialHasSite = initialSiteId !== null;
+  const pendingPanelTiming = useRef<{ id: string; start: number } | null>(null);
   const [mapReady, setMapReady] = useState(false);
   const [, setLandLoaded] = useState(false);
   const [, setRiversLoaded] = useState(false);
@@ -1586,11 +1589,13 @@ export default function AtlasMap({
     setFocusedArrival(null);
     const wasOpen = selectedRef.current !== null;
     if (!id) {
+      pendingPanelTiming.current = null;
       setSheetExpanded(false);
       sheetHeightCssRef.current = null;
     } else {
       setFiltersOpen(false);
       if (!wasOpen) {
+        pendingPanelTiming.current = { id, start: performance.now() };
         const activeEl = document.activeElement;
         openerElRef.current =
           activeEl instanceof HTMLElement && activeEl !== document.body ? activeEl : null;
@@ -3730,8 +3735,23 @@ export default function AtlasMap({
     if (mapDrawn) onMapDrawn?.();
   }, [mapDrawn, onMapDrawn]);
 
-  // Keep the reader's "recently explored" list.
   const selectedId = selected?.id ?? null;
+  useEffect(() => {
+    if (!selectedId || failure) return;
+    const timing = pendingPanelTiming.current;
+    if (timing?.id === selectedId) {
+      return afterAtlasPaint(() => {
+        if (pendingPanelTiming.current !== timing) return;
+        pendingPanelTiming.current = null;
+        measureAtlasTiming("atlas.site_panel_open", timing.start);
+      });
+    }
+    if (selectedId === initialSiteId && document.documentElement.dataset.intro === "skip") {
+      return afterAtlasPaint(() => measureAtlasTiming("atlas.site_panel_deep_link"));
+    }
+  }, [failure, initialSiteId, selectedId]);
+
+  // Keep the reader's "recently explored" list.
   useEffect(() => {
     if (selectedId) noteSiteOpened(selectedId);
   }, [selectedId]);

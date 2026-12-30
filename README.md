@@ -71,6 +71,10 @@ Run `bun run check:terrain` to compare the decoded RGB samples in the local snap
 
 For physical land, coastline, ocean mask, and rivers, `build:geo` reuses `.cache/geo/`. Move that cache aside before rebuilding to fetch fresh Natural Earth sources, then inspect the `public/geo/` diff and run `bun test`. Deployment never silently refreshes geographic assets.
 
+### Reader performance timings
+
+The browser measures the first overview frame after the opening clears, the first site panel rendered after selection, and the first panel rendered from a direct link. Measures appear in DevTools under `atlas.*`. The browser batches each measure at most once per page and honors Global Privacy Control and Do Not Track. Look for `atlas_performance` in Vercel runtime logs to see the measure name, duration, and compact or wide viewport class. The report contains only those three fields.
+
 ## Adding & editing sites (Curator Studio)
 
 Map previews, site panels, and comparisons request responsive photo sizes through Next.js. The photograph viewer loads the original for full-resolution inspection.
