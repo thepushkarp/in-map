@@ -1200,14 +1200,11 @@ export default function AtlasMap({
   const [, setRiversLoaded] = useState(false);
   const [, setReliefLoaded] = useState(false);
   const [satelliteReady, setSatelliteReady] = useState(false);
-  // Show the opening screen on every full load / hard reload; only direct `?site=` links skip straight to the map.
-  const [skipIntro] = useState(() => Boolean(siteId));
-  const [introDone, setIntroDone] = useState(skipIntro);
+  const introDone = initialHasSite || openingRevealed;
   const [focusedArrival, setFocusedArrival] = useState<FocusedArrivalState | null>(null);
   const [searchNotice, setSearchNotice] = useState<string | null>(null);
   const searchNoticeTimerRef = useRef<number | null>(null);
   const openerElRef = useRef<HTMLElement | null>(null);
-  const pendingIntroGlideRef = useRef<"animate" | "instant" | false>(false);
   const sfxEnabledRef = useRef(false);
   const [sheetExpanded, setSheetExpanded] = useState(false);
   if (!selected && sheetExpanded) {
@@ -1341,27 +1338,17 @@ export default function AtlasMap({
     randomDeckRef.current = new RandomSiteDeck(reignEligibleGroups);
   }, [reignEligibleGroups]);
 
-  const initialViewState = useMemo(
-    () =>
-      mapInstance.camera ??
-      (!skipIntro
-        ? {
-            longitude: 79.5,
-            latitude: 21.8,
-            zoom: 3.2,
-            pitch: 24,
-            bearing: -4,
-          }
-        : {
-            bounds: overviewBounds(typeof window !== "undefined" ? window.innerWidth : 1280),
-            fitBoundsOptions: {
-              padding: overviewFitPadding(typeof window !== "undefined" ? window.innerWidth : 1280),
-            },
-            pitch: OPENING_PITCH,
-            bearing: OVERVIEW_BEARING,
-          }),
-    [mapInstance.camera, skipIntro],
-  );
+  // Load the revealed overview's tiles while the opening screen covers the map.
+  const initialViewState = useMemo(() => {
+    if (mapInstance.camera) return mapInstance.camera;
+    const viewportWidth = typeof window === "undefined" ? 1280 : window.innerWidth;
+    return {
+      bounds: overviewBounds(viewportWidth),
+      fitBoundsOptions: { padding: overviewFitPadding(viewportWidth) },
+      pitch: OPENING_PITCH,
+      bearing: OVERVIEW_BEARING,
+    };
+  }, [mapInstance.camera]);
 
   const [failure, setFailure] = useState<MapFailureReason | null>(() =>
     webglAvailable() ? null : "webgl",
@@ -3245,17 +3232,6 @@ export default function AtlasMap({
       syncSiteLabels();
       if (selectedRef.current?.coordinates) {
         focusSite(selectedRef.current);
-      } else if (pendingIntroGlideRef.current) {
-        const shouldAnimate = pendingIntroGlideRef.current === "animate";
-        pendingIntroGlideRef.current = false;
-        const cam = overviewResetCamera(window.innerWidth);
-        map.fitBounds(cam.bounds, {
-          padding: cam.padding,
-          pitch: cam.pitch,
-          bearing: cam.bearing,
-          duration: shouldAnimate && cam.animate ? 2300 : 0,
-          animate: shouldAnimate && cam.animate,
-        });
       }
     },
     [
@@ -3749,40 +3725,10 @@ export default function AtlasMap({
     [applyViewMode, readViewMode],
   );
 
-  const settleOverviewCamera = useCallback((animate: boolean) => {
-    const map = mapRef.current?.getMap();
-    if (!map) {
-      pendingIntroGlideRef.current = animate ? "animate" : "instant";
-      return;
-    }
-    if (selectedRef.current) return;
-    pendingIntroGlideRef.current = false;
-    const cam = overviewResetCamera(window.innerWidth);
-    const shouldAnimate = animate && cam.animate;
-    map.fitBounds(cam.bounds, {
-      padding: cam.padding,
-      pitch: cam.pitch,
-      bearing: cam.bearing,
-      duration: shouldAnimate ? 2300 : 0,
-      animate: shouldAnimate,
-    });
-  }, []);
-
-  // The opening screen (outside this component) waits for the map to be drawn, then opens. As it
-  // opens, the map glides in from its distant starting view to the whole subcontinent.
   const mapDrawn = mapReady && satelliteReady;
   useEffect(() => {
     if (mapDrawn) onMapDrawn?.();
   }, [mapDrawn, onMapDrawn]);
-
-  const [seenOpeningRevealed, setSeenOpeningRevealed] = useState(false);
-  if (openingRevealed && !seenOpeningRevealed) {
-    setSeenOpeningRevealed(true);
-    if (!introDone) setIntroDone(true);
-  }
-  useEffect(() => {
-    if (seenOpeningRevealed && !skipIntro) settleOverviewCamera(true);
-  }, [seenOpeningRevealed, skipIntro, settleOverviewCamera]);
 
   // Keep the reader's "recently explored" list.
   const selectedId = selected?.id ?? null;

@@ -10,18 +10,17 @@ import styles from "./OpeningScreen.module.css";
 const FROM_YEAR = 2026;
 const TO_YEAR = 319;
 /**
- * Two-act choreography:
- * Act 1 (0 -> LOADER_START_MS): title, epigraph, and the six crisp monument elevations finish drawing.
- * Act 2 (LOADER_START_MS -> +TRAVEL_MS): the time-travel loader illuminates and rolls from 2026 -> 319 CE.
+ * The coin starts rolling while the monument elevations finish drawing. Once the map is ready,
+ * a short pause at 319 CE cues the iris reveal.
  */
-const LOADER_START_MS = 1650;
-const TRAVEL_MS = 2350;
+const LOADER_START_MS = 1000;
+const TRAVEL_MS = 1400;
 /** Never hold the map longer than this even on slow networks. */
 const MAX_WAIT_MS = 9500;
 /** A brief beat on "319 CE" before the iris opens. */
-const ARRIVAL_HOLD_MS = 380;
+const ARRIVAL_HOLD_MS = 240;
 /** Length of the circular iris reveal; matches CSS. */
-const REVEAL_MS = 1050;
+const REVEAL_MS = 750;
 /** Until the map behind is drawn, hold just short of 319 CE. */
 const HOLD_AT = 0.955;
 
