@@ -192,8 +192,8 @@ describe("motifs contract & resolution", () => {
     expect(groupMotifs({ ...sanchi, entryIds: ["999"] }, SITES_BY_ID)).toEqual([]);
   });
 
-  test("bundled catalogue resolves reusable or bespoke motifs across all 153 entries and keeps label-only groupOverrides", () => {
-    expect(SITES).toHaveLength(153);
+  test("bundled catalogue resolves reusable or bespoke motifs across all 154 entries and keeps label-only groupOverrides", () => {
+    expect(SITES).toHaveLength(154);
 
     const usedMotifs = new Set<string>();
     for (const entry of SITES) {

@@ -19,7 +19,11 @@ import {
 } from "@/lib/catalogue";
 import { deepEqual } from "@/lib/catalogue-diff";
 import { isSafeHttpUrl, SOURCE_CODE_RE } from "@/lib/catalogue-validation";
-import { periodBucketForEntry } from "@/lib/motif-families";
+import {
+  MOTIF_FAMILIES,
+  familyForEntry,
+  periodBucketForEntry,
+} from "@/lib/motif-families";
 import { MOTIF_LABELS, resolveMotif } from "@/lib/motifs";
 import { SITE_CATEGORIES } from "@/lib/site-icons";
 import MotifPicker from "./MotifPicker";
@@ -1079,6 +1083,65 @@ export default function SiteEditor({
                 value={selectedSite.motif}
                 onChange={(motif) => updateSite({ motif })}
               />
+
+              <div className={styles.field}>
+                <span className={styles.fieldLabel}>
+                  Additional site tags
+                  <span className={styles.fieldMeta}>
+                    Let multi-faceted sites appear under more than one Site type filter (e.g. Pillar + Inscription).
+                  </span>
+                </span>
+                <div className={styles.motifGrid} role="group" aria-label="Additional site tags">
+                  {MOTIF_FAMILIES.map((family) => {
+                    const primary = familyForEntry(selectedSite);
+                    const isPrimary = primary === family.id;
+                    const active = isPrimary || Boolean(selectedSite.tags?.includes(family.id));
+                    return (
+                      <button
+                        key={family.id}
+                        type="button"
+                        className={styles.motifOption}
+                        aria-pressed={active}
+                        disabled={isPrimary}
+                        title={
+                          isPrimary
+                            ? "Primary family derived from the site's motif"
+                            : `Toggle ${family.label} tag`
+                        }
+                        onClick={() => {
+                          const current = selectedSite.tags ?? [];
+                          const next = current.includes(family.id)
+                            ? current.filter((t) => t !== family.id)
+                            : [...current, family.id];
+                          updateSite({ tags: next.length > 0 ? next : undefined });
+                        }}
+                      >
+                        <span>
+                          {family.singularLabel}
+                          {isPrimary ? " (primary)" : ""}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className={styles.field}>
+                <label className={styles.fieldLabel} htmlFor="site-state">
+                  Modern state / territory
+                  <span className={styles.fieldMeta}>
+                    Modern Indian state or UT (or neighbouring country) used by the Modern state filter.
+                  </span>
+                </label>
+                <input
+                  id="site-state"
+                  type="text"
+                  value={selectedSite.state ?? ""}
+                  onChange={(e) => updateSite({ state: e.target.value || undefined })}
+                  placeholder="e.g. Madhya Pradesh, Gujarat, Uttar Pradesh"
+                  className={styles.input}
+                />
+              </div>
 
               <div className={styles.field}>
                 <span className={styles.fieldLabel}>

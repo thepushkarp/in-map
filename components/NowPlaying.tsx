@@ -2,14 +2,17 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import {
+  AMBIENT_TRACKS,
   DEFAULT_AUDIO_VOLUME,
   NOW_PLAYING_TRACK,
   getAmbientAudioSnapshot,
-  seekAmbientAudioBy,
+  getAmbientTrackById,
   seekAmbientAudioTo,
+  selectAmbientTrack,
   setAmbientAudioLoop,
   setAmbientAudioMix,
   startAmbientAutoPlay,
+  stepAmbientTrack,
   subscribeAmbientAudio,
   toggleAmbientAudio,
   type AmbientAudioSnapshot,
@@ -17,8 +20,6 @@ import {
 import styles from "./NowPlaying.module.css";
 
 export { NOW_PLAYING_TRACK };
-
-const SEEK_STEP_SECONDS = 10;
 
 function formatTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -85,7 +86,8 @@ export default function NowPlaying({
   const wasOpenRef = useRef(open);
   const focusOnToggleRef = useRef(false);
 
-  const { playing, awaitingGesture, failed, loop, currentTime, duration } = audioState;
+  const { trackId, playing, awaitingGesture, failed, loop, currentTime, duration } = audioState;
+  const activeTrack = getAmbientTrackById(trackId);
 
   useEffect(() => {
     const unsubscribe = subscribeAmbientAudio(setAudioState);
@@ -123,7 +125,7 @@ export default function NowPlaying({
     ? "Now Playing"
     : awaitingGesture
       ? "Tap anywhere to play"
-      : "Soundtrack";
+      : "Veena soundtrack";
 
   return (
     <div className={styles.root} data-open={open} data-disabled={disabled || undefined}>
@@ -135,7 +137,7 @@ export default function NowPlaying({
           data-playing={playing || undefined}
           aria-pressed={playing}
           aria-label={playing ? "Pause music" : "Play music"}
-          data-tooltip={playing ? "Pause music" : "Play music"}
+          data-tooltip={playing ? `Pause ${activeTrack.title}` : `Play ${activeTrack.title}`}
           onClick={toggleAmbientAudio}
         >
           <MusicIcon active={playing} />
@@ -148,10 +150,10 @@ export default function NowPlaying({
           aria-controls={panelId}
           aria-label={
             open
-              ? `Minimise ${NOW_PLAYING_TRACK.title} audio card`
-              : `Expand ${NOW_PLAYING_TRACK.title} audio card`
+              ? `Minimise ${activeTrack.title} audio card`
+              : `Expand ${activeTrack.title} audio card`
           }
-          data-tooltip={open ? "Minimise audio card" : `Expand ${NOW_PLAYING_TRACK.title}`}
+          data-tooltip={open ? "Minimise audio card" : `Veena tracks · ${activeTrack.title}`}
           onClick={(event) => setOpenWithIntent(!open, event.detail === 0)}
         >
           <svg
@@ -217,19 +219,40 @@ export default function NowPlaying({
         <div className={styles.head}>
           <div className={styles.titles}>
             <h2 id={titleId} className={styles.title}>
-              {NOW_PLAYING_TRACK.title}
+              {activeTrack.title}
             </h2>
-            <p className={styles.artist}>{NOW_PLAYING_TRACK.artist}</p>
+            <p className={styles.artist}>{activeTrack.artist}</p>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className={styles.coin}
-            src={NOW_PLAYING_TRACK.artwork}
-            alt={NOW_PLAYING_TRACK.artworkAlt}
-            width={54}
-            height={54}
+            src={activeTrack.artwork}
+            alt={activeTrack.artworkAlt}
+            width={52}
+            height={52}
             decoding="async"
           />
+        </div>
+
+        <div className={styles.trackRow} role="radiogroup" aria-label="Veena recordings">
+          {AMBIENT_TRACKS.map((track) => {
+            const active = track.id === activeTrack.id;
+            return (
+              <button
+                key={track.id}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                data-music-toggle="true"
+                className={styles.trackPill}
+                data-active={active || undefined}
+                data-tooltip={`${track.title} — ${track.artist}`}
+                onClick={() => selectAmbientTrack(track.id, { autoPlay: true })}
+              >
+                {track.shortLabel}
+              </button>
+            );
+          })}
         </div>
 
         <input
@@ -256,14 +279,14 @@ export default function NowPlaying({
             className={styles.small}
             data-active={loop || undefined}
             aria-pressed={loop}
-            aria-label={loop ? "Disable repeat" : "Repeat the track"}
-            data-tooltip={loop ? "Repeat: on" : "Repeat: off"}
+            aria-label={loop ? "Repeat current track (click to play all)" : "Play all tracks in order"}
+            data-tooltip={loop ? "Repeat track: on" : "Play next track on end"}
             onClick={() => setAmbientAudioLoop(!loop)}
           >
             <svg
               viewBox="0 0 24 24"
-              width="18"
-              height="18"
+              width="17"
+              height="17"
               fill="none"
               stroke="currentColor"
               strokeWidth="1.8"
@@ -281,34 +304,14 @@ export default function NowPlaying({
           <button
             type="button"
             className={styles.small}
-            aria-label="Back 10 seconds"
-            data-tooltip="Back 10s"
-            onClick={() => seekAmbientAudioBy(-SEEK_STEP_SECONDS)}
+            data-music-toggle="true"
+            aria-label="Previous veena track"
+            data-tooltip="Previous track"
+            onClick={() => stepAmbientTrack(-1, { autoPlay: true })}
           >
-            <svg
-              viewBox="0 0 24 24"
-              width="21"
-              height="21"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5" />
-              <path d="M4 3.5v3.4h3.4" />
-              <text
-                x="12.2"
-                y="15"
-                textAnchor="middle"
-                fontSize="6.6"
-                fontWeight="700"
-                fill="currentColor"
-                stroke="none"
-              >
-                10
-              </text>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <rect x="5" y="6" width="2.2" height="12" rx="0.8" />
+              <path d="M18.5 6.4v11.2a.7.7 0 0 1-1.1.6l-8.6-5.6a.7.7 0 0 1 0-1.2l8.6-5.6a.7.7 0 0 1 1.1.6Z" />
             </svg>
           </button>
 
@@ -341,34 +344,14 @@ export default function NowPlaying({
           <button
             type="button"
             className={styles.small}
-            aria-label="Forward 10 seconds"
-            data-tooltip="Forward 10s"
-            onClick={() => seekAmbientAudioBy(SEEK_STEP_SECONDS)}
+            data-music-toggle="true"
+            aria-label="Next veena track"
+            data-tooltip="Next track"
+            onClick={() => stepAmbientTrack(1, { autoPlay: true })}
           >
-            <svg
-              viewBox="0 0 24 24"
-              width="21"
-              height="21"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5" />
-              <path d="M20 3.5v3.4h-3.4" />
-              <text
-                x="11.8"
-                y="15"
-                textAnchor="middle"
-                fontSize="6.6"
-                fontWeight="700"
-                fill="currentColor"
-                stroke="none"
-              >
-                10
-              </text>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <rect x="16.8" y="6" width="2.2" height="12" rx="0.8" />
+              <path d="M5.5 6.4v11.2a.7.7 0 0 0 1.1.6l8.6-5.6a.7.7 0 0 0 0-1.2L6.6 5.8a.7.7 0 0 0-1.1.6Z" />
             </svg>
           </button>
 

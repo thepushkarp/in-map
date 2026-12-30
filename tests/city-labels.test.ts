@@ -14,7 +14,7 @@ test("assigns capital tier exclusively to Pataliputra first and exports ancient 
   expect(cities[0]?.tier).toBe("capital");
   expect(cities.slice(1).every((c) => c.tier !== "capital")).toBe(true);
   expect(cities.slice(1, 10).every((c) => c.tier === "major")).toBe(true);
-  expect(cities.length).toBe(32);
+  expect(cities.length).toBe(43);
   expect(new Set(cities.map((c) => c.name)).size).toBe(cities.length);
   // Regional centres follow every capital/major city so the first tiers keep label priority.
   const firstRegional = cities.findIndex((c) => c.tier === "regional");

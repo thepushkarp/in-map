@@ -8,6 +8,7 @@ import {
   type SiteImage,
   type SourceReference,
 } from "./catalogue";
+import { VALID_MOTIF_FAMILY_SET, type MotifFamily } from "./motif-families";
 import { isBespokeMotifId, isReusableMotifId, LEGACY_MOTIF_MAP, type ReusableMotifId } from "./motifs";
 
 const LEGACY_CATEGORY_MAP: Readonly<Record<string, SiteCategory>> = {
@@ -288,6 +289,21 @@ export function validateSiteEntry(
 
   checkNonEmptyString(site.name, `${base}.name`, "Site name", MAX_SHORT_TEXT, issues);
   checkNonEmptyString(site.location, `${base}.location`, "Location", 500, issues);
+  checkOptionalString(site.state, `${base}.state`, "Modern state or territory", 120, issues);
+  if (site.tags !== undefined) {
+    if (!Array.isArray(site.tags)) {
+      issues.push({ path: `${base}.tags`, message: "Site tags must be a list of motif families." });
+    } else {
+      site.tags.forEach((tag, tIdx) => {
+        if (typeof tag !== "string" || !VALID_MOTIF_FAMILY_SET.has(tag)) {
+          issues.push({
+            path: `${base}.tags[${tIdx}]`,
+            message: `Invalid site tag "${String(tag)}".`,
+          });
+        }
+      });
+    }
+  }
   checkNonEmptyString(site.dating, `${base}.dating`, "Dating", 500, issues);
   checkNonEmptyString(site.patron, `${base}.patron`, "Patron or builder", 500, issues);
   checkOptionalString(site.motive, `${base}.motive`, "Historical motive", 1500, issues);
@@ -593,14 +609,27 @@ export function normalizeCatalogueDocument(doc: CatalogueDocument): CatalogueDoc
         : undefined;
 
     const normalizedMotif = cleanOpt(site.motif);
+    const normalizedState = cleanOpt(site.state);
+    const normalizedTags = Array.isArray(site.tags)
+      ? Array.from(
+          new Set(
+            site.tags.filter(
+              (tag): tag is MotifFamily =>
+                typeof tag === "string" && VALID_MOTIF_FAMILY_SET.has(tag),
+            ),
+          ),
+        )
+      : [];
 
     return {
       id: (site.id ?? "").trim(),
       section: site.section,
       name: (site.name ?? "").trim(),
       location: (site.location ?? "").trim(),
+      ...(normalizedState ? { state: normalizedState } : {}),
       category: site.category,
       ...(normalizedMotif ? { motif: normalizedMotif as ReusableMotifId } : {}),
+      ...(normalizedTags.length > 0 ? { tags: normalizedTags } : {}),
       coordinates: site.coordinates,
       coordinateDisplay: site.coordinateDisplay ? site.coordinateDisplay.trim() : null,
       ...(site.approximateLocation ? { approximateLocation: true } : {}),

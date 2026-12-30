@@ -1,18 +1,73 @@
 "use client";
 
-export const NOW_PLAYING_TRACK = {
-  title: "Tunes before war",
-  artist: "Emperor Samudragupta",
-  src: "/audio/veena-kiravani.mp3",
-  artwork: "/coins/samudragupta-lyrist-dinar.jpg",
-  artworkAlt: "Gold dinar of Samudragupta showing the king seated on a couch, playing a veena",
-} as const;
+export type AmbientTrackId = "kiravani" | "ritigaula" | "bhairavi" | "haratanaya";
+
+export type AmbientTrack = {
+  readonly id: AmbientTrackId;
+  readonly shortLabel: string;
+  readonly title: string;
+  readonly artist: string;
+  readonly src: string;
+  readonly artwork: string;
+  readonly artworkAlt: string;
+};
+
+const LYRIST_ARTWORK = "/coins/samudragupta-lyrist-dinar.jpg";
+const LYRIST_ALT =
+  "Gold dinar of Samudragupta showing the king seated on a couch, playing a veena";
+
+export const AMBIENT_TRACKS: readonly AmbientTrack[] = [
+  {
+    id: "kiravani",
+    shortLabel: "Kīravāṇī",
+    title: "Rāga Kīravāṇī",
+    artist: "Saraswati veena · L. Ramakrishnan",
+    src: "/audio/veena-kiravani.mp3",
+    artwork: LYRIST_ARTWORK,
+    artworkAlt: LYRIST_ALT,
+  },
+  {
+    id: "ritigaula",
+    shortLabel: "Rītigauḷa",
+    title: "Rāga Rītigauḷa",
+    artist: "Saraswati veena · L. Ramakrishnan",
+    src: "/audio/veena-ritigaula.mp3",
+    artwork: LYRIST_ARTWORK,
+    artworkAlt: LYRIST_ALT,
+  },
+  {
+    id: "bhairavi",
+    shortLabel: "Bhairavī",
+    title: "Rāga Bhairavī",
+    artist: "Saraswati veena · Pushpa Srivatsan",
+    src: "/audio/veena-bhairavi.mp3",
+    artwork: LYRIST_ARTWORK,
+    artworkAlt: LYRIST_ALT,
+  },
+  {
+    id: "haratanaya",
+    shortLabel: "Haratanaya",
+    title: "Haratanaya Sree",
+    artist: "Saraswati veena · Veena Kinhal",
+    src: "/audio/veena-haratanaya.mp3",
+    artwork: LYRIST_ARTWORK,
+    artworkAlt: LYRIST_ALT,
+  },
+] as const;
+
+export const NOW_PLAYING_TRACK: AmbientTrack = AMBIENT_TRACKS[0];
+
+export function getAmbientTrackById(id: string | null | undefined): AmbientTrack {
+  return AMBIENT_TRACKS.find((track) => track.id === id) ?? AMBIENT_TRACKS[0];
+}
 
 export const DEFAULT_AUDIO_VOLUME = 0.35;
 const DUCK_MULTIPLIER = 0.72;
 const USER_STOPPED_STORAGE_KEY = "gupta-atlas-music-off-v1";
+const TRACK_STORAGE_KEY = "gupta-atlas-music-track-v1";
 
 export type AmbientAudioSnapshot = {
+  trackId: AmbientTrackId;
   playing: boolean;
   awaitingGesture: boolean;
   failed: boolean;
@@ -28,6 +83,8 @@ const ACTIVATION_EVENTS = ["pointerdown", "mousedown", "touchstart", "click", "k
 let audioEl: HTMLAudioElement | null = null;
 let userStoppedLoaded = false;
 let userStopped = false;
+let savedTrackLoaded = false;
+let currentTrackId: AmbientTrackId = AMBIENT_TRACKS[0].id;
 
 function readUserStopped(): boolean {
   if (userStoppedLoaded) return userStopped;
@@ -55,12 +112,38 @@ function writeUserStopped(stopped: boolean) {
     // Ignore storage quota or private browsing errors.
   }
 }
+
+function readSavedTrackId(): AmbientTrackId {
+  if (savedTrackLoaded) return currentTrackId;
+  savedTrackLoaded = true;
+  if (typeof window === "undefined") return currentTrackId;
+  try {
+    const raw = window.localStorage.getItem(TRACK_STORAGE_KEY);
+    currentTrackId = getAmbientTrackById(raw).id;
+  } catch {
+    currentTrackId = AMBIENT_TRACKS[0].id;
+  }
+  return currentTrackId;
+}
+
+function writeSavedTrackId(id: AmbientTrackId) {
+  savedTrackLoaded = true;
+  currentTrackId = id;
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(TRACK_STORAGE_KEY, id);
+  } catch {
+    // Ignore storage quota or private browsing errors.
+  }
+}
+
 let currentVolume = DEFAULT_AUDIO_VOLUME;
 let currentMuted = false;
 let currentDucked = false;
 let currentLoop = true;
 let listenersAttached = false;
 let snapshot: AmbientAudioSnapshot = {
+  trackId: AMBIENT_TRACKS[0].id,
   playing: false,
   awaitingGesture: false,
   failed: false,
@@ -78,6 +161,7 @@ function computeEffectiveVolume(): number {
 
 function emit(patch: Partial<AmbientAudioSnapshot>) {
   const next: AmbientAudioSnapshot = {
+    trackId: patch.trackId ?? snapshot.trackId,
     playing: patch.playing ?? snapshot.playing,
     awaitingGesture: patch.awaitingGesture ?? snapshot.awaitingGesture,
     failed: patch.failed ?? snapshot.failed,
@@ -86,6 +170,7 @@ function emit(patch: Partial<AmbientAudioSnapshot>) {
     duration: patch.duration ?? snapshot.duration,
   };
   if (
+    next.trackId === snapshot.trackId &&
     next.playing === snapshot.playing &&
     next.awaitingGesture === snapshot.awaitingGesture &&
     next.failed === snapshot.failed &&
@@ -103,12 +188,13 @@ function emit(patch: Partial<AmbientAudioSnapshot>) {
 
 function setMediaSessionMetadata() {
   if (typeof navigator === "undefined") return;
+  const track = getAmbientTrackById(readSavedTrackId());
   if ("mediaSession" in navigator && typeof MediaMetadata !== "undefined") {
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: NOW_PLAYING_TRACK.title,
-      artist: NOW_PLAYING_TRACK.artist,
+      title: track.title,
+      artist: track.artist,
       album: "Remnants of the Gupta Age",
-      artwork: [{ src: NOW_PLAYING_TRACK.artwork, sizes: "560x560", type: "image/jpeg" }],
+      artwork: [{ src: track.artwork, sizes: "560x560", type: "image/jpeg" }],
     });
   }
 }
@@ -117,10 +203,15 @@ function ensureAudio(): HTMLAudioElement | null {
   if (typeof window === "undefined") return null;
   if (audioEl) return audioEl;
 
+  const track = getAmbientTrackById(readSavedTrackId());
+  if (snapshot.trackId !== track.id) {
+    snapshot = { ...snapshot, trackId: track.id };
+  }
+
   const audio = new Audio();
   // A browser that blocks autoplay can wait for the first gesture before downloading the track.
   audio.preload = "none";
-  audio.src = NOW_PLAYING_TRACK.src;
+  audio.src = track.src;
   audio.loop = currentLoop;
   audio.muted = false;
   audio.volume = computeEffectiveVolume();
@@ -145,13 +236,18 @@ function ensureAudio(): HTMLAudioElement | null {
     emit({ playing: false });
   });
   audio.addEventListener("ended", () => {
+    if (readUserStopped()) {
+      emit({ playing: false });
+      return;
+    }
     // Belt-and-suspenders loop guard for mobile browsers that occasionally ignore `loop = true`.
-    if (currentLoop && !readUserStopped()) {
+    if (currentLoop) {
       audio.currentTime = 0;
       void audio.play().catch(() => emit({ playing: false }));
       return;
     }
-    emit({ playing: false });
+    // When repeat-single is off, advance smoothly to the next veena recording.
+    stepAmbientTrack(1, { autoPlay: true });
   });
   audio.addEventListener("error", () => {
     detachGestureListeners();
@@ -270,6 +366,53 @@ export function unlockAmbientAudioFromGesture() {
   void tryStartAmbientAudio();
 }
 
+export function selectAmbientTrack(
+  trackId: AmbientTrackId,
+  options?: { autoPlay?: boolean },
+) {
+  const track = getAmbientTrackById(trackId);
+  const wasSameTrack = readSavedTrackId() === track.id;
+  writeSavedTrackId(track.id);
+
+  const audio = ensureAudio();
+  if (!audio) {
+    emit({ trackId: track.id, currentTime: 0, duration: 0, failed: false });
+    return;
+  }
+
+  const shouldPlay = options?.autoPlay ?? (!audio.paused || !readUserStopped());
+
+  if (!wasSameTrack) {
+    audio.pause();
+    audio.src = track.src;
+    audio.currentTime = 0;
+    audio.load();
+  }
+
+  audio.loop = currentLoop;
+  audio.volume = computeEffectiveVolume();
+  setMediaSessionMetadata();
+  emit({
+    trackId: track.id,
+    currentTime: wasSameTrack ? audio.currentTime : 0,
+    duration: wasSameTrack && Number.isFinite(audio.duration) ? audio.duration : 0,
+    failed: false,
+  });
+
+  if (shouldPlay) {
+    writeUserStopped(false);
+    void tryStartAmbientAudio();
+  }
+}
+
+export function stepAmbientTrack(delta: -1 | 1, options?: { autoPlay?: boolean }) {
+  const activeId = readSavedTrackId();
+  const idx = AMBIENT_TRACKS.findIndex((track) => track.id === activeId);
+  const currentIdx = idx >= 0 ? idx : 0;
+  const nextIdx = (currentIdx + delta + AMBIENT_TRACKS.length) % AMBIENT_TRACKS.length;
+  selectAmbientTrack(AMBIENT_TRACKS[nextIdx].id, options);
+}
+
 export function toggleAmbientAudio() {
   const audio = ensureAudio();
   if (!audio) return;
@@ -317,10 +460,18 @@ export function setAmbientAudioMix(volume: number, muted: boolean, ducked: boole
 }
 
 export function getAmbientAudioSnapshot(): AmbientAudioSnapshot {
+  const saved = readSavedTrackId();
+  if (snapshot.trackId !== saved) {
+    snapshot = { ...snapshot, trackId: saved };
+  }
   return snapshot;
 }
 
 export function subscribeAmbientAudio(listener: Listener): () => void {
+  const saved = readSavedTrackId();
+  if (snapshot.trackId !== saved) {
+    snapshot = { ...snapshot, trackId: saved };
+  }
   subscribers.add(listener);
   listener(snapshot);
   return () => {

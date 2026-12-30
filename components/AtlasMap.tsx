@@ -75,6 +75,9 @@ import {
   EMPIRE_EDGE_DASH_LAYER,
   EMPIRE_FILL_LAYER,
   EMPIRE_MORPH_SOURCE,
+  INDIA_STATES_OUTLINE_LAYER,
+  INDIA_STATE_HIGHLIGHT_FILL_LAYER,
+  INDIA_STATE_HIGHLIGHT_LINE_LAYER,
   RELIEF_DEM_SOURCE,
   RIVERS_SOURCE,
   SATELLITE_CONTRAST,
@@ -89,6 +92,9 @@ import {
 } from "@/lib/map-style";
 import {
   MOTIF_FAMILIES,
+  entryIsInscription,
+  entryIsMonument,
+  familiesForEntry,
   familyForEntry,
   matchesSiteFilters,
   periodBucketForEntry,
@@ -96,6 +102,11 @@ import {
   type PeriodBucket,
   type PeriodFilter,
 } from "@/lib/motif-families";
+import {
+  INDIA_STATE_BOUNDS,
+  buildStateFilterOptions,
+  isModernIndianState,
+} from "@/lib/indian-states";
 import { groupMotifs, isGreatSiteGroup, resolveMotif } from "@/lib/motifs";
 import { filterGroupsForReign, RandomSiteDeck } from "@/lib/random-site";
 import { SCALE_WIDTH_PX, scaleMetrics } from "@/lib/scale";
@@ -634,6 +645,34 @@ type FocusedArrivalState = {
   entry: CatalogueEntry;
 };
 
+type CityCardPlacement = {
+  anchor: "bottom" | "top" | "bottom-left" | "bottom-right" | "top-left" | "top-right";
+  offset: [number, number];
+};
+
+const DEFAULT_CITY_CARD_PLACEMENT: CityCardPlacement = {
+  anchor: "bottom",
+  offset: [0, -16],
+};
+
+function computeCityCardPlacement(map: MapLibreMap, city: City): CityCardPlacement {
+  const pt = map.project(city.coordinates);
+  const canvas = map.getCanvas();
+  const width = canvas.clientWidth || (typeof window !== "undefined" ? window.innerWidth : 1200);
+  const headerBottom = isDesktopWidth(width) ? 84 : 66;
+  const CARD_HEIGHT_ESTIMATE = 232;
+  const CARD_HALF_WIDTH = 166;
+  const placeBelow = pt.y < headerBottom + CARD_HEIGHT_ESTIMATE;
+  const nearLeft = pt.x < CARD_HALF_WIDTH;
+  const nearRight = pt.x > width - CARD_HALF_WIDTH;
+  const vertical = placeBelow ? "top" : "bottom";
+  const horizontal = nearLeft ? "-left" : nearRight ? "-right" : "";
+  const anchor = `${vertical}${horizontal}` as CityCardPlacement["anchor"];
+  const offsetX = nearLeft ? -12 : nearRight ? 12 : 0;
+  const offsetY = placeBelow ? 16 : -16;
+  return { anchor, offset: [offsetX, offsetY] };
+}
+
 const HOVER_CARD_WIDTH = 252;
 const HOVER_CARD_HEIGHT_SITE = 248;
 const HOVER_CARD_HEIGHT_CLUSTER = 165;
@@ -681,9 +720,64 @@ const EMPIRE_LABEL_CANDIDATES: Readonly<Record<string, readonly [number, number]
 /** Candidate anchors per neighbouring kingdom keeping clear of river & city lettering. */
 const NEIGHBOUR_LABEL_CANDIDATES: Readonly<Record<string, readonly [number, number][]>> = {
   "western-gangas": [
-    [76.6, 11.9],
     [77.1, 12.6],
-    [76.2, 11.3],
+    [76.6, 11.9],
+    [77.3, 13.0],
+  ],
+  "shakas-gujarat": [
+    [71.1, 23.5],
+    [70.4, 23.5],
+    [72.0, 23.5],
+  ],
+  "sarva-bhattaraka": [
+    [70.9, 21.75],
+    [70.5, 21.5],
+    [71.3, 22.0],
+  ],
+  "later-kushans": [
+    [72.3, 33.4],
+    [71.8, 33.1],
+    [72.9, 32.8],
+  ],
+  malavas: [
+    [75.2, 26.1],
+    [75.0, 25.6],
+    [75.5, 26.5],
+  ],
+  kalabhras: [
+    [78.5, 9.8],
+    [78.6, 10.3],
+    [78.3, 9.2],
+  ],
+  cheras: [
+    [76.35, 10.15],
+    [76.4, 10.7],
+    [76.6, 9.4],
+  ],
+  pandyas: [
+    [78.35, 9.5],
+    [78.4, 10.1],
+    [78.0, 9.0],
+  ],
+  "dakshina-kosala": [
+    [82.4, 21.15],
+    [82.6, 20.8],
+    [82.1, 21.5],
+  ],
+  kalachuris: [
+    [75.8, 21.8],
+    [76.3, 21.5],
+    [75.2, 22.3],
+  ],
+  "nezak-huns": [
+    [70.8, 33.9],
+    [70.2, 34.1],
+    [71.4, 33.5],
+  ],
+  kashmir: [
+    [75.0, 34.0],
+    [74.6, 33.6],
+    [75.4, 34.2],
   ],
   salankayanas: [
     [81.2, 16.5],
@@ -790,6 +884,8 @@ export default function AtlasMap({
 
   const [selectedFamilies, setSelectedFamilies] = useState<MotifFamily[]>([]);
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>("all");
+  const [selectedState, setSelectedState] = useState<string>("all");
+  const selectedStateRef = useRef<string>("all");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [activeReignId, setActiveReignId] = useState<ReignId>("all");
 
@@ -797,6 +893,11 @@ export default function AtlasMap({
   const [layers, setLayers] = useState<LayerState>(ALL_SITES_LAYERS);
   const layersRef = useRef<LayerState>(ALL_SITES_LAYERS);
   const [cityCard, setCityCard] = useState<City | null>(null);
+  const cityCardRef = useRef<City | null>(null);
+  const cityCardElRef = useRef<HTMLDivElement>(null);
+  const [cityCardPlacement, setCityCardPlacement] = useState<CityCardPlacement>(
+    DEFAULT_CITY_CARD_PLACEMENT,
+  );
   const [timelinePlaying, setTimelinePlaying] = useState(false);
   const [empireRingsReady, setEmpireRingsReady] = useState(false);
   const timelinePlayingRef = useRef(false);
@@ -805,6 +906,7 @@ export default function AtlasMap({
   const hasActiveFilters =
     selectedFamilies.length > 0 ||
     periodFilter !== "all" ||
+    selectedState !== "all" ||
     !layers.monuments ||
     !layers.inscriptions;
   const activeReign = useMemo(
@@ -836,11 +938,27 @@ export default function AtlasMap({
       remains: 0,
     };
     for (const entry of sites) {
-      if (!matchesSiteFilters(entry, [], periodFilter)) continue;
-      counts[familyForEntry(entry)] += 1;
+      if (!matchesSiteFilters(entry, [], periodFilter, selectedState)) continue;
+      for (const fam of familiesForEntry(entry)) {
+        counts[fam] += 1;
+      }
     }
     return counts;
-  }, [periodFilter, sites]);
+  }, [periodFilter, selectedState, sites]);
+
+  const stateOptions = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const entry of sites) {
+      if (!entry.state) continue;
+      if (!matchesSiteFilters(entry, selectedFamilies, periodFilter, "all")) continue;
+      counts[entry.state] = (counts[entry.state] ?? 0) + 1;
+    }
+    // Keep the currently selected state visible in the selector even if another filter yields 0 matches.
+    if (selectedState !== "all" && !(selectedState in counts)) {
+      counts[selectedState] = 0;
+    }
+    return buildStateFilterOptions(counts);
+  }, [periodFilter, selectedFamilies, selectedState, sites]);
 
   const periodCounts = useMemo<Readonly<Record<PeriodBucket, number>>>(() => {
     const counts: Record<PeriodBucket, number> = {
@@ -849,20 +967,30 @@ export default function AtlasMap({
       later: 0,
     };
     for (const entry of sites) {
-      if (!matchesSiteFilters(entry, selectedFamilies, "all")) continue;
+      if (!matchesSiteFilters(entry, selectedFamilies, "all", selectedState)) continue;
       counts[periodBucketForEntry(entry)] += 1;
     }
     return counts;
-  }, [selectedFamilies, sites]);
+  }, [selectedFamilies, selectedState, sites]);
 
   const filteredSites = useMemo(() => {
     if (!hasActiveFilters) return sites;
     return sites.filter((entry) => {
-      const isInscription = familyForEntry(entry) === "inscriptions";
-      if (isInscription ? !layers.inscriptions : !layers.monuments) return false;
-      return matchesSiteFilters(entry, selectedFamilies, periodFilter);
+      const visibleByLayer =
+        (layers.inscriptions && entryIsInscription(entry)) ||
+        (layers.monuments && entryIsMonument(entry));
+      if (!visibleByLayer) return false;
+      return matchesSiteFilters(entry, selectedFamilies, periodFilter, selectedState);
     });
-  }, [hasActiveFilters, layers.inscriptions, layers.monuments, periodFilter, selectedFamilies, sites]);
+  }, [
+    hasActiveFilters,
+    layers.inscriptions,
+    layers.monuments,
+    periodFilter,
+    selectedFamilies,
+    selectedState,
+    sites,
+  ]);
 
   const filteredSiteIdSet = useMemo(
     () => new Set(filteredSites.map((s) => s.id)),
@@ -871,10 +999,12 @@ export default function AtlasMap({
 
   const countedSites = useMemo(
     () =>
-      selectedFamilies.length > 0 || periodFilter !== "all"
-        ? sites.filter((entry) => matchesSiteFilters(entry, selectedFamilies, periodFilter))
+      selectedFamilies.length > 0 || periodFilter !== "all" || selectedState !== "all"
+        ? sites.filter((entry) =>
+            matchesSiteFilters(entry, selectedFamilies, periodFilter, selectedState),
+          )
         : sites,
-    [periodFilter, selectedFamilies, sites],
+    [periodFilter, selectedFamilies, selectedState, sites],
   );
 
   const siteDatesList = useMemo(
@@ -1166,6 +1296,13 @@ export default function AtlasMap({
   useEffect(() => {
     siteChooserRef.current = siteChooser;
   }, [siteChooser]);
+  useEffect(() => {
+    cityCardRef.current = cityCard;
+    if (!cityCard) return;
+    const map = mapRef.current?.getMap();
+    if (!map) return;
+    setCityCardPlacement(computeCityCardPlacement(map, cityCard));
+  }, [cityCard]);
   useEffect(() => {
     filteredSiteGroupsRef.current = filteredSiteGroups;
     filteredGroupByIdRef.current = filteredGroupById;
@@ -1492,28 +1629,28 @@ export default function AtlasMap({
 
   /** Reconcile open selection & pending arrival bar when filters change so panel, bar, and scene stay unified. */
   const reconcileSelectionWithFilters = useCallback(
-    (nextFamilies: readonly MotifFamily[], nextPeriod: PeriodFilter) => {
+    (nextFamilies: readonly MotifFamily[], nextPeriod: PeriodFilter, nextState: string) => {
       setSiteChooser(null);
       setFocusedArrival((prev) => {
         if (!prev) return null;
-        if (matchesSiteFilters(prev.entry, nextFamilies, nextPeriod)) return prev;
+        if (matchesSiteFilters(prev.entry, nextFamilies, nextPeriod, nextState)) return prev;
         const fullGroup = groupByEntryId.get(prev.entry.id);
         const replacement = fullGroup?.entryIds
           .map((id) => sitesById.get(id))
           .find((entry): entry is CatalogueEntry =>
-            Boolean(entry && matchesSiteFilters(entry, nextFamilies, nextPeriod)),
+            Boolean(entry && matchesSiteFilters(entry, nextFamilies, nextPeriod, nextState)),
           );
         return replacement ? { ...prev, entry: replacement } : null;
       });
       const current = selectedRef.current;
       if (!current) return;
-      if (matchesSiteFilters(current, nextFamilies, nextPeriod)) return;
+      if (matchesSiteFilters(current, nextFamilies, nextPeriod, nextState)) return;
       const fullGroup = groupByEntryId.get(current.id);
       if (fullGroup) {
         const replacement = fullGroup.entryIds
           .map((id) => sitesById.get(id))
           .find((entry): entry is CatalogueEntry =>
-            Boolean(entry && matchesSiteFilters(entry, nextFamilies, nextPeriod)),
+            Boolean(entry && matchesSiteFilters(entry, nextFamilies, nextPeriod, nextState)),
           );
         if (replacement) {
           select(replacement.id);
@@ -1531,23 +1668,91 @@ export default function AtlasMap({
         ? selectedFamilies.filter((item) => item !== family)
         : [...selectedFamilies, family];
       setSelectedFamilies(nextFamilies);
-      reconcileSelectionWithFilters(nextFamilies, periodFilter);
+      reconcileSelectionWithFilters(nextFamilies, periodFilter, selectedState);
       // Choosing a site type means the reader wants to see sites: leave the clean political view,
       // stop any reign animation, and put the monuments back on the map.
       setTimelinePlaying(false);
       const current = layersRef.current;
       if (!current.monuments || !current.inscriptions) setLayers(ALL_SITES_LAYERS);
     },
-    [periodFilter, reconcileSelectionWithFilters, selectedFamilies],
+    [periodFilter, reconcileSelectionWithFilters, selectedFamilies, selectedState],
   );
 
   const togglePeriodFilter = useCallback(
     (period: PeriodBucket) => {
       const nextPeriod: PeriodFilter = periodFilter === period ? "all" : period;
       setPeriodFilter(nextPeriod);
-      reconcileSelectionWithFilters(selectedFamilies, nextPeriod);
+      reconcileSelectionWithFilters(selectedFamilies, nextPeriod, selectedState);
     },
-    [periodFilter, reconcileSelectionWithFilters, selectedFamilies],
+    [periodFilter, reconcileSelectionWithFilters, selectedFamilies, selectedState],
+  );
+
+  const handleSelectState = useCallback(
+    (nextState: string) => {
+      selectedStateRef.current = nextState;
+      setSelectedState(nextState);
+      reconcileSelectionWithFilters(selectedFamilies, periodFilter, nextState);
+      setTimelinePlaying(false);
+      const current = layersRef.current;
+      if (!current.monuments || !current.inscriptions) {
+        setLayers({ ...ALL_SITES_LAYERS, modernStates: current.modernStates });
+      }
+      const map = mapRef.current?.getMap();
+      if (!map) return;
+      if (nextState !== "all") {
+        const bounds = INDIA_STATE_BOUNDS[nextState];
+        if (bounds) {
+          const padding = overviewFitPadding(map.getCanvas().clientWidth);
+          map.fitBounds(
+            [
+              [bounds[0], bounds[1]],
+              [bounds[2], bounds[3]],
+            ],
+            {
+              padding,
+              maxZoom: 8.4,
+              pitch: 0,
+              bearing: 0,
+              ...cameraMotionOptions(850),
+            },
+          );
+        } else {
+          // Non-Indian country (Bangladesh, Nepal, Pakistan): fit to matching sites.
+          const matching = sites.filter((s) => s.state === nextState && s.coordinates);
+          if (matching.length > 0) {
+            let minLng = Infinity;
+            let minLat = Infinity;
+            let maxLng = -Infinity;
+            let maxLat = -Infinity;
+            for (const s of matching) {
+              const [lng, lat] = s.coordinates!;
+              if (lng < minLng) minLng = lng;
+              if (lat < minLat) minLat = lat;
+              if (lng > maxLng) maxLng = lng;
+              if (lat > maxLat) maxLat = lat;
+            }
+            const pad = 1.2;
+            map.fitBounds(
+              [
+                [minLng - pad, minLat - pad],
+                [maxLng + pad, maxLat + pad],
+              ],
+              {
+                padding: overviewFitPadding(map.getCanvas().clientWidth),
+                maxZoom: 8.2,
+                pitch: 0,
+                bearing: 0,
+                ...cameraMotionOptions(850),
+              },
+            );
+          }
+        }
+        setLiveStatus(`Filtered monuments to ${nextState}`);
+      } else {
+        setLiveStatus("Showing monuments across all states and regions");
+      }
+    },
+    [periodFilter, reconcileSelectionWithFilters, selectedFamilies, sites],
   );
 
   useEffect(() => {
@@ -1668,6 +1873,8 @@ export default function AtlasMap({
 
   const handleResetAll = useCallback(() => {
     setFocusedArrival(null);
+    selectedStateRef.current = "all";
+    setSelectedState("all");
     applyViewMode(resetAtlasViewMode());
     setLiveStatus("Reset to all eras and monuments");
   }, [applyViewMode]);
@@ -1692,6 +1899,8 @@ export default function AtlasMap({
 
   const togglePolitical = useCallback(() => {
     setFocusedArrival(null);
+    selectedStateRef.current = "all";
+    setSelectedState("all");
     const { next, shouldFrameSubcontinent } = togglePeakPoliticalView(readViewMode());
     applyViewMode(next);
     if (shouldFrameSubcontinent) {
@@ -1758,6 +1967,8 @@ export default function AtlasMap({
     setFocusedArrival(null);
     setSelectedFamilies([]);
     setPeriodFilter("all");
+    selectedStateRef.current = "all";
+    setSelectedState("all");
   }, []);
 
   const handleFiltersOpenChange = useCallback((open: boolean) => {
@@ -1869,9 +2080,11 @@ export default function AtlasMap({
       const entry = sitesById.get(id);
       if (!entry) return;
       const cleared: string[] = [];
-      if (!matchesSiteFilters(entry, selectedFamilies, periodFilter)) {
+      if (!matchesSiteFilters(entry, selectedFamilies, periodFilter, selectedState)) {
         setSelectedFamilies([]);
         setPeriodFilter("all");
+        selectedStateRef.current = "all";
+        setSelectedState("all");
         cleared.push("filters");
       }
       if (!layersRef.current.monuments || !layersRef.current.inscriptions) {
@@ -1908,6 +2121,7 @@ export default function AtlasMap({
       periodFilter,
       select,
       selectedFamilies,
+      selectedState,
       siteDateById,
       sitesById,
     ],
@@ -2080,6 +2294,28 @@ export default function AtlasMap({
     }
   }, []);
 
+  const applyIndianStateLayers = useCallback((map: MapLibreMap) => {
+    const political = isPoliticalView(layersRef.current);
+    const activeState = selectedStateRef.current;
+    const activeIsIndian = !political && isModernIndianState(activeState);
+    const showOutlines = layersRef.current.modernStates || activeIsIndian;
+    if (map.getLayer(INDIA_STATES_OUTLINE_LAYER)) {
+      map.setLayoutProperty(
+        INDIA_STATES_OUTLINE_LAYER,
+        "visibility",
+        showOutlines ? "visible" : "none",
+      );
+    }
+    const highlightFilter = activeIsIndian
+      ? (["==", ["get", "name"], activeState] as const)
+      : (["==", ["get", "name"], "__none__"] as const);
+    for (const layerId of [INDIA_STATE_HIGHLIGHT_FILL_LAYER, INDIA_STATE_HIGHLIGHT_LINE_LAYER]) {
+      if (map.getLayer(layerId)) {
+        map.setFilter(layerId, highlightFilter as never);
+      }
+    }
+  }, []);
+
   // The 3D terrain mesh is costly to load and to draw, and adds nothing to the wide view of the
   // subcontinent or to the flat political maps, so it is on only once the reader has zoomed in.
   const syncTerrainMesh = useCallback((map: MapLibreMap, settled = true) => {
@@ -2183,25 +2419,38 @@ export default function AtlasMap({
         map.setPaintProperty(imageryLayer, "raster-contrast", SATELLITE_CONTRAST);
       }
       applyEmpireFilter(map);
+      applyIndianStateLayers(map);
       const currentZoomVal = map.getZoom();
       syncTerrainMesh(map);
       syncZoom(currentZoomVal);
     },
-    [applyEmpireFilter, syncTerrainMesh, syncZoom],
+    [applyEmpireFilter, applyIndianStateLayers, syncTerrainMesh, syncZoom],
   );
 
   useEffect(() => {
     const map = mapRef.current?.getMap();
     if (!map) return;
     layersRef.current = layers;
+    selectedStateRef.current = selectedState;
     applyEmpireFilter(map);
+    applyIndianStateLayers(map);
     syncTerrainMesh(map);
     const reign = REIGNS_BY_ID.get(activeReignId);
     showEmpireExtent(
       map,
       layers.boundaries && activeReignId !== "all" ? (reign?.empireFeatureId ?? null) : null,
     );
-  }, [activeReignId, layers, applyEmpireFilter, showEmpireExtent, syncTerrainMesh, empireRingsReady, mapReady]);
+  }, [
+    activeReignId,
+    layers,
+    selectedState,
+    applyEmpireFilter,
+    applyIndianStateLayers,
+    showEmpireExtent,
+    syncTerrainMesh,
+    empireRingsReady,
+    mapReady,
+  ]);
 
   // Shrink the freestanding title cartouche once the user begins actively exploring.
   const isCompactCartouche =
@@ -2908,6 +3157,10 @@ export default function AtlasMap({
         setSiteChooser(null);
         return;
       }
+      if (cityCardRef.current !== null) {
+        setCityCard(null);
+        return;
+      }
       setHoverPreview(null);
       if (creditsOpenRef.current) {
         setCreditsOpen(false);
@@ -2941,6 +3194,36 @@ export default function AtlasMap({
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [filtersOpen]);
+
+  useEffect(() => {
+    if (!cityCard) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (cityCardElRef.current?.contains(target)) return;
+      if (target instanceof Element && target.closest('[data-city-label="true"]')) return;
+      // Map clicks are handled by onMapClick so dragging or clicking another monument stays smooth.
+      if (mapRef.current?.getMap()?.getContainer().contains(target)) return;
+      setCityCard(null);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [cityCard]);
+
+  useEffect(() => {
+    if (!creditsOpen && !listsOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (target instanceof Element && target.closest('[role="dialog"]')) return;
+      if (bottomBarRef.current?.contains(target) || menuButtonRef.current?.contains(target)) return;
+      if (mapRef.current?.getMap()?.getContainer().contains(target)) return;
+      if (creditsOpen) setCreditsOpen(false);
+      if (listsOpen) setListsOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [creditsOpen, listsOpen]);
 
   const revealIfLandReady = useCallback(
     (map: MapLibreMap) => {
@@ -3058,6 +3341,16 @@ export default function AtlasMap({
   const onMove = useCallback(
     (event: ViewStateChangeEvent) => {
       syncCameraReadouts(event.target, false);
+      if (cityCardRef.current) {
+        const next = computeCityCardPlacement(event.target, cityCardRef.current);
+        setCityCardPlacement((prev) =>
+          prev.anchor === next.anchor &&
+          prev.offset[0] === next.offset[0] &&
+          prev.offset[1] === next.offset[1]
+            ? prev
+            : next,
+        );
+      }
       if (event.originalEvent && event.target.getZoom() < SITE_OPEN_MIN_ZOOM - 0.8) {
         setFocusedArrival(null);
       }
@@ -3301,10 +3594,12 @@ export default function AtlasMap({
         creditsOpenRef.current ||
         listsOpenRef.current ||
         filtersOpenRef.current ||
+        cityCardRef.current !== null ||
         siteChooserRef.current !== null;
       if (creditsOpenRef.current) setCreditsOpen(false);
       if (listsOpenRef.current) setListsOpen(false);
       if (filtersOpenRef.current) setFiltersOpen(false);
+      if (cityCardRef.current !== null) setCityCard(null);
       if (siteChooserRef.current !== null) setSiteChooser(null);
       syncCanvasTooltip(null);
 
@@ -3677,15 +3972,20 @@ export default function AtlasMap({
                   {label && (
                     <span
                       className={styles.cityLabel}
+                      data-city-label="true"
                       data-tier={city.tier}
                       style={{ left: label.dx, top: label.dy }}
                       role="button"
                       tabIndex={0}
                       aria-label={`${city.name}: why the city mattered`}
-                      onClick={() => setCityCard(city)}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setCityCard(city);
+                      }}
                       onKeyDown={(event) => {
                         if (event.key === "Enter" || event.key === " ") {
                           event.preventDefault();
+                          event.stopPropagation();
                           setCityCard(city);
                         }
                       }}
@@ -3702,11 +4002,18 @@ export default function AtlasMap({
             <Marker
               longitude={cityCard.coordinates[0]}
               latitude={cityCard.coordinates[1]}
-              anchor="bottom"
-              offset={[0, -16]}
-              style={{ zIndex: 5 }}
+              anchor={cityCardPlacement.anchor}
+              offset={cityCardPlacement.offset}
+              style={{ zIndex: 12 }}
             >
-              <div className={styles.cityCard} role="dialog" aria-label={`${cityCard.name}, ancient city`}>
+              <div
+                ref={cityCardElRef}
+                className={styles.cityCard}
+                role="dialog"
+                aria-label={`${cityCard.name}, ancient city`}
+                onClick={(event) => event.stopPropagation()}
+                onPointerDown={(event) => event.stopPropagation()}
+              >
                 <button
                   type="button"
                   className={styles.cityCardClose}
@@ -3789,6 +4096,9 @@ export default function AtlasMap({
             onToggle={toggleFamilyFilter}
             period={periodFilter}
             onPeriodToggle={togglePeriodFilter}
+            selectedState={selectedState}
+            onSelectState={handleSelectState}
+            stateOptions={stateOptions}
             familyCounts={familyCounts}
             periodCounts={periodCounts}
             total={sites.length}

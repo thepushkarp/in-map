@@ -88,16 +88,16 @@ export const RULER_PROFILES: Partial<Record<ReignId, RulerProfile>> = {
       "Son of Samudragupta and Dattadevi. His queens were Dhruvadevi and Kuberanaga. His children included Kumaragupta I, Govindagupta and Prabhavatigupta.",
     titles: "Vikramaditya, Maharajadhiraja, Bhattaraka and Apratiratha.",
     developments: [
-      "He subdued the Western Kshatrapas, which brought Malwa and Gujarat under Gupta rule.",
+      "He campaigned against the Western Kshatrapas in Malwa, where dated inscriptions at Udayagiri (401 CE) and Sanchi (412 CE) record Gupta rule.",
+      "He struck the first Gupta silver coins, modelled on Western Kshatrapa drachms and dated from about 409 CE, though surviving specimens are rare.",
       "His daughter Prabhavatigupta married the Vakataka king Rudrasena II and later governed that kingdom as regent for about twenty years.",
       "The Chinese pilgrim Faxian travelled through north India during his reign.",
-      "The inscriptions of Udayagiri near Vidisha belong to his western campaign.",
     ],
     debates: [
+      "Whether he annexed Gujarat and Saurashtra himself, or whether Rudrasimha III (dated coins to 415 CE) in northern Gujarat and Sarva Bhattaraka in Saurashtra held those regions until Kumaragupta I's reign.",
       "Whether his elder brother Ramagupta ruled before him.",
       "Whether the king “Chandra” of the Mehrauli iron pillar is he.",
-      "How much history lies behind the legends of Vikramaditya.",
-      "Whether the poet Kalidasa lived at his court.",
+      "How much history lies behind the legends of Vikramaditya, and whether Kalidasa lived at his court.",
     ],
     coin: {
       type: "Archer type, gold dinar",
@@ -115,10 +115,12 @@ export const RULER_PROFILES: Partial<Record<ReignId, RulerProfile>> = {
     titles: "Maharajadhiraja, Parama-bhattaraka and Mahendraditya.",
     developments: [
       "Dated records of his long reign come from Bilsad, Udayagiri, Mankuwar, Sanchi and Mathura.",
+      "Large hoards of his western silver drachms from Gujarat and Saurashtra, including over a thousand coins at Amreli and about 1,100 at Sanand, attest firm Gupta control of the peninsula.",
       "He performed a horse sacrifice, shown on his Ashvamedha coins.",
       "The Bhitari pillar says that his son Skandagupta restored the shaken fortunes of the family.",
     ],
     debates: [
+      "Whether Saurashtra was inherited from Chandragupta II or annexed by Kumaragupta I from the local ruler Sarva Bhattaraka, whose silver drachms appear alongside his in the Sanand hoard.",
       "Whether the empire suffered reverses late in his reign, from the Pushyamitras or the Hunas.",
       "Whether the succession after him was disputed.",
       "Whether he is the Shakraditya named as the founder of Nalanda.",

@@ -56,6 +56,12 @@ export const CREDITS: readonly Credit[] = [
     note: "with Natural Earth Betwa and Son tributaries plus a curated Ken course; note that the Brahmaputra follows its modern post-1787 Jamuna course rather than its ancient channel east of the Madhupur tract",
   },
   {
+    subject: "Modern Indian state boundaries",
+    source: "Survey of India-aligned India Maps Data (post-2019)",
+    href: "https://github.com/udit-001/india-maps-data",
+    note: "simplified to 36 states and union territories for the optional state overlay and filter",
+  },
+  {
     subject: "Terrain",
     source: "Mapzen and AWS Terrain Tiles",
     href: "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
@@ -67,10 +73,28 @@ export const CREDITS: readonly Credit[] = [
     note: "Esri, Maxar, Earthstar Geographics, and the GIS User Community",
   },
   {
-    subject: "Music (Now Playing)",
+    subject: "Music (Veena — Rāga Kīravāṇī)",
     source: "Veena Alapana in Rāga Kīravāṇī — L. Ramakrishnan",
     href: "https://commons.wikimedia.org/wiki/File:Kiravani-L_Ramakrishnan.ogg",
-    note: "Solo Saraswati veena · CC0 Public Domain; excerpt shown in the player as “Tunes before war”",
+    note: "Solo Saraswati veena · CC0 Public Domain",
+  },
+  {
+    subject: "Music (Veena — Rāga Rītigauḷa)",
+    source: "Shri Nilotpala Nayike on Veena — L. Ramakrishnan",
+    href: "https://commons.wikimedia.org/wiki/File:Shri_Nilotpala_Nayike,_rendered_on_the_Veena_by_L_Ramakishnan.ogg",
+    note: "Solo Saraswati veena · CC0 Public Domain",
+  },
+  {
+    subject: "Music (Veena — Rāga Bhairavī)",
+    source: "Viriboni Varnam on Veena — Pushpa Srivatsan",
+    href: "https://commons.wikimedia.org/wiki/File:Viriboni,_rendered_on_the_Veena.ogg",
+    note: "Solo Saraswati veena (Veena Dhanam bani, 1976) · CC0 Public Domain",
+  },
+  {
+    subject: "Music (Veena — Haratanaya Sree)",
+    source: "Haratanaya Sree — Veena Kinhal",
+    href: "https://commons.wikimedia.org/wiki/File:Veena_Kinhal_-_01_-_Haratanaya_Sree.ogg",
+    note: "Solo Saraswati veena (Tribute to Veena Raja Rao) · CC0 Public Domain",
   },
   {
     subject: "Player artwork",

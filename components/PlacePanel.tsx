@@ -22,7 +22,13 @@ import {
 } from "@/lib/catalogue";
 import { isDesktopWidth } from "@/lib/camera";
 import { REIGNS } from "@/data/reigns";
-import { familyForEntry, periodBucketForEntry, type MotifFamily } from "@/lib/motif-families";
+import {
+  FAMILY_SINGULAR_LABEL,
+  familiesForEntry,
+  familyForEntry,
+  periodBucketForEntry,
+  type MotifFamily,
+} from "@/lib/motif-families";
 import { resolveMotif } from "@/lib/motifs";
 import { parseSiteDate, reignAttributionLabel } from "@/lib/site-dates";
 import PhotoLightbox, { type LightboxPhoto } from "./PhotoLightbox";
@@ -519,6 +525,7 @@ export default function PlacePanel({
     ? `https://www.google.com/maps/search/?api=1&query=${shown.coordinates[1]},${shown.coordinates[0]}`
     : null;
   const entryFamily = shown ? familyForEntry(shown) : null;
+  const entryFamilies = shown ? familiesForEntry(shown) : [];
   const entryPeriod = shown ? periodBucketForEntry(shown) : "gupta";
   const accentColor = entryFamily ? FAMILY_ACCENT[entryFamily] : "#B44225";
   const displayOrdinal = shownIndex >= 0 ? shownIndex + 1 : 1;
@@ -787,6 +794,18 @@ export default function PlacePanel({
                           <span className={styles.approxTag}>Approximate locality</span>
                         ) : null}
                       </p>
+                      {entryFamilies.length > 0 ? (
+                        <div className={styles.tagRow} aria-label="Site classifications">
+                          {entryFamilies.map((fam) => (
+                            <span key={fam} className={styles.tagChip}>
+                              {FAMILY_SINGULAR_LABEL[fam]}
+                            </span>
+                          ))}
+                          {shown.state ? (
+                            <span className={styles.stateChip}>{shown.state}</span>
+                          ) : null}
+                        </div>
+                      ) : null}
                       {shown.inscription ? (
                         <button
                           type="button"

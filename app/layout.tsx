@@ -1,25 +1,26 @@
 import type { Metadata, Viewport } from "next";
 import {
+  Inter,
   Noto_Sans_Brahmi,
   Noto_Serif_Devanagari,
-  Source_Sans_3,
-  Spectral,
+  Source_Serif_4,
 } from "next/font/google";
 import AtlasTooltips from "@/components/AtlasTooltips";
 import "./globals.css";
 
-// Unified editorial serif across headings, opening screen, map labels, and site folios.
-const display = Spectral({
-  subsets: ["latin"],
+// Refined editorial serif for headings, opening title, and map labels (full IAST Latin diacritic coverage).
+const display = Source_Serif_4({
+  subsets: ["latin", "latin-ext"],
   weight: ["400", "600"],
   style: ["normal", "italic"],
-  variable: "--font-spectral",
+  variable: "--font-source-serif",
   display: "swap",
 });
 
-const ui = Source_Sans_3({
-  subsets: ["latin"],
-  variable: "--font-source-sans",
+// Clean, uniform sans-serif for all English body copy, controls, metadata, and UI chrome.
+const ui = Inter({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-inter",
   display: "swap",
 });
 

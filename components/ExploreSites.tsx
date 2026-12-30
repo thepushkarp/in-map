@@ -3,6 +3,7 @@
 import { useId, type Ref } from "react";
 import { MotifCanvas } from "@/components/MotifCanvas";
 import type { CatalogueEntry } from "@/lib/catalogue";
+import type { StateFilterOption } from "@/lib/indian-states";
 import {
   MOTIF_FAMILIES,
   type MotifFamily,
@@ -21,6 +22,9 @@ type Props = {
   onToggle: (id: MotifFamily) => void;
   period: PeriodFilter;
   onPeriodToggle: (id: PeriodBucket) => void;
+  selectedState: string;
+  onSelectState: (state: string) => void;
+  stateOptions: readonly StateFilterOption[];
   familyCounts?: Readonly<Record<MotifFamily, number>>;
   periodCounts?: Readonly<Record<PeriodBucket, number>>;
   total: number;
@@ -41,17 +45,19 @@ function periodLabel(period: PeriodFilter): string | null {
 function summarizeActiveFilters(
   selected: readonly MotifFamily[],
   period: PeriodFilter,
+  selectedState: string,
 ): { compact: string; full: string } {
   const familyLabels = MOTIF_FAMILIES.filter((family) => selected.includes(family.id)).map(
     (family) => family.label,
   );
   const pLabel = periodLabel(period);
+  const stateLabel = selectedState !== "all" ? selectedState : null;
 
   const compactFamily =
     familyLabels.length > 1 ? `${familyLabels.length} types` : (familyLabels[0] ?? "");
 
-  const compact = [compactFamily, pLabel].filter(Boolean).join(" · ");
-  const full = [familyLabels.join(", "), pLabel].filter(Boolean).join(" · ");
+  const compact = [stateLabel, compactFamily, pLabel].filter(Boolean).join(" · ");
+  const full = [stateLabel, familyLabels.join(", "), pLabel].filter(Boolean).join(" · ");
 
   return { compact, full };
 }
@@ -63,6 +69,9 @@ export default function ExploreSites({
   selected,
   onToggle,
   period,
+  selectedState,
+  onSelectState,
+  stateOptions,
   familyCounts,
   total,
   locationCount,
@@ -72,16 +81,20 @@ export default function ExploreSites({
   onReset,
 }: Props) {
   const panelId = useId();
-  const hasActiveFilters = selected.length > 0 || period !== "all";
+  const stateSelectId = useId();
+  const hasActiveFilters = selected.length > 0 || period !== "all" || selectedState !== "all";
   const isEmptyMatch = hasActiveFilters && count === 0;
-  const summary = hasActiveFilters ? summarizeActiveFilters(selected, period) : null;
+  const summary = hasActiveFilters ? summarizeActiveFilters(selected, period, selectedState) : null;
   const siteWord = total === 1 ? "monument" : "monuments";
 
+  const indianStates = stateOptions.filter((opt) => opt.isIndianState);
+  const otherRegions = stateOptions.filter((opt) => !opt.isIndianState);
+
   const triggerTooltip = open
-    ? "Close the site types"
+    ? "Close site filters"
     : hasActiveFilters && summary
-      ? `Site type — ${summary.full} (${count} of ${total} ${siteWord})`
-      : `Choose which kinds of site to show (${total} ${siteWord})`;
+      ? `Filters — ${summary.full} (${count} of ${total} ${siteWord})`
+      : `Filter by site type or modern state (${total} ${siteWord})`;
 
   return (
     <div className={styles.root}>
@@ -123,9 +136,7 @@ export default function ExploreSites({
                 strokeLinecap="round"
               />
             </svg>
-            <span className={styles.triggerLabel}>
-              Site type
-            </span>
+            <span className={styles.triggerLabel}>Filter</span>
             <span
               className={styles.triggerCount}
               data-active={hasActiveFilters}
@@ -171,7 +182,7 @@ export default function ExploreSites({
       </div>
 
       {open ? (
-        <div id={panelId} className={styles.panel} role="region" aria-label="Site type">
+        <div id={panelId} className={styles.panel} role="region" aria-label="Filter sites">
           <div
             className={styles.motifGrid}
             role="group"
@@ -198,7 +209,7 @@ export default function ExploreSites({
                   className={styles.motifButton}
                   aria-pressed={active}
                   disabled={isDisabled}
-                  data-tooltip={isDisabled ? `No ${family.label.toLowerCase()} in current period` : tip}
+                  data-tooltip={isDisabled ? `No ${family.label.toLowerCase()} in current selection` : tip}
                   onClick={() => onToggle(family.id)}
                 >
                   {active ? <span className={styles.motifMark} aria-hidden="true" /> : null}
@@ -214,6 +225,69 @@ export default function ExploreSites({
                 </button>
               );
             })}
+          </div>
+
+          <div className={styles.stateSection}>
+            <div className={styles.stateHeader}>
+              <label htmlFor={stateSelectId} className={styles.sectionEyebrow}>
+                Modern Indian state
+              </label>
+              {selectedState !== "all" ? (
+                <button
+                  type="button"
+                  className={styles.stateClearBtn}
+                  onClick={() => onSelectState("all")}
+                >
+                  All states
+                </button>
+              ) : null}
+            </div>
+            <select
+              id={stateSelectId}
+              className={styles.stateSelect}
+              value={selectedState}
+              aria-label="Filter by modern Indian state or region"
+              onChange={(event) => onSelectState(event.target.value)}
+            >
+              <option value="all">All states &amp; regions ({total})</option>
+              {indianStates.length > 0 ? (
+                <optgroup label="Indian states & union territories">
+                  {indianStates.map((opt) => (
+                    <option key={opt.name} value={opt.name}>
+                      {opt.name} ({opt.count})
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null}
+              {otherRegions.length > 0 ? (
+                <optgroup label="Outside modern India">
+                  {otherRegions.map((opt) => (
+                    <option key={opt.name} value={opt.name}>
+                      {opt.name} ({opt.count})
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null}
+            </select>
+            {indianStates.length > 0 ? (
+              <div className={styles.stateChips} role="group" aria-label="Quick state filter">
+                {indianStates.slice(0, 8).map((opt) => {
+                  const active = selectedState === opt.name;
+                  return (
+                    <button
+                      key={opt.name}
+                      type="button"
+                      className={styles.stateChip}
+                      aria-pressed={active}
+                      onClick={() => onSelectState(active ? "all" : opt.name)}
+                    >
+                      <span>{opt.name}</span>
+                      <span className={styles.stateChipCount}>{opt.count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
           </div>
 
           <div className={styles.legendSection} aria-label="Map symbols">
@@ -362,7 +436,7 @@ export default function ExploreSites({
                 type="button"
                 className={styles.resetButton}
                 aria-label="Reset all site filters"
-                data-tooltip="Show every site type again"
+                data-tooltip="Show every site again"
                 onClick={onReset}
               >
                 Reset
@@ -388,7 +462,7 @@ export default function ExploreSites({
                   type="button"
                   className={styles.resetButton}
                   aria-label="Reset all site filters"
-                  data-tooltip="Show every site type again"
+                  data-tooltip="Show every site again"
                   onClick={onReset}
                 >
                   Reset
