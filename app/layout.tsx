@@ -5,6 +5,7 @@ import {
   Noto_Serif_Devanagari,
   Source_Serif_4,
 } from "next/font/google";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import AtlasTooltips from "@/components/AtlasTooltips";
 import "./globals.css";
 
@@ -90,6 +91,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body suppressHydrationWarning>
         {children}
         <AtlasTooltips />
+        <SpeedInsights />
       </body>
     </html>
   );
