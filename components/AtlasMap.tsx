@@ -954,10 +954,7 @@ export default function AtlasMap({
       counts[entry.state] = (counts[entry.state] ?? 0) + 1;
     }
     // Keep the currently selected state visible in the selector even if another filter yields 0 matches.
-    if (selectedState !== "all" && !(selectedState in counts)) {
-      counts[selectedState] = 0;
-    }
-    return buildStateFilterOptions(counts);
+    return buildStateFilterOptions(counts, selectedState);
   }, [periodFilter, selectedFamilies, selectedState, sites]);
 
   const periodCounts = useMemo<Readonly<Record<PeriodBucket, number>>>(() => {

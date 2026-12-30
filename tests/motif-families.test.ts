@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { GROUP_BY_ID, SITES, SITES_BY_ID } from "../data/sites";
 import type { CatalogueEntry } from "../lib/catalogue";
+import { buildStateFilterOptions } from "../lib/indian-states";
 import {
   CONTEMPORARY_REGIONAL_LABELS,
   MOTIF_FAMILIES,
@@ -165,6 +166,42 @@ describe("motif families & site filtering", () => {
     expect(amreli.state).toBe("Gujarat");
     expect(matchesSiteFilters(amreli, ["remains"], "all", "Gujarat")).toBe(true);
     expect(matchesSiteFilters(amreli, ["remains"], "all", "Bihar")).toBe(false);
+  });
+
+  test("preserves an active zero-count state in buildStateFilterOptions while dropping unselected zeros", () => {
+    const counts = {
+      Gujarat: 2,
+      "Madhya Pradesh": 10,
+      Delhi: 0,
+      Bihar: 0,
+      Pakistan: 3,
+    };
+
+    // Without an active selectedState, zero-count states are omitted.
+    expect(buildStateFilterOptions(counts)).toEqual([
+      { name: "Madhya Pradesh", count: 10, isIndianState: true },
+      { name: "Gujarat", count: 2, isIndianState: true },
+      { name: "Pakistan", count: 3, isIndianState: false },
+    ]);
+
+    // When Delhi is selected with 0 matches, it is preserved while other zero-count states stay omitted.
+    expect(buildStateFilterOptions(counts, "Delhi")).toEqual([
+      { name: "Madhya Pradesh", count: 10, isIndianState: true },
+      { name: "Gujarat", count: 2, isIndianState: true },
+      { name: "Delhi", count: 0, isIndianState: true },
+      { name: "Pakistan", count: 3, isIndianState: false },
+    ]);
+
+    // Even if the active state is completely absent from counts (e.g. non-Indian region), it is preserved at 0.
+    expect(buildStateFilterOptions({ Gujarat: 2 }, "Nepal")).toEqual([
+      { name: "Gujarat", count: 2, isIndianState: true },
+      { name: "Nepal", count: 0, isIndianState: false },
+    ]);
+
+    // "all" is never injected as a state option.
+    expect(buildStateFilterOptions({ Gujarat: 2 }, "all")).toEqual([
+      { name: "Gujarat", count: 2, isIndianState: true },
+    ]);
   });
 
   test("classifies entries by resolveMotif rather than coarse catalogue category, including legacy fallbacks", () => {

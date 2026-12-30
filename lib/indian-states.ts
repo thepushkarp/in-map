@@ -60,17 +60,31 @@ export type StateFilterOption = {
  * Builds ordered state/territory filter options with live site counts:
  * Indian states & UTs first (descending by count, then alphabetical),
  * followed by neighbouring modern countries (Bangladesh, Nepal, Pakistan).
+ *
+ * When `selectedState` is provided (and not `"all"`), it is preserved even if its
+ * match count is zero so controlled state selectors stay in sync with active filters.
  */
 export function buildStateFilterOptions(
   counts: Readonly<Record<string, number>>,
+  selectedState?: string,
 ): StateFilterOption[] {
-  const options: StateFilterOption[] = Object.entries(counts)
-    .filter(([, count]) => count > 0)
-    .map(([name, count]) => ({
-      name,
-      count,
-      isIndianState: isModernIndianState(name),
-    }));
+  const activeState = selectedState && selectedState !== "all" ? selectedState : undefined;
+  const preserved = new Map<string, number>();
+
+  for (const [name, count] of Object.entries(counts)) {
+    if (count > 0 || name === activeState) {
+      preserved.set(name, count);
+    }
+  }
+  if (activeState && !preserved.has(activeState)) {
+    preserved.set(activeState, 0);
+  }
+
+  const options: StateFilterOption[] = Array.from(preserved.entries()).map(([name, count]) => ({
+    name,
+    count,
+    isIndianState: isModernIndianState(name),
+  }));
 
   options.sort((a, b) => {
     if (a.isIndianState !== b.isIndianState) return a.isIndianState ? -1 : 1;
