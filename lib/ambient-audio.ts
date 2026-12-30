@@ -12,7 +12,7 @@ export type AmbientTrack = {
   readonly artworkAlt: string;
 };
 
-const LYRIST_ARTWORK = "/coins/samudragupta-lyrist-dinar.jpg";
+const LYRIST_ARTWORK = "/coins/samudragupta-lyrist-dinar-448.webp";
 const LYRIST_ALT =
   "Gold dinar of Samudragupta showing the king seated on a couch, playing a veena";
 
@@ -194,7 +194,10 @@ function setMediaSessionMetadata() {
       title: track.title,
       artist: track.artist,
       album: "Remnants of the Gupta Age",
-      artwork: [{ src: track.artwork, sizes: "560x560", type: "image/jpeg" }],
+      artwork: [
+        { src: track.artwork, sizes: "448x448", type: "image/webp" },
+        { src: "/coins/samudragupta-lyrist-dinar.jpg", sizes: "560x560", type: "image/jpeg" },
+      ],
     });
   }
 }
