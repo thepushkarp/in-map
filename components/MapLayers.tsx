@@ -3,13 +3,14 @@
 import { useEffect, useId, useRef, useState } from "react";
 import styles from "./MapLayers.module.css";
 
-export type LayerId = "monuments" | "inscriptions" | "cities" | "boundaries" | "kingdoms";
+export type LayerId = "monuments" | "inscriptions" | "cities" | "modernStates" | "boundaries" | "kingdoms";
 export type LayerState = Readonly<Record<LayerId, boolean>>;
 
 export const ALL_SITES_LAYERS: LayerState = {
   monuments: true,
   inscriptions: true,
   cities: true,
+  modernStates: false,
   boundaries: false,
   kingdoms: false,
 };
@@ -19,6 +20,7 @@ export const POLITICAL_LAYERS: LayerState = {
   monuments: false,
   inscriptions: false,
   cities: false,
+  modernStates: false,
   boundaries: true,
   kingdoms: true,
 };
@@ -27,10 +29,11 @@ export function isPoliticalView(layers: LayerState): boolean {
   return (layers.boundaries || layers.kingdoms) && !layers.monuments && !layers.inscriptions;
 }
 
-const LAYER_ROWS: readonly { id: Extract<LayerId, "monuments" | "inscriptions" | "cities">; label: string; hint: string }[] = [
+const LAYER_ROWS: readonly { id: Extract<LayerId, "monuments" | "inscriptions" | "cities" | "modernStates">; label: string; hint: string }[] = [
   { id: "monuments", label: "Monuments", hint: "Temples, caves, stupas, monasteries, pillars and other remains" },
-  { id: "inscriptions", label: "Inscriptions", hint: "Places where inscribed records were found" },
-  { id: "cities", label: "Ancient cities", hint: "Important towns of the period" },
+  { id: "inscriptions", label: "Inscriptions", hint: "Places where inscribed records were found (including inscribed pillars and caves)" },
+  { id: "cities", label: "Ancient cities", hint: "Important towns and capitals of the period" },
+  { id: "modernStates", label: "Modern Indian states", hint: "Present-day Indian state and union territory boundaries" },
 ];
 
 type PoliticalButtonProps = {

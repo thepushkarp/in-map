@@ -1,5 +1,5 @@
 import type { FeatureCollection, Point } from "geojson";
-import { periodBucketForEntry, type PeriodBucket } from "./motif-families";
+import { periodBucketForEntry, type MotifFamily, type PeriodBucket } from "./motif-families";
 import { resolveMotif, type MotifId, type ReusableMotifId } from "./motifs";
 
 export type SiteCategory =
@@ -92,10 +92,14 @@ export type CatalogueEntry = {
   section: number;
   name: string;
   location: string;
+  /** Modern Indian state/UT or neighbouring country used for political-state browsing. */
+  state?: string;
   /** Filter category for this entry on the atlas and in PlacePanel. */
   category: SiteCategory;
   /** Optional reusable monument motif for map symbol rendering (bespoke models apply automatically by ID). */
   motif?: ReusableMotifId;
+  /** Additional architectural or epigraphic tags so multi-faceted sites appear across multiple filters. */
+  tags?: MotifFamily[];
   /** [longitude, latitude] or null if unresolved. */
   coordinates: [number, number] | null;
   /** Display string (typically "lat, lng"). */

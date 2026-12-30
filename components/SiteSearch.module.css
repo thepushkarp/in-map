@@ -251,10 +251,10 @@
 }
 
 .optionTitle {
-  font-family: var(--font-display);
-  font-size: 0.9rem;
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
   font-weight: 600;
-  line-height: 1.22;
+  line-height: 1.24;
   color: var(--ink);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -300,9 +300,8 @@
 
 .emptyState {
   padding: 12px 10px;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 0.85rem;
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
   color: var(--ink-secondary);
   text-align: center;
 }

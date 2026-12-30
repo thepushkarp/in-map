@@ -56,4 +56,12 @@ describe("search spellings", () => {
     expect(ids("Virasena")).toContain("023");
     expect(ids("Harishena")).toContain("130");
   });
+
+  test("Amreli (Gohilwad Timbo) and contemporary southern capitals are searchable", () => {
+    expect(ids("Amreli")).toContain("155");
+    expect(ids("Gohilwad Timbo")).toContain("155");
+    expect(ids("Banavasi")).toContain("city:Banavāsī");
+    expect(ids("Talakad")).toContain("city:Talakāḍu");
+    expect(ids("Peshawar")).toContain("city:Puruṣapura");
+  });
 });

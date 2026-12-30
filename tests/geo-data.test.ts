@@ -106,6 +106,17 @@ describe("physical geo outputs", () => {
     expect(statSync(join(GEO_DIR, "ocean.geojson")).size).toBeLessThan(3_200_000);
     expect(statSync(join(GEO_DIR, "coastline.geojson")).size).toBeLessThan(650_000);
     expect(statSync(join(GEO_DIR, "rivers.geojson")).size).toBeLessThan(220_000);
+    expect(existsSync(join(GEO_DIR, "india-states.geojson"))).toBe(true);
+    expect(statSync(join(GEO_DIR, "india-states.geojson")).size).toBeLessThan(150_000);
+    const indiaStates = readGeo<FeatureCollection<Polygon | MultiPolygon, { name: string }>>(
+      "india-states.geojson",
+    );
+    expect(indiaStates.features).toHaveLength(36);
+    const stateNames = new Set(indiaStates.features.map((f) => f.properties.name));
+    expect(stateNames.has("Gujarat")).toBe(true);
+    expect(stateNames.has("Madhya Pradesh")).toBe(true);
+    expect(stateNames.has("Jammu and Kashmir")).toBe(true);
+    expect(stateNames.has("Ladakh")).toBe(true);
   });
 });
 

@@ -269,6 +269,29 @@ describe("catalogue derivation, validation & diffing", () => {
       { id: "001", name: "Sanchi Temple 17", changedFields: ["motif"] },
     ]);
 
+    // Changing only tags or state is tracked independently in diffCatalogues
+    const tagsChanged = structuredClone(base);
+    tagsChanged.sites[1].tags = ["inscriptions"];
+    expect(diffCatalogues(base, tagsChanged).sitesModified).toEqual([
+      { id: "002", name: "Sanchi Pillar 26", changedFields: ["tags"] },
+    ]);
+    const tagsCleared = structuredClone(tagsChanged);
+    tagsCleared.sites[1].tags = undefined;
+    expect(diffCatalogues(tagsChanged, tagsCleared).sitesModified).toEqual([
+      { id: "002", name: "Sanchi Pillar 26", changedFields: ["tags"] },
+    ]);
+
+    const stateChanged = structuredClone(base);
+    stateChanged.sites[0].state = "Madhya Pradesh";
+    expect(diffCatalogues(base, stateChanged).sitesModified).toEqual([
+      { id: "001", name: "Sanchi Temple 17", changedFields: ["state"] },
+    ]);
+    const stateCleared = structuredClone(stateChanged);
+    stateCleared.sites[0].state = undefined;
+    expect(diffCatalogues(stateChanged, stateCleared).sitesModified).toEqual([
+      { id: "001", name: "Sanchi Temple 17", changedFields: ["state"] },
+    ]);
+
     // Rejects all bespoke motifs in input (even on their matching canonical site ID)
     for (const bespoke of ["sanchi", "bhitargaon", "deogarh", "mehrauli", "dhamekh"]) {
       const badBespoke = structuredClone(base) as unknown as Record<string, unknown>;

@@ -9,12 +9,17 @@ import styles from "./OpeningScreen.module.css";
 /** The journey runs backwards from the present year to the first year of the Gupta era. */
 const FROM_YEAR = 2026;
 const TO_YEAR = 319;
-/** How long the years take to run back when the map behind is ready. */
-const TRAVEL_MS = 2800;
+/**
+ * Two-act choreography:
+ * Act 1 (0 -> LOADER_START_MS): title, epigraph, and the six crisp monument elevations finish drawing.
+ * Act 2 (LOADER_START_MS -> +TRAVEL_MS): the time-travel loader illuminates and rolls from 2026 -> 319 CE.
+ */
+const LOADER_START_MS = 1650;
+const TRAVEL_MS = 2350;
 /** Never hold the map longer than this even on slow networks. */
-const MAX_WAIT_MS = 8500;
+const MAX_WAIT_MS = 9500;
 /** A brief beat on "319 CE" before the iris opens. */
-const ARRIVAL_HOLD_MS = 340;
+const ARRIVAL_HOLD_MS = 380;
 /** Length of the circular iris reveal; matches CSS. */
 const REVEAL_MS = 1050;
 /** Until the map behind is drawn, hold just short of 319 CE. */
@@ -31,9 +36,10 @@ type Props = {
 
 /**
  * Full-screen atmospheric opening for the atlas: a dark umber-sepia hall framed with stepped
- * Gupta shakha brass corners, Samudragupta's lyrist dinar, gold-line monument silhouettes along
- * the horizon, the Allahabad pillar epigraph, and a reverse-chronology 2026 -> 319 CE slider with
- * a rolling dinar coin while the map draws behind. Clicking or pressing a key skips immediately.
+ * Gupta shakha brass corners, Samudragupta's lyrist dinar, crisp copperplate-engraved monument
+ * elevations along the horizon, the Allahabad pillar epigraph, and a staged reverse-chronology
+ * 2026 -> 319 CE slider with a rolling dinar coin that starts once the title and monuments settle.
+ * Clicking or pressing a key skips immediately.
  */
 export default function OpeningScreen({ ready, onReveal, onGone }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -44,6 +50,7 @@ export default function OpeningScreen({ ready, onReveal, onGone }: Props) {
   const onRevealRef = useRef(onReveal);
   const onGoneRef = useRef(onGone);
   const [revealing, setRevealing] = useState(false);
+  const [loaderActive, setLoaderActive] = useState(false);
 
   useEffect(() => {
     readyRef.current = ready;
@@ -56,13 +63,15 @@ export default function OpeningScreen({ ready, onReveal, onGone }: Props) {
     const track = trackRef.current;
     if (!root || !track) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const travel = reduced ? 1100 : TRAVEL_MS;
+    const delayBeforeRoll = reduced ? 200 : LOADER_START_MS;
+    const travel = reduced ? 900 : TRAVEL_MS;
     const start = performance.now();
     let frame = 0;
     let arrivedAt = 0;
     let goneTimer = 0;
     let shown = 0;
     let last = start;
+    let activated = false;
     let displayedProgress = "0.0000";
     let displayedYear = FROM_YEAR;
 
@@ -91,23 +100,32 @@ export default function OpeningScreen({ ready, onReveal, onGone }: Props) {
 
     const tick = (now: number) => {
       const elapsed = now - start;
-      const t = Math.min(elapsed / travel, 1);
-      // Fast through modern centuries, easing smoothly as the Gupta era approaches.
-      let target = 1 - (1 - t) ** 3;
-      const mayArrive = readyRef.current || elapsed >= MAX_WAIT_MS;
-      if (!mayArrive) target = Math.min(target, HOLD_AT);
-      shown += (target - shown) * (1 - Math.exp(-(now - last) / 95));
-      last = now;
-      if (target - shown < 0.0006) shown = target;
-      showProgress(shown);
+      const travelElapsed = Math.max(0, elapsed - delayBeforeRoll);
 
-      if (shown >= 1) {
-        if (!arrivedAt) arrivedAt = now;
-        if (now - arrivedAt >= ARRIVAL_HOLD_MS) {
-          reveal(false);
-          return;
+      if (travelElapsed > 0 && !activated) {
+        activated = true;
+        setLoaderActive(true);
+      }
+
+      if (travelElapsed > 0) {
+        const t = Math.min(travelElapsed / travel, 1);
+        // Smooth deceleration as the rolling dinar approaches 319 CE.
+        let target = 1 - (1 - t) ** 3;
+        const mayArrive = readyRef.current || elapsed >= MAX_WAIT_MS;
+        if (!mayArrive) target = Math.min(target, HOLD_AT);
+        shown += (target - shown) * (1 - Math.exp(-(now - last) / 90));
+        if (target - shown < 0.0006) shown = target;
+        showProgress(shown);
+
+        if (shown >= 1) {
+          if (!arrivedAt) arrivedAt = now;
+          if (now - arrivedAt >= ARRIVAL_HOLD_MS) {
+            reveal(false);
+            return;
+          }
         }
       }
+      last = now;
       frame = window.requestAnimationFrame(tick);
     };
     frame = window.requestAnimationFrame(tick);
@@ -177,7 +195,12 @@ export default function OpeningScreen({ ready, onReveal, onGone }: Props) {
 
         <OpeningHorizon />
 
-        <div className={styles.loader} role="status" aria-label="Taking you back to 319 CE">
+        <div
+          className={styles.loader}
+          data-active={loaderActive || undefined}
+          role="status"
+          aria-label="Taking you back to 319 CE"
+        >
           <div className={styles.loaderHead} aria-hidden="true">
             <span className={styles.loaderLabel}>Taking you back</span>
             <span className={styles.loaderYear}>

@@ -270,7 +270,7 @@ describe("public/geo/empires.geojson", () => {
   test("ships compact, valid right-hand-wound polygons matching all reign and neighbour IDs", () => {
     expect(statSync(EMPIRES_PATH).size).toBeLessThan(60_000);
     expect(empires.type).toBe("FeatureCollection");
-    expect(empires.features.length).toBe(30);
+    expect(empires.features.length).toBe(41);
 
     const byId = new Map(empires.features.map((f) => [f.properties.id, f]));
 
@@ -344,8 +344,15 @@ describe("public/geo/empires.geojson", () => {
     expect(insideRing([90.976, 23.586], ringOf("gupta-samudragupta"))).toBe(false); // Samatata was a frontier tributary
     expect(insideRing([75.77, 23.208], ringOf("western-kshatrapas"))).toBe(false); // Western Kshatrapas ruled Gujarat, not Ujjayini
     expect(insideRing([70.483, 21.526], ringOf("western-kshatrapas"))).toBe(true); // Gujarat/Junagadh inside Western Kshatrapas
-    expect(insideRing([82.253, 17.117], ringOf("gupta-chandragupta-ii"))).toBe(true); // Coastal Andhra (Pishtapura) in Gupta peak
-    expect(insideRing([79.7, 12.83], ringOf("gupta-chandragupta-ii"))).toBe(true); // Eastern South India coast in Gupta peak
+    expect(insideRing([70.483, 21.526], ringOf("gupta-chandragupta-ii"))).toBe(false); // Saurashtra outside Chandragupta II (under Sarva Bhattaraka)
+    expect(insideRing([71.205, 21.604], ringOf("sarva-bhattaraka"))).toBe(true); // Amreli/Saurashtra under Sarva Bhattaraka
+    expect(insideRing([71.205, 21.604], ringOf("gupta-kumaragupta-i"))).toBe(true); // Amreli/Saurashtra annexed by Kumaragupta I
+    expect(insideRing([82.253, 17.117], ringOf("gupta-chandragupta-ii"))).toBe(false); // Coastal Andhra (Kalinga/Salankayanas) not directly annexed
+    expect(insideRing([79.7, 12.83], ringOf("gupta-chandragupta-ii"))).toBe(false); // Kanchi (Pallavas) not directly annexed
+    expect(insideRing([71.578, 34.008], ringOf("later-kushans"))).toBe(true); // Purushapura in Later Kushans
+    expect(insideRing([78.12, 9.925], ringOf("pandyas"))).toBe(true); // Madurai in revived Pandyas
+    expect(insideRing([76.198, 10.224], ringOf("cheras"))).toBe(true); // Muziris in Cheras
+    expect(insideRing([74.79, 34.09], ringOf("kashmir"))).toBe(true); // Pravarapura (Srinagar) in Kashmir
   });
 });
 

@@ -184,11 +184,11 @@
 
 .siteLabel {
   margin: 0;
-  font-family: var(--font-display);
-  font-variant-caps: all-small-caps;
-  font-size: 0.84rem;
+  font-family: var(--font-ui);
+  text-transform: uppercase;
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: var(--geru);
 }
 
@@ -204,9 +204,8 @@
 
 .caption {
   margin: 0;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 0.98rem;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
   line-height: 1.56;
   color: var(--ink);
 }
@@ -222,11 +221,11 @@
 }
 
 .metaList dt {
-  font-family: var(--font-display);
-  font-variant-caps: all-small-caps;
-  font-size: 0.8rem;
+  font-family: var(--font-ui);
+  text-transform: uppercase;
+  font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: var(--ink-secondary);
 }
 

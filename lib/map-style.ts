@@ -28,6 +28,10 @@ export const SATELLITE_FAR_LAYER = "satellite-imagery-far";
 /** Map zoom at which the wide-view imagery hands over to the full-detail imagery. */
 export const SATELLITE_HANDOVER_ZOOM = 6.5;
 export const EMPIRES_SOURCE = "empires";
+export const INDIA_STATES_SOURCE = "india-states";
+export const INDIA_STATES_OUTLINE_LAYER = "india-states-outline";
+export const INDIA_STATE_HIGHLIGHT_FILL_LAYER = "india-state-highlight-fill";
+export const INDIA_STATE_HIGHLIGHT_LINE_LAYER = "india-state-highlight-line";
 export const EMPIRE_MORPH_SOURCE = "empire-morph";
 export const EMPIRE_MORPH_FILL_LAYER = "empire-morph-fill";
 export const EMPIRE_MORPH_EDGE_BLUR_LAYER = "empire-morph-edge-blur";
@@ -260,6 +264,7 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
       [COASTLINE_SOURCE]: { type: "geojson", data: "/geo/coastline.geojson" },
       [RIVERS_SOURCE]: { type: "geojson", data: "/geo/rivers.geojson" },
       [EMPIRES_SOURCE]: { type: "geojson", data: "/geo/empires.geojson" },
+      [INDIA_STATES_SOURCE]: { type: "geojson", data: "/geo/india-states.geojson" },
       // The Gupta extent itself is drawn from this source, so it can slide from one reign's outline
       // to the next. It starts empty and is filled by the atlas on demand.
       [EMPIRE_MORPH_SOURCE]: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
@@ -381,6 +386,48 @@ export function buildMapStyle(options: MapStyleOptions = {}): StyleSpecification
           "line-color": PALETTE.coastline,
           "line-opacity": 0.92,
           "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.75, 6, 0.95, 10, 1.25, 13, 1.5],
+        },
+      },
+      // Optional modern Indian political state boundaries & active-state filter highlight
+      {
+        id: INDIA_STATE_HIGHLIGHT_FILL_LAYER,
+        type: "fill",
+        source: INDIA_STATES_SOURCE,
+        filter: ["==", ["get", "name"], "__none__"],
+        paint: {
+          "fill-color": "#c97a3a",
+          "fill-opacity": 0.16,
+        },
+      },
+      {
+        id: INDIA_STATES_OUTLINE_LAYER,
+        type: "line",
+        source: INDIA_STATES_SOURCE,
+        layout: {
+          visibility: "none",
+          "line-cap": "round",
+          "line-join": "round",
+        },
+        paint: {
+          "line-color": "#5d4c37",
+          "line-opacity": ["interpolate", ["linear"], ["zoom"], 3, 0.52, 7, 0.72],
+          "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.75, 6, 1.15, 10, 1.5],
+          "line-dasharray": [3, 2],
+        },
+      },
+      {
+        id: INDIA_STATE_HIGHLIGHT_LINE_LAYER,
+        type: "line",
+        source: INDIA_STATES_SOURCE,
+        filter: ["==", ["get", "name"], "__none__"],
+        layout: {
+          "line-cap": "round",
+          "line-join": "round",
+        },
+        paint: {
+          "line-color": "#953824",
+          "line-opacity": 0.92,
+          "line-width": ["interpolate", ["linear"], ["zoom"], 3, 1.8, 6, 2.4, 10, 3.0],
         },
       },
       // Soft alluvial bank casing so major rivers read cleanly across deep hillshade
