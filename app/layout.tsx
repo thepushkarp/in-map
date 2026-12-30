@@ -9,10 +9,10 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import AtlasTooltips from "@/components/AtlasTooltips";
 import "./globals.css";
 
-// Refined editorial serif for headings, opening title, and map labels (full IAST Latin diacritic coverage).
+// Preload the common Latin glyphs. Extended Latin still loads when IAST diacritics need it.
 const display = Source_Serif_4({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600"],
+  subsets: ["latin"],
+  weight: "variable",
   style: ["normal", "italic"],
   variable: "--font-source-serif",
   display: "swap",
@@ -20,7 +20,7 @@ const display = Source_Serif_4({
 
 // Clean, uniform sans-serif for all English body copy, controls, metadata, and UI chrome.
 const ui = Inter({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   variable: "--font-inter",
   display: "swap",
 });
@@ -28,6 +28,7 @@ const ui = Inter({
 const brahmi = Noto_Sans_Brahmi({
   subsets: ["brahmi"],
   weight: "400",
+  preload: false,
   variable: "--font-brahmi",
   display: "swap",
 });
