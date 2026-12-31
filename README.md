@@ -43,6 +43,8 @@ docs/                Source guide and editorial references
 
 A selected site lives in the URL (`?site=001`), so any catalogue card can be shared directly as a link.
 
+The homepage and site-selection URLs share the canonical URL `https://www.indianhistoryatlas.com/`. `/sitemap.xml` lists the homepage, and `/robots.txt` points crawlers to the sitemap. Set `NEXT_PUBLIC_SITE_URL` to override the public origin used for search and social metadata.
+
 ## Map architecture & data
 
 The atlas renders a **physical-only** MapLibre GL 6.16 base map with **no modern political layers, no map settings panel, and no marker clusters**:
