@@ -1,8 +1,13 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import AtlasClient from "@/components/AtlasClient";
 import BrahmiExplorer from "@/components/BrahmiExplorer";
 import { loadPublishedCatalogue } from "@/lib/catalogue-store";
 import styles from "./page.module.css";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 async function AtlasLoader() {
   const { catalogue, versionHash } = await loadPublishedCatalogue();

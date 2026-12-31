@@ -7,6 +7,7 @@ import {
 } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import AtlasTooltips from "@/components/AtlasTooltips";
+import { SITE_URL } from "@/lib/site-url";
 import "./globals.css";
 
 // Preload the common Latin glyphs. Extended Latin still loads when IAST diacritics need it.
@@ -42,19 +43,11 @@ const devanagari = Noto_Serif_Devanagari({
   display: "swap",
 });
 
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : "http://localhost:3000");
-
 const DESCRIPTION =
   "Monuments and inscriptions across the Indian subcontinent, 319–675 CE.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+  metadataBase: SITE_URL,
   title: "Remnants of the Gupta Age",
   description: DESCRIPTION,
   openGraph: {
